@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/environment.schema.json",
+  "title": "EnvironmentContext",
+  "description": "Producido por context_detector. Todo campo que no se pudo determinar va como null; nunca se adivina.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "os", "kernel", "boot", "privileges", "hardware", "capabilities", "adapter"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "adapter": { "type": "string", "description": "Familia elegida: debian_live, casper, archiso, fedora_live, tails, puppy, generic, ..." },
+    "os": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "version_id", "id_like"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "name": { "type": ["string", "null"] },
+        "version_id": { "type": ["string", "null"] },
+        "id_like": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "kernel": {
+      "type": "object", "additionalProperties": false, "required": ["release", "machine"],
+      "properties": { "release": { "type": "string" }, "machine": { "type": "string" } }
+    },
+    "boot": {
+      "type": "object", "additionalProperties": false, "required": ["live", "persistence", "ventoy", "ventoy_mount"],
+      "properties": {
+        "live": { "type": ["boolean", "null"] },
+        "persistence": { "type": ["boolean", "null"] },
+        "ventoy": { "type": ["boolean", "null"] },
+        "ventoy_mount": { "type": ["string", "null"] },
+        "evidence": { "type": "array", "items": { "type": "string" }, "description": "Por qué se concluyó cada flag (auditoría)." }
+      }
+    },
+    "privileges": {
+      "type": "object", "additionalProperties": false, "required": ["uid", "is_root", "sudo_noninteractive"],
+      "properties": {
+        "uid": { "type": "integer" },
+        "is_root": { "type": "boolean" },
+        "sudo_noninteractive": { "type": ["boolean", "null"] }
+      }
+    },
+    "hardware": {
+      "type": "object", "additionalProperties": false, "required": ["cpu_model", "cpu_threads", "cpu_flags", "mem_total_mb", "mem_available_mb", "gpus"],
+      "properties": {
+        "cpu_model": { "type": ["string", "null"] },
+        "cpu_threads": { "type": ["integer", "null"] },
+        "cpu_flags": { "type": "array", "items": { "type": "string" } },
+        "mem_total_mb": { "type": ["integer", "null"] },
+        "mem_available_mb": { "type": ["integer", "null"] },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["vendor", "description"],
+            "properties": { "vendor": { "type": "string" }, "description": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object", "additionalProperties": false, "required": ["binaries", "package_manager", "python_version"],
+      "properties": {
+        "binaries": { "type": "object", "additionalProperties": { "type": ["string", "null"] }, "description": "nombre -> ruta absoluta, o null si falta." },
+        "package_manager": { "type": ["string", "null"] },
+        "python_version": { "type": "string" },
+        "network_online": { "type": ["boolean", "null"] }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

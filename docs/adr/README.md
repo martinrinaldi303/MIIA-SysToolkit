@@ -1,0 +1,13 @@
+# Registro de decisiones de arquitectura (ADR)
+
+Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada se escribe un ADR nuevo que la reemplace; no se edita la original.
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-python-stdlib-bash.md) | Núcleo Python solo con stdlib (≥ 3.12) + herramientas en Bash | Aceptada |
+| [0002](0002-structured-intents.md) | El modelo produce intenciones estructuradas, nunca comandos | Aceptada |
+| [0003](0003-tool-manifests.md) | Herramientas como manifiesto + script invocado por intérprete | Aceptada |
+| [0004](0004-risk-levels-policy.md) | Niveles de riesgo R0-R4 y confirmación propia de MIIA | Aceptada |
+| [0005](0005-ventoy-integration.md) | Lanzamiento manual primero; inyección y persistencia después | Aceptada |
+| [0006](0006-llama-server-local.md) | llama.cpp como `llama-server` local con salida restringida | Aceptada (se verifica en la Fase 3) |
+| [0007](0007-capability-probing.md) | Capacidades por sondeo; los adaptadores solo aportan heurísticas | Aceptada |

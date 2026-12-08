@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/intent.schema.json",
+  "title": "Intent",
+  "description": "Salida de intent_parser (llm | rules | manual). En la Fase 3, 'intent' se restringe a un enum con las intenciones disponibles en el entorno.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent", "args", "source"],
+  "properties": {
+    "intent": { "type": "string", "pattern": "^([a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*|clarify|none)$" },
+    "args": {
+      "type": "object",
+      "description": "Valores para parámetros declarados en los manifiestos; el planner valida tipos y descarta claves desconocidas.",
+      "additionalProperties": { "type": ["string", "integer", "boolean"] }
+    },
+    "source": { "enum": ["llm", "rules", "manual"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "question": { "type": "string", "maxLength": 300, "description": "Solo si intent == 'clarify'." },
+    "rationale": { "type": "string", "maxLength": 500 }
+  }
+}

@@ -1,0 +1,1 @@
+{ "intent": "storage.health_check", "args": { "device": "/dev/sda" }, "source": "llm", "confidence": 0.82, "rationale": "El usuario pide revisar el estado del disco." }

@@ -1,0 +1,9 @@
+{
+  "plan_id": "0a1b2c3d4e5f",
+  "intent": "storage.health_check",
+  "steps": [
+    { "step": 1, "tool_id": "storage.block_devices", "args": {}, "decision": { "verdict": "allow", "reason": "R0, solo lectura" } },
+    { "step": 2, "tool_id": "storage.health_check", "args": { "device": "/dev/sda" }, "decision": { "verdict": "confirm", "reason": "R1, requiere root", "elevate": true } }
+  ],
+  "unavailable": [ { "tool_id": "storage.nvme_health", "reason": "dependencia faltante", "missing": ["nvme"] } ]
+}

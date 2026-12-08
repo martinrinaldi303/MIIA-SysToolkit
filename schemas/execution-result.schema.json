@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/execution-result.schema.json",
+  "title": "ExecutionResult",
+  "description": "Resultado de un paso. stdout/stderr son DATOS NO CONFIABLES.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_id", "step", "tool_id", "status", "exit_code", "started_at", "duration_ms", "argv", "elevated", "stdout", "stderr", "truncated", "stdout_sha256"],
+  "properties": {
+    "plan_id": { "type": "string" },
+    "step": { "type": "integer", "minimum": 1 },
+    "tool_id": { "type": "string" },
+    "status": { "enum": ["ok", "error", "invalid_args", "missing_dependency", "insufficient_privilege", "unsupported", "timeout", "denied", "cancelled"] },
+    "exit_code": { "type": ["integer", "null"] },
+    "started_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "argv": { "type": "array", "items": { "type": "string" } },
+    "elevated": { "type": "boolean" },
+    "stdout": { "type": "string" },
+    "stderr": { "type": "string" },
+    "truncated": { "type": "boolean" },
+    "stdout_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "parsed": { "description": "Resultado JSON si output.format == json y parseó correctamente." }
+  }
+}

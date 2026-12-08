@@ -1,0 +1,26 @@
+# MIIA SysToolkit
+
+Asistente técnico portátil y **offline** que corre desde una unidad Ventoy: arrancás una distro Linux, ejecutás MIIA, describís lo que necesitás y MIIA detecta el entorno, elige herramientas registradas, pide autorización, ejecuta y genera un informe. La IA local (llama.cpp + GGUF) es opcional: sin ella funcionan las reglas y el modo experto.
+
+> Estado: **Fase 1 (arquitectura) completa**. Todavía no hay un ejecutable usable; ver [docs/roadmap.md](docs/roadmap.md).
+
+## Principios
+
+- El modelo **nunca** genera comandos: produce intenciones JSON que el núcleo valida contra herramientas en lista blanca ([ADR 0002](docs/adr/0002-structured-intents.md)).
+- Las operaciones destructivas están deshabilitadas por defecto y nunca se le ofrecen a la IA ([ADR 0004](docs/adr/0004-risk-levels-policy.md)).
+- Las capacidades se **sondean**, no se suponen por el nombre de la distro ([ADR 0007](docs/adr/0007-capability-probing.md)).
+- Solo stdlib de Python ≥ 3.12 + Bash ([ADR 0001](docs/adr/0001-python-stdlib-bash.md)).
+
+## Documentación
+
+- [Arquitectura](docs/architecture.md): componentes, contratos, seguridad, riesgos y MVP.
+- [Compatibilidad verificada de las ISO](docs/compatibility-matrix.md)
+- [Integración con Ventoy](docs/ventoy-integration.md)
+- [Decisiones (ADR)](docs/adr/README.md)
+- [Roadmap](docs/roadmap.md)
+
+## Desarrollo
+
+```sh
+python -m unittest discover -s tests -t .
+```

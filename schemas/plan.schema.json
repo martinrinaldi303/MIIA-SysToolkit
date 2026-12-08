@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/plan.schema.json",
+  "title": "Plan",
+  "description": "Producido por el planner y anotado por el policy_engine (decision por paso) antes de mostrarse al usuario.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_id", "intent", "steps", "unavailable"],
+  "properties": {
+    "plan_id": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+    "intent": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["step", "tool_id", "args"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "tool_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" },
+          "args": { "type": "object", "additionalProperties": { "type": ["string", "integer", "boolean"] } },
+          "decision": {
+            "type": "object", "additionalProperties": false, "required": ["verdict", "reason"],
+            "properties": {
+              "verdict": { "enum": ["allow", "confirm", "confirm_strong", "deny"] },
+              "reason": { "type": "string", "maxLength": 300 },
+              "elevate": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "description": "Herramientas que atenderían la intención pero no se pueden usar acá, con el motivo (dependencia faltante, entorno no soportado).",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["tool_id", "reason"],
+        "properties": {
+          "tool_id": { "type": "string" },
+          "reason": { "type": "string", "maxLength": 300 },
+          "missing": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

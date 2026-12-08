@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "storage.health_check",
+  "intents": ["storage.health_check"],
+  "summary": {
+    "es": "Estado SMART de un disco (solo lectura).",
+    "en": "SMART health of a disk (read-only)."
+  },
+  "domain": "storage",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [
+    { "name": "device", "type": "block_device", "required": true, "description": "Disco a revisar, p. ej. /dev/sda" }
+  ],
+  "dependencies": { "binaries": ["smartctl", "lsblk"], "optional_binaries": ["nvme"] },
+  "timeout_seconds": 60,
+  "output": { "format": "json", "max_bytes": 262144, "sensitive": true },
+  "argv": ["--device", "{device}"]
+}

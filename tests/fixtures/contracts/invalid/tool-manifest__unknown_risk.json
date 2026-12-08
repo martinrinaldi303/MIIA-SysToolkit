@@ -1,0 +1,6 @@
+{
+  "schema_version": 1, "id": "storage.wipe", "intents": ["storage.wipe"],
+  "summary": { "es": "x", "en": "x" }, "domain": "storage", "risk": "R9", "privilege": "root",
+  "entrypoint": { "interpreter": "sh", "script": "run.sh" }, "parameters": [],
+  "dependencies": { "binaries": [] }, "timeout_seconds": 60, "output": { "format": "text" }
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/tool-manifest.schema.json",
+  "title": "ToolManifest",
+  "description": "Declaración de una herramienta registrada. El executor solo ejecuta lo que describe un manifiesto válido.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "intents", "summary", "domain", "risk", "privilege", "entrypoint", "parameters", "dependencies", "timeout_seconds", "output"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" },
+    "intents": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" }
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false, "required": ["es", "en"],
+      "properties": {
+        "es": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "en": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "domain": { "enum": ["hardware", "storage", "networking", "security", "administration", "recovery", "system"] },
+    "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
+    "privilege": { "enum": ["user", "root"] },
+    "entrypoint": {
+      "type": "object", "additionalProperties": false, "required": ["interpreter", "script"],
+      "properties": {
+        "interpreter": { "enum": ["bash", "python3"] },
+        "script": { "type": "string", "pattern": "^[a-z0-9_]+\\.(sh|py)$" }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "type", "required"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "type": { "enum": ["enum", "integer", "boolean", "block_device", "path", "ipv4_cidr", "hostname", "string"] },
+          "required": { "type": "boolean" },
+          "description": { "type": "string", "maxLength": 200 },
+          "choices": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "minimum": { "type": "integer" },
+          "maximum": { "type": "integer" },
+          "pattern": { "type": "string" },
+          "allowed_roots": { "type": "array", "items": { "type": "string" } },
+          "default": {}
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object", "additionalProperties": false, "required": ["binaries"],
+      "properties": {
+        "binaries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._+-]+$" } },
+        "optional_binaries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._+-]+$" } },
+        "kernel_features": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "supported_environments": {
+      "description": "Restricción opcional por familia de adaptador. Vacío o ausente significa: decide el sondeo de dependencias.",
+      "type": "array", "items": { "type": "string" }
+    },
+    "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+    "output": {
+      "type": "object", "additionalProperties": false, "required": ["format"],
+      "properties": {
+        "format": { "enum": ["json", "text"] },
+        "max_bytes": { "type": "integer", "minimum": 1024, "maximum": 10485760 },
+        "sensitive": { "type": "boolean", "description": "Si es true, el informe redacta identificadores (serie, MAC, hostname)." }
+      }
+    },
+    "argv": {
+      "description": "Plantilla de argumentos: literales o referencias {param} completas (nunca interpoladas dentro de otro texto).",
+      "type": "array", "items": { "type": "string", "pattern": "^(\\{[a-z][a-z0-9_]*\\}|--?[a-z0-9][a-z0-9-]*|[A-Za-z0-9._/:=-]+)$" }
+    },
+    "docs": { "type": "string", "maxLength": 4000 }
+  }
+}

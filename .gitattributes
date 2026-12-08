@@ -1,0 +1,4 @@
+# Los scripts deben tener LF aunque se editen en Windows: con CRLF, bash falla en las ISO.
+* text=auto eol=lf
+*.iso binary
+*.img binary

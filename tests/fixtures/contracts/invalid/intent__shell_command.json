@@ -1,0 +1,1 @@
+{ "intent": "rm -rf /", "args": {}, "source": "llm" }

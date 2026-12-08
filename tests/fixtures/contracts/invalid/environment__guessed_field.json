@@ -1,0 +1,9 @@
+{
+  "schema_version": 1, "adapter": "generic",
+  "os": { "id": null, "name": null, "version_id": null, "id_like": [] },
+  "kernel": { "release": "6.1", "machine": "x86_64" },
+  "boot": { "live": "probably", "persistence": null, "ventoy": null, "ventoy_mount": null },
+  "privileges": { "uid": 0, "is_root": true, "sudo_noninteractive": null },
+  "hardware": { "cpu_model": null, "cpu_threads": null, "cpu_flags": [], "mem_total_mb": null, "mem_available_mb": null, "gpus": [] },
+  "capabilities": { "binaries": {}, "package_manager": null, "python_version": "3.12.3" }
+}
