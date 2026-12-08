@@ -11,7 +11,7 @@
 ## Sintéticas
 
 **Sintéticos**: escritos a mano con los tokens que documenta cada proyecto (live-boot,
-casper, archiso). No son capturas reales. En la Fase 4 se reemplazan por capturas
+casper, archiso). No son capturas reales. En la Fase 5 se reemplazan por capturas
 hechas en cada ISO con:
 
     sh /ruta/MIIA/miia.sh --capture-fixture /tmp/fixture-<iso>

@@ -72,6 +72,35 @@ class Registry:
         return Availability("available")
 
 
+def _lookup(data, path: str):
+    for part in path.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return _MISSING
+        data = data[part]
+    return data
+
+
+_MISSING = object()
+
+
+def summarize(tool: Tool, result: dict) -> list[tuple[str, object]]:
+    """Resumen de una salida JSON según `output.summary` del manifiesto (rutas con puntos).
+
+    Ejemplo verificado en VM: smartctl sobre un disco virtual devuelve 60 líneas de
+    encabezado; lo que importa es `smart_support.available: False`.
+    """
+    parsed = result.get("parsed")
+    paths = tool.manifest["output"].get("summary", [])
+    if parsed is None or not paths:
+        return []
+    out = []
+    for path in paths:
+        value = _lookup(parsed, path)
+        if value is not _MISSING and not isinstance(value, (dict, list)):
+            out.append((path, value))
+    return out
+
+
 def _check_manifest(manifest: dict, directory: Path) -> Path:
     errors: list[str] = []
     script = (directory / manifest["entrypoint"]["script"]).resolve()

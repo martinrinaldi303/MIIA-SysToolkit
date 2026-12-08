@@ -18,7 +18,7 @@ from miia.core.context_detector import host_fingerprint
 from miia.core.reporting import ReportError, build_report, write_report
 from miia.core.session import Session, preauthorize_sudo_interactive
 from miia.core.textsafe import sanitize_text
-from miia.core.tool_registry import Tool
+from miia.core.tool_registry import Tool, summarize  # noqa: F401 (summarize se reexporta)
 
 PREVIEW_LINES = 25
 
@@ -28,6 +28,7 @@ HELP = """Comandos:
   /experto        elegir una herramienta a mano
   /entorno        muestra el entorno detectado y la evidencia
   /historial      operaciones de esta sesión
+  /persistencia   estado de la memoria persistente y sesiones anteriores
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
   /salir          terminar
@@ -66,35 +67,6 @@ def use_color(setting: str) -> bool:
     if setting == "never" or os.environ.get("NO_COLOR"):
         return False
     return sys.stdout.isatty() and os.environ.get("TERM", "dumb") != "dumb"
-
-
-def _lookup(data, path: str):
-    for part in path.split("."):
-        if not isinstance(data, dict) or part not in data:
-            return _MISSING
-        data = data[part]
-    return data
-
-
-_MISSING = object()
-
-
-def summarize(tool: Tool, result: dict) -> list[tuple[str, object]]:
-    """Resumen de una salida JSON según `output.summary` del manifiesto (rutas con puntos).
-
-    Ejemplo verificado en VM: smartctl sobre un disco virtual devuelve 60 líneas de
-    encabezado; lo que importa es `smart_support.available: False`.
-    """
-    parsed = result.get("parsed")
-    paths = tool.manifest["output"].get("summary", [])
-    if parsed is None or not paths:
-        return []
-    out = []
-    for path in paths:
-        value = _lookup(parsed, path)
-        if value is not _MISSING and not isinstance(value, (dict, list)):
-            out.append((path, value))
-    return out
 
 
 class TerminalUI:
@@ -188,7 +160,14 @@ class App:
         self.t.ok(f"RAM: {hw['mem_total_mb'] or '?'} MB ({hw['mem_available_mb'] or '?'} MB disponibles)")
         self.t.ok(f"Live: {yn[boot['live']]} · Persistencia: {yn[boot['persistence']]} · Ventoy: {yn[boot['ventoy']]}")
         self.t.ok(f"Herramientas disponibles: {available}/{len(reg.tools)}")
-        self.t.warn("IA local: todavía no integrada (Fase 3); se usan reglas y modo experto")
+        store = self.s.store
+        if store is not None and store.status.mode == "persistent":
+            self.t.ok("Base de datos: conectada · Memoria persistente: disponible")
+        elif store is not None:
+            self.t.warn(f"Memoria persistente: {store.status.describe()}")
+        else:
+            self.t.warn("Memoria persistente: no configurada")
+        self.t.warn("IA local: todavía no integrada (Fase 4); se usan reglas y modo experto")
         for lim in ctx.get("limitations", []):
             self.t.warn(lim)
         self.t.ok("Estado: operativo")
@@ -225,6 +204,23 @@ class App:
         self.t.write(f"  python: {ctx['capabilities']['python_version']}")
         self.t.write(f"  uid: {ctx['privileges']['uid']} · sudo sin contraseña: {ctx['privileges']['sudo_noninteractive']}")
         self.t.write(f"  binarios ausentes: {', '.join(missing) or 'ninguno'}")
+
+    def persistence(self) -> None:
+        store = self.s.store
+        if store is None:
+            self.t.write("  memoria persistente: no configurada")
+            return
+        st = store.status
+        self.t.write(f"  estado: {st.describe()}")
+        self.t.write(f"  esquema: v{st.schema_version or '?'} · SQLite {st.sqlite_version or '?'}")
+        counts = store.counts()
+        if counts:
+            self.t.write("  registros: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        for row in store.recent_sessions(5):
+            mark = " (esta)" if row["id"] == self.s.session_id else ""
+            where = sanitize_text(row["os_name"] or row["adapter"])
+            self.t.write(f"  sesión {row['id']}{mark}: {row['started_at']} · {where}"
+                         f" · {row['status']} · {row['executions']} pasos")
 
     def history(self) -> None:
         if not self.s.entries:
@@ -269,6 +265,7 @@ class App:
             "/experto": self.expert,
             "/entorno": self.environment,
             "/historial": self.history,
+            "/persistencia": self.persistence,
             "/informe": self.save_report,
         }
         while True:

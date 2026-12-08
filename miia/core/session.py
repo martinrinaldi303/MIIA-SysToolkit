@@ -1,4 +1,4 @@
-"""Orquestador: Intent → Plan → política → parámetros → confirmación → ejecución → auditoría.
+"""Orquestador: Intent → Plan → política → parámetros → confirmación → ejecución → auditoría/memoria.
 
 Es el único camino hacia `executor.execute`. La interfaz (TUI o tests) solo aporta
 las interacciones a través de `UserInterface`; no puede saltear la política.
@@ -10,7 +10,7 @@ import hashlib
 import secrets
 import subprocess
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from miia.core.arguments import ArgumentError, validate_args
 from miia.core.audit import AuditLog, utc_now
@@ -21,6 +21,9 @@ from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
 from miia.core.tool_registry import Registry, Tool
+
+if TYPE_CHECKING:
+    from miia.database.database_manager import Store
 
 MAX_PARAM_ATTEMPTS = 3
 
@@ -54,6 +57,8 @@ class Session:
     session_id: str = field(default_factory=lambda: secrets.token_hex(6))
     entries: list[dict] = field(default_factory=list)
     sudo_ready: bool = False
+    # Memoria persistente (ADR 0009). None = sin base (p. ej. tests que no la usan).
+    store: Store | None = None
 
     @property
     def context(self) -> dict:
@@ -66,6 +71,36 @@ class Session:
     def _block_device_exists(self, device: str) -> bool:
         name = device.rsplit("/", 1)[-1]
         return self.probe.exists(f"/sys/class/block/{name}")
+
+    # --- ciclo de vida y memoria -----------------------------------------------------
+    def start(self, host_id: str, miia_version: str) -> None:
+        """Registra el entorno, las herramientas disponibles y abre la sesión en la base."""
+        if self.store is None:
+            return
+        tools = [(tool, self.registry.availability(tool, self.context))
+                 for tool in sorted(self.registry.tools.values(), key=lambda tl: tl.id)]
+        self._store_call(self.store.begin_session, self.session_id, self.context, host_id, miia_version, tools)
+
+    def close(self) -> None:
+        if self.store is None:
+            return
+        self._store_call(self.store.end_session, self.session_id)
+        self.store.close()
+
+    def _store_call(self, fn, *args):
+        """La memoria nunca interrumpe una operación: un dato rechazado se audita y un
+        problema de la unidad deja el almacén degradado (con aviso, una sola vez)."""
+        from miia.database.database_manager import StoreRejected
+        try:
+            value = fn(*args)
+        except StoreRejected as exc:
+            self.audit.record("store_rejected", error=str(exc))
+            value = None
+        warning = self.store.pop_warning() if self.store is not None else None
+        if warning:
+            self.audit.record("store_warning", message=warning)
+            self.ui.notify(warning)
+        return value
 
     # --- entradas -------------------------------------------------------------------
     def handle_intent(self, intent: dict, request: str | None) -> dict | None:
@@ -150,6 +185,8 @@ class Session:
                               exit_code=res["exit_code"], argv=res["argv"], elevated=res["elevated"],
                               stdout_sha256=res["stdout_sha256"], truncated=res["truncated"])
             self.ui.show_result(tool, res)
+            if self.store is not None:
+                self._store_call(self.store.record_execution, self.session_id, intent, request, tool, res)
             results.append(res)
         entry = {"request": request, "intent": intent, "plan": plan, "results": results}
         self.entries.append(entry)

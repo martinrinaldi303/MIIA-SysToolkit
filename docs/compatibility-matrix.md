@@ -5,12 +5,14 @@ Archivos leídos: `arch/pkglist.x86_64.txt`, `live/filesystem.packages` (Debian 
 
 - `-` = el paquete **no** figura en el manifiesto de la ISO.
 - `?` = no verificable sin leer el squashfs: no tomar como compatible.
+- `sqlite3`: el módulo va con la stdlib, pero las distros pueden empaquetarlo aparte. Se verifica arrancando cada ISO (`/persistencia` muestra la versión de SQLite). Sin él, MIIA funciona sin memoria persistente (ADR 0009).
 
 ## Entornos Linux con manifiesto
 
 | Herramienta / paquete | Arch 2026.08.01 | Clonezilla 3.3.3-15 | GParted 1.8.1-3 | Kali 2026.3 | Mint 22.3 MATE | Ubuntu 26.04 |
 |---|---|---|---|---|---|---|
 | python3 | 3.14.6 | 3.14.6 | 3.13.9 | 3.14.7 | **3.12.3** | 3.14.3 |
+| módulo `sqlite3` de Python / versión de SQLite | ? | ? | ? | ? | ? | ? |
 | exFAT (exfatprogs) | 1.4.2 | 1.4.2 | 1.3.2 | 1.4.3 | 1.2.2 | 1.3.2 |
 | dmsetup | sí | sí | sí | sí | sí | sí |
 | sudo | sí | sí | sí | sí | sí | sí |

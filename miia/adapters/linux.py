@@ -6,7 +6,7 @@ también usa live-boot (`boot=live`) y necesita restricciones propias.
 Estado de verificación (ver docs/compatibility-matrix.md):
 - Los tokens de cmdline de live-boot, casper y archiso son los documentados por cada
   proyecto. Los fixtures de tests/fixtures/roots/ son SINTÉTICOS: hay que reemplazarlos
-  por capturas reales (`python -m miia --capture-fixture DIR`) en la Fase 4.
+  por capturas reales (`python -m miia --capture-fixture DIR`) en la Fase 5.
 - La detección de Tails todavía no se probó en una Tails real: se usan varias señales y,
   ante la duda, se elige el modo restrictivo.
 """

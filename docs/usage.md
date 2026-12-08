@@ -34,6 +34,8 @@ Para cada una de **Kali 2026.3, Ubuntu 26.04 y Clonezilla 3.3.3**:
 - [ ] En la TUI: "quiero diagnosticar el almacenamiento" → plan con `storage.block_devices` (automático) y `storage.smart_health` (pide confirmación y el disco).
 - [ ] Ejecutar cada herramienta disponible desde `/experto` y anotar cualquier status distinto de `ok`.
 - [ ] `/informe` genera `.md` y `.json` en `MIIA/data/reports/`, y las MAC aparecen redactadas.
+- [ ] El banner dice "Memoria persistente: disponible" y `/persistencia` muestra la sesión actual con sus pasos. Anotar la versión de SQLite en `compatibility-matrix.md`. Si dice "temporal" o "no disponible", anotar el motivo que muestra.
+- [ ] Después de probar una ISO, arrancar otra: `/persistencia` tiene que listar la sesión anterior (otra distro) como `closed`.
 - [ ] Capturar los archivos de detección reales para reemplazar los fixtures sintéticos:
   ```sh
   sh .../MIIA/miia.sh --capture-fixture /tmp/fixture-kali
@@ -55,6 +57,6 @@ Todo corre en `/tmp` (RAM) de la sesión live; el disco de la VM no se monta.
 
 ## Limitaciones conocidas del MVP
 
-- Sin IA local: la conversación usa palabras clave (`/intenciones` muestra cuáles). La IA llega en la Fase 3.
+- Sin IA local: la conversación usa palabras clave (`/intenciones` muestra cuáles). La IA llega en la Fase 4.
 - Solo herramientas de lectura (R0/R1). Nada modifica el sistema ni los discos.
 - Fedora, Tails y Puppy se detectan con heurísticas sin verificar; Rocky boot y HBCD PE no están soportados (ver `compatibility-matrix.md`).

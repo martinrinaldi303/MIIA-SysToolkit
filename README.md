@@ -2,7 +2,7 @@
 
 Asistente técnico portátil y **offline** que corre desde una unidad Ventoy: arrancás una distro Linux, ejecutás MIIA, describís lo que necesitás y MIIA detecta el entorno, elige herramientas registradas, pide autorización, ejecuta y genera un informe. La IA local (llama.cpp + GGUF) es opcional: sin ella funcionan las reglas y el modo experto.
 
-> Estado: **Fase 1 (arquitectura) completa**. Todavía no hay un ejecutable usable; ver [docs/roadmap.md](docs/roadmap.md).
+> Estado: **Fase 2 (MVP sin IA)** funcionando y probada en Arch y Kali live; empezando la **Fase 3 (memoria persistente)** con la base SQLite. Ver [docs/roadmap.md](docs/roadmap.md) y el pedido original en [docs/requirements.md](docs/requirements.md).
 
 ## Principios
 

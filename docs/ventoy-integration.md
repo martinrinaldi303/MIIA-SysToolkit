@@ -36,7 +36,7 @@ El lanzador nunca formatea, repara ni ejecuta `fsck` sobre la partición.
 - **Clonezilla:** consola de texto. La TUI no debe depender de un escritorio ni de colores ANSI obligatorios.
 - **GParted Live:** escritorio mínimo con terminal y python3 3.13.
 
-## ventoy.json previsto (borrador; se escribe en la unidad solo en la Fase 5 y con aprobación)
+## ventoy.json previsto (borrador; se escribe en la unidad solo en la Fase 6 y con aprobación)
 
 ```json
 {

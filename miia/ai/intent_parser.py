@@ -3,7 +3,7 @@
 Backends del MVP:
 - `RulesBackend`: palabras clave del catálogo (tools/intents.json), sin IA.
 - `manual_intent`: el usuario elige la intención o la herramienta (modo experto).
-El backend `llm` llega en la Fase 3 y devuelve exactamente el mismo contrato.
+El backend `llm` llega en la Fase 4 y devuelve exactamente el mismo contrato.
 
 Los argumentos extraídos del texto (p. ej. `/dev/sda`) son solo candidatos: el planner
 descarta los que ninguna herramienta acepta y el núcleo los valida antes de ejecutar.

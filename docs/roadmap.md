@@ -2,6 +2,7 @@
 
 Cada fase termina con un **criterio de salida verificable**. No se pasa a la siguiente sin cumplirlo.
 Las estimaciones suponen una persona a tiempo parcial y son orientativas.
+La numeración de fases es la del pedido original (`docs/requirements.md`), según el ADR 0008.
 
 ## Fase 1: Arquitectura ✅ (2026-12-07)
 
@@ -13,7 +14,7 @@ Las estimaciones suponen una persona a tiempo parcial y son orientativas.
 
 **Salida:** `python -m unittest discover -s tests -t .` pasa.
 
-## Fase 2: MVP sin IA (código completo 2026-12-07; falta la verificación en ISO reales)
+## Fase 2: MVP sin IA (código 2026-12-07; SQLite agregado al alinear con el pedido; falta la verificación en ISO reales)
 
 - [x] `core/config`, `core/audit`, `core/paths` (exclusión de rutas sensibles)
 - [x] `core/context_detector` + adaptadores `tails`, `debian_live`, `casper`, `archiso`, `generic` (fixtures **sintéticos**)
@@ -25,35 +26,55 @@ Las estimaciones suponen una persona a tiempo parcial y son orientativas.
 - [x] `launcher/miia.sh`, `run_miia.py` (`python3 -I`) y `deploy/build_bundle.py`
 - [x] Prueba en Arch live (VirtualBox, 2026-12-07): 3 bugs encontrados y corregidos; primera fixture real (`tests/fixtures/roots/archiso_vbox_real`)
 - [x] Prueba en Kali live (VirtualBox, 2026-12-07), como usuario no root: elevación con `sudo -n` verificada, sin bugs nuevos; fixture real `kali_vbox_real`
+- [ ] SQLite (ADR 0009): `database/database_manager`, `database/database_migrations`, registro de sesiones, entornos, herramientas disponibles y ejecuciones; estado de persistencia en la TUI
 - [ ] **Prueba real en Ubuntu 26.04 y Clonezilla, y en Kali arrancada vía Ventoy desde la unidad** (checklist en `docs/usage.md`) y reemplazo de los fixtures sintéticos por capturas reales
 
-**Salida:** tests en el host + MIIA arrancado a mano desde la unidad en **Kali, Ubuntu 26.04 y Clonezilla reales**, con un informe que valida contra el schema.
+**Salida:** tests en el host + MIIA arrancado a mano desde la unidad en **Kali, Ubuntu 26.04 y Clonezilla reales**, con un informe que valida contra el schema y la sesión registrada en SQLite (`import sqlite3` y versión de SQLite anotados en `compatibility-matrix.md`).
 
-## Fase 3: IA local (~3 semanas)
+## Fase 3: Memoria persistente (~3 semanas)
+
+1. `memory/memory_manager`: memoria de sesión (RAM), episódica (sesiones, diagnósticos, ejecuciones) y semántica (conocimiento consolidado), más el contexto del entorno. Ninguna depende del modelo.
+2. `memory/experience_collector`: arma un diagnóstico `observed` desde las ejecuciones de una sesión (problema, entorno, herramientas y resultados).
+3. `memory/feedback_manager`: el usuario confirma, rechaza o corrige diagnósticos y soluciones. Solo su feedback lleva una solución a `verified` (lo controla un trigger en la base).
+4. `memory/knowledge_manager`: pasa al conocimiento `validated` solo lo que vino de soluciones verificadas. La documentación que importa el usuario entra como `reference` y las notas como `unvalidated`.
+5. `memory/retrieval_engine`: busca experiencias anteriores por intención, herramienta, entorno y texto (FTS5 si el SQLite de la ISO lo trae, si no `LIKE`). Sin embeddings todavía.
+6. TUI: `/memoria` (experiencias anteriores, eliminar sesiones), `/persistencia` y la pregunta "encontré un diagnóstico anterior, ¿lo uso de referencia?".
+7. Prueba real: guardar en Kali, reiniciar en Arch y recuperar lo guardado. Desenchufar a mitad de sesión y comprobar `quick_check` al volver.
+
+**Salida:** una experiencia guardada en una ISO se recupera desde otra distinta. Un corte a mitad de sesión deja la base íntegra o la pasa a memoria temporal con aviso. Nada generado por la IA ni por una terminal queda como conocimiento validado sin feedback.
+
+## Fase 4: IA local (~3 semanas)
 
 1. Verificar en la documentación oficial de llama.cpp: flags de build portable, API de `llama-server` y salida restringida por JSON Schema o gramática.
 2. Compilar `llama-server` en base glibc 2.39 y probarlo en las ISO de la Fase 2.
-3. `ai/model_manager`: perfiles Lite/Medium/Advanced, catálogo con hash y licencia, arranque a pedido.
+3. `ai/model_manager`: perfiles Lite/Medium/Advanced según RAM, CPU y GPU, catálogo con hash y licencia, arranque a pedido. Registro del modelo usado en la tabla `models`.
 4. Elegir modelos Qwen concretos por perfil y medir el tiempo de carga desde la unidad USB 2.0.
 5. Backend `llm` del intent_parser con gramática generada desde el registry, sin R4.
-6. Conjunto de evaluación de frases en español e inglés → intención esperada; umbral mínimo de acierto por perfil.
+6. RAG local: el `retrieval_engine` de la Fase 3 entrega contexto (marcado como dato no confiable) al modelo. Evaluar embeddings locales solo si la búsqueda por texto no alcanza.
+7. Conjunto de evaluación de frases en español e inglés → intención esperada; umbral mínimo de acierto por perfil.
 
-**Salida:** el set de evaluación alcanza el umbral, y si el modelo falla o no está presente, MIIA sigue funcionando.
+**Salida:** el set de evaluación alcanza el umbral, y si el modelo falla o no está presente, MIIA sigue funcionando. Cambiar de modelo conserva toda la memoria.
 
-## Fase 4: Adaptadores (~continuo)
+## Fase 5: Adaptadores (~continuo)
 
-Fedora Live, Tails (sin escritura ni red por defecto), Puppy (root), GParted, R2 de red (nmap acotado a RFC1918) y R3. Modo asistencia WinPE para HBCD. Para cada entorno: capturar fixtures reales y actualizar `compatibility-matrix.md`.
+Fedora Live, Tails (sin escritura ni red por defecto), Puppy (root), GParted, SystemRescue, Rocky, R2 de red (nmap acotado a RFC1918) y R3. Modo asistencia WinPE para HBCD. Para cada entorno: capturar fixtures reales y actualizar `compatibility-matrix.md`.
 
 **Salida:** cada adaptador tiene fixtures reales y las limitaciones documentadas.
 
-## Fase 5: Ventoy y despliegue
+## Fase 6: Ventoy y SSD
 
 `deploy/` arma el bundle `MIIA/`, verifica la versión de Ventoy instalada, prueba LiveInjection ISO por ISO, aplica la plantilla de `ventoy.json` **con aprobación** y la persistencia opcional.
 
-**Salida:** checklist de arranque real completado por cada ISO.
+**Salida:** checklist de arranque real completado por cada ISO, con la base SQLite compartida entre todas.
 
-## Fase 6: Seguridad y pruebas
+## Fase 7: Seguridad y pruebas
 
-Tests de inyección (argumentos, salida maliciosa que intenta un prompt-injection, nombres de archivo hostiles), permisos, timeouts, operaciones R4 bloqueadas y una revisión de seguridad del executor y la política.
+Tests de inyección (argumentos, salida maliciosa que intenta un prompt-injection, nombres de archivo hostiles), permisos, timeouts, operaciones R4 bloqueadas, cortes de la unidad durante escrituras, cifrado de la base (ver ADR 0009) y una revisión de seguridad del executor, la política y la memoria.
 
 **Salida:** informe de revisión sin hallazgos críticos abiertos.
+
+## Fase 8: Evolución del aprendizaje (investigación)
+
+Estudiar el ajuste local con LoRA usando solo ejemplos `validated`. No hay entrenamiento automático continuo. La memoria sigue siendo independiente del modelo.
+
+**Salida:** un documento con la viabilidad (hardware, tiempos, licencias) y la decisión en un ADR.

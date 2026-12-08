@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "miia/intent.schema.json",
   "title": "Intent",
-  "description": "Salida de intent_parser (llm | rules | manual). En la Fase 3, 'intent' se restringe a un enum con las intenciones disponibles en el entorno.",
+  "description": "Salida de intent_parser (llm | rules | manual). En la Fase 4, 'intent' se restringe a un enum con las intenciones disponibles en el entorno.",
   "type": "object",
   "additionalProperties": false,
   "required": ["intent", "args", "source"],

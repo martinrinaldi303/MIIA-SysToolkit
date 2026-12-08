@@ -74,7 +74,7 @@ Decisiones justificadas: `docs/adr/`. Datos verificados de las ISO: `docs/compat
 
 ## 4. Contratos entre módulos
 
-Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un validador mínimo de la stdlib (`miia/core/schema.py`). Los mismos esquemas generan la gramática de llama.cpp en la Fase 3, así que el modelo, los tests y el núcleo comparten una única fuente de verdad.
+Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un validador mínimo de la stdlib (`miia/core/schema.py`). Los mismos esquemas generan la gramática de llama.cpp en la Fase 4, así que el modelo, los tests y el núcleo comparten una única fuente de verdad.
 
 | Contrato | Productor → consumidor | Archivo |
 |---|---|---|
@@ -83,7 +83,7 @@ Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un vali
 | `Intent` | intent_parser → planner | `schemas/intent.schema.json` |
 | `Plan` + `Decision` | planner → policy → tui/executor | `schemas/plan.schema.json` |
 | `ExecutionResult` | executor → audit, reporting, IA | `schemas/execution-result.schema.json` |
-| `IntentCatalog` | autor de herramientas → registry, intent_parser (reglas y, en la Fase 3, gramática del LLM) | `schemas/intent-catalog.schema.json` (`tools/intents.json`) |
+| `IntentCatalog` | autor de herramientas → registry, intent_parser (reglas y, en la Fase 4, gramática del LLM) | `schemas/intent-catalog.schema.json` (`tools/intents.json`) |
 | `SessionReport` | reporting → usuario / soporte | `schemas/report.schema.json` |
 
 ### Contrato script ↔ executor
@@ -114,23 +114,40 @@ Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un vali
 - La validación de argumentos es tipada: `enum`, `integer` con rango, `block_device` (debe existir en `lsblk` y ser de tipo disk o part), `path` (normalizada y dentro de raíces permitidas, sin symlinks fuera), `ipv4_cidr` (por defecto RFC1918 y prefijo ≥ /22), `hostname` (regex estricta), `string` con patrón obligatorio.
 - La salida de los comandos, los logs y los archivos leídos son datos **no confiables**. Si se pasan al LLM para resumir, van delimitados y truncados, y ninguna intención derivada de esa salida se ejecuta sin una nueva confirmación.
 
+## 5.1 Persistencia (ADR 0009)
+
+`miia/database/` guarda en `MIIA/data/db/miia.sqlite3` una sola base para todas las distros, que no depende del modelo de IA. `database_migrations` versiona el esquema con `user_version`. `database_manager.Store` abre la base de forma defensiva (prueba de escritura, `quick_check`, backup antes de migrar) y, si algo falla, sigue en memoria temporal. La sesión escribe a través de `Session._store_call`, que nunca interrumpe una operación.
+
+| Tabla | Contenido |
+|---|---|
+| `environments` | distro arrancada en un equipo (`host_id` anónimo) y su contexto redactado |
+| `sessions` | `open` → `closed`, o `interrupted` si no se cerró (corte, apagado) |
+| `tools`, `environment_tools` | manifiesto vigente (hash) y qué herramientas había realmente en cada entorno |
+| `executions` | cada paso, ejecutado o no, con salida sanitizada, redactada y acotada (solo el resumen si es sensible) |
+| `diagnostics`, `diagnostic_evidence` | `observed` (herramienta o usuario) vs. `proposed` (reglas o LLM), con las ejecuciones que los sustentan |
+| `solutions`, `feedback` | `recommended` → `executed` → `verified`/`rejected`; `verified` exige feedback `worked` del usuario (trigger) |
+| `knowledge` | `validated` (solo desde soluciones verificadas), `reference` (documentos del usuario), `unvalidated` (notas) |
+| `models`, `system_events` | modelos usados (Fase 4); migraciones, backups, sesiones interrumpidas |
+
+Los módulos de memoria de la Fase 3 (`memory_manager`, `experience_collector`, `feedback_manager`, `knowledge_manager`, `retrieval_engine`) se apoyan en este almacén.
+
 ## 6. Disposición en la unidad (runtime) vs. repositorio (fuente)
 
-El repositorio es código fuente. En la unidad se despliega un **bundle** generado (Fase 5):
+El repositorio es código fuente. En la unidad se despliega un **bundle** generado (Fase 6):
 
 ```
 D:\                                  (partición 1, exFAT, etiqueta "Ventoy")
 ├── *.iso / *.img                    imágenes que ya existen (no se mueven)
-├── ventoy\ventoy.json               plugins: injection / persistence (Fase 5)
+├── ventoy\ventoy.json               plugins: injection / persistence (Fase 6)
 └── MIIA\
     ├── miia.sh                      lanzador POSIX sh: busca python3 y arranca `python3 -I -m miia`
     ├── runtime\miia\                paquete Python (copiado desde el repo)
     ├── runtime\tools\               manifiestos + scripts Bash
-    ├── bin\linux-x86_64\            llama-server (Fase 3)
+    ├── bin\linux-x86_64\            llama-server (Fase 4)
     ├── models\                      *.gguf + catalog.json (hashes, perfil, licencia)
     ├── config\miia.toml             configuración del usuario (tomllib, stdlib)
-    ├── persistence\                 .dat de Ventoy (opcional, Fase 5)
-    └── data\                        reports\, logs\, history\ (por host, con id hasheado)
+    ├── persistence\                 .dat de Ventoy (opcional, Fase 6)
+    └── data\                        db\miia.sqlite3 (+ db\backups\), reports\, logs\
 ```
 
 En Tails, `data\` **no** se escribe por defecto: los informes se guardan en RAM (`/tmp`) y exportarlos a la unidad requiere confirmación explícita.
@@ -146,7 +163,7 @@ MIIA-SysToolkit/
 │   ├── ai/                  intent_parser, model_manager, llm_client, grammar
 │   ├── adapters/            base.py, linux/ (debian_live, casper, archiso, fedora,
 │   │                        tails, puppy), recovery/ (clonezilla, gparted),
-│   │                        windows/ (winpe, Fase 4)
+│   │                        windows/ (winpe, Fase 5)
 │   └── interface/           tui.py
 ├── tools/                   un directorio por herramienta: tool.json + run.sh
 │   ├── hardware/ storage/ networking/ security/ administration/ recovery/
@@ -173,15 +190,15 @@ Cambios respecto de la propuesta original y por qué:
 | 2 | La partición de Ventoy puede estar "busy" dentro de la ISO | MIIA no encuentra su runtime | Secuencia documentada por Ventoy: `/dev/mapper/VentoyPart`, `udevadm trigger`, `dmsetup create` (ver `ventoy-integration.md`). |
 | 3 | exFAT no tiene bits de permisos; el montaje puede ser `noexec` | Los scripts no se pueden ejecutar directamente | Invocación siempre por intérprete. `llama-server` se copia a tmpfs antes de ejecutarlo. |
 | 4 | Falta soporte de exFAT en alguna ISO | No se puede montar la unidad | Verificado en las 6 ISO legibles. Fedora, Tails y Puppy quedan pendientes de prueba real. |
-| 5 | Herramientas ausentes (smartctl en Ubuntu/Mint, nmap en Ubuntu/Mint) | Diagnóstico incompleto | `missing_deps` visible. Opcional: persistencia o binarios vendorizados con hash (se decide en la Fase 4). |
+| 5 | Herramientas ausentes (smartctl en Ubuntu/Mint, nmap en Ubuntu/Mint) | Diagnóstico incompleto | `missing_deps` visible. Opcional: persistencia o binarios vendorizados con hash (se decide en la Fase 5). |
 | 6 | Modelos chicos eligen mal la intención | Plan incorrecto | Gramática restringida a las intenciones disponibles; el plan siempre se muestra y se confirma; fallback a reglas; tests con frases reales. |
 | 7 | Inyección de prompt desde la salida de comandos o logs | La IA propone acciones dañinas | La salida es dato no confiable; R4 fuera del LLM; toda acción derivada se reconfirma. |
 | 8 | Sesiones live con sudo sin contraseña o root (Puppy) | Un error se vuelve destructivo | Confirmación en MIIA, independiente de los privilegios del sistema. |
 | 9 | Tails: amnesia, Tor y usuario sin root | Escribir en la unidad rompe la expectativa de privacidad | Adaptador de Tails: sin escritura por defecto, sin red, sin elevación salvo que el usuario haya definido la contraseña de admin. |
-| 10 | Compatibilidad de glibc de llama.cpp | El binario no arranca en ISOs con glibc más vieja | Compilar en la base más antigua (Ubuntu 24.04, glibc 2.39) con selección de CPU en runtime (Fase 3, verificar en cada ISO). |
-| 11 | WinPE (HBCD) no corre Linux ni Bash | Sin MIIA nativo | Modo asistencia limitado (Fase 4). Se documenta como limitación, no se finge soporte. |
+| 10 | Compatibilidad de glibc de llama.cpp | El binario no arranca en ISOs con glibc más vieja | Compilar en la base más antigua (Ubuntu 24.04, glibc 2.39) con selección de CPU en runtime (Fase 4, verificar en cada ISO). |
+| 11 | WinPE (HBCD) no corre Linux ni Bash | Sin MIIA nativo | Modo asistencia limitado (Fase 5). Se documenta como limitación, no se finge soporte. |
 | 12 | Clave SSH privada en la unidad | Exposición si una ISO la lee | Exclusión en la configuración y recomendación de moverla o cifrarla. |
-| 13 | Versión de Ventoy instalada desconocida | El auto-montaje de la partición requiere ≥ 1.1.18 | Verificar la versión en la Fase 5 (Ventoy2Disk o menú F-keys). |
+| 13 | Versión de Ventoy instalada desconocida | El auto-montaje de la partición requiere ≥ 1.1.18 | Verificar la versión en la Fase 6 (Ventoy2Disk o menú F-keys). |
 
 ## 9. MVP (Fase 2): qué entra y qué no
 

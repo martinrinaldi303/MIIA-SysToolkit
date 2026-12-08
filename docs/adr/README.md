@@ -9,5 +9,7 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0003](0003-tool-manifests.md) | Herramientas como manifiesto + script invocado por intérprete | Aceptada |
 | [0004](0004-risk-levels-policy.md) | Niveles de riesgo R0-R4 y confirmación propia de MIIA | Aceptada |
 | [0005](0005-ventoy-integration.md) | Lanzamiento manual primero; inyección y persistencia después | Aceptada |
-| [0006](0006-llama-server-local.md) | llama.cpp como `llama-server` local con salida restringida | Aceptada (se verifica en la Fase 3) |
+| [0006](0006-llama-server-local.md) | llama.cpp como `llama-server` local con salida restringida | Aceptada (se verifica en la Fase 4; numeración según 0008) |
 | [0007](0007-capability-probing.md) | Capacidades por sondeo; los adaptadores solo aportan heurísticas | Aceptada |
+| [0008](0008-roadmap-aligned-with-requirements.md) | El roadmap sigue las fases del pedido original | Aceptada |
+| [0009](0009-sqlite-portable-store.md) | SQLite en la unidad, journal de rollback y degradación a memoria temporal | Aceptada |

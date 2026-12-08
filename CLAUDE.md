@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado y comandos
 
-Fase 2 (MVP sin IA): código completo y commiteado (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), ambas arrancadas directo desde la ISO, no vía Ventoy; resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu, Clonezilla y el arranque real vía Ventoy. Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
+Fase 2 (MVP sin IA): código completo (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), las dos arrancadas directo desde la ISO, no vía Ventoy. Resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu, Clonezilla y el arranque real vía Ventoy.
+
+Fase 3 (memoria persistente), empezada el 2026-12-08: ya están la base SQLite (`miia/database/`, ADR 0009) y el registro de sesiones, entornos y ejecuciones (la parte que le faltaba a la Fase 2 según el pedido). Sigue `memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) y `/memoria` en la TUI. Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
 
 ### Prueba pendiente: USB Ventoy real en VirtualBox (decidida el 2026-12-08, postergada por el usuario)
 
@@ -31,6 +33,7 @@ El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en
 
 ## Documentos fuente de verdad
 
+- `docs/requirements.md`: el pedido original del usuario, sin cambios. Define **qué** construir. Desde el ADR 0008, `docs/roadmap.md` usa la misma numeración de fases que el pedido (3 memoria persistente, 4 IA local, 5 adaptadores, 6 Ventoy y SSD, 7 seguridad, 8 LoRA). Los ADR 0001-0007 conservan la numeración vieja: ahí "Fase 3" significa IA local (hoy Fase 4), y así sucesivamente.
 - `docs/architecture.md`: componentes, flujo, modelo de seguridad R0-R4, riesgos, alcance del MVP y estructura del repo.
 - `docs/adr/`: decisiones. Para cambiar una se escribe un ADR nuevo; no se reescribe la anterior.
 - `docs/compatibility-matrix.md`: qué paquetes trae **realmente** cada ISO (verificado leyendo manifiestos). Actualizarla cuando se verifique algo nuevo; no afirmar compatibilidad que no esté ahí.
@@ -39,6 +42,8 @@ El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en
 ## Arquitectura en una línea
 
 Texto → `ai/intent_parser` (llm | rules | manual) → `Intent` → `core/planner` (+ `tool_registry`, `context_detector`/adapters) → `Plan` → `core/policy_engine` (decisión por paso) → confirmación en la TUI → `core/executor` → `ExecutionResult` → audit/reporting.
+
+La memoria persistente (`database/database_manager.Store`) es una sola base en la unidad para todas las distros. Usa journal de rollback, no WAL. Ante una base dañada, de una versión más nueva, sin permiso de escritura o en Tails, pasa a memoria temporal y **nunca** borra ni "repara" el archivo. Las reglas de confianza (observado vs. propuesto, `verified` solo con feedback del usuario, `validated` solo desde soluciones verificadas) se aplican como CHECK y triggers en el esquema. Para cambiar el esquema se agrega una migración nueva; las ya publicadas no se editan.
 
 `core/session.py` orquesta el flujo y es el único que llama a `executor.execute`; la TUI implementa `session.UserInterface` y no puede saltear la política. Las herramientas son `tools/<dominio>/<nombre>/{tool.json,run.sh}`; el catálogo `tools/intents.json` define qué herramientas resuelven cada intención y las palabras clave del backend de reglas. `load_registry` valida la coherencia manifiesto ↔ catálogo y aborta ante cualquier inconsistencia.
 
@@ -59,7 +64,7 @@ Cada flecha es un contrato en `schemas/*.schema.json`, validado con `miia/core/s
 
 ## Entorno objetivo real (unidad `D:`, etiqueta `Ventoy`)
 
-USB Disk **2.0** de ~125 GB, MBR, partición de datos exFAT. Todavía no existe `D:\ventoy\ventoy.json`. Las ISO y su estado verificado están en `docs/compatibility-matrix.md`. No escribir en `D:` (bundle, `ventoy.json`, persistencia) sin aprobación explícita: es la Fase 5.
+USB Disk **2.0** de ~125 GB, MBR, partición de datos exFAT. Todavía no existe `D:\ventoy\ventoy.json`. Las ISO y su estado verificado están en `docs/compatibility-matrix.md`. No escribir en `D:` (bundle, `ventoy.json`, persistencia) sin aprobación explícita: es la Fase 6.
 
 
 ## Reglas del usuario

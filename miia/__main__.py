@@ -12,7 +12,7 @@ from pathlib import Path
 from miia import __version__
 from miia.core.audit import AuditLog
 from miia.core.config import ConfigError, load_config
-from miia.core.context_detector import capture_fixture, detect
+from miia.core.context_detector import capture_fixture, detect, host_fingerprint
 from miia.core.paths import RUNTIME_ROOT, default_data_dir
 from miia.core.probe import Probe
 from miia.core.session import Session
@@ -85,11 +85,18 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         term.warn(f"no se puede escribir la auditoría en {data_dir} ({exc}); se continúa sin registro en disco")
         session.audit = AuditLog(None, session.session_id)
+    from miia.database.database_manager import open_store
+    # Tails: por defecto nada se escribe en la unidad (ADR 0009); la memoria queda en RAM.
+    temporary = "Tails no escribe en la unidad por defecto" if detection.adapter.restrictive else None
+    session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
+    session.start(host_fingerprint(probe), __version__)
     try:
         return App(session, term, data_dir).run()
     except KeyboardInterrupt:
         term.write("\nMIIA: interrumpido.")
         return 130
+    finally:
+        session.close()
 
 
 if __name__ == "__main__":
