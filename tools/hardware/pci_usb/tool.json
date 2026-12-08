@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "hardware.pci_usb",
+  "intents": ["hardware.devices", "system.hardware_report"],
+  "summary": { "es": "Dispositivos PCI y USB conectados.", "en": "Connected PCI and USB devices." },
+  "domain": "hardware",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["lspci"], "optional_binaries": ["lsusb"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "lspci -nn incluye los ids vendor:device, útiles para buscar drivers. pciutils y usbutils están en todas las ISO verificadas."
+}

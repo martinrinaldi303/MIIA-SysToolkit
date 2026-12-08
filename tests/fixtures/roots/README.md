@@ -1,0 +1,20 @@
+# Fixtures de raíz del sistema
+
+## Reales
+
+- `archiso_vbox_real/`: capturada con `--capture-fixture` en archlinux-2026.08.01 live en VirtualBox 7.2.8
+  (2026-12-07), arrancada directo desde la ISO (no vía Ventoy). `proc/mounts` se agregó a mano con las
+  dos líneas relevantes de esa sesión (MIIA corriendo desde /tmp).
+- `kali_vbox_real/`: capturada en kali-linux-2026.3-live-amd64 en VirtualBox 7.2.8 (2026-12-07), usuario
+  `kali` (uid 1000), arrancada directo desde la ISO. `proc/mounts` agregado a mano igual que arriba.
+
+## Sintéticas
+
+**Sintéticos**: escritos a mano con los tokens que documenta cada proyecto (live-boot,
+casper, archiso). No son capturas reales. En la Fase 4 se reemplazan por capturas
+hechas en cada ISO con:
+
+    sh /ruta/MIIA/miia.sh --capture-fixture /tmp/fixture-<iso>
+
+Los directorios vacíos (`dev/mapper/ventoy`, `sys/class/block/sda`, `etc/amnesia`)
+solo simulan que esa ruta existe.

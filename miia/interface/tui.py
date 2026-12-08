@@ -1,0 +1,293 @@
+"""Interfaz de terminal: REPL de línea (stdlib, sin curses), apta para consola de texto
+(Clonezilla) y para terminal gráfica.
+
+Todo texto que viene de herramientas se sanitiza antes de mostrarse: una salida
+maliciosa no puede mover el cursor ni falsear un prompt de confirmación.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+from miia import __version__
+from miia.ai.intent_parser import RulesBackend
+from miia.core.context_detector import host_fingerprint
+from miia.core.reporting import ReportError, build_report, write_report
+from miia.core.session import Session, preauthorize_sudo_interactive
+from miia.core.textsafe import sanitize_text
+from miia.core.tool_registry import Tool
+
+PREVIEW_LINES = 25
+
+HELP = """Comandos:
+  /herramientas   lista las herramientas y si están disponibles en este entorno
+  /intenciones    lista lo que MIIA sabe resolver y ejemplos de palabras clave
+  /experto        elegir una herramienta a mano
+  /entorno        muestra el entorno detectado y la evidencia
+  /historial      operaciones de esta sesión
+  /informe        guarda el informe de la sesión (JSON + Markdown)
+  /ayuda          esta ayuda
+  /salir          terminar
+O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento"."""
+
+
+class Terminal:
+    """Adaptador de E/S: en los tests se reemplazan `read` y `write`."""
+
+    def __init__(self, read: Callable[[str], str] = input, write: Callable[[str], None] = print,
+                 color: bool = False):
+        self.read, self.write, self.color = read, write, color
+
+    def style(self, text: str, code: str) -> str:
+        return f"\x1b[{code}m{text}\x1b[0m" if self.color else text
+
+    def ok(self, text: str) -> None:
+        self.write(self.style("[+] ", "32") + text)
+
+    def warn(self, text: str) -> None:
+        self.write(self.style("[!] ", "33") + text)
+
+    def bad(self, text: str) -> None:
+        self.write(self.style("[-] ", "31") + text)
+
+    def ask(self, prompt: str) -> str | None:
+        try:
+            return self.read(prompt).strip()
+        except EOFError:
+            return None
+
+
+def use_color(setting: str) -> bool:
+    if setting == "always":
+        return True
+    if setting == "never" or os.environ.get("NO_COLOR"):
+        return False
+    return sys.stdout.isatty() and os.environ.get("TERM", "dumb") != "dumb"
+
+
+def _lookup(data, path: str):
+    for part in path.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return _MISSING
+        data = data[part]
+    return data
+
+
+_MISSING = object()
+
+
+def summarize(tool: Tool, result: dict) -> list[tuple[str, object]]:
+    """Resumen de una salida JSON según `output.summary` del manifiesto (rutas con puntos).
+
+    Ejemplo verificado en VM: smartctl sobre un disco virtual devuelve 60 líneas de
+    encabezado; lo que importa es `smart_support.available: False`.
+    """
+    parsed = result.get("parsed")
+    paths = tool.manifest["output"].get("summary", [])
+    if parsed is None or not paths:
+        return []
+    out = []
+    for path in paths:
+        value = _lookup(parsed, path)
+        if value is not _MISSING and not isinstance(value, (dict, list)):
+            out.append((path, value))
+    return out
+
+
+class TerminalUI:
+    """Implementa session.UserInterface sobre la terminal."""
+
+    def __init__(self, term: Terminal, sudo_path: str | None):
+        self.term = term
+        self.sudo_path = sudo_path
+
+    def show_plan(self, plan, announce):
+        t = self.term
+        if announce:
+            t.write(f"\nMIIA: {announce}")
+        if not plan["steps"] and not plan["unavailable"]:
+            t.warn("no hay pasos para ejecutar")
+        for step in plan["steps"]:
+            d = step["decision"]
+            mark = {"allow": "auto", "confirm": "pide confirmación", "confirm_strong": "confirmación fuerte",
+                    "deny": "DENEGADO"}[d["verdict"]]
+            t.write(f"  {step['step']}. {step['tool_id']}  [{mark}] {d['reason']}")
+        for un in plan["unavailable"]:
+            t.warn(f"no disponible: {un['tool_id']}: {un['reason']}")
+
+    def ask_param(self, tool: Tool, param: dict, error: str | None):
+        if error:
+            self.term.bad(error)
+        desc = param.get("description", "")
+        if param["type"] == "enum":
+            desc += f" opciones: {', '.join(param['choices'])}"
+        answer = self.term.ask(f"{tool.id} necesita '{param['name']}' ({desc}). Valor (vacío cancela): ")
+        return answer or None
+
+    def confirm(self, tool, values, reason):
+        shown = "".join(f" {k}={v}" for k, v in values.items())
+        answer = self.term.ask(f"¿Autorizás {tool.id}{shown}? ({reason}) [s/N]: ")
+        return (answer or "").lower() in ("s", "si", "sí", "y", "yes")
+
+    def confirm_strong(self, tool, values, reason):
+        self.term.warn(f"OPERACIÓN DE ALTO RIESGO: {tool.id} — {reason}")
+        expected = values.get("device") or tool.id
+        answer = self.term.ask(f"Para continuar escribí exactamente '{expected}': ")
+        return answer == expected
+
+    def preauthorize_sudo(self):
+        self.term.warn("Este paso necesita root. sudo te va a pedir la contraseña (MIIA no la ve).")
+        return preauthorize_sudo_interactive(self.sudo_path)
+
+    def show_result(self, tool, result):
+        status = result["status"]
+        line = f"{tool.id}: {status} ({result['duration_ms']} ms)"
+        (self.term.ok if status == "ok" else self.term.bad)(line)
+        summary = summarize(tool, result)
+        for key, value in summary:
+            self.term.write(f"    {key}: {sanitize_text(str(value))}")
+        text = "" if summary else sanitize_text(result["stdout"]).rstrip()
+        if text:
+            lines = text.splitlines()
+            for ln in lines[:PREVIEW_LINES]:
+                self.term.write("    " + ln)
+            if len(lines) > PREVIEW_LINES:
+                self.term.write(f"    ... ({len(lines) - PREVIEW_LINES} líneas más en el informe)")
+        err = sanitize_text(result["stderr"]).strip()
+        if err and status != "ok":
+            self.term.write("    " + err.splitlines()[-1])
+        if result["truncated"]:
+            self.term.warn("la salida superó el límite y se truncó")
+
+    def notify(self, message):
+        self.term.warn(message)
+
+
+class App:
+    def __init__(self, session: Session, term: Terminal, data_dir: Path):
+        self.s = session
+        self.t = term
+        self.data_dir = data_dir
+        self.rules = RulesBackend(session.registry.intents)
+        self.report_saved = False
+
+    # --- pantallas ---------------------------------------------------------------------
+    def banner(self) -> None:
+        ctx = self.s.context
+        hw, boot = ctx["hardware"], ctx["boot"]
+        reg = self.s.registry
+        available = sum(1 for tl in reg.tools.values() if reg.availability(tl, ctx).status == "available")
+        yn = {True: "sí", False: "no", None: "?"}
+        self.t.write(self.t.style(f"MIIA SysToolkit v{__version__}", "1"))
+        self.t.ok(f"Sistema detectado: {ctx['os']['name'] or 'desconocido'} (adaptador {ctx['adapter']})")
+        self.t.ok(f"Kernel: {ctx['kernel']['release']} {ctx['kernel']['machine']}")
+        self.t.ok(f"CPU: {hw['cpu_model'] or 'no detectada'} ({hw['cpu_threads'] or '?'} hilos)")
+        self.t.ok(f"RAM: {hw['mem_total_mb'] or '?'} MB ({hw['mem_available_mb'] or '?'} MB disponibles)")
+        self.t.ok(f"Live: {yn[boot['live']]} · Persistencia: {yn[boot['persistence']]} · Ventoy: {yn[boot['ventoy']]}")
+        self.t.ok(f"Herramientas disponibles: {available}/{len(reg.tools)}")
+        self.t.warn("IA local: todavía no integrada (Fase 3); se usan reglas y modo experto")
+        for lim in ctx.get("limitations", []):
+            self.t.warn(lim)
+        self.t.ok("Estado: operativo")
+
+    def list_tools(self) -> list[Tool]:
+        tools = sorted(self.s.registry.tools.values(), key=lambda tl: tl.id)
+        for i, tool in enumerate(tools, 1):
+            av = self.s.registry.availability(tool, self.s.context)
+            state = "disponible" if av.status == "available" else av.reason
+            self.t.write(f"  {i:2}. {tool.id:32} {tool.risk}  {tool.manifest['summary']['es']}  [{state}]")
+        return tools
+
+    def list_intents(self) -> None:
+        for intent_id, entry in sorted(self.s.registry.intents.items()):
+            kws = ", ".join(entry["keywords"][:4])
+            self.t.write(f"  {intent_id:32} {entry['summary']['es']}  (ej.: {kws})")
+
+    def expert(self) -> None:
+        tools = self.list_tools()
+        choice = self.t.ask("Número de herramienta (vacío cancela): ")
+        if not choice:
+            return
+        if not choice.isdigit() or not 1 <= int(choice) <= len(tools):
+            self.t.bad("opción inválida")
+            return
+        self.s.handle_tool(tools[int(choice) - 1].id)
+
+    def environment(self) -> None:
+        ctx = self.s.context
+        for ev in ctx["boot"]["evidence"]:
+            self.t.write(f"  evidencia: {ev}")
+        missing = sorted(n for n, p in ctx["capabilities"]["binaries"].items() if not p)
+        self.t.write(f"  gestor de paquetes: {ctx['capabilities']['package_manager'] or 'no detectado'}")
+        self.t.write(f"  python: {ctx['capabilities']['python_version']}")
+        self.t.write(f"  uid: {ctx['privileges']['uid']} · sudo sin contraseña: {ctx['privileges']['sudo_noninteractive']}")
+        self.t.write(f"  binarios ausentes: {', '.join(missing) or 'ninguno'}")
+
+    def history(self) -> None:
+        if not self.s.entries:
+            self.t.write("  (sin operaciones todavía)")
+        for i, entry in enumerate(self.s.entries, 1):
+            statuses = ", ".join(f"{r['tool_id']}={r['status']}" for r in entry["results"]) or "sin pasos"
+            self.t.write(f"  {i}. {entry['plan']['intent']}: {statuses}")
+
+    def save_report(self) -> None:
+        if not self.s.entries:
+            self.t.warn("todavía no hay operaciones para informar")
+            return
+        report = build_report(self.s.session_id, host_fingerprint(self.s.probe), self.s.context,
+                              self.s.entries, redacted=self.s.config.redact)
+        try:
+            json_path, md_path = write_report(report, self.data_dir, self.s.config.excluded)
+        except (OSError, ReportError) as exc:
+            self.t.bad(f"no se pudo guardar el informe: {exc}")
+            return
+        self.report_saved = True
+        self.t.ok(f"informe guardado: {md_path}")
+        self.t.ok(f"datos: {json_path}")
+
+    # --- bucle ---------------------------------------------------------------------------
+    def handle_text(self, text: str) -> None:
+        intent = self.rules.parse(text)
+        if intent["intent"] == "none":
+            self.t.write("MIIA: no encontré una tarea que coincida. Probá /intenciones o /experto.")
+            return
+        if intent["intent"] == "clarify":
+            self.t.write(f"MIIA: {intent['question']}")
+            return
+        self.s.handle_intent(intent, text)
+
+    def run(self) -> int:
+        self.banner()
+        self.t.write("\nMIIA: ¿Qué necesitás hacer? (/ayuda para ver los comandos)")
+        commands = {
+            "/ayuda": lambda: self.t.write(HELP),
+            "/herramientas": self.list_tools,
+            "/intenciones": self.list_intents,
+            "/experto": self.expert,
+            "/entorno": self.environment,
+            "/historial": self.history,
+            "/informe": self.save_report,
+        }
+        while True:
+            line = self.t.ask("\nUsuario> ")
+            if line is None or line in ("/salir", "/exit", "/quit"):
+                break
+            if not line:
+                continue
+            if line.startswith("/"):
+                action = commands.get(line.split()[0])
+                if action is None:
+                    self.t.bad("comando desconocido; /ayuda")
+                else:
+                    action()
+                continue
+            self.handle_text(line)
+        if self.s.entries and not self.report_saved:
+            answer = self.t.ask("¿Guardar el informe de la sesión antes de salir? [S/n]: ")
+            if answer is None or answer.lower() not in ("n", "no"):
+                self.save_report()
+        self.t.write("MIIA: hasta luego.")
+        return 0

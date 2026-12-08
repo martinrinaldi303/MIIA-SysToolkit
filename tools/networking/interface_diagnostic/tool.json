@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "network.interface_diagnostic",
+  "intents": ["network.interface_diagnostic"],
+  "summary": { "es": "Interfaces de red, direcciones, estado de enlace, estadísticas y rutas.", "en": "Network interfaces, addresses, link state, statistics and routes." },
+  "domain": "networking",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["ip"] },
+  "timeout_seconds": 30,
+  "output": { "format": "json", "sensitive": true },
+  "docs": "Usa la salida JSON nativa de iproute2 (ip -j). No genera tráfico. Incluye direcciones MAC (se redactan en el informe)."
+}

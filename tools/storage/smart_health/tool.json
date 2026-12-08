@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "storage.smart_health",
+  "intents": [
+    "storage.health_check"
+  ],
+  "summary": {
+    "es": "Estado SMART de un disco: salud general, atributos e identificación (solo lectura).",
+    "en": "SMART status of a disk: overall health, attributes and identity (read-only)."
+  },
+  "domain": "storage",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "device",
+      "type": "block_device",
+      "required": true,
+      "description": "Disco a revisar, p. ej. /dev/sda o /dev/nvme0n1"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "smartctl"
+    ]
+  },
+  "timeout_seconds": 90,
+  "output": {
+    "format": "json",
+    "max_bytes": 524288,
+    "sensitive": true,
+    "summary": [
+      "model_name",
+      "smart_support.available",
+      "smart_support.enabled",
+      "smart_status.passed",
+      "temperature.current",
+      "power_on_time.hours",
+      "smartctl.exit_status"
+    ]
+  },
+  "argv": [
+    "--device",
+    "{device}"
+  ],
+  "docs": "smartctl -j -H -i -A. Solo lectura: no lanza autotests. El exit code de smartctl es una máscara de bits; solo los bits 0-1 (error de línea de comando o de apertura) se tratan como fallo de la herramienta, y el resto (disco con problemas) se informa en el JSON. Algunos adaptadores USB-SATA no pasan SMART. Requiere smartmontools: no está en Ubuntu ni en Mint live. En máquinas virtuales (VirtualBox, verificado) el disco no expone SMART: smart_support.available es false y smartctl.exit_status 4."
+}

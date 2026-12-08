@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "hardware.sensors",
+  "intents": ["hardware.temperature"],
+  "summary": { "es": "Temperaturas de CPU y otros sensores.", "en": "CPU and other sensor temperatures." },
+  "domain": "hardware",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": [], "optional_binaries": ["sensors"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Usa lm-sensors si existe (no viene en Arch, GParted ni Ubuntu 26.04) y siempre lee /sys/class/thermal y /sys/class/hwmon como respaldo. Sale con 5 si no encuentra ningún sensor (p. ej. en máquinas virtuales)."
+}

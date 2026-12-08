@@ -1,0 +1,2 @@
+tmpfs /tmp tmpfs rw,nosuid,nodev 0 0
+/dev/sr0 /run/live/medium iso9660 ro 0 0

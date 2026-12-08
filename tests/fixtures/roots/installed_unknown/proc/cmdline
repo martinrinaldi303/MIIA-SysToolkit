@@ -1,0 +1,1 @@
+BOOT_IMAGE=/vmlinuz root=UUID=1234 ro quiet

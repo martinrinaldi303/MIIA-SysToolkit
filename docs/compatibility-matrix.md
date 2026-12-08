@@ -42,6 +42,18 @@ Archivos leídos: `arch/pkglist.x86_64.txt`, `live/filesystem.packages` (Debian 
 | Hiren's BootCD PE x64 | WinPE (`sources/boot.wim`). | No es Linux. Faltan PowerShell y Python. |
 | Windows 11 25H2 | Instalador. | Fuera del alcance de MIIA. |
 
+## Pruebas de ejecución real
+
+| Fecha | Entorno | Resultado |
+|---|---|---|
+| 2026-12-07 | archlinux-2026.08.01 live en VirtualBox 7.2.8 (BIOS, 2 vCPU, 4 GB, arrancada directo desde la ISO, **no** vía Ventoy), root | 112/112 tests unitarios OK en Linux. Detección: `archiso`, live, sin persistencia, pacman, Python 3.14.6. Herramientas: 11 `ok`; `hardware.sensors` → `unsupported` (la VM no expone sensores, comportamiento esperado). `storage.smart_health`: el disco virtual no expone SMART (`smart_support.available: false`, exit 4 de smartctl). Informe JSON/MD generado con MAC y serie redactados. |
+
+| 2026-12-07 | kali-linux-2026.3-live-amd64 en VirtualBox 7.2.8 (BIOS, 3 vCPU, 4 GB, directo desde la ISO, **no** vía Ventoy), usuario `kali` (uid 1000) | 112/112 tests unitarios OK. Detección: `debian_live`, Kali 2026.3, live, sin persistencia, apt, Python 3.14.7, `sudo -n` disponible. Herramientas: 11 `ok`; `hardware.sensors` → `unsupported` (lm-sensors instalado, pero la VM no expone sensores). **Elevación verificada:** `security.firewall_status` y `storage.smart_health` pidieron autorización y recién después corrieron con `sudo -n --` (`elevated: true` en el informe). Sin bugs nuevos. |
+
+Hallazgos de la prueba en Arch, ya corregidos: (1) la detección marcaba `/tmp` como montaje de Ventoy; ahora exige que el dispositivo sea `/dev/mapper/VentoyPart` o el de `LABEL=Ventoy`. (2) La GPU virtual `0x15ad` aparecía sin nombre. (3) La TUI mostraba el encabezado de smartctl en lugar del resultado; ahora los manifiestos declaran `output.summary`.
+
+**Sigue sin probarse:** arranque vía Ventoy (partición exFAT, `/dev/mapper/VentoyPart`), hardware real (SMART, sensores), Kali vía Ventoy, y las ISO de Ubuntu y Clonezilla.
+
 ## Consecuencias de diseño
 
 1. **Python mínimo: 3.12** (Mint 22.3 es la versión más vieja verificada). Usar solo la stdlib y nada que exija 3.13 o posterior.

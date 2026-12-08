@@ -23,7 +23,7 @@ class SchemasAreWellFormed(unittest.TestCase):
         # Validar algo trivial recorre el schema raíz; las palabras clave no soportadas
         # dentro de subschemas se detectan con los fixtures válidos.
         names = [p.name.removesuffix(".schema.json") for p in SCHEMA_DIR.glob("*.schema.json")]
-        self.assertEqual(len(names), 5)
+        self.assertGreaterEqual(len(names), 7)
         for name in names:
             schema = load_schema(name)
             with self.subTest(schema=name):

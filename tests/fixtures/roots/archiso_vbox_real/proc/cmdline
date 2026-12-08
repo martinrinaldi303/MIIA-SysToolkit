@@ -1,0 +1,1 @@
+BOOT_IMAGE=/arch/boot/x86_64/vmlinuz-linux archisobasedir=arch archisosearchuuid=2026-08-01-14-10-23-00 initrd=/arch/boot/x86_64/initramfs-linux.img

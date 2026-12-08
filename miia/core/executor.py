@@ -1,0 +1,161 @@
+"""Ejecutor seguro → ExecutionResult (`schemas/execution-result.schema.json`).
+
+Garantías:
+- Solo ejecuta herramientas del registro, con argumentos ya validados.
+- argv como lista, `shell=False`. Nunca `eval` ni interpolación de texto en un comando.
+- Intérprete explícito (`bash script` / `python3 -I script`): no depende del bit de
+  ejecución ni del shebang (la partición de Ventoy es exFAT, posiblemente noexec).
+- Entorno mínimo (no hereda variables del usuario), stdin cerrado y directorio de
+  trabajo en la carpeta de la herramienta.
+- Timeout: mata al grupo de procesos completo, no solo al proceso hijo.
+- Salida acotada: se lee en streaming hasta `max_bytes`; el resto se descarta pero
+  entra en el hash, así el informe indica que hubo truncado.
+- Elevación solo con `sudo -n` y solo si la política lo indicó y el usuario aprobó.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+from dataclasses import dataclass
+
+from miia.core.arguments import render_argv
+from miia.core.audit import utc_now
+from miia.core.probe import SAFE_PATH
+from miia.core.tool_registry import Tool
+
+_STATUS_BY_EXIT = {0: "ok", 1: "error", 2: "invalid_args", 3: "missing_dependency",
+                   4: "insufficient_privilege", 5: "unsupported"}
+
+
+@dataclass(frozen=True)
+class Interpreters:
+    bash: str | None
+    python: str = sys.executable  # el mismo Python que corre MIIA (versión ya verificada)
+    sudo: str | None = None
+
+
+def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, elevate: bool) -> list[str]:
+    entry = tool.manifest["entrypoint"]
+    if entry["interpreter"] == "bash":
+        if not interpreters.bash:
+            raise FileNotFoundError("bash")
+        base = [interpreters.bash, str(tool.script)]
+    else:
+        base = [interpreters.python, "-I", str(tool.script)]
+    argv = base + ["--"] + render_argv(tool.manifest.get("argv", []), values)
+    if elevate:
+        if not interpreters.sudo:
+            raise FileNotFoundError("sudo")
+        # -n: nunca pedir contraseña dentro de una herramienta; la pre-autorización
+        # (sudo -v) la hace la interfaz, con la terminal del usuario, antes de llegar acá.
+        argv = [interpreters.sudo, "-n", "--"] + argv
+    return argv
+
+
+def _child_env(tool: Tool) -> dict[str, str]:
+    env = {
+        "PATH": SAFE_PATH,
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "MIIA_TOOL_DIR": str(tool.directory),
+    }
+    if os.name == "nt":  # solo para correr los tests en el host Windows
+        env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+        env["PATH"] = os.environ.get("PATH", "")
+    return env
+
+
+class _BoundedReader(threading.Thread):
+    def __init__(self, stream, limit: int):
+        super().__init__(daemon=True)
+        self.stream, self.limit = stream, limit
+        self.buffer = bytearray()
+        self.total = 0
+        self.sha = hashlib.sha256()
+
+    def run(self) -> None:
+        for chunk in iter(lambda: self.stream.read(65536), b""):
+            self.total += len(chunk)
+            self.sha.update(chunk)
+            room = self.limit - len(self.buffer)
+            if room > 0:
+                self.buffer += chunk[:room]
+        self.stream.close()
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    try:
+        if os.name == "posix":
+            os.killpg(proc.pid, signal.SIGKILL)
+        else:
+            proc.kill()
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
+def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elevate: bool,
+            interpreters: Interpreters, default_max_bytes: int) -> dict:
+    max_bytes = tool.manifest["output"].get("max_bytes", default_max_bytes)
+    started = utc_now()
+    t0 = time.monotonic()
+
+    def result(status: str, exit_code: int | None, argv: list[str], out: bytes = b"", err: bytes = b"",
+               truncated: bool = False, sha: str | None = None) -> dict:
+        res = {
+            "plan_id": plan_id, "step": step, "tool_id": tool.id, "status": status,
+            "exit_code": exit_code, "started_at": started,
+            "duration_ms": int((time.monotonic() - t0) * 1000), "argv": argv, "elevated": elevate,
+            "stdout": out.decode("utf-8", errors="replace"),
+            "stderr": err.decode("utf-8", errors="replace"),
+            "truncated": truncated, "stdout_sha256": sha or hashlib.sha256(out).hexdigest(),
+        }
+        if status == "ok" and not truncated and tool.manifest["output"]["format"] == "json":
+            try:
+                res["parsed"] = json.loads(res["stdout"])
+            except json.JSONDecodeError:
+                res["stderr"] += "\n[MIIA] la salida declarada como JSON no se pudo interpretar"
+        return res
+
+    try:
+        argv = build_argv(tool, values, interpreters, elevate)
+    except FileNotFoundError as exc:
+        return result("missing_dependency", None, [], err=f"no se encontró {exc.args[0]}".encode())
+
+    popen_kwargs = {}
+    if os.name == "posix":
+        popen_kwargs["start_new_session"] = True  # grupo propio, para matar todo en el timeout
+    try:
+        proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, cwd=tool.directory, env=_child_env(tool),
+                                shell=False, **popen_kwargs)
+    except OSError as exc:
+        return result("error", None, argv, err=f"no se pudo iniciar: {exc}".encode())
+
+    out_r = _BoundedReader(proc.stdout, max_bytes)
+    err_r = _BoundedReader(proc.stderr, 65536)
+    out_r.start()
+    err_r.start()
+    try:
+        proc.wait(timeout=tool.manifest["timeout_seconds"])
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc)
+        proc.wait()
+        timed_out = True
+    out_r.join(timeout=5)
+    err_r.join(timeout=5)
+
+    truncated = out_r.total > len(out_r.buffer)
+    out, err = bytes(out_r.buffer), bytes(err_r.buffer)
+    sha = out_r.sha.hexdigest()
+    if timed_out:
+        return result("timeout", None, argv, out, err, truncated, sha)
+    status = _STATUS_BY_EXIT.get(proc.returncode, "error")
+    return result(status, proc.returncode, argv, out, err, truncated, sha)

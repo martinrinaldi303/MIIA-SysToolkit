@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "network.dns_config",
+  "intents": ["network.dns_check", "network.interface_diagnostic"],
+  "summary": { "es": "Configuración de DNS: servidores y dominios de búsqueda.", "en": "DNS configuration: servers and search domains." },
+  "domain": "networking",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": [], "optional_binaries": ["resolvectl"] },
+  "timeout_seconds": 20,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Lee /etc/resolv.conf y, si existe, resolvectl (systemd-resolved). No hace consultas DNS: no genera tráfico."
+}

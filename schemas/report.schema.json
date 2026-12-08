@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/report.schema.json",
+  "title": "SessionReport",
+  "description": "Informe de sesión (JSON). 'environment' cumple environment.schema.json y cada 'results' cumple execution-result.schema.json; se validan aparte porque el validador mínimo no implementa $ref.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "miia_version", "session_id", "host_id", "created_at", "redacted", "environment", "entries"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "miia_version": { "type": "string" },
+    "session_id": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+    "host_id": { "type": "string", "pattern": "^([0-9a-f]{12}|unknown-host)$" },
+    "created_at": { "type": "string" },
+    "redacted": { "type": "boolean" },
+    "environment": { "type": "object" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request", "intent", "plan", "results"],
+        "properties": {
+          "request": { "type": ["string", "null"], "maxLength": 2000 },
+          "intent": { "type": "object" },
+          "plan": { "type": "object" },
+          "results": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  }
+}

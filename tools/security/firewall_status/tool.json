@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "security.firewall_status",
+  "intents": ["security.firewall_status"],
+  "summary": { "es": "Reglas y estado del firewall (nftables, iptables, ufw, firewalld).", "en": "Firewall rules and status (nftables, iptables, ufw, firewalld)." },
+  "domain": "security",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": [], "optional_binaries": ["nft", "iptables", "ufw", "firewall-cmd"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Solo lectura: lista reglas, no las modifica. Consulta cada frontend presente; sale con 3 si no hay ninguno."
+}

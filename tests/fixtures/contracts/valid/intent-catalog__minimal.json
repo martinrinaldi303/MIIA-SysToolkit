@@ -1,0 +1,1 @@
+{ "schema_version": 1, "intents": [ { "id": "storage.overview", "summary": { "es": "Discos", "en": "Disks" }, "tools": ["storage.block_devices"], "keywords": ["disco", "particion*"] } ] }

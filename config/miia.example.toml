@@ -1,0 +1,27 @@
+# Configuración de MIIA SysToolkit. Copiá este archivo como miia.toml en la misma carpeta.
+# Una clave desconocida o con tipo incorrecto detiene MIIA (para que un error de tipeo en una
+# opción de seguridad no pase desapercibido).
+
+[policy]
+# Operaciones destructivas (R4: formatear, particionar, borrar). Aun en true, solo se pueden
+# elegir en modo experto y piden confirmación fuerte. La IA nunca puede proponerlas.
+allow_destructive = false
+# Ejecutar sin preguntar las herramientas de solo lectura sin privilegios (R0).
+auto_allow_r0 = true
+
+[paths]
+# Vacío: MIIA/data junto al lanzador (en Tails: RAM, /tmp/miia-data).
+data_dir = ""
+# Rutas que MIIA nunca lee, escanea ni incluye en informes (sin distinguir mayúsculas).
+# Si cambiás esta lista, se REEMPLAZA la de fábrica completa.
+# excluded = ["*/secreto", "*/secreto/*", "*/.ssh", "*/.ssh/*"]
+
+[executor]
+default_max_bytes = 262144
+
+[report]
+# Redactar MAC, números de serie y WWN en los informes.
+redact = true
+
+[ui]
+color = "auto"   # auto | always | never

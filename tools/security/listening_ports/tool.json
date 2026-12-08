@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "security.listening_ports",
+  "intents": ["security.exposed_services", "security.firewall_status"],
+  "summary": { "es": "Puertos TCP/UDP en escucha en este equipo.", "en": "TCP/UDP ports listening on this machine." },
+  "domain": "security",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["ss"] },
+  "timeout_seconds": 20,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "ss -tuln. Sin root no muestra el proceso dueño de cada puerto (eso necesitaría -p y R1). No escanea la red."
+}

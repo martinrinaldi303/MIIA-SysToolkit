@@ -1,0 +1,2 @@
+/dev/sr0 /run/archiso/bootmnt iso9660 ro 0 0
+tmpfs /tmp tmpfs rw 0 0

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "administration.failed_services",
+  "intents": ["administration.failed_services"],
+  "summary": { "es": "Servicios fallidos y errores del registro del sistema en este arranque.", "en": "Failed services and system log errors for this boot." },
+  "domain": "administration",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["systemctl"], "optional_binaries": ["journalctl"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "max_bytes": 131072, "sensitive": true },
+  "docs": "Requiere systemd (no aplica a Puppy). Los errores del journal pueden necesitar pertenecer al grupo adm o systemd-journal; si no hay permiso, se informa. El journal puede contener datos personales: se marca como sensible."
+}

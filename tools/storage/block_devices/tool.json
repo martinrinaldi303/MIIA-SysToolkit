@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "storage.block_devices",
+  "intents": ["storage.overview", "storage.health_check"],
+  "summary": { "es": "Discos y particiones conectados (sin números de serie).", "en": "Connected disks and partitions (no serial numbers)." },
+  "domain": "storage",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["lsblk"] },
+  "timeout_seconds": 30,
+  "output": { "format": "json", "sensitive": false },
+  "docs": "lsblk -J sin dispositivos loop (major 7) ni ram (major 1). Usa MOUNTPOINTS (util-linux >= 2.37) y cae a MOUNTPOINT en versiones anteriores."
+}

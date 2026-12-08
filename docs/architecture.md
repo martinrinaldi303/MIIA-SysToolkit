@@ -52,6 +52,8 @@ Decisiones justificadas: `docs/adr/`. Datos verificados de las ISO: `docs/compat
    (JSONL)          (JSON + Markdown)   interpretación de resultados
 ```
 
+`core/session` orquesta todo el flujo y es el único camino hacia el `executor`: la interfaz solo aporta las interacciones (confirmar, pedir un parámetro, mostrar un resultado) y no puede saltear la política.
+
 `ai/model_manager` es lateral: detecta el perfil de hardware, elige el GGUF, arranca y detiene `llama-server` en `127.0.0.1` y le entrega al `intent_parser` un cliente. Si falla, el sistema sigue con los backends `rules` y `manual`.
 
 ## 3. Componentes y responsabilidades
@@ -81,6 +83,8 @@ Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un vali
 | `Intent` | intent_parser → planner | `schemas/intent.schema.json` |
 | `Plan` + `Decision` | planner → policy → tui/executor | `schemas/plan.schema.json` |
 | `ExecutionResult` | executor → audit, reporting, IA | `schemas/execution-result.schema.json` |
+| `IntentCatalog` | autor de herramientas → registry, intent_parser (reglas y, en la Fase 3, gramática del LLM) | `schemas/intent-catalog.schema.json` (`tools/intents.json`) |
+| `SessionReport` | reporting → usuario / soporte | `schemas/report.schema.json` |
 
 ### Contrato script ↔ executor
 

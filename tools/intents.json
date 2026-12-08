@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "intents": [
+    {
+      "id": "system.hardware_report",
+      "summary": { "es": "Informe del equipo: sistema, CPU, memoria y dispositivos.", "en": "Machine report: OS, CPU, memory and devices." },
+      "announce": "Voy a reunir información del sistema, el hardware y los dispositivos conectados.",
+      "tools": ["system.hardware_report", "hardware.pci_usb"],
+      "keywords": ["hardware", "informe sistema", "informacion sistema", "info* equipo", "especificaciones", "componentes", "que equipo", "system info", "hardware report"]
+    },
+    {
+      "id": "system.performance",
+      "summary": { "es": "Rendimiento: carga, memoria y procesos.", "en": "Performance: load, memory and processes." },
+      "announce": "Voy a revisar la carga del sistema, la memoria y los procesos que más consumen.",
+      "tools": ["system.cpu_memory"],
+      "keywords": ["rendimiento", "lento", "lenta", "memoria", "ram", "uso cpu", "procesos", "carga sistema", "performance", "slow"]
+    },
+    {
+      "id": "hardware.temperature",
+      "summary": { "es": "Temperaturas y sensores.", "en": "Temperatures and sensors." },
+      "announce": "Voy a leer los sensores de temperatura disponibles.",
+      "tools": ["hardware.sensors"],
+      "keywords": ["temperatura*", "sensor*", "calor", "caliente", "recalienta", "temperature*", "overheat*"]
+    },
+    {
+      "id": "hardware.devices",
+      "summary": { "es": "Dispositivos PCI y USB.", "en": "PCI and USB devices." },
+      "announce": "Voy a listar los dispositivos PCI y USB conectados.",
+      "tools": ["hardware.pci_usb"],
+      "keywords": ["pci", "usb", "dispositivos conectados", "perifericos", "placa video", "placa red", "devices"]
+    },
+    {
+      "id": "storage.overview",
+      "summary": { "es": "Discos, particiones y espacio.", "en": "Disks, partitions and space." },
+      "announce": "Voy a revisar los discos conectados, sus particiones y el espacio disponible.",
+      "tools": ["storage.block_devices", "storage.disk_usage"],
+      "keywords": ["almacenamiento", "disco", "discos", "particion*", "storage", "partitions", "disks"]
+    },
+    {
+      "id": "storage.health_check",
+      "summary": { "es": "Diagnóstico de discos: listado y estado SMART.", "en": "Disk diagnostics: listing and SMART status." },
+      "announce": "Voy a revisar los discos conectados, sus particiones y el estado SMART.",
+      "tools": ["storage.block_devices", "storage.smart_health"],
+      "keywords": ["smart", "salud disco", "estado disco", "diagnostic* almacenamiento", "diagnostic* disco*", "disco fall*", "sectores", "disk health"]
+    },
+    {
+      "id": "storage.disk_usage",
+      "summary": { "es": "Espacio libre y usado.", "en": "Free and used space." },
+      "announce": "Voy a revisar el espacio libre y usado de cada sistema de archivos.",
+      "tools": ["storage.disk_usage"],
+      "keywords": ["espacio", "espacio libre", "lleno", "ocupado", "inodos", "disk usage", "free space"]
+    },
+    {
+      "id": "network.interface_diagnostic",
+      "summary": { "es": "Diagnóstico de interfaces de red y DNS.", "en": "Network interface and DNS diagnostics." },
+      "announce": "Voy a revisar las interfaces de red, sus direcciones, las rutas y la configuración de DNS.",
+      "tools": ["network.interface_diagnostic", "network.dns_config"],
+      "keywords": ["red", "interfaz*", "conexion", "internet", "ip", "wifi", "ethernet", "network", "sin internet"]
+    },
+    {
+      "id": "network.dns_check",
+      "summary": { "es": "Configuración de DNS.", "en": "DNS configuration." },
+      "announce": "Voy a revisar la configuración de DNS.",
+      "tools": ["network.dns_config"],
+      "keywords": ["dns", "resolv*", "nombres dominio"]
+    },
+    {
+      "id": "security.firewall_status",
+      "summary": { "es": "Estado del firewall y puertos en escucha.", "en": "Firewall status and listening ports." },
+      "announce": "Voy a revisar las reglas del firewall y los puertos que están escuchando en este equipo.",
+      "tools": ["security.firewall_status", "security.listening_ports"],
+      "keywords": ["firewall", "cortafuegos", "iptables", "nftables", "ufw", "seguridad", "seguridad red", "security"]
+    },
+    {
+      "id": "security.exposed_services",
+      "summary": { "es": "Puertos y servicios expuestos en este equipo.", "en": "Ports and services exposed on this machine." },
+      "announce": "Voy a listar los puertos en escucha de este equipo.",
+      "tools": ["security.listening_ports"],
+      "keywords": ["puerto*", "puertos abiertos", "servicios expuestos", "escuchando", "open ports", "listening"]
+    },
+    {
+      "id": "administration.failed_services",
+      "summary": { "es": "Servicios fallidos y errores del sistema.", "en": "Failed services and system errors." },
+      "announce": "Voy a revisar los servicios fallidos y los errores registrados en este arranque.",
+      "tools": ["administration.failed_services"],
+      "keywords": ["servicio* fall*", "errores", "error", "logs", "registros", "journal", "failed services"]
+    }
+  ]
+}

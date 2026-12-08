@@ -1,0 +1,2 @@
+/dev/mapper/VentoyPart /media/kali/Ventoy exfat rw 0 0
+/dev/mapper/ventoy /run/live/medium iso9660 ro 0 0

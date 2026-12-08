@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "system.cpu_memory",
+  "intents": ["system.performance"],
+  "summary": { "es": "Carga del sistema, uso de memoria y procesos que más consumen.", "en": "System load, memory usage and top processes." },
+  "domain": "system",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["ps"], "optional_binaries": ["free", "nproc"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Usa ps de procps (--sort). En sistemas con ps de busybox, cae a una lista sin ordenar."
+}

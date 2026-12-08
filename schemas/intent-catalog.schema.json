@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/intent-catalog.schema.json",
+  "title": "IntentCatalog",
+  "description": "tools/intents.json: catálogo de intenciones. Define qué herramientas resuelven cada intención y en qué orden, más las palabras clave del backend de reglas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "intents"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "intents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "tools", "keywords"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" },
+          "summary": {
+            "type": "object", "additionalProperties": false, "required": ["es", "en"],
+            "properties": {
+              "es": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "en": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          },
+          "announce": { "type": "string", "maxLength": 300, "description": "Lo que MIIA le dice al usuario antes de proponer el plan." },
+          "tools": {
+            "type": "array", "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" }
+          },
+          "keywords": {
+            "description": "Frases sin tildes y en minúsculas. Todas las palabras de la frase deben aparecer (en cualquier orden). Una palabra terminada en * coincide por prefijo.",
+            "type": "array", "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z0-9*]+( [a-z0-9*]+)*$" }
+          }
+        }
+      }
+    }
+  }
+}

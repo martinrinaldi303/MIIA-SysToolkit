@@ -13,17 +13,19 @@ Las estimaciones suponen una persona a tiempo parcial y son orientativas.
 
 **Salida:** `python -m unittest discover -s tests -t .` pasa.
 
-## Fase 2: MVP sin IA (~3-4 semanas)
+## Fase 2: MVP sin IA (código completo 2026-12-07; falta la verificación en ISO reales)
 
-1. `core/config` (TOML con defaults y lista de exclusión de rutas) y `core/audit`.
-2. `core/context_detector` + adaptadores `generic`, `debian_live`, `casper` y `archiso`, con fixtures de os-release y cmdline.
-3. `core/tool_registry` (carga y valida manifiestos, sondea dependencias).
-4. `core/policy_engine`: tabla de casos exhaustiva, que es el componente más testeado.
-5. `core/executor`: argv sin shell, timeout, entorno mínimo, truncado, `sudo -n` solo si se aprobó. Tests con scripts falsos (dormir, salida enorme, exit codes).
-6. Unas 10 herramientas R0/R1 (lista en `architecture.md` §9), cada una con fixture de salida real.
-7. `ai/intent_parser` backends `rules` y `manual`, y `core/planner`.
-8. `core/reporting` (JSON + Markdown con redacción) e `interface/tui`.
-9. `launcher/miia.sh` (búsqueda del montaje de Ventoy según `ventoy-integration.md`).
+- [x] `core/config`, `core/audit`, `core/paths` (exclusión de rutas sensibles)
+- [x] `core/context_detector` + adaptadores `tails`, `debian_live`, `casper`, `archiso`, `generic` (fixtures **sintéticos**)
+- [x] `core/tool_registry` + catálogo `tools/intents.json` con chequeos semánticos
+- [x] `core/policy_engine` (tabla de casos), `core/planner`, `core/arguments` (validación tipada)
+- [x] `core/executor`: sin shell, entorno mínimo, timeout por grupo de procesos, salida acotada
+- [x] 12 herramientas R0/R1 en Bash, más chequeos estáticos (sin eval, sin comandos destructivos, LF)
+- [x] `ai/intent_parser` (reglas + manual), `core/session`, `core/reporting` (JSON + Markdown con redacción), `interface/tui`
+- [x] `launcher/miia.sh`, `run_miia.py` (`python3 -I`) y `deploy/build_bundle.py`
+- [x] Prueba en Arch live (VirtualBox, 2026-12-07): 3 bugs encontrados y corregidos; primera fixture real (`tests/fixtures/roots/archiso_vbox_real`)
+- [x] Prueba en Kali live (VirtualBox, 2026-12-07), como usuario no root: elevación con `sudo -n` verificada, sin bugs nuevos; fixture real `kali_vbox_real`
+- [ ] **Prueba real en Ubuntu 26.04 y Clonezilla, y en Kali arrancada vía Ventoy desde la unidad** (checklist en `docs/usage.md`) y reemplazo de los fixtures sintéticos por capturas reales
 
 **Salida:** tests en el host + MIIA arrancado a mano desde la unidad en **Kali, Ubuntu 26.04 y Clonezilla reales**, con un informe que valida contra el schema.
 

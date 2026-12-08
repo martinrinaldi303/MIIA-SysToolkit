@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "storage.disk_usage",
+  "intents": ["storage.overview", "storage.disk_usage"],
+  "summary": { "es": "Espacio libre y usado por sistema de archivos (incluye inodos).", "en": "Free and used space per filesystem (including inodes)." },
+  "domain": "storage",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["df"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Excluye sistemas virtuales (tmpfs, devtmpfs, squashfs, overlay, efivarfs). Si df no admite -T (busybox), cae a df -h."
+}

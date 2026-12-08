@@ -1,0 +1,172 @@
+"""Orquestador: Intent → Plan → política → parámetros → confirmación → ejecución → auditoría.
+
+Es el único camino hacia `executor.execute`. La interfaz (TUI o tests) solo aporta
+las interacciones a través de `UserInterface`; no puede saltear la política.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import secrets
+import subprocess
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from miia.core.arguments import ArgumentError, validate_args
+from miia.core.audit import AuditLog, utc_now
+from miia.core.config import Config
+from miia.core.context_detector import Detection
+from miia.core.executor import Interpreters, execute
+from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
+from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
+from miia.core.probe import Probe
+from miia.core.tool_registry import Registry, Tool
+
+MAX_PARAM_ATTEMPTS = 3
+
+
+class UserInterface(Protocol):
+    def show_plan(self, plan: dict, announce: str | None) -> None: ...
+    def ask_param(self, tool: Tool, param: dict, error: str | None) -> str | None: ...
+    def confirm(self, tool: Tool, values: dict[str, str], reason: str) -> bool: ...
+    def confirm_strong(self, tool: Tool, values: dict[str, str], reason: str) -> bool: ...
+    def preauthorize_sudo(self) -> bool: ...
+    def show_result(self, tool: Tool, result: dict) -> None: ...
+    def notify(self, message: str) -> None: ...
+
+
+def _not_run(plan_id: str, step: int, tool_id: str, status: str, reason: str) -> dict:
+    """ExecutionResult para un paso que no llegó a ejecutarse (denegado, cancelado...)."""
+    return {"plan_id": plan_id, "step": step, "tool_id": tool_id, "status": status,
+            "exit_code": None, "started_at": utc_now(), "duration_ms": 0, "argv": [],
+            "elevated": False, "stdout": "", "stderr": reason, "truncated": False,
+            "stdout_sha256": hashlib.sha256(b"").hexdigest()}
+
+
+@dataclass
+class Session:
+    registry: Registry
+    detection: Detection
+    config: Config
+    probe: Probe
+    audit: AuditLog
+    ui: UserInterface
+    session_id: str = field(default_factory=lambda: secrets.token_hex(6))
+    entries: list[dict] = field(default_factory=list)
+    sudo_ready: bool = False
+
+    @property
+    def context(self) -> dict:
+        return self.detection.context
+
+    def _interpreters(self) -> Interpreters:
+        binaries = self.context["capabilities"]["binaries"]
+        return Interpreters(bash=binaries.get("bash"), sudo=binaries.get("sudo"))
+
+    def _block_device_exists(self, device: str) -> bool:
+        name = device.rsplit("/", 1)[-1]
+        return self.probe.exists(f"/sys/class/block/{name}")
+
+    # --- entradas -------------------------------------------------------------------
+    def handle_intent(self, intent: dict, request: str | None) -> dict | None:
+        self.audit.record("intent", intent=intent)
+        try:
+            plan = plan_for_intent(intent, self.registry, self.context, self.config)
+        except PlanError as exc:
+            self.ui.notify(str(exc))
+            self.audit.record("plan_error", error=str(exc))
+            return None
+        announce = self.registry.intents[intent["intent"]].get("announce")
+        return self._run_plan(plan, intent, request, announce)
+
+    def handle_tool(self, tool_id: str, args: dict | None = None) -> dict | None:
+        intent = {"intent": tool_id, "args": dict(args or {}), "source": "manual", "confidence": 1.0}
+        self.audit.record("intent", intent=intent)
+        try:
+            plan = plan_for_tool(tool_id, intent["args"], self.registry, self.context, self.config)
+        except PlanError as exc:
+            self.ui.notify(str(exc))
+            return None
+        return self._run_plan(plan, intent, None, None)
+
+    # --- ejecución de un plan ----------------------------------------------------------
+    def _resolve_values(self, tool: Tool, args: dict) -> dict[str, str] | None:
+        raw = dict(args)
+        error: str | None = None
+        for _ in range(MAX_PARAM_ATTEMPTS + 1):
+            try:
+                values, missing = validate_args(tool.parameters, raw,
+                                                block_device_exists=self._block_device_exists,
+                                                excluded=self.config.excluded)
+            except ArgumentError as exc:
+                # Se descarta el valor inválido y se vuelve a preguntar.
+                error = "; ".join(exc.errors)
+                bad = [p["name"] for p in tool.parameters if any(e.startswith(p["name"] + ":") for e in exc.errors)]
+                if not bad:
+                    self.ui.notify(error)
+                    return None
+                for name in bad:
+                    raw.pop(name, None)
+                continue
+            if not missing:
+                return values
+            param = next(p for p in tool.parameters if p["name"] == missing[0])
+            answer = self.ui.ask_param(tool, param, error)
+            error = None
+            if answer is None:
+                return None
+            raw[param["name"]] = answer
+        self.ui.notify("demasiados intentos con valores inválidos")
+        return None
+
+    def _run_plan(self, plan: dict, intent: dict, request: str | None, announce: str | None) -> dict:
+        self.audit.record("plan", plan=plan)
+        self.ui.show_plan(plan, announce)
+        results = []
+        for step in plan["steps"]:
+            tool = self.registry.tools[step["tool_id"]]
+            decision = step["decision"]
+            n, pid = step["step"], plan["plan_id"]
+
+            if decision["verdict"] == DENY:
+                res = _not_run(pid, n, tool.id, "denied", decision["reason"])
+            else:
+                values = self._resolve_values(tool, step["args"])
+                if values is None:
+                    res = _not_run(pid, n, tool.id, "cancelled", "faltan parámetros o son inválidos")
+                elif decision["verdict"] == CONFIRM and not self.ui.confirm(tool, values, decision["reason"]):
+                    res = _not_run(pid, n, tool.id, "cancelled", "el usuario no autorizó el paso")
+                elif decision["verdict"] == CONFIRM_STRONG and not self.ui.confirm_strong(tool, values, decision["reason"]):
+                    res = _not_run(pid, n, tool.id, "cancelled", "confirmación fuerte no superada")
+                elif decision.get("elevate") and not self._ensure_sudo():
+                    res = _not_run(pid, n, tool.id, "insufficient_privilege", "no se obtuvo autorización de sudo")
+                else:
+                    self.audit.record("approved", plan_id=pid, step=n, tool_id=tool.id, values=values,
+                                      verdict=decision["verdict"])
+                    res = execute(tool, values, plan_id=pid, step=n, elevate=bool(decision.get("elevate")),
+                                  interpreters=self._interpreters(),
+                                  default_max_bytes=self.config.default_max_bytes)
+            self.audit.record("result", plan_id=pid, step=n, tool_id=tool.id, status=res["status"],
+                              exit_code=res["exit_code"], argv=res["argv"], elevated=res["elevated"],
+                              stdout_sha256=res["stdout_sha256"], truncated=res["truncated"])
+            self.ui.show_result(tool, res)
+            results.append(res)
+        entry = {"request": request, "intent": intent, "plan": plan, "results": results}
+        self.entries.append(entry)
+        return entry
+
+    def _ensure_sudo(self) -> bool:
+        if self.context["privileges"]["sudo_noninteractive"] or self.sudo_ready:
+            return True
+        self.sudo_ready = self.ui.preauthorize_sudo()
+        return self.sudo_ready
+
+
+def preauthorize_sudo_interactive(sudo: str | None) -> bool:
+    """`sudo -v` con la terminal del usuario: la contraseña la recibe sudo, nunca MIIA."""
+    if not sudo:
+        return False
+    try:
+        return subprocess.run([sudo, "-v"], check=False).returncode == 0
+    except OSError:
+        return False

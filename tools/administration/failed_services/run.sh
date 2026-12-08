@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../../_lib/common.sh"
+miia_no_args "$@"
+command -v systemctl >/dev/null 2>&1 || miia_die 5 "este sistema no usa systemd"
+
+miia_section "Servicios fallidos"
+out="$(systemctl --failed --no-pager --plain --no-legend 2>&1 || true)"
+if [ -n "$out" ]; then printf '%s\n' "$out"; else echo "ninguno"; fi
+
+if command -v journalctl >/dev/null 2>&1; then
+    miia_section "Errores del journal en este arranque (últimos 50)"
+    journalctl -b -p err -n 50 --no-pager -o short-iso 2>&1 || echo "sin permiso para leer el journal"
+fi

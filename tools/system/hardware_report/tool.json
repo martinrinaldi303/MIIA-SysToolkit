@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "system.hardware_report",
+  "intents": ["system.hardware_report"],
+  "summary": { "es": "Resumen del equipo: sistema, fabricante, CPU, memoria y firmware.", "en": "Machine summary: OS, vendor, CPU, memory and firmware." },
+  "domain": "system",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": { "interpreter": "bash", "script": "run.sh" },
+  "parameters": [],
+  "dependencies": { "binaries": ["uname"], "optional_binaries": ["lscpu", "free"] },
+  "timeout_seconds": 30,
+  "output": { "format": "text", "sensitive": false },
+  "docs": "Lee /etc/os-release, /sys/class/dmi/id (campos legibles sin root; no lee números de serie) y lscpu/free si existen. No incluye el hostname."
+}

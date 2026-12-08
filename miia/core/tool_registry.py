@@ -1,0 +1,135 @@
+"""Registro de herramientas (ADR 0003): carga y valida `tools/**/tool.json` y `tools/intents.json`.
+
+Además de la validación por schema, se aplican chequeos semánticos que un JSON Schema
+no puede expresar: ids únicos, script real dentro del directorio de la herramienta,
+referencias de argv a parámetros existentes y coherencia con el catálogo de intenciones.
+Un manifiesto inválido detiene la carga: no se ejecuta nada de un registro inconsistente.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from miia.core.paths import TOOLS_DIR, is_within
+from miia.core.schema import ValidationError, load_schema, validate
+
+
+class RegistryError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Tool:
+    manifest: dict
+    directory: Path
+    script: Path
+
+    @property
+    def id(self) -> str:
+        return self.manifest["id"]
+
+    @property
+    def risk(self) -> str:
+        return self.manifest["risk"]
+
+    @property
+    def parameters(self) -> list[dict]:
+        return self.manifest["parameters"]
+
+
+@dataclass(frozen=True)
+class Availability:
+    status: str  # available | missing_deps | unsupported
+    missing: tuple[str, ...] = ()
+    reason: str = ""
+
+
+@dataclass
+class Registry:
+    tools: dict[str, Tool] = field(default_factory=dict)
+    intents: dict[str, dict] = field(default_factory=dict)
+
+    def required_binaries(self) -> set[str]:
+        names: set[str] = set()
+        for tool in self.tools.values():
+            deps = tool.manifest["dependencies"]
+            names.update(deps["binaries"])
+            names.update(deps.get("optional_binaries", []))
+        return names
+
+    def availability(self, tool: Tool, context: dict) -> Availability:
+        envs = tool.manifest.get("supported_environments")
+        if envs and context["adapter"] not in envs:
+            return Availability("unsupported", reason=f"no soportada en el entorno '{context['adapter']}'")
+        if tool.manifest["entrypoint"]["interpreter"] == "bash" and not context["capabilities"]["binaries"].get("bash"):
+            return Availability("missing_deps", ("bash",), "falta el intérprete bash")
+        binaries = context["capabilities"]["binaries"]
+        missing = tuple(b for b in tool.manifest["dependencies"]["binaries"] if not binaries.get(b))
+        if missing:
+            return Availability("missing_deps", missing, "faltan dependencias: " + ", ".join(missing))
+        return Availability("available")
+
+
+def _check_manifest(manifest: dict, directory: Path) -> Path:
+    errors: list[str] = []
+    script = (directory / manifest["entrypoint"]["script"]).resolve()
+    if not script.is_file() or not is_within(script, directory.resolve()):
+        errors.append(f"el script {manifest['entrypoint']['script']} no existe dentro de {directory.name}")
+    names = [p["name"] for p in manifest["parameters"]]
+    if len(names) != len(set(names)):
+        errors.append("nombres de parámetros duplicados")
+    for p in manifest["parameters"]:
+        if p["type"] == "enum" and not p.get("choices"):
+            errors.append(f"parámetro enum '{p['name']}' sin choices")
+        if p["type"] == "string" and not p.get("pattern"):
+            errors.append(f"parámetro string '{p['name']}' sin pattern")
+        if p["type"] == "path" and not p.get("allowed_roots"):
+            errors.append(f"parámetro path '{p['name']}' sin allowed_roots")
+    for token in manifest.get("argv", []):
+        if token.startswith("{") and token[1:-1] not in names:
+            errors.append(f"argv referencia un parámetro inexistente: {token}")
+    if manifest["risk"] == "R4" and manifest["privilege"] != "root":
+        # Una operación destructiva que no requiere root es sospechosa de estar mal clasificada.
+        errors.append("R4 debe declarar privilege: root")
+    if errors:
+        raise RegistryError(f"{directory}: " + "; ".join(errors))
+    return script
+
+
+def load_registry(tools_dir: Path = TOOLS_DIR) -> Registry:
+    registry = Registry()
+    manifest_schema = load_schema("tool-manifest")
+    for path in sorted(tools_dir.glob("*/*/tool.json")):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            validate(manifest, manifest_schema)
+        except (json.JSONDecodeError, ValidationError) as exc:
+            raise RegistryError(f"{path}: {exc}") from exc
+        script = _check_manifest(manifest, path.parent)
+        if manifest["id"] in registry.tools:
+            raise RegistryError(f"id de herramienta duplicado: {manifest['id']}")
+        registry.tools[manifest["id"]] = Tool(manifest=manifest, directory=path.parent, script=script)
+
+    catalog_path = tools_dir / "intents.json"
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        validate(catalog, load_schema("intent-catalog"))
+    except (OSError, json.JSONDecodeError, ValidationError) as exc:
+        raise RegistryError(f"{catalog_path}: {exc}") from exc
+    for entry in catalog["intents"]:
+        if entry["id"] in registry.intents:
+            raise RegistryError(f"intención duplicada: {entry['id']}")
+        for tool_id in entry["tools"]:
+            tool = registry.tools.get(tool_id)
+            if tool is None:
+                raise RegistryError(f"la intención {entry['id']} usa una herramienta inexistente: {tool_id}")
+            if entry["id"] not in tool.manifest["intents"]:
+                raise RegistryError(f"{tool_id} no declara la intención {entry['id']} en su manifiesto")
+        registry.intents[entry["id"]] = entry
+    for tool in registry.tools.values():
+        for intent_id in tool.manifest["intents"]:
+            if intent_id not in registry.intents:
+                raise RegistryError(f"{tool.id} declara la intención {intent_id}, que no está en el catálogo")
+    return registry
