@@ -36,6 +36,7 @@ Para cada una de **Kali 2026.3, Ubuntu 26.04 y Clonezilla 3.3.3**:
 - [ ] `/informe` genera `.md` y `.json` en `MIIA/data/reports/`, y las MAC aparecen redactadas.
 - [ ] El banner dice "Memoria persistente: disponible" y `/persistencia` muestra la sesión actual con sus pasos. Anotar la versión de SQLite en `compatibility-matrix.md`. Si dice "temporal" o "no disponible", anotar el motivo que muestra.
 - [ ] Después de probar una ISO, arrancar otra: `/persistencia` tiene que listar la sesión anterior (otra distro) como `closed`.
+- [ ] Memoria entre distros (Fase 3): en la primera ISO, pedir "quiero diagnosticar el almacenamiento", después `/memoria solucion N` y `/memoria funciono S`. En la segunda ISO, hacer el mismo pedido: MIIA tiene que ofrecer la experiencia anterior con la solución verificada, y `/memoria conocimiento` tiene que mostrarla como `[validado]`.
 - [ ] Capturar los archivos de detección reales para reemplazar los fixtures sintéticos:
   ```sh
   sh .../MIIA/miia.sh --capture-fixture /tmp/fixture-kali
@@ -55,7 +56,22 @@ Método usado el 2026-12-07 con la VM `archilinu`:
 
 Todo corre en `/tmp` (RAM) de la sesión live; el disco de la VM no se monta.
 
+### Memoria compartida entre ISO (Fase 3, 2026-12-08)
+
+Para probar que la base se comparte entre distros sin tocar `D:`:
+
+1. Crear un VDI chico (2 GiB) y particionarlo **como la unidad de Ventoy**: MBR con una partición 1 exFAT. Un exFAT ocupando el disco entero, sin tabla de particiones, no lo monta udisks.
+2. Conectarlo a cada VM con un **controlador de almacenamiento USB** (`VBoxManage storagectl <vm> --name USB --add usb`). Si va por SATA, el disco no figura como removible y udisks pide contraseña para montarlo, por ejemplo en Fedora live, que no tiene `sudo -n`.
+3. Arrancar una ISO por vez: monta la partición (con `sudo`, o con `udisksctl` reusando el automontaje del escritorio), corre MIIA y desmonta limpio antes de pasar a la siguiente.
+4. Desenchufar a mitad de sesión: `VBoxManage storageattach <vm> --storagectl USB --port 0 --device 0 --medium none`, y volver a conectarlo sin `--hotpluggable`, porque esa opción no se puede cambiar con la VM encendida.
+5. Al terminar, quitar el controlador USB, restaurar el orden de arranque y borrar el VDI (`closemedium disk ... --delete`).
+
+Las VM corren sin ventana (`--type headless`) para ahorrar RAM. Ubuntu 26.04 desktop no llegó a arrancar así en este host (bloqueos de CPU en el guest), ver `compatibility-matrix.md`.
+
 ## Limitaciones conocidas del MVP
+
+- La memoria registra hechos (`observed`) y lo que el usuario confirma. Sin IA no hay diagnósticos `proposed` ni soluciones sugeridas: las soluciones las anota el usuario con `/memoria solucion`.
+- "Usar como referencia" una experiencia anterior, por ahora, solo la muestra. En la Fase 4 se le pasa al modelo como contexto no confiable.
 
 - Sin IA local: la conversación usa palabras clave (`/intenciones` muestra cuáles). La IA llega en la Fase 4.
 - Solo herramientas de lectura (R0/R1). Nada modifica el sistema ni los discos.

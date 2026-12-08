@@ -78,7 +78,7 @@ class StoreRejected(Exception):
     """
 
 
-def _clip(text: str | None, limit: int) -> str | None:
+def clip_untrusted(text: str | None, limit: int) -> str | None:
     if not text:
         return None
     clean = redact_text(sanitize_text(text))
@@ -181,6 +181,19 @@ class Store:
             self._degrade(f"{type(exc).__name__}: {exc}")
             return None
 
+    def read(self, fn, default: Any = None) -> Any:
+        """Corre la consulta `fn(conn)` y devuelve `default` si no hay base o si la unidad
+        falla (desconectada, E/S, imagen dañada): en ese caso el almacén queda degradado."""
+        if not self.status.writable or self._conn is None:
+            return default
+        try:
+            return fn(self._conn)
+        except (sqlite3.ProgrammingError, sqlite3.InterfaceError):
+            raise  # bug de MIIA, no de la unidad
+        except (sqlite3.Error, OSError) as exc:
+            self._degrade(f"{type(exc).__name__}: {exc}")
+            return default
+
     def close(self) -> None:
         if self._conn is not None:
             try:
@@ -257,7 +270,7 @@ class Store:
         summary = summarize(tool, result)
         summary_json = json.dumps(redact(dict(summary)), ensure_ascii=False, sort_keys=True) if summary else None
         # Una herramienta sensible (seriales, WWN) solo deja su resumen en la memoria.
-        output = None if sensitive else _clip(result["stdout"], MAX_OUTPUT_CHARS)
+        output = None if sensitive else clip_untrusted(result["stdout"], MAX_OUTPUT_CHARS)
 
         def work(conn):
             digest = self._upsert_tool(conn, tool, utc_now())
@@ -267,11 +280,11 @@ class Store:
                 "duration_ms, stdout_sha256, output_excerpt, stderr_excerpt, summary_json) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (session_id, result["plan_id"], result["step"], tool.id, digest, intent["intent"],
-                 intent["source"], _clip(request, MAX_REQUEST_CHARS), result["status"], result["exit_code"],
+                 intent["source"], clip_untrusted(request, MAX_REQUEST_CHARS), result["status"], result["exit_code"],
                  int(result["elevated"]), int(result["truncated"]),
                  json.dumps(redact(result["argv"]), ensure_ascii=False), result["started_at"],
                  result["duration_ms"], result["stdout_sha256"], output,
-                 _clip(result["stderr"], MAX_STDERR_CHARS), summary_json))
+                 clip_untrusted(result["stderr"], MAX_STDERR_CHARS), summary_json))
             return cur.lastrowid
         return self.transaction(work)
 
@@ -299,9 +312,24 @@ class Store:
 
     def delete_session(self, session_id: str) -> bool:
         """Borra una sesión y todo lo que cuelga de ella (ejecuciones, diagnósticos,
-        soluciones, feedback). El conocimiento validado se conserva sin el vínculo."""
-        deleted = self.transaction(lambda c: c.execute("DELETE FROM sessions WHERE id = ?", (session_id,)).rowcount)
-        return bool(deleted)
+        soluciones, feedback).
+
+        Si en esa sesión el usuario había verificado una solución de otra sesión, ese
+        feedback desaparece: la solución vuelve a `executed` y su conocimiento deja de
+        ser `validated`. El conocimiento cuya solución se borró se conserva sin vínculo.
+        """
+        def work(conn):
+            deleted = conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,)).rowcount
+            if deleted:
+                now = utc_now()
+                conn.execute(
+                    "UPDATE solutions SET state = 'executed', updated_at = ? WHERE state = 'verified' AND NOT EXISTS "
+                    "(SELECT 1 FROM feedback f WHERE f.solution_id = solutions.id AND f.verdict = 'worked')", (now,))
+                conn.execute(
+                    "UPDATE knowledge SET trust = 'unvalidated', updated_at = ? WHERE trust = 'validated' AND "
+                    "solution_id IN (SELECT id FROM solutions WHERE state <> 'verified')", (now,))
+            return deleted
+        return bool(self.transaction(work))
 
     def backup(self, label: str = "manual") -> Path | None:
         """Copia consistente con la API online de SQLite en `db/backups/`."""

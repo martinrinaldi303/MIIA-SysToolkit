@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Fase 2 (MVP sin IA): código completo (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), las dos arrancadas directo desde la ISO, no vía Ventoy. Resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu, Clonezilla y el arranque real vía Ventoy.
 
-Fase 3 (memoria persistente), empezada el 2026-12-08: ya están la base SQLite (`miia/database/`, ADR 0009) y el registro de sesiones, entornos y ejecuciones (la parte que le faltaba a la Fase 2 según el pedido). Sigue `memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) y `/memoria` en la TUI. Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
+Fase 3 (memoria persistente), empezada el 2026-12-08: están la base SQLite (`miia/database/`, ADR 0009), el registro de sesiones, entornos y ejecuciones, y `miia/memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) con `/memoria` en la TUI. Probada en VirtualBox (2026-12-08) con un disco compartido particionado como la unidad: Arch, Kali y Fedora 44 compartieron la base, y desenchufar a mitad de sesión deja la base íntegra y MIIA en modo degradado. Ubuntu 26.04 no arrancó en la VM. Falta la unidad real vía Ventoy (método en `docs/usage.md`, resultados en `docs/compatibility-matrix.md`). Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
 
 ### Prueba pendiente: USB Ventoy real en VirtualBox (decidida el 2026-12-08, postergada por el usuario)
 

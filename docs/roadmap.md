@@ -26,18 +26,18 @@ La numeración de fases es la del pedido original (`docs/requirements.md`), seg�
 - [x] `launcher/miia.sh`, `run_miia.py` (`python3 -I`) y `deploy/build_bundle.py`
 - [x] Prueba en Arch live (VirtualBox, 2026-12-07): 3 bugs encontrados y corregidos; primera fixture real (`tests/fixtures/roots/archiso_vbox_real`)
 - [x] Prueba en Kali live (VirtualBox, 2026-12-07), como usuario no root: elevación con `sudo -n` verificada, sin bugs nuevos; fixture real `kali_vbox_real`
-- [ ] SQLite (ADR 0009): `database/database_manager`, `database/database_migrations`, registro de sesiones, entornos, herramientas disponibles y ejecuciones; estado de persistencia en la TUI
+- [x] SQLite (ADR 0009): `database/database_manager`, `database/database_migrations`, registro de sesiones, entornos, herramientas disponibles y ejecuciones; estado de persistencia en la TUI
 - [ ] **Prueba real en Ubuntu 26.04 y Clonezilla, y en Kali arrancada vía Ventoy desde la unidad** (checklist en `docs/usage.md`) y reemplazo de los fixtures sintéticos por capturas reales
 
 **Salida:** tests en el host + MIIA arrancado a mano desde la unidad en **Kali, Ubuntu 26.04 y Clonezilla reales**, con un informe que valida contra el schema y la sesión registrada en SQLite (`import sqlite3` y versión de SQLite anotados en `compatibility-matrix.md`).
 
-## Fase 3: Memoria persistente (~3 semanas)
+## Fase 3: Memoria persistente (en curso desde 2026-12-08; 1-6 completos, 7 probada en VM con Arch, Kali y Fedora; faltan Ubuntu y la unidad real vía Ventoy)
 
 1. `memory/memory_manager`: memoria de sesión (RAM), episódica (sesiones, diagnósticos, ejecuciones) y semántica (conocimiento consolidado), más el contexto del entorno. Ninguna depende del modelo.
 2. `memory/experience_collector`: arma un diagnóstico `observed` desde las ejecuciones de una sesión (problema, entorno, herramientas y resultados).
 3. `memory/feedback_manager`: el usuario confirma, rechaza o corrige diagnósticos y soluciones. Solo su feedback lleva una solución a `verified` (lo controla un trigger en la base).
 4. `memory/knowledge_manager`: pasa al conocimiento `validated` solo lo que vino de soluciones verificadas. La documentación que importa el usuario entra como `reference` y las notas como `unvalidated`.
-5. `memory/retrieval_engine`: busca experiencias anteriores por intención, herramienta, entorno y texto (FTS5 si el SQLite de la ISO lo trae, si no `LIKE`). Sin embeddings todavía.
+5. `memory/retrieval_engine`: busca experiencias anteriores por intención, texto, sistema, equipo, soluciones verificadas y confirmación del usuario, con un puntaje explicable calculado en Python. No usa FTS5, porque no está verificado que el SQLite de cada ISO lo traiga, ni embeddings todavía. Las experiencias rechazadas no se recuperan.
 6. TUI: `/memoria` (experiencias anteriores, eliminar sesiones), `/persistencia` y la pregunta "encontré un diagnóstico anterior, ¿lo uso de referencia?".
 7. Prueba real: guardar en Kali, reiniciar en Arch y recuperar lo guardado. Desenchufar a mitad de sesión y comprobar `quick_check` al volver.
 

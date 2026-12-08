@@ -24,6 +24,7 @@ from miia.core.tool_registry import Registry, Tool
 
 if TYPE_CHECKING:
     from miia.database.database_manager import Store
+    from miia.memory.memory_manager import MemoryManager
 
 MAX_PARAM_ATTEMPTS = 3
 
@@ -59,10 +60,22 @@ class Session:
     sudo_ready: bool = False
     # Memoria persistente (ADR 0009). None = sin base (p. ej. tests que no la usan).
     store: Store | None = None
+    host_id: str | None = None
+    last_experience_id: int | None = None
+    _memory: MemoryManager | None = field(default=None, repr=False)
 
     @property
     def context(self) -> dict:
         return self.detection.context
+
+    @property
+    def memory(self) -> MemoryManager | None:
+        if self.store is None:
+            return None
+        if self._memory is None or self._memory.store is not self.store:
+            from miia.memory.memory_manager import MemoryManager
+            self._memory = MemoryManager(self.store, self.config.excluded)
+        return self._memory
 
     def _interpreters(self) -> Interpreters:
         binaries = self.context["capabilities"]["binaries"]
@@ -75,6 +88,7 @@ class Session:
     # --- ciclo de vida y memoria -----------------------------------------------------
     def start(self, host_id: str, miia_version: str) -> None:
         """Registra el entorno, las herramientas disponibles y abre la sesión en la base."""
+        self.host_id = host_id
         if self.store is None:
             return
         tools = [(tool, self.registry.availability(tool, self.context))
@@ -100,7 +114,13 @@ class Session:
         if warning:
             self.audit.record("store_warning", message=warning)
             self.ui.notify(warning)
+        self.notify_audit_warning()
         return value
+
+    def notify_audit_warning(self) -> None:
+        warning = self.audit.pop_warning()
+        if warning:
+            self.ui.notify(warning)
 
     # --- entradas -------------------------------------------------------------------
     def handle_intent(self, intent: dict, request: str | None) -> dict | None:
@@ -158,6 +178,8 @@ class Session:
         self.audit.record("plan", plan=plan)
         self.ui.show_plan(plan, announce)
         results = []
+        steps = []
+        self.last_experience_id = None
         for step in plan["steps"]:
             tool = self.registry.tools[step["tool_id"]]
             decision = step["decision"]
@@ -185,12 +207,27 @@ class Session:
                               exit_code=res["exit_code"], argv=res["argv"], elevated=res["elevated"],
                               stdout_sha256=res["stdout_sha256"], truncated=res["truncated"])
             self.ui.show_result(tool, res)
+            exec_id = None
             if self.store is not None:
-                self._store_call(self.store.record_execution, self.session_id, intent, request, tool, res)
+                exec_id = self._store_call(self.store.record_execution, self.session_id, intent, request, tool, res)
+            steps.append((tool, res, exec_id))
             results.append(res)
         entry = {"request": request, "intent": intent, "plan": plan, "results": results}
         self.entries.append(entry)
+        self._remember(intent, request, steps)
         return entry
+
+    def _remember(self, intent: dict, request: str | None, steps: list) -> None:
+        """Guarda lo ocurrido como experiencia observada (memoria episódica)."""
+        memory = self.memory
+        if memory is None:
+            return
+        from miia.memory.experience_collector import Step
+        summary = self.registry.intents.get(intent["intent"], {}).get("summary", {}).get("es")
+        self.last_experience_id = self._store_call(
+            memory.remember, self.session_id, intent, request, summary, [Step(*s) for s in steps])
+        if self.last_experience_id is not None:
+            self.audit.record("experience", diagnostic_id=self.last_experience_id)
 
     def _ensure_sudo(self) -> bool:
         if self.context["privileges"]["sudo_noninteractive"] or self.sudo_ready:

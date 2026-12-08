@@ -19,6 +19,7 @@ from miia.core.reporting import ReportError, build_report, write_report
 from miia.core.session import Session, preauthorize_sudo_interactive
 from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Tool, summarize  # noqa: F401 (summarize se reexporta)
+from miia.interface.memory_view import MemoryView
 
 PREVIEW_LINES = 25
 
@@ -29,6 +30,7 @@ HELP = """Comandos:
   /entorno        muestra el entorno detectado y la evidencia
   /historial      operaciones de esta sesión
   /persistencia   estado de la memoria persistente y sesiones anteriores
+  /memoria        experiencias anteriores, feedback, soluciones y conocimiento (/memoria ayuda)
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
   /salir          terminar
@@ -145,6 +147,7 @@ class App:
         self.data_dir = data_dir
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
+        self.memory_view = MemoryView(session, term)
 
     # --- pantallas ---------------------------------------------------------------------
     def banner(self) -> None:
@@ -253,7 +256,9 @@ class App:
         if intent["intent"] == "clarify":
             self.t.write(f"MIIA: {intent['question']}")
             return
+        self.memory_view.offer_references(intent, text)
         self.s.handle_intent(intent, text)
+        self.memory_view.after_run()
 
     def run(self) -> int:
         self.banner()
@@ -275,7 +280,11 @@ class App:
             if not line:
                 continue
             if line.startswith("/"):
-                action = commands.get(line.split()[0])
+                name, _, rest = line.partition(" ")
+                if name == "/memoria":
+                    self.memory_view.command(rest)
+                    continue
+                action = commands.get(name)
                 if action is None:
                     self.t.bad("comando desconocido; /ayuda")
                 else:
