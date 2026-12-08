@@ -13,7 +13,7 @@ Fuente: documentación oficial de Ventoy (consultada el 2026-12-07): `plugin_inj
 Según la documentación, desde Ventoy 1.1.18 la mayoría de los escritorios la muestran en el administrador de archivos. La lista de probados incluye Fedora 44, Ubuntu 26.04 y Mint 22.3. Cuando no aparece, el lanzador aplica esta secuencia **en orden y deteniéndose en el primer éxito**:
 
 1. Buscar un montaje existente con etiqueta `Ventoy` (`findmnt -rn -S LABEL=Ventoy`, o recorrer `/proc/mounts` buscando `MIIA/miia.sh`).
-2. Montar `/dev/mapper/VentoyPart` (con `udisksctl mount -b` si hay sesión de escritorio, o con `mount` si es root).
+2. Montar el dispositivo device-mapper que tenga `LABEL=Ventoy` (`blkid -t LABEL=Ventoy -o device`), con `udisksctl mount -b` si hay sesión de escritorio o con `mount` si es root. La documentación de Ventoy lo llama `/dev/mapper/VentoyPart`, pero **Ventoy 1.1.17 en Arch lo crea como `/dev/mapper/sda1`** (verificado el 2026-12-08), y en ese caso `/dev/sda1` da "Can't open blockdev". El nombre no se asume: se busca por etiqueta.
 3. Si el nodo no existe: `udevadm trigger` + `udevadm settle` y reintentar.
 4. Si sigue sin existir: crear el mapeo lineal documentado (`dmsetup create VentoyPart` sobre la partición real). Este paso **requiere confirmación**: crea un dispositivo, aunque no escribe en el disco.
 

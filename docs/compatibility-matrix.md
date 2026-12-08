@@ -58,7 +58,11 @@ Hallazgos de la prueba de memoria: (1) en Fedora, sin `sudo -n`, la unidad se mo
 
 Hallazgos de la prueba en Arch, ya corregidos: (1) la detección marcaba `/tmp` como montaje de Ventoy; ahora exige que el dispositivo sea `/dev/mapper/VentoyPart` o el de `LABEL=Ventoy`. (2) La GPU virtual `0x15ad` aparecía sin nombre. (3) La TUI mostraba el encabezado de smartctl en lugar del resultado; ahora los manifiestos declaran `output.summary`.
 
-**Sigue sin probarse:** arranque vía Ventoy (partición exFAT, `/dev/mapper/VentoyPart`), hardware real (SMART, sensores), Kali vía Ventoy, y las ISO de Ubuntu y Clonezilla.
+| 2026-12-08 | **USB real vía Ventoy 1.1.17** (BIOS) en VirtualBox 7.2.8: VM `miia-ventoy` con el disco físico como VMDK crudo en modo **inmutable** (lo que se escribe va a un disco diferencial y el USB no se modifica). Arch 2026.08.01, root | El arranque desde el menú de Ventoy (modo normal) funcionó; Arch copia la imagen a RAM. La partición de datos no se monta sola y queda tomada por device-mapper como **`/dev/mapper/sda1`** (no `VentoyPart`), así que `mount /dev/sda1` falla con "Can't open blockdev" y `mount /dev/mapper/sda1` funciona. `--detect`: `archiso`, `ventoy: true`, `ventoy_mount` correcto, con evidencia `/dev/mapper/ventoy`. 12/12 herramientas disponibles. La TUI creó la base en `MIIA/data/db` y la memoria persistente quedó disponible. Python 3.14.6, SQLite 3.53.4. |
+
+Notas de esta prueba: en una VM nueva de VirtualBox 7, el NAT no deja llegar al `localhost` del host (`--nat-localhostreachable1 on` hace falta para el método de `usage.md`). Al escribir con `keyboardputstring` en una VM con ventana se puede perder el primer carácter: conviene empezar con un espacio.
+
+**Sigue sin probarse:** hardware real (SMART, sensores), Kali, Fedora, Ubuntu y Clonezilla **vía Ventoy**, y la escritura real en la unidad (la prueba vía Ventoy usó un disco inmutable).
 
 ## Consecuencias de diseño
 

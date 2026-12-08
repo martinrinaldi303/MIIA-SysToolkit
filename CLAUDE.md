@@ -8,16 +8,9 @@ Fase 2 (MVP sin IA): código completo (`4db82c2`). Probada en VirtualBox con Arc
 
 Fase 3 (memoria persistente), empezada el 2026-12-08: están la base SQLite (`miia/database/`, ADR 0009), el registro de sesiones, entornos y ejecuciones, y `miia/memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) con `/memoria` en la TUI. Probada en VirtualBox (2026-12-08) con un disco compartido particionado como la unidad: Arch, Kali y Fedora 44 compartieron la base, y desenchufar a mitad de sesión deja la base íntegra y MIIA en modo degradado. Ubuntu 26.04 no arrancó en la VM. Falta la unidad real vía Ventoy (método en `docs/usage.md`, resultados en `docs/compatibility-matrix.md`). Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
 
-### Prueba pendiente: USB Ventoy real en VirtualBox (decidida el 2026-12-08, postergada por el usuario)
+### Prueba con el USB Ventoy real (hecha el 2026-12-08 en Arch)
 
-El usuario eligió probar arrancando el **USB real** (disco 1 de Windows, "USB Disk 2.0", 125 GB, MBR, `D:`) en vez de un disco virtual con Ventoy. Plan acordado, con confirmación del usuario en cada paso que escribe o necesita admin:
-
-1. Copiar el bundle con `python deploy/build_bundle.py D:\MIIA` (pedir aprobación antes de escribir en `D:`).
-2. Darle al usuario **un** comando para una PowerShell de administrador que cree el VMDK crudo de `\\.\PhysicalDrive1`. Antes, volver a verificar que el disco 1 es el USB y **nunca** el disco 0 (NVMe del sistema).
-3. Conectarlo a una VM **nueva** (no `kalilinux` ni `archilinu`) en modo **inmutable**, para que las escrituras no lleguen al USB. No está verificado que VirtualBox 7.2.8 acepte inmutable en discos crudos: si no lo acepta, frenar y consultar.
-4. Durante la prueba: VirtualBox abierto como admin, no usar `D:` desde Windows y rechazar cualquier "examinar y reparar".
-5. Sacar los resultados igual que en las pruebas anteriores (servidor HTTP en 127.0.0.1, que la VM ve en 10.0.2.2; ver `docs/usage.md`).
-
+Método: `D:\MIIA` copiado con `build_bundle.py`, el disco 1 (siempre verificado como "USB Disk 2.0" y **nunca** el 0) como VMDK crudo en una VM nueva, en modo **inmutable** (VirtualBox 7.2.8 lo acepta), y NAT con `--nat-localhostreachable1 on`. El usuario corrió el script de creación en una PowerShell de administrador; después la VM se pudo manejar sin elevación. Las escrituras de la VM no llegaron al USB (`D:\MIIA\data` no existe). Al terminar se desconecta el disco crudo **antes** de borrar la VM, y el descriptor `.vmdk` se borra a mano. Resultados y hallazgos (Ventoy 1.1.17 crea `/dev/mapper/sda1`, no `VentoyPart`) en `docs/compatibility-matrix.md`. Falta repetirlo con Kali, Fedora, Ubuntu y Clonezilla, y con escritura real en la unidad.
 
 ```sh
 python -m unittest discover -s tests -t .                       # todos los tests

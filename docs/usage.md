@@ -17,7 +17,7 @@ Crea `D:\MIIA\miia.sh`, `D:\MIIA\runtime\` y `D:\MIIA\config\miia.example.toml`.
    ```sh
    findmnt -rn -S LABEL=Ventoy -o TARGET
    ```
-   Si no está montada o aparece "busy", seguí la secuencia de `docs/ventoy-integration.md` (`/dev/mapper/VentoyPart`).
+   Si no está montada o aparece "busy", seguí la secuencia de `docs/ventoy-integration.md`: montá el dispositivo `/dev/mapper/...` que devuelva `blkid -t LABEL=Ventoy -o device` (en Arch con Ventoy 1.1.17 es `/dev/mapper/sda1`).
 3. Ejecutá el lanzador, siempre con `sh` (exFAT no guarda permisos de ejecución):
    ```sh
    sh /ruta/del/montaje/MIIA/miia.sh
