@@ -4,7 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado y comandos
 
-Fase 2 (MVP sin IA): código completo; falta probarla en las ISO reales (checklist en `docs/usage.md`). Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
+Fase 2 (MVP sin IA): código completo y commiteado (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), ambas arrancadas directo desde la ISO, no vía Ventoy; resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu, Clonezilla y el arranque real vía Ventoy. Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
+
+### Prueba pendiente: USB Ventoy real en VirtualBox (decidida el 2026-12-08, postergada por el usuario)
+
+El usuario eligió probar arrancando el **USB real** (disco 1 de Windows, "USB Disk 2.0", 125 GB, MBR, `D:`) en vez de un disco virtual con Ventoy. Plan acordado, con confirmación del usuario en cada paso que escribe o necesita admin:
+
+1. Copiar el bundle con `python deploy/build_bundle.py D:\MIIA` (pedir aprobación antes de escribir en `D:`).
+2. Darle al usuario **un** comando para una PowerShell de administrador que cree el VMDK crudo de `\\.\PhysicalDrive1`. Antes, volver a verificar que el disco 1 es el USB y **nunca** el disco 0 (NVMe del sistema).
+3. Conectarlo a una VM **nueva** (no `kalilinux` ni `archilinu`) en modo **inmutable**, para que las escrituras no lleguen al USB. No está verificado que VirtualBox 7.2.8 acepte inmutable en discos crudos: si no lo acepta, frenar y consultar.
+4. Durante la prueba: VirtualBox abierto como admin, no usar `D:` desde Windows y rechazar cualquier "examinar y reparar".
+5. Sacar los resultados igual que en las pruebas anteriores (servidor HTTP en 127.0.0.1, que la VM ve en 10.0.2.2; ver `docs/usage.md`).
+
 
 ```sh
 python -m unittest discover -s tests -t .                       # todos los tests
