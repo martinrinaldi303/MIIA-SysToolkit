@@ -66,10 +66,15 @@ Avance (2026-12-08, ADR 0010). Ítem 2: en vez de compilar se usa el binario del
 
 Probado el 2026-12-08/09 desde el USB real vía Ventoy (VM, ver `compatibility-matrix.md`): Arch y Kali con Qwen3-4B, **31/32** en las dos (reglas 29/32), con el binario y el modelo leídos desde la unidad.
 
-Falta, con aprobación para descargar y escribir en `D:`:
+Avance (2026-12-09):
 
-- bajar Qwen3-8B (Advanced). El binario, Qwen2.5-1.5B (Lite) y Qwen3-4B (Medium) ya están en `D:\MIIA`;
-- probar en la VM el calentamiento del modelo;
+- Qwen3-8B (Advanced) bajado y verificado: los tres modelos están en `D:\MIIA`.
+- Calentamiento probado en Kali, sin cortes.
+- Al arrancar, MIIA ofrece activar la IA, muestra el progreso y avisa "pensando…".
+- `llama-server` deja un hilo libre, corre con prioridad baja y no queda huérfano. Ver `bitacora.md`.
+
+Falta:
+
 - en cada ISO: glibc ≥ 2.34, `GLIBCXX_3.4.30`, libgomp y OpenSSL 3. Ya verificado en Arch y Kali;
 - el tiempo de carga desde USB 2.0 en hardware real; la VM no expone AVX;
 - el umbral por perfil, que se fija con mediciones reales.
@@ -84,8 +89,10 @@ Avance (2026-12-09):
 
 - **Fedora:** adaptador `dracut_live`, que sigue a `dracut.cmdline(7)` para detectar si la sesión es live y si tiene persistencia. Probado con una captura real de Fedora 44 en VM (`fedora_vbox_real`).
 - **Captura de fixtures:** `--capture-fixture` ahora incluye `/proc/mounts`.
+- **GParted:** fixture real `gparted_vbox_real` (`debian_live`, root, sin curl ni firewall).
+- **Clonezilla:** captura empezada en la VM `miia-cap`.
 
-Sigue, en este orden: GParted y Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
+Sigue, en este orden: Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
 
 ## Fase 6: Ventoy y SSD
 
@@ -94,6 +101,12 @@ Sigue, en este orden: GParted y Clonezilla (`debian_live`), Puppy, Tails, Mint y
 **Salida:** checklist de arranque real completado por cada ISO, con la base SQLite compartida entre todas.
 
 Avance (2026-12-08, USB real en VM con disco inmutable): Arch y Kali arrancan vía Ventoy 1.1.17 y MIIA detecta la partición. Hallazgos de device-mapper en `ventoy-integration.md` y `vm-testing.md`. Faltan Fedora, Ubuntu, Clonezilla y Mint, y verificar en hardware real.
+
+Avance (2026-12-09):
+
+- **LiveInjection probado:** el comando `miia` (`deploy/build_injection.py`) funciona en Arch y Kali desde el USB real.
+- **`D:\ventoy\ventoy.json`:** escrito con aprobación, declara la inyección para Kali, Arch, Fedora y Mint.
+- **Falta:** probar en Fedora y Mint, y probar el ícono del menú. Ver `ventoy-integration.md`.
 
 ## Fase 7: Seguridad y pruebas
 

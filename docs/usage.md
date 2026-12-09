@@ -99,6 +99,22 @@ python deploy/stage_llama.py llama-b12977-bin-ubuntu-x64.tar.gz \
 
 Después, con aprobación, se copia a `MIIA/bin/linux-x86_64/`.
 
+## Arrancar con el comando `miia` (Ventoy LiveInjection)
+
+Si la unidad tiene `D:\ventoy\ventoy.json` con la inyección (ver `ventoy-integration.md`), en Kali, Arch, Fedora y Mint alcanza con abrir una terminal y escribir:
+
+```sh
+miia
+```
+
+El lanzador busca la unidad, la monta si hace falta y arranca MIIA. En Kali sirve también cuando el ícono "Ventoy" del escritorio falla. También hay un ícono "MIIA SysToolkit" en el menú de aplicaciones, que todavía no se probó. Para rearmar el paquete:
+
+```sh
+python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122989341f5b3a2ef9047c119206ad5abb576ca9c12fd750f6a4b54 --dest miia_injection.tar.gz
+```
+
+Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter verifica el modelo, lo carga y lo prepara, mostrando el avance. Desde la unidad tarda unos minutos y mientras tanto no se puede escribir.
+
 ## Limitaciones conocidas del MVP
 
 - La memoria registra hechos (`observed`) y lo que el usuario confirma. Sin IA no hay diagnósticos `proposed` ni soluciones sugeridas: las soluciones las anota el usuario con `/memoria solucion`.

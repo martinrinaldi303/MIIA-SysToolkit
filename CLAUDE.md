@@ -40,6 +40,8 @@ En el host Windows, `--list-tools` marca todo como `missing_deps: bash` porque e
 
 El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en Linux arrancado desde Ventoy**. Los scripts Bash no se pueden probar en el host: la validación real se hace en las ISO.
 
+Lo hecho por fecha, hallazgos y pendientes: `docs/bitacora.md` (agregar una entrada por jornada de trabajo).
+
 ## Documentos fuente de verdad
 
 - `docs/requirements.md`: el pedido original del usuario, sin cambios. Define **qué** construir. Desde el ADR 0008, `docs/roadmap.md` usa la misma numeración de fases que el pedido (3 memoria persistente, 4 IA local, 5 adaptadores, 6 Ventoy y SSD, 7 seguridad, 8 LoRA). Los ADR 0001-0007 conservan la numeración vieja: ahí "Fase 3" significa IA local (hoy Fase 4), y así sucesivamente.
