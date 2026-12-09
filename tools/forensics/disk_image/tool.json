@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "forensics.disk_image",
+  "intents": ["forensics.evidence_image"],
+  "summary": {
+    "es": "Copia forense de un disco a un archivo de imagen en otro disco, con hash sha256 y verificación.",
+    "en": "Forensic copy of a disk to an image file on another disk, with sha256 hash and verification."
+  },
+  "domain": "forensics",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "python3", "script": "run.py"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Disco o partición a copiar, p. ej. /dev/sdb"},
+    {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta en OTRO disco donde guardar la imagen, p. ej. /media/kali/Evidencias"},
+    {"name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9_-]{1,40}$",
+     "description": "Nombre de la imagen sin extensión, p. ej. caso01_disco1"}
+  ],
+  "dependencies": {"binaries": []},
+  "timeout_seconds": 43200,
+  "output": {"format": "text", "max_bytes": 65536, "sensitive": true},
+  "argv": ["--device", "{device}", "--destination", "{destination}", "--name", "{name}"],
+  "docs": "Python stdlib (no usa dd). Lee el origen y escribe <nombre>.img, <nombre>.img.sha256 y <nombre>.log; nunca sobreescribe. Rechaza un destino en el mismo disco físico que el origen (atraviesa device-mapper), en RAM, sin espacio, o FAT32 si la imagen pasa de 4 GB. Los sectores ilegibles se escriben como ceros y se anotan. Al final relee la imagen y compara el sha256. No bloquea la escritura en el origen: para evidencia, el origen no debe estar montado. Por USB 2.0, unos 100 GB por hora; el límite es de 12 horas."
+}

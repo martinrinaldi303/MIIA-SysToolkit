@@ -122,6 +122,12 @@ Diagnóstico de solo lectura, para ver quién tiene tomada la partición: `curl 
   - Prueba `/ia` en la TUI y comprueba que no queden procesos ni carpetas temporales.
   - Tarda unos 15 minutos por distro en esta VM sin AVX.
 
+### Discos de prueba en RAM (2026-12-09)
+
+Para probar herramientas que leen o escriben discos sin tocar ninguno real: `sudo modprobe scsi_debug dev_size_mb=64` crea `/dev/sdb` en la RAM de la VM (el USB es `sda`).
+
+**Cuidado:** con `num_tgts=2`, los dos discos **comparten** la misma memoria (comportamiento por defecto de `scsi_debug`). Escribir en uno cambia el otro. Para tener origen y destino, usar un solo disco con dos particiones. La primera prueba dio un hash "distinto" por esto, no por la herramienta. Al montar, el kernel avisa `couldn't mount as ext3/ext2`: es normal, después monta como ext4. Scripts usados: `t5.sh`, `t6.sh` (Kali) y `t7.sh` (GRUB en Arch), en `usbtest/www/` del scratchpad.
+
 ### Pendiente
 
 Fedora, Ubuntu, Clonezilla y Mint vía Ventoy; hardware real (SMART, sensores); y una prueba que escriba de verdad en la unidad (sin inmutable), con aprobación del usuario.

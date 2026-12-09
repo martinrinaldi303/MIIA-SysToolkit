@@ -84,6 +84,104 @@
       "announce": "Voy a revisar los servicios fallidos y los errores registrados en este arranque.",
       "tools": ["administration.failed_services"],
       "keywords": ["servicio* fall*", "errores", "error", "logs", "registros", "journal", "failed services"]
+    },
+    {
+      "id": "network.switch_port",
+      "summary": { "es": "A qué switch, puerto y VLAN está conectado el equipo.", "en": "Which switch, port and VLAN this machine is plugged into." },
+      "announce": "Voy a escuchar los avisos LLDP/CDP del switch (no envío nada a la red).",
+      "tools": ["networking.switch_neighbors"],
+      "keywords": ["switch", "puerto switch", "boca switch", "que switch", "lldp", "cdp", "vlan", "donde esta conectado", "patchera", "which switch"]
+    },
+    {
+      "id": "network.switch_console",
+      "summary": { "es": "Consola serie para configurar un switch o router.", "en": "Serial console to configure a switch or router." },
+      "announce": "Voy a buscar adaptadores USB-serie y decirte cómo abrir la consola.",
+      "tools": ["networking.serial_console"],
+      "keywords": ["consola", "consola serie", "cable consola", "serial", "puerto serie", "configurar switch", "configurar router", "ttyusb", "rollover", "serial console"]
+    },
+    {
+      "id": "network.latency",
+      "summary": { "es": "Latencia y pérdida de paquetes hacia el router y el DNS.", "en": "Latency and packet loss to the router and DNS." },
+      "announce": "Voy a medir con ping la latencia y la pérdida hacia el router y los servidores DNS.",
+      "tools": ["networking.latency"],
+      "keywords": ["latencia", "ping", "perdida paquetes", "paquetes perdidos", "se corta", "cortes", "intermitente", "lag", "latency", "packet loss"]
+    },
+    {
+      "id": "network.wifi_survey",
+      "summary": { "es": "Redes Wi-Fi visibles, con señal, canal y seguridad.", "en": "Visible Wi-Fi networks with signal, channel and security." },
+      "announce": "Voy a escanear las redes Wi-Fi visibles.",
+      "tools": ["networking.wifi_scan"],
+      "keywords": ["redes wifi", "redes inalambricas", "senal wifi", "canal wifi", "escanear wifi", "cobertura", "interferencia", "wifi scan", "wifi networks"]
+    },
+    {
+      "id": "network.lan_scan",
+      "summary": { "es": "Equipos conectados a la red local y sus puertos (nmap).", "en": "Hosts on the local network and their ports (nmap)." },
+      "announce": "Voy a buscar qué equipos responden en la red privada que me indiques.",
+      "tools": ["networking.lan_scan"],
+      "keywords": ["escane* red", "escane* equipos", "equipos red", "equipos conectados", "dispositivos red", "quien esta conectado", "nmap", "ips ocupadas", "scan network", "hosts"]
+    },
+    {
+      "id": "forensics.evidence_hash",
+      "summary": { "es": "Hash de un disco para la cadena de custodia.", "en": "Disk hash for chain of custody." },
+      "announce": "Voy a calcular el hash del dispositivo completo, solo leyendo.",
+      "tools": ["forensics.disk_hash"],
+      "keywords": ["hash", "sha256", "md5", "cadena custodia", "huella digital", "integridad evidencia", "hash disco", "checksum"]
+    },
+    {
+      "id": "forensics.evidence_image",
+      "summary": { "es": "Copia forense de un disco a un archivo de imagen, con hash.", "en": "Forensic disk image with hash." },
+      "announce": "Voy a copiar el dispositivo a un archivo de imagen en otro disco, con hash y verificación.",
+      "tools": ["forensics.disk_image"],
+      "keywords": ["imagen forense", "copia forense", "clonar evidencia", "imagen disco", "adquisicion", "adquirir disco", "copia bit bit", "forensic image", "disk image"]
+    },
+    {
+      "id": "forensics.linux_triage",
+      "summary": { "es": "Revisión forense rápida de un Linux montado.", "en": "Quick forensic triage of a mounted Linux." },
+      "announce": "Voy a revisar usuarios, tareas programadas, servicios, claves SSH y archivos recientes del Linux montado.",
+      "tools": ["forensics.linux_triage"],
+      "keywords": ["forense linux", "triage linux", "analizar linux", "intrusion", "hacke*", "comprometid*", "persistencia malware", "backdoor", "linux triage"]
+    },
+    {
+      "id": "forensics.windows_triage",
+      "summary": { "es": "Revisión forense rápida de un Windows apagado.", "en": "Quick forensic triage of an offline Windows." },
+      "announce": "Voy a revisar usuarios, arranque automático, tareas, Prefetch y archivos recientes del Windows montado.",
+      "tools": ["forensics.windows_triage"],
+      "keywords": ["forense windows", "triage windows", "analizar windows", "windows hackeado", "windows comprometido", "virus windows", "prefetch", "windows triage"]
+    },
+    {
+      "id": "forensics.timeline",
+      "summary": { "es": "Línea de tiempo del sistema de archivos de una partición.", "en": "Filesystem timeline of a partition." },
+      "announce": "Voy a armar la línea de tiempo del sistema de archivos con The Sleuth Kit, sin montarlo.",
+      "tools": ["forensics.timeline"],
+      "keywords": ["linea tiempo", "timeline", "mactime", "sleuthkit", "cuando se modifico", "que paso cuando", "actividad archivos"]
+    },
+    {
+      "id": "recovery.deleted_files",
+      "summary": { "es": "Recuperar archivos borrados con PhotoRec.", "en": "Recover deleted files with PhotoRec." },
+      "announce": "Voy a buscar archivos borrados con PhotoRec y guardarlos en otro disco.",
+      "tools": ["recovery.deleted_files"],
+      "keywords": ["recupera*", "recupera* archivos", "archivos borrados", "fotos borradas", "borre", "formatee", "photorec", "undelete", "recover files"]
+    },
+    {
+      "id": "recovery.backup",
+      "summary": { "es": "Respaldar una carpeta a otro disco, sin borrar nada.", "en": "Back up a folder to another disk." },
+      "announce": "Voy a copiar la carpeta a otro disco, sin borrar nada en ningún lado.",
+      "tools": ["recovery.backup_files"],
+      "keywords": ["respald*", "backup", "copia seguridad", "salva* datos", "salva* archivos", "rescata* archivos", "back up", "copiar documentos"]
+    },
+    {
+      "id": "recovery.boot_repair",
+      "summary": { "es": "Reinstalar GRUB en un Linux que no arranca (modo experto).", "en": "Reinstall GRUB on a Linux that does not boot (expert)." },
+      "announce": "Reinstalar GRUB escribe en el arranque del disco: solo se hace desde /experto.",
+      "tools": ["recovery.grub_repair"],
+      "keywords": ["grub", "no arranca", "no bootea", "reparar arranque", "bootloader", "grub rescue", "boot repair"]
+    },
+    {
+      "id": "hardware.battery",
+      "summary": { "es": "Estado y salud de la batería de una notebook.", "en": "Laptop battery status and health." },
+      "announce": "Voy a leer el estado de la batería.",
+      "tools": ["hardware.battery"],
+      "keywords": ["bateria", "pila", "autonomia", "dura poco", "carga bateria", "salud bateria", "cargador", "battery"]
     }
   ]
 }

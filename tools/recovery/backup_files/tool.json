@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "recovery.backup_files",
+  "intents": ["recovery.backup"],
+  "summary": {
+    "es": "Respaldar una carpeta (p. ej. los documentos de un usuario) a otro disco, sin borrar nada.",
+    "en": "Back up a folder (e.g. a user's documents) to another disk, without deleting anything."
+  },
+  "domain": "recovery",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "source", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta a respaldar, p. ej. /mnt/windows/Users/Ana"},
+    {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta del disco de respaldo, p. ej. /media/kali/Respaldo"}
+  ],
+  "dependencies": {"binaries": ["rsync", "findmnt"]},
+  "timeout_seconds": 43200,
+  "output": {"format": "text", "max_bytes": 65536},
+  "argv": ["--source", "{source}", "--destination", "{destination}"],
+  "docs": "rsync -rt --modify-window=2 --no-links a una carpeta nueva respaldo-<nombre>-<fecha> dentro del destino. Nunca usa --delete y nunca escribe sobre un respaldo anterior. Copia archivos y fechas, no dueños ni permisos (el destino suele ser exFAT o NTFS). Revisa espacio libre antes. Rechaza origen y destino anidados y un destino en RAM. No copia carpetas .ssh ni archivos de claves (id_rsa*, id_ed25519*, id_ecdsa*, *.pem, *.key), igual que la exclusión de privacidad de MIIA. rsync: Arch, Clonezilla, GParted, Kali y Mint."
+}

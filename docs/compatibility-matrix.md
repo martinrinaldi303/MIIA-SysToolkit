@@ -32,6 +32,15 @@ Archivos leídos: `arch/pkglist.x86_64.txt`, `live/filesystem.packages` (Debian 
 | partclone | sí | sí | sí | - | - | - |
 | parted | sí | sí | sí | sí | sí | sí |
 | systemd | 261 | 261 | 260 | 261 | 255 | 259 |
+| tcpdump (LLDP/CDP) | sí | sí | - | sí | sí | ? |
+| iw (Wi-Fi) | sí | sí | sí | sí | - | ? |
+| screen / minicom / picocom | sí / - / - | sí / - / - | sí / - / - | sí / sí / - | - / - / - | ? |
+| sleuthkit (`fls`, `mactime`) | - | - | - | sí | - | ? |
+| rsync | sí | sí | sí | sí | sí | ? |
+| grub (`grub-install`) | 2.14 | sí (grub-pc) | sí (grub-pc) | - | sí (grub-pc) | ? |
+| dcfldd / dc3dd / ewf-tools | - | dcfldd | - | - | - | ? |
+
+Filas de tcpdump a dcfldd: manifiestos leídos el **2026-12-09** de las copias de las ISO en el disco del host (montadas solo lectura). El manifiesto de Ubuntu 26.04 no estaba en la ruta esperada: queda `?`. La copia forense no usa ninguna de las tres últimas: es Python stdlib.
 
 ## Entornos sin manifiesto legible desde Windows
 
@@ -71,6 +80,9 @@ Hallazgos de la prueba en Arch, ya corregidos: (1) la detección marcaba `/tmp` 
 Kali vía Ventoy (2026-12-09): el ícono **Ventoy** del escritorio (Thunar/udisks) **no monta** la unidad y muestra `Failed to mount "Ventoy" ... /dev/sda1: Can't open blockdev`. La razón es que Ventoy deja `/dev/sda1` tomada por un dm (`/dev/dm-1`). Hay que montar el dispositivo mapeado: `sudo mount -o uid=$(id -u),gid=$(id -g) $(sudo blkid -t LABEL=Ventoy -o device | head -1) /mnt/ventoy`. Con ese montaje, MIIA y `/ia iniciar` funcionan.
 
 | 2026-12-09 | **Comando `miia` vía Ventoy LiveInjection** (USB real, VM `miia-ventoy`) | Probado en Arch (root) y Kali (`kali`, montó `/dev/dm-1` con sudo). Escribiendo `miia` en una terminal, la unidad se monta y MIIA arranca. Los archivos inyectados quedan con dueño root (755/644). Fedora y Mint: declarados en `ventoy.json`, sin probar. Ver `docs/ventoy-integration.md`. |
+
+| 2026-12-09 | **Herramientas nuevas en Kali vía Ventoy** (USB real, VM `miia-ventoy`, discos de prueba en RAM con `scsi_debug`) | 215/215 tests en Linux. 25/26 herramientas disponibles (falta `grub-install`). Probadas con resultado correcto: latencia, consola serie (sin adaptador), switch (sin avisos: NAT de VirtualBox), escaneo de 10.0.2.0/24 (rechaza 8.8.8.0/24), revisión de Linux y de Windows sobre árboles armados para la prueba, hash (coincide con `sha256sum`), copia forense (imagen idéntica, verificada, no sobreescribe, rechaza mismo disco y RAM), PhotoRec (recuperó un PNG borrado, más falsos positivos), respaldo (excluye `.ssh` y claves). Sin placa Wi-Fi ni batería en la VM. |
+| 2026-12-09 | **Reparación de GRUB en Arch vía Ventoy** (disco de prueba en RAM) | BIOS: GRUB queda en el sector 0 y en `boot/grub/i386-pc`. UEFI: crea `EFI/BOOT/BOOTX64.EFI` y se niega a reemplazarlo la segunda vez. Rechaza una partición como disco. 215/215 tests en Arch. En Arch falta Sleuth Kit (línea de tiempo no disponible). Sin probar arrancando un equipo real reparado. |
 
 Notas de la prueba de IA:
 

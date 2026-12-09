@@ -115,6 +115,31 @@ python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122
 
 Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter verifica el modelo, lo carga y lo prepara, mostrando el avance. Desde la unidad tarda unos minutos y mientras tanto no se puede escribir.
 
+## Herramientas por área (2026-12-09)
+
+`/intenciones` las muestra agrupadas, con frases de ejemplo y si piden autorización. Las que escriben (R3) piden siempre una carpeta en **otro** disco y nunca sobreescriben.
+
+- **Red:**
+  - a qué switch y puerto estás conectado (LLDP/CDP, escucha sin enviar nada);
+  - consola serie para configurar un switch (MIIA te dice cómo abrirla; los comandos los escribís vos);
+  - latencia y pérdida;
+  - redes Wi-Fi;
+  - equipos en la red (nmap, solo redes privadas ≥ /22).
+- **Forense:**
+  - hash de un disco;
+  - copia forense con sha256 y verificación (Python, sin `dd`);
+  - revisión rápida de un Linux o un Windows montado;
+  - línea de tiempo con Sleuth Kit (solo Kali).
+
+  Para evidencia, montá el disco en solo lectura: las herramientas avisan si está con escritura.
+- **Recuperación:**
+  - archivos borrados con PhotoRec;
+  - respaldo de una carpeta con rsync (sin `--delete`, sin `.ssh` ni claves);
+  - reinstalar GRUB: R4, solo desde `/experto` y con `policy.allow_destructive`. No toca la NVRAM ni un `BOOTX64.EFI` existente.
+- **Hardware:** batería (salud y ciclos).
+
+Las rutas que piden estas herramientas tienen que estar bajo `/mnt`, `/media` o `/run/media`.
+
 ## Limitaciones conocidas del MVP
 
 - La memoria registra hechos (`observed`) y lo que el usuario confirma. Sin IA no hay diagnósticos `proposed` ni soluciones sugeridas: las soluciones las anota el usuario con `/memoria solucion`.

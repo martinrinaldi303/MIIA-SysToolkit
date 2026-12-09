@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "forensics.timeline",
+  "intents": ["forensics.timeline"],
+  "summary": {
+    "es": "Línea de tiempo del sistema de archivos de una partición (qué se creó, modificó o abrió y cuándo), sin montarla.",
+    "en": "Filesystem timeline of a partition (what was created, modified or accessed and when), without mounting it."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Partición a analizar, p. ej. /dev/sdb2"},
+    {"name": "days", "type": "integer", "required": false, "minimum": 1, "maximum": 3650, "default": 30,
+     "description": "Días hacia atrás."}
+  ],
+  "dependencies": {"binaries": ["fls", "mactime"]},
+  "timeout_seconds": 3600,
+  "output": {"format": "text", "max_bytes": 10485760, "sensitive": true},
+  "argv": ["--device", "{device}", "--days", "{days}"],
+  "docs": "fls -r -m / <partición> y mactime -d -y -z UTC (The Sleuth Kit). Lee el sistema de archivos directamente, sin montarlo, así que no cambia fechas de acceso. Soporta NTFS, FAT, exFAT, ext2/3/4, HFS+ y otros. Muestra las 3000 entradas más recientes dentro del rango. sleuthkit: solo Kali entre las ISO verificadas."
+}

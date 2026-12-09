@@ -69,6 +69,45 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
 - Se quitaron del repositorio las referencias a una carpeta y a un archivo de clave personales que no son del proyecto. La exclusión genérica de claves sigue: `.ssh`, `id_*`, `*.pem`, `*.key`.
 - Se reescribió el historial con `git filter-branch` para que tampoco aparezcan en commits viejos, y se subió con *force push* (protegido con `--force-with-lease`). Los identificadores de todos los commits cambiaron: un clon en otra máquina tiene que volver a bajarse (`git fetch` + `git reset --hard origin/main`). El código final no cambió y la autoría y las fechas se conservaron.
 
+### Herramientas nuevas y `/intenciones` ordenado (2026-12-09)
+
+- **`/intenciones`:** se agrupa por área, sin identificadores técnicos ni comodines, con frases de ejemplo y avisos de "pide autorización" o "no disponible en este entorno". Ajusta las líneas al ancho de la terminal.
+- **14 herramientas nuevas** (26 en total), con el dominio nuevo `forensics` en el schema y el tope de tiempo subido a 12 h (un hash de un disco grande por USB 2.0 tarda horas):
+  - **Red:**
+    - `switch_neighbors` (R1, tcpdump pasivo LLDP/CDP);
+    - `serial_console` (R0: lista adaptadores y cómo abrir la consola; MIIA no configura switches);
+    - `latency` (R2, ping al router y al DNS);
+    - `wifi_scan` (R2, iw);
+    - `lan_scan` (R2, nmap, solo RFC1918 ≥ /22).
+  - **Forense:**
+    - `disk_hash` (R1);
+    - `disk_image` (R3). Python stdlib porque `dd` está prohibido. Calcula el sha256 mientras copia, rellena sectores ilegibles con ceros y los anota, verifica la imagen, nunca sobreescribe y rechaza un destino en el mismo disco físico (atraviesa device-mapper) o en RAM.
+    - `linux_triage` y `windows_triage` (R1, solo lectura de un sistema montado);
+    - `timeline` (R1, Sleuth Kit, solo Kali).
+  - **Recuperación:**
+    - `deleted_files` (R3, PhotoRec en modo `/cmd`, según la documentación oficial);
+    - `backup_files` (R3, rsync sin `--delete`, excluye `.ssh` y claves);
+    - `grub_repair` (R4: deshabilitado por defecto, solo `/experto`; en UEFI usa `--removable` y no reemplaza un `BOOTX64.EFI` existente).
+  - **Hardware:** `battery` (R0).
+- **Qué trae cada ISO:** antes de escribirlas, se leyeron los manifiestos de paquetes de las ISO (copias en el host, montadas solo lectura). Las filas nuevas están en la matriz.
+- **Set de evaluación:** pasó de 32 a 74 frases.
+  - Reglas en la primera corrida: 37/42 de las frases nuevas.
+  - Después de ampliar las palabras clave con prefijos generales (`hacke*`, `escane* red`, `respald*`, `recupera*`, `salva* archivos`), no con las frases del set: **71/74**. Las 3 fallas son las de antes.
+  - Falta medir la IA con el set nuevo.
+- **Tests:** pasan los 215.
+  - El test "sin herramientas R2+" se reemplazó por una lista revisada de R2/R3/R4.
+  - Se agregaron chequeos estáticos para herramientas en Python: sin `subprocess`, `eval`, `exec`, borrados ni `O_TRUNC`, y con `O_EXCL`.
+- **Prueba en Kali vía Ventoy** (USB real, discos de prueba en RAM con `scsi_debug`):
+  - **Funcionó:** las herramientas de red disponibles en la VM, las dos revisiones, el hash, la copia forense, PhotoRec (recuperó un PNG borrado) y el respaldo.
+  - **Encontró dos fallas:**
+    - con `set -euo pipefail`, un `grep` sin coincidencias cortaba los informes. Se agregó `miia_best_effort` para las herramientas que solo leen.
+    - el hash parecía no coincidir, pero era que los dos discos de `scsi_debug` compartían memoria (ver `vm-testing.md`).
+- **Prueba de GRUB en Arch vía Ventoy:** BIOS y UEFI instalan bien sobre un disco de prueba, y las validaciones rechazan lo que deben.
+- **Sin probar:**
+  - Wi-Fi, switch gestionable y adaptador serie reales (la VM no los tiene);
+  - batería de una notebook;
+  - arrancar un equipo real después de reparar GRUB.
+
 ### Pendiente
 
 - **Lanzador `miia`:** probar en Fedora (sin `sudo -n`, depende de `udisksctl`) y en Mint, y comprobar que el ícono aparezca en el menú.

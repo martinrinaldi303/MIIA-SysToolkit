@@ -286,9 +286,14 @@ class Backend(unittest.TestCase):
         self.assertNotIn("pattern", json.dumps(b.schema))
 
     def test_unavailable_intents_are_not_offered(self):
-        bare = make_context()  # sin binarios: ninguna herramienta disponible
+        bare = make_context()  # sin binarios: solo quedan las herramientas en Python sin dependencias
         b = lb.LlmBackend(FakeServer(), self.registry, bare)
-        self.assertEqual(b.schema["properties"]["intent"]["enum"], ["clarify", "none"])
+        python_only = sorted(
+            i for i, e in self.registry.intents.items()
+            if any(self.registry.tools[t].manifest["entrypoint"]["interpreter"] == "python3"
+                   and not self.registry.tools[t].manifest["dependencies"]["binaries"] for t in e["tools"]))
+        self.assertEqual(python_only, ["forensics.evidence_image"])
+        self.assertEqual(sorted(b.schema["properties"]["intent"]["enum"]), sorted(python_only + ["clarify", "none"]))
 
     def test_valid_reply_becomes_an_llm_intent(self):
         b = self.backend('{"intent": "storage.health_check", "args": {"device": "/dev/sda"}, "rationale": "disco"}')

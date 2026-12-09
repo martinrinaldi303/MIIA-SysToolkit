@@ -8,7 +8,9 @@ maliciosa no puede mover el cursor ni falsear un prompt de confirmación.
 from __future__ import annotations
 
 import os
+import shutil
 import sys
+import textwrap
 from collections.abc import Callable
 from pathlib import Path
 
@@ -24,6 +26,18 @@ from miia.interface.ai_view import AiView
 from miia.interface.memory_view import MemoryView
 
 PREVIEW_LINES = 25
+
+# Orden y nombre de cada área en /intenciones (prefijo del id de la intención).
+AREAS = {
+    "system": "Sistema y rendimiento",
+    "hardware": "Hardware",
+    "storage": "Discos y almacenamiento",
+    "network": "Red",
+    "security": "Seguridad",
+    "forensics": "Forense",
+    "recovery": "Recuperación y respaldo",
+    "administration": "Servicios y errores",
+}
 
 HELP = """Comandos:
   /herramientas   lista las herramientas y si están disponibles en este entorno
@@ -193,9 +207,31 @@ class App:
         return tools
 
     def list_intents(self) -> None:
-        for intent_id, entry in sorted(self.s.registry.intents.items()):
-            kws = ", ".join(entry["keywords"][:4])
-            self.t.write(f"  {intent_id:32} {entry['summary']['es']}  (ej.: {kws})")
+        width = max(60, min(shutil.get_terminal_size((80, 24)).columns, 100)) - 1
+        reg, ctx = self.s.registry, self.s.context
+        groups: dict[str, list[tuple[str, dict]]] = {}
+        for intent_id, entry in reg.intents.items():
+            groups.setdefault(intent_id.split(".", 1)[0], []).append((intent_id, entry))
+        order = [a for a in AREAS if a in groups] + sorted(a for a in groups if a not in AREAS)
+        self.t.write("Lo que MIIA sabe resolver. Escribilo con tus palabras, por ejemplo:")
+        for area in order:
+            self.t.write("")
+            self.t.write(self.t.style(AREAS.get(area, area.capitalize()), "1"))
+            for intent_id, entry in sorted(groups[area], key=lambda ie: ie[1]["summary"]["es"]):
+                tools = [reg.tools[t] for t in entry["tools"] if t in reg.tools]
+                notes = []
+                if any(t.risk != "R0" for t in tools):
+                    notes.append("pide autorización")
+                if tools and not any(reg.availability(t, ctx).status == "available" for t in tools):
+                    notes.append("no disponible en este entorno")
+                head = "  • " + entry["summary"]["es"] + (f" [{', '.join(notes)}]" if notes else "")
+                self.t.write(textwrap.fill(head, width, subsequent_indent="    "))
+                examples = [k for k in entry["keywords"] if "*" not in k][:3]
+                if examples:
+                    line = "    probá: " + ", ".join(f"«{k}»" for k in examples)
+                    self.t.write(textwrap.fill(line, width, subsequent_indent="           "))
+        self.t.write("")
+        self.t.write("Para elegir una herramienta a mano: /experto. Identificadores técnicos: /herramientas.")
 
     def expert(self) -> None:
         tools = self.list_tools()

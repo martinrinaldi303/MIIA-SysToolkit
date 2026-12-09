@@ -20,7 +20,7 @@
         "en": { "type": "string", "minLength": 1, "maxLength": 200 }
       }
     },
-    "domain": { "enum": ["hardware", "storage", "networking", "security", "administration", "recovery", "system"] },
+    "domain": { "enum": ["hardware", "storage", "networking", "security", "administration", "recovery", "forensics", "system"] },
     "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
     "privilege": { "enum": ["user", "root"] },
     "entrypoint": {
@@ -60,7 +60,7 @@
       "description": "Restricción opcional por familia de adaptador. Vacío o ausente significa: decide el sondeo de dependencias.",
       "type": "array", "items": { "type": "string" }
     },
-    "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+    "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 43200 },
     "output": {
       "type": "object", "additionalProperties": false, "required": ["format"],
       "properties": {

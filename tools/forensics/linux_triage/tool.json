@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "forensics.linux_triage",
+  "intents": ["forensics.linux_triage"],
+  "summary": {
+    "es": "Revisión forense rápida de un Linux montado: usuarios, cron, servicios, claves SSH y archivos recientes.",
+    "en": "Quick forensic triage of a mounted Linux: users, cron, services, SSH keys and recent files."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta donde está montada la raíz del Linux a revisar, p. ej. /mnt/evidencia"},
+    {"name": "days", "type": "integer", "required": false, "minimum": 1, "maximum": 365, "default": 7,
+     "description": "Días hacia atrás para listar archivos modificados."}
+  ],
+  "dependencies": {"binaries": ["find", "findmnt"]},
+  "timeout_seconds": 900,
+  "output": {"format": "text", "max_bytes": 1048576, "sensitive": true},
+  "argv": ["--root", "{root}", "--days", "{days}"],
+  "docs": "Solo lectura: lee passwd, group, cron, enlaces de systemd en /etc, authorized_keys (tipo y comentario de cada clave, no la clave), tamaño y fecha de los historiales (no su contenido), archivos modificados recientemente y SUID/SGID fuera de /usr. Avisa si el disco está montado con escritura. Las fechas de archivos se pueden falsificar: es un triage, no un peritaje."
+}

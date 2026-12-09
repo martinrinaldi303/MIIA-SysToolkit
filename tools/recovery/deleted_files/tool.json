@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "recovery.deleted_files",
+  "intents": ["recovery.deleted_files"],
+  "summary": {
+    "es": "Recuperar archivos borrados (fotos, documentos…) de un disco o pendrive con PhotoRec, guardándolos en otro disco.",
+    "en": "Recover deleted files (photos, documents…) from a disk or USB stick with PhotoRec, saving them to another disk."
+  },
+  "domain": "recovery",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Disco o partición de donde recuperar, p. ej. /dev/sdb1"},
+    {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta en OTRO disco donde guardar lo recuperado"},
+    {"name": "area", "type": "enum", "required": false, "choices": ["todo", "libre"], "default": "todo",
+     "description": "todo: todo el dispositivo; libre: solo el espacio libre (más rápido, para archivos borrados)."}
+  ],
+  "dependencies": {"binaries": ["photorec", "findmnt"]},
+  "timeout_seconds": 43200,
+  "output": {"format": "text", "max_bytes": 65536, "sensitive": true},
+  "argv": ["--device", "{device}", "--destination", "{destination}", "--area", "{area}"],
+  "docs": "PhotoRec en modo guionado (/cmd <dispositivo> partition_none,fileopt,everything,enable,wholespace|freespace,search, según cgsecurity.org/wiki/Scripted_run). Solo lee el origen; escribe en <destino>/recuperado-<fecha>/recup_dir.N. Rechaza un destino en el mismo disco físico o en RAM. Los archivos salen sin nombre original. testdisk (incluye photorec): Arch, Clonezilla, GParted y Kali (no Mint ni Ubuntu)."
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "networking.lan_scan",
+  "intents": ["network.lan_scan"],
+  "summary": {
+    "es": "Equipos conectados a la red local y, opcionalmente, sus puertos abiertos (nmap, solo redes privadas).",
+    "en": "Hosts on the local network and optionally their open ports (nmap, private networks only)."
+  },
+  "domain": "networking",
+  "risk": "R2",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "network", "type": "ipv4_cidr", "required": true,
+     "description": "Red privada a revisar, p. ej. 192.168.1.0/24 (mínimo /22)."},
+    {"name": "mode", "type": "enum", "required": false, "choices": ["descubrir", "puertos"], "default": "descubrir",
+     "description": "descubrir: solo qué equipos responden; puertos: además los 100 puertos TCP más comunes."}
+  ],
+  "dependencies": {"binaries": ["nmap"]},
+  "timeout_seconds": 1800,
+  "output": {"format": "text", "max_bytes": 1048576, "sensitive": true},
+  "argv": ["--network", "{network}", "--mode", "{mode}"],
+  "docs": "nmap -sn (descubrimiento con ARP en la red local) o -sS --top-ports 100 --open. Solo redes RFC1918 con prefijo >= /22 (validado por el núcleo y de nuevo en el script). Escanear redes ajenas sin autorización puede ser ilegal: usalo solo en redes que administrás. nmap: Arch, Clonezilla, GParted y Kali (no Mint ni Ubuntu). Denegado en Tails."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "networking.latency",
+  "intents": ["network.latency"],
+  "summary": {
+    "es": "Latencia y pérdida de paquetes hacia el router y los servidores DNS (ping).",
+    "en": "Latency and packet loss to the router and DNS servers (ping)."
+  },
+  "domain": "networking",
+  "risk": "R2",
+  "privilege": "user",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": ["ping", "ip"]},
+  "timeout_seconds": 90,
+  "output": {"format": "text", "max_bytes": 16384},
+  "docs": "Envía 10 pings a la puerta de enlace por defecto y a cada servidor DNS IPv4 de resolv.conf (salvo 127.x). Genera tráfico, por eso es R2. Los destinos salen de la configuración del equipo, nunca del texto del usuario ni del modelo."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "networking.serial_console",
+  "intents": ["network.switch_console"],
+  "summary": {
+    "es": "Consola serie para configurar un switch o router: adaptadores USB-serie, permisos y cómo abrirla.",
+    "en": "Serial console to configure a switch or router: USB-serial adapters, permissions and how to open it."
+  },
+  "domain": "networking",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": [], "optional_binaries": ["picocom", "minicom", "screen"]},
+  "timeout_seconds": 20,
+  "output": {"format": "text", "max_bytes": 16384},
+  "docs": "Solo lectura de /dev y /sys. No abre el puerto ni envía comandos: MIIA no configura switches porque cada fabricante es distinto y un error puede cortar una red. Muestra el comando para abrir la consola con picocom, minicom o screen. screen: Arch, Clonezilla, GParted y Kali; minicom: Kali; picocom: ninguna ISO verificada."
+}

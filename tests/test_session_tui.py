@@ -114,6 +114,25 @@ class TuiFlow(unittest.TestCase):
 
 
 
+class IntentList(unittest.TestCase):
+    def test_grouped_by_area_without_ids_or_globs(self):
+        from types import SimpleNamespace
+        from miia.core.tool_registry import load_registry
+        out: list[str] = []
+        fake = SimpleNamespace(s=SimpleNamespace(registry=load_registry(), context=make_context()),
+                               t=Terminal(write=out.append))
+        App.list_intents(fake)
+        text = "\n".join(out)
+        areas = [line for line in out if line and not line.startswith(" ")][1:-1]
+        self.assertEqual(areas[:3], ["Sistema y rendimiento", "Hardware", "Discos y almacenamiento"])
+        self.assertIn("Red", areas)
+        self.assertNotIn("network.dns_check", text)   # sin identificadores técnicos
+        self.assertNotIn("*", text)                    # sin comodines de palabras clave
+        self.assertIn("«lento»", text)
+        self.assertIn("[pide autorización", text)      # el firewall es R1
+        self.assertTrue(all(len(line) <= 99 for line in text.splitlines()))
+
+
 class SummaryTests(unittest.TestCase):
     def test_smart_summary_from_real_vm_output(self):
         from miia.core.tool_registry import load_registry

@@ -21,9 +21,18 @@ class RealRegistry(unittest.TestCase):
             for tool_id in intent["tools"]:
                 self.assertIn(tool_id, reg.tools)
 
-    def test_no_destructive_tools_in_mvp(self):
+    def test_active_and_destructive_tools_are_the_reviewed_ones(self):
+        # Alarma: agregar o subir de riesgo una herramienta R2+ obliga a revisarla y anotarla acá.
         reg = load_registry()
-        self.assertFalse([t.id for t in reg.tools.values() if t.risk in ("R2", "R3", "R4")])
+        by_risk = {r: sorted(t.id for t in reg.tools.values() if t.risk == r) for r in ("R2", "R3", "R4")}
+        self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.wifi_scan"])
+        self.assertEqual(by_risk["R3"], ["forensics.disk_image", "recovery.backup_files", "recovery.deleted_files"])
+        self.assertEqual(by_risk["R4"], ["recovery.grub_repair"])
+        for tool in reg.tools.values():
+            if tool.risk in ("R3", "R4"):
+                with self.subTest(tool=tool.id):
+                    self.assertEqual(tool.manifest["privilege"], "root")
+                    self.assertTrue(tool.parameters, "una herramienta que escribe debe pedir dónde")
 
     def test_availability_reports_missing(self):
         reg = load_registry()

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "networking.wifi_scan",
+  "intents": ["network.wifi_survey"],
+  "summary": {
+    "es": "Redes Wi-Fi visibles: nombre, señal, canal y seguridad (para elegir canal o ubicar un problema de cobertura).",
+    "en": "Visible Wi-Fi networks: name, signal, channel and security."
+  },
+  "domain": "networking",
+  "risk": "R2",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": ["iw"]},
+  "timeout_seconds": 60,
+  "output": {"format": "text", "max_bytes": 65536, "sensitive": true},
+  "docs": "iw dev <if> scan (escaneo activo: la placa envía solicitudes de sondeo, por eso es R2). No enciende interfaces ni toca rfkill. iw: Arch, Clonezilla, GParted y Kali. En una VM normalmente no hay placa Wi-Fi."
+}

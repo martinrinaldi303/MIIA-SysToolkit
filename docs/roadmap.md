@@ -92,6 +92,14 @@ Avance (2026-12-09):
 - **GParted:** fixture real `gparted_vbox_real` (`debian_live`, root, sin curl ni firewall).
 - **Clonezilla:** captura empezada en la VM `miia-cap`.
 
+- **Herramientas R2/R3 y forense (2026-12-09):** 14 nuevas.
+  - Red: switch por LLDP/CDP, consola serie, latencia, Wi-Fi y escaneo nmap.
+  - Forense: hash, copia, revisión de Linux y de Windows, línea de tiempo.
+  - Recuperación: PhotoRec, respaldo y GRUB (R4).
+  - Batería.
+
+  Probadas en Kali y Arch vía Ventoy; ver `bitacora.md`.
+
 Sigue, en este orden: Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
 
 ## Fase 6: Ventoy y SSD

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "recovery.grub_repair",
+  "intents": ["recovery.boot_repair"],
+  "summary": {
+    "es": "Reinstalar GRUB en un Linux que no arranca (BIOS o UEFI). Escribe en el arranque del disco: solo en modo experto.",
+    "en": "Reinstall GRUB on a Linux that does not boot (BIOS or UEFI). Writes the disk's boot code: expert mode only."
+  },
+  "domain": "recovery",
+  "risk": "R4",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "disk", "type": "block_device", "required": true, "description": "Disco entero donde arranca el equipo, p. ej. /dev/sda"},
+    {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Raíz montada del Linux a reparar, p. ej. /mnt/sistema"},
+    {"name": "mode", "type": "enum", "required": true, "choices": ["bios", "uefi"],
+     "description": "bios: arranque clásico (MBR); uefi: equipos modernos."},
+    {"name": "efi", "type": "path", "required": false, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Solo UEFI: partición EFI montada, p. ej. /mnt/sistema/boot/efi"}
+  ],
+  "dependencies": {"binaries": ["grub-install"]},
+  "timeout_seconds": 300,
+  "output": {"format": "text", "max_bytes": 65536},
+  "argv": ["--disk", "{disk}", "--root", "{root}", "--mode", "{mode}", "--efi", "{efi}"],
+  "docs": "R4: deshabilitado por defecto, solo desde /experto y con confirmación fuerte. BIOS: grub-install --target=i386-pc --boot-directory=<raíz>/boot <disco>. UEFI: --target=x86_64-efi --efi-directory=<efi> --boot-directory=<raíz>/boot --removable (no toca la NVRAM; se niega si ya existe EFI/BOOT/BOOTX64.EFI). Sin chroot: usa el GRUB del live con el grub.cfg del sistema; si las versiones difieren mucho, el menú puede fallar. No apto para boot/grub2 (Fedora/RHEL). grub-install: Arch, Clonezilla, GParted y Mint (no Kali). Sin probar en un equipo real."
+}

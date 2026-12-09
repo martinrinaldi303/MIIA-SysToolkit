@@ -54,6 +54,20 @@ class ToolScripts(unittest.TestCase):
                 with self.subTest(tool=tool.id):
                     self.assertIn("miia_require_root", tool.script.read_text(encoding="utf-8"))
 
+    def test_python_tools_are_safe(self):
+        py = [t.script for t in self.registry.tools.values() if t.manifest["entrypoint"]["interpreter"] == "python3"]
+        self.assertTrue(py)
+        forbidden = [r"shell\s*=\s*True", r"\beval\(", r"\bexec\(", r"os\.system", r"os\.popen",
+                     r"\bsubprocess\b", r"shutil\.rmtree", r"os\.remove", r"os\.unlink", r"O_TRUNC"]
+        for script in py:
+            code = script.read_text(encoding="utf-8")
+            compile(code, str(script), "exec")
+            for pat in forbidden:
+                with self.subTest(script=script.parent.name, rule=pat):
+                    self.assertIsNone(re.search(pat, code))
+            with self.subTest(script=script.parent.name, rule="O_EXCL"):
+                self.assertIn("O_EXCL", code)  # nunca sobreescribe
+
     @unittest.skipUnless(shutil.which("bash"), "bash no disponible")
     def test_bash_syntax(self):
         for script in self.scripts + [TOOLS_DIR / "_lib" / "common.sh"]:

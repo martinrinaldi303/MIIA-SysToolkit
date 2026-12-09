@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "forensics.disk_hash",
+  "intents": ["forensics.evidence_hash"],
+  "summary": {
+    "es": "Hash de un disco o partición (sha256, sha1 o md5) para la cadena de custodia, solo lectura.",
+    "en": "Hash of a disk or partition (sha256, sha1 or md5) for chain of custody, read-only."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Disco o partición, p. ej. /dev/sdb"},
+    {"name": "algorithm", "type": "enum", "required": false, "choices": ["sha256", "sha1", "md5"], "default": "sha256",
+     "description": "Algoritmo de hash."}
+  ],
+  "dependencies": {"binaries": ["blockdev"]},
+  "timeout_seconds": 43200,
+  "output": {"format": "text", "max_bytes": 16384, "sensitive": true},
+  "argv": ["--device", "{device}", "--algorithm", "{algorithm}"],
+  "docs": "Lee el dispositivo completo con sha256sum/sha1sum/md5sum (coreutils, en todas las ISO). Informa modelo, serie, si está montado y la hora de inicio y fin. Por USB 2.0 se leen unos 30 MB/s: 100 GB tardan cerca de una hora. Si el dispositivo está montado con escritura, el hash puede no ser reproducible."
+}

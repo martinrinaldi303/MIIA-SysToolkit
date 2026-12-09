@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "hardware.battery",
+  "intents": ["hardware.battery"],
+  "summary": {
+    "es": "Estado de la batería de una notebook: carga, salud (capacidad actual vs. original) y ciclos.",
+    "en": "Laptop battery status: charge, health (current vs. design capacity) and cycles."
+  },
+  "domain": "hardware",
+  "risk": "R0",
+  "privilege": "user",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": []},
+  "timeout_seconds": 20,
+  "output": {"format": "text", "max_bytes": 16384},
+  "docs": "Lee /sys/class/power_supply (energy_* o charge_*, cycle_count). Sin dependencias: funciona en todas las ISO. Ignora baterías de periféricos (scope=Device). En una VM normalmente no hay batería."
+}

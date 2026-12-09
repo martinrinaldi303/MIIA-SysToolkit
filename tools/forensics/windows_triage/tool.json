@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "forensics.windows_triage",
+  "intents": ["forensics.windows_triage"],
+  "summary": {
+    "es": "Revisión forense rápida de un Windows apagado: usuarios, arranque automático, tareas, Prefetch y archivos recientes.",
+    "en": "Quick forensic triage of an offline Windows: users, autostart, tasks, Prefetch and recent files."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta donde está montada la partición de Windows (C:), p. ej. /mnt/windows"},
+    {"name": "days", "type": "integer", "required": false, "minimum": 1, "maximum": 365, "default": 7,
+     "description": "Días hacia atrás para listar archivos de usuario modificados."}
+  ],
+  "dependencies": {"binaries": ["find", "findmnt"]},
+  "timeout_seconds": 900,
+  "output": {"format": "text", "max_bytes": 1048576, "sensitive": true},
+  "argv": ["--root", "{root}", "--days", "{days}"],
+  "docs": "Solo lectura y sin depender de herramientas de Windows: usuarios y fecha de NTUSER.DAT, carpetas Inicio, Windows/System32/Tasks, Prefetch (nombres y fechas de programas ejecutados), tamaño de los .evtx principales y archivos recientes de Escritorio, Descargas y Documentos. No lee el registro ni el contenido de los eventos. Resuelve mayúsculas porque ntfs3/ntfs-3g distinguen al buscar. Si hay hiberfil.sys, Windows pudo quedar hibernado: montar solo lectura."
+}

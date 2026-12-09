@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "networking.switch_neighbors",
+  "intents": ["network.switch_port"],
+  "summary": {
+    "es": "A qué switch y puerto está conectado el equipo (avisos LLDP/CDP: nombre, puerto, VLAN).",
+    "en": "Which switch and port this machine is plugged into (LLDP/CDP: name, port, VLAN)."
+  },
+  "domain": "networking",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "interface", "type": "string", "required": false, "pattern": "^[A-Za-z0-9_.:@][A-Za-z0-9_.:@-]{0,14}$",
+     "description": "Interfaz cableada, p. ej. eth0 o enp3s0. Vacío: todas las que tienen cable conectado."},
+    {"name": "seconds", "type": "integer", "required": false, "minimum": 35, "maximum": 180, "default": 65,
+     "description": "Segundos de escucha (LLDP cada 30 s, CDP cada 60 s)."}
+  ],
+  "dependencies": {"binaries": ["tcpdump", "timeout"]},
+  "timeout_seconds": 240,
+  "output": {"format": "text", "max_bytes": 65536, "sensitive": true},
+  "argv": ["--interface", "{interface}", "--seconds", "{seconds}"],
+  "docs": "Captura pasiva con tcpdump: no envía nada a la red. Lee el primer aviso LLDP (ethertype 0x88cc) o CDP (01:00:0c:cc:cc:cc) de cada interfaz cableada con enlace y muestra nombre del switch, puerto, VLAN y dirección de gestión. Los switches no gestionables no envían avisos. tcpdump: Arch, Clonezilla, Kali y Mint (no GParted)."
+}
