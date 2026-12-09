@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "llama_server": {
+    "release": "b12977",
+    "archive": "llama-b12977-bin-ubuntu-x64.tar.gz",
+    "archive_sha256": "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b",
+    "source_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12977",
+    "min_glibc": "2.34",
+    "system_libs": [
+      "libcrypto.so.3",
+      "libgcc_s.so.1",
+      "libgomp.so.1",
+      "libssl.so.3",
+      "libstdc++.so.6"
+    ],
+    "files": [
+      {
+        "name": "libggml-base.so.1",
+        "sha256": "0cdf4d711304fda8c7c59ff0345193c7f8f2b2031853a9a5cede7b4cae8fe74e"
+      },
+      {
+        "name": "libggml-cpu-alderlake.so",
+        "sha256": "2c8a63cfd7e8a01ed20320601736e8e9f34ebd8e37ee511481630fc9cc699313"
+      },
+      {
+        "name": "libggml-cpu-cannonlake.so",
+        "sha256": "70afef29521c70631a939a0727b3d17fff5317a96509df7c203e78a06369dd84"
+      },
+      {
+        "name": "libggml-cpu-cascadelake.so",
+        "sha256": "3c4b72da0a69d8fa8cfcc2d3dbc97c781a412ad1519fbbf5b13736c93f08aaf6"
+      },
+      {
+        "name": "libggml-cpu-cooperlake.so",
+        "sha256": "aa6eead9d7c6ddca3c822cb028b9bb98c9b7720938c8cedea921ac1c611a8766"
+      },
+      {
+        "name": "libggml-cpu-haswell.so",
+        "sha256": "91e6febc4083763bd4b735041f2b44304b18de87a7aabf71ed3312a0b846e20b"
+      },
+      {
+        "name": "libggml-cpu-icelake.so",
+        "sha256": "c22120b0f99eda820c513cdf5edbc9954498f9eb90adf36d6d4bb18606008ce3"
+      },
+      {
+        "name": "libggml-cpu-ivybridge.so",
+        "sha256": "05b7f9930f1be0f7061c652772b1020897f2a993df822d3eeca56d525b9c684a"
+      },
+      {
+        "name": "libggml-cpu-piledriver.so",
+        "sha256": "1eaad439f0b415bb3cc1160491cd738d221d81f8930da344142f1c6cc4d1c717"
+      },
+      {
+        "name": "libggml-cpu-sandybridge.so",
+        "sha256": "c119dd3afaf32052f33581bfc798f616220dca93863bc969a57ca0b2afbbecde"
+      },
+      {
+        "name": "libggml-cpu-sapphirerapids.so",
+        "sha256": "74912f77e122fb39d38807aa6e28af370f725296aeb2936b76fa72620f7153dd"
+      },
+      {
+        "name": "libggml-cpu-skylakex.so",
+        "sha256": "de90e939f774ba10b33d73fc8faa23a2d5353e8a09c4fce3d58d2ce7e66f3e74"
+      },
+      {
+        "name": "libggml-cpu-sse42.so",
+        "sha256": "5b57e4e1a5d8655f8a71e71a58c21c2248eaee3ac34c8ef62d3dae6a0f186a10"
+      },
+      {
+        "name": "libggml-cpu-x64.so",
+        "sha256": "1161558bdf2a95da465f39c8c8a4a241376fee2e2ac546734d12a598cfb36468"
+      },
+      {
+        "name": "libggml-cpu-zen4.so",
+        "sha256": "a4c28e02864333c051007c56b239e707cdb941b3395d8677079db37fabba9b33"
+      },
+      {
+        "name": "libggml.so.1",
+        "sha256": "cfe565e41d23150d9ca766e40f915d1d6e0d8c45bce154ca53a2028dd39c8583"
+      },
+      {
+        "name": "libllama-common.so.1",
+        "sha256": "e14039c3784e2935bdc8e00dd12e5a313443104eea305acebe32e13110698e3b"
+      },
+      {
+        "name": "libllama-server-impl.so",
+        "sha256": "2b6c756149576f118fe3a2f89c803652929ea71f0a32314404b140793f0f05c0"
+      },
+      {
+        "name": "libllama.so.1",
+        "sha256": "ee3a84a3faa483db4943554398610a4d29f3691e98adac080670a600be1d56ae"
+      },
+      {
+        "name": "libmtmd.so.1",
+        "sha256": "d6bad21aea73793031c8eaedecb332315ec4ce66f7896bff4fc8bb4abf09f713"
+      },
+      {
+        "name": "llama-server",
+        "sha256": "fda6b60b616156b6a8c8b1c151de6388121932b241bbd18f47e2fcfdbd9de141"
+      }
+    ]
+  },
+  "profiles": {
+    "lite": {
+      "min_available_mb": 2500,
+      "max_file_mb": 1200,
+      "ctx_size": 2048
+    },
+    "medium": {
+      "min_available_mb": 5000,
+      "max_file_mb": 3000,
+      "ctx_size": 4096
+    },
+    "advanced": {
+      "min_available_mb": 10000,
+      "max_file_mb": 6000,
+      "ctx_size": 8192
+    }
+  },
+  "models": [
+    {
+      "name": "Qwen2.5 1.5B Instruct",
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "size_bytes": 1117320736,
+      "profile": "lite",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "name": "Qwen3 4B",
+      "file": "Qwen3-4B-Q4_K_M.gguf",
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "size_bytes": 2497280256,
+      "profile": "medium",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+    },
+    {
+      "name": "Qwen3 8B",
+      "file": "Qwen3-8B-Q4_K_M.gguf",
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+      "size_bytes": 5027783488,
+      "profile": "advanced",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf"
+    }
+  ]
+}

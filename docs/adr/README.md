@@ -13,3 +13,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0007](0007-capability-probing.md) | Capacidades por sondeo; los adaptadores solo aportan heurísticas | Aceptada |
 | [0008](0008-roadmap-aligned-with-requirements.md) | El roadmap sigue las fases del pedido original | Aceptada |
 | [0009](0009-sqlite-portable-store.md) | SQLite en la unidad, journal de rollback y degradación a memoria temporal | Aceptada |
+| [0010](0010-fase4-runtime-ia.md) | Runtime de la IA local: release oficial, modelos en la unidad, `/completion` con `json_schema` | Aceptada |

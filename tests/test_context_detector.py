@@ -115,11 +115,126 @@ class RealFixtures(unittest.TestCase):
         self.assertIsNone(ctx["boot"]["ventoy_mount"])
         validate(ctx, SCHEMA)
 
+    def test_fedora_in_virtualbox(self):
+        # Fedora 44 Workstation Live (2026-12-09): antes caía en generic con persistencia null.
+        probe = Probe(ROOTS / "fedora_vbox_real", path="", uid=1000, allow_commands=False)
+        ctx = detect(probe, set(), bundle="/tmp/miia5/MIIA").context
+        self.assertEqual(ctx["adapter"], "dracut_live")
+        self.assertEqual((ctx["os"]["id"], ctx["os"]["version_id"]), ("fedora", "44"))
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertTrue(any("/run/overlayfs (RAM)" in e for e in ctx["boot"]["evidence"]))
+        self.assertIsNone(ctx["boot"]["ventoy_mount"])
+        validate(ctx, SCHEMA)
+
     def test_ventoy_mount_requires_ventoy_device(self):
         ctx = run("kali_live", bundle="/media/kali/Ventoy/MIIA").context
         self.assertEqual(ctx["boot"]["ventoy_mount"], "/media/kali/Ventoy")
         ctx = run("kali_live", bundle="/run/live/medium/MIIA").context  # medio ISO, no la partición de datos
         self.assertIsNone(ctx["boot"]["ventoy_mount"])
+
+
+class VentoyDeviceMapper(unittest.TestCase):
+    """Regresión de la prueba con el USB real vía Ventoy 1.1.17 (VM, 2026-12-08):
+    la partición de datos queda tomada por un dm del mismo tamaño, `/dev/mapper/sda1`
+    en Arch y `/dev/dm-1` sin enlace en /dev/mapper en Kali."""
+
+    def root(self, mapper_links: bool):
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+
+        def put(rel, text=""):
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        put("sys/class/block/sda1/size", "243644416\n")
+        put("sys/class/block/dm-0/dm/name", "ventoy\n")
+        put("sys/class/block/dm-0/size", "11598848\n")
+        put("sys/class/block/dm-0/slaves/sda1/.keep")
+        put("sys/class/block/dm-1/dm/name", "sda1\n")
+        put("sys/class/block/dm-1/size", "243644416\n")
+        put("sys/class/block/dm-1/slaves/sda1/.keep")
+        (root / "dev/mapper").mkdir(parents=True)
+        if mapper_links:
+            put("dev/mapper/ventoy/.keep")
+        source = "/dev/mapper/sda1" if mapper_links else "/dev/dm-1"
+        put("proc/mounts", f"/dev/mapper/ventoy /run/live/medium iso9660 ro 0 0\n"
+                           f"{source} /mnt/ventoy exfat rw 0 0\n")
+
+        class LinkProbe(Probe):
+            def readlink(self, rel):
+                return "../../sda1" if rel == "/dev/disk/by-label/Ventoy" else super().readlink(rel)
+        return LinkProbe(root, path="", uid=1000, allow_commands=False)
+
+    def boot(self, probe, bundle="/mnt/ventoy/MIIA"):
+        return detect(probe, set(), bundle=bundle).context["boot"]
+
+    def test_arch_mapper_named_after_partition(self):
+        boot = self.boot(self.root(mapper_links=True))
+        self.assertTrue(boot["ventoy"])
+        self.assertEqual(boot["ventoy_mount"], "/mnt/ventoy")
+
+    def test_kali_dm_without_mapper_links(self):
+        boot = self.boot(self.root(mapper_links=False))
+        self.assertTrue(boot["ventoy"])
+        self.assertEqual(boot["ventoy_mount"], "/mnt/ventoy")
+        self.assertTrue(any("sin enlace" in e for e in boot["evidence"]))
+
+    def test_iso_mapping_is_not_the_data_partition(self):
+        boot = self.boot(self.root(mapper_links=False), bundle="/run/live/medium/MIIA")
+        self.assertIsNone(boot["ventoy_mount"])
+
+
+class DracutLive(unittest.TestCase):
+    """Persistencia de dmsquash-live según dracut.cmdline(7)."""
+
+    def boot(self, cmdline: str, mounts: str = "", link: str | None = None):
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "proc").mkdir()
+        (root / "etc").mkdir()
+        (root / "proc/cmdline").write_text(cmdline + "\n", encoding="utf-8")
+        (root / "proc/mounts").write_text(mounts, encoding="utf-8")
+        (root / "etc/os-release").write_text('ID=fedora\nVERSION_ID="44"\n', encoding="utf-8")
+
+        class LinkProbe(Probe):
+            def readlink(self, rel):
+                return link if rel == "/run/overlayfs" else super().readlink(rel)
+        return detect(LinkProbe(root, path="", uid=1000, allow_commands=False), set()).context
+
+    TMPFS_ROOT = "LiveOS_rootfs / overlay rw,lowerdir=/run/rootfsbase,upperdir=/run/overlayfs,workdir=/run/ovlwork 0 0\n"
+
+    def test_rd_live_image_alone_is_dracut(self):
+        ctx = self.boot("BOOT_IMAGE=/vmlinuz rd.live.image quiet", self.TMPFS_ROOT)
+        self.assertEqual(ctx["adapter"], "dracut_live")
+        self.assertIs(ctx["boot"]["persistence"], False)
+
+    def test_persistent_overlay_is_a_link(self):
+        ctx = self.boot("root=live:CDLABEL=F44 rd.live.image rd.overlay=LABEL=Ventoy:/persist",
+                        self.TMPFS_ROOT, link="/run/initramfs/overlayfs/persist")
+        self.assertIs(ctx["boot"]["persistence"], True)
+
+    def test_requested_but_fell_back_to_ram(self):
+        ctx = self.boot("root=live:CDLABEL=F44 rd.overlay=LABEL=nope", self.TMPFS_ROOT)
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertTrue(any("quedó en /run" in e for e in ctx["boot"]["evidence"]))
+
+    def test_none_and_readonly_are_not_persistent(self):
+        self.assertIs(self.boot("root=live:CDLABEL=F44 rd.overlay=none")["boot"]["persistence"], False)
+        ro = self.boot("root=live:CDLABEL=F44 rd.live.overlay=LABEL=p rd.live.overlay.readonly=1",
+                       link="/run/initramfs/overlayfs")
+        self.assertIs(ro["boot"]["persistence"], False)
+
+    def test_unknown_overlay_state_is_null(self):
+        # dm-snapshot (sin raíz overlay) y rd.overlay pedido: no se puede confirmar, no se adivina.
+        ctx = self.boot("root=live:CDLABEL=F44 rd.overlay=LABEL=p", "/dev/mapper/live-rw / ext4 rw 0 0\n")
+        self.assertIsNone(ctx["boot"]["persistence"])
 
 
 if __name__ == "__main__":

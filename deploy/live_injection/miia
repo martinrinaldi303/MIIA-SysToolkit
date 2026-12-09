@@ -1,0 +1,85 @@
+#!/bin/sh
+# miia: arranca MIIA desde la unidad Ventoy con un solo comando.
+#
+# Ventoy lo copia al sistema live con su Injection Plugin + LiveInjection
+# (deploy/build_injection.py). Busca una unidad ya montada que tenga MIIA/miia.sh;
+# si no hay, monta la partición con etiqueta Ventoy. Con Ventoy esa partición puede
+# estar tomada por device-mapper (Kali: /dev/dm-1; Arch: /dev/mapper/sda1), y montar
+# /dev/sda1 falla con "Can't open blockdev": por eso se prueban primero los dm.
+# No usa eval ni interpreta nada de lo que lee como comando.
+set -u
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+say() { printf 'miia: %s\n' "$*" >&2; }
+
+# Punto de montaje que contiene MIIA/miia.sh, según /proc/mounts.
+find_mounted() {
+    while read -r _src mp _rest; do
+        mp=$(printf '%s' "$mp" | sed 's/\\040/ /g')
+        if [ -f "$mp/MIIA/miia.sh" ]; then
+            printf '%s\n' "$mp"
+            return 0
+        fi
+    done < /proc/mounts
+    return 1
+}
+
+# dm que toma una partición entera: se apoya en ella y tiene su mismo tamaño. El dm
+# de la ISO ("ventoy") también se apoya en la partición, pero es más chico.
+dm_over() {  # dm_over <partición sin /dev/>
+    part=$1
+    psize=$(cat "/sys/class/block/$part/size" 2>/dev/null) || return 0
+    for d in /sys/class/block/dm-*; do
+        [ -e "$d/slaves/$part" ] || continue
+        [ "$(cat "$d/size" 2>/dev/null)" = "$psize" ] && printf '/dev/%s\n' "${d##*/}"
+    done
+}
+
+# Dispositivos con etiqueta Ventoy: primero los dm que toman la partición. Sin root,
+# lsblk solo ve la etiqueta en la partición (Kali, 2026-12-09), no en el dm.
+candidates() {
+    parts=$(lsblk -rno NAME,LABEL 2>/dev/null | while read -r name label; do
+        [ "$label" = "Ventoy" ] && printf '%s\n' "$name"
+    done)
+    for p in $parts; do
+        case "$p" in dm-*) printf '/dev/%s\n' "$p" ;; *) dm_over "$p" ;; esac
+    done
+    for p in $parts; do
+        case "$p" in dm-*) ;; *) printf '/dev/%s\n' "$p" ;; esac
+    done
+}
+
+try_mount() {  # try_mount <dispositivo>
+    dev=$1
+    if [ "$(id -u)" -eq 0 ]; then
+        mkdir -p /mnt/ventoy && mount "$dev" /mnt/ventoy 2>/dev/null && return 0
+        return 1
+    fi
+    # Sin contraseña cuando udisks lo permite (disco removible, sesión local).
+    if command -v udisksctl >/dev/null 2>&1 &&
+        udisksctl mount -b "$dev" --no-user-interaction >/dev/null 2>&1; then
+        return 0
+    fi
+    if command -v sudo >/dev/null 2>&1; then
+        say "hace falta montar $dev; sudo puede pedir la contraseña del usuario live"
+        sudo mkdir -p /mnt/ventoy &&
+            sudo mount -o "uid=$(id -u),gid=$(id -g)" "$dev" /mnt/ventoy 2>/dev/null && return 0
+    fi
+    return 1
+}
+
+M=$(find_mounted) || M=""
+if [ -z "$M" ]; then
+    for dev in $(candidates); do
+        if try_mount "$dev"; then
+            M=$(find_mounted) && break
+            M=""
+        fi
+    done
+fi
+if [ -z "$M" ]; then
+    say "no encontré la unidad Ventoy con la carpeta MIIA."
+    say "Montala a mano y corré: sh <punto de montaje>/MIIA/miia.sh"
+    exit 1
+fi
+exec sh "$M/MIIA/miia.sh" "$@"

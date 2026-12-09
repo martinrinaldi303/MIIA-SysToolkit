@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-RUNTIME_ITEMS = ("miia", "tools", "schemas", "run_miia.py")
+RUNTIME_ITEMS = ("miia", "tools", "schemas", "eval", "run_miia.py")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc")
 
 
@@ -36,6 +36,9 @@ def build(dest: Path) -> list[str]:
     (dest / "miia.sh").write_bytes(launcher)
     (dest / "config").mkdir(exist_ok=True)
     shutil.copy2(REPO / "config" / "miia.example.toml", dest / "config" / "miia.example.toml")
+    # El catálogo de modelos es parte del código (hashes verificados): va dentro del runtime.
+    (runtime / "config").mkdir()
+    shutil.copy2(REPO / "config" / "models.catalog.json", runtime / "config" / "models.catalog.json")
     return sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file())
 
 

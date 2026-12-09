@@ -8,7 +8,7 @@
   "required": ["schema_version", "os", "kernel", "boot", "privileges", "hardware", "capabilities", "adapter"],
   "properties": {
     "schema_version": { "const": 1 },
-    "adapter": { "type": "string", "description": "Familia elegida: debian_live, casper, archiso, fedora_live, tails, puppy, generic, ..." },
+    "adapter": { "type": "string", "description": "Familia elegida: debian_live, casper, archiso, dracut_live (Fedora), tails, puppy, generic, ..." },
     "os": {
       "type": "object", "additionalProperties": false, "required": ["id", "name", "version_id", "id_like"],
       "properties": {

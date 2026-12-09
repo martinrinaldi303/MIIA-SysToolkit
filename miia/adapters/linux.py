@@ -1,4 +1,4 @@
-"""Adaptadores Linux del MVP: tails, debian_live, casper, archiso, generic.
+"""Adaptadores Linux: tails, debian_live, casper, archiso, dracut_live, generic.
 
 Orden de evaluación: del más específico al más general. Tails va primero porque
 también usa live-boot (`boot=live`) y necesita restricciones propias.
@@ -13,7 +13,7 @@ Estado de verificación (ver docs/compatibility-matrix.md):
 
 from __future__ import annotations
 
-from miia.adapters.base import Adapter, BootInfo, cmdline_has, cmdline_value
+from miia.adapters.base import Adapter, BootInfo, cmdline_has, cmdline_value, mount_options
 from miia.core.probe import Probe
 
 
@@ -126,6 +126,63 @@ class ArchisoAdapter(Adapter):
         return ["Arch live corre como root: MIIA pide confirmación igual antes de cada operación sensible."]
 
 
+class DracutLiveAdapter(Adapter):
+    """dmsquash-live de dracut: Fedora live (y otros live armados con dracut).
+
+    Según `dracut.cmdline(7)`: la imagen es live con `root=live:…` o `rd.live.image`.
+    La persistencia se pide con `rd.overlay=` (antes `rd.live.overlay=`); sin eso, o si
+    el archivo no aparece, la capa de escritura es temporal, en RAM. Con OverlayFS, una
+    capa persistente es un directorio del dispositivo enlazado en `/run/overlayfs`; una
+    temporal es una carpeta en `/run` (tmpfs). Verificado en Fedora 44 Workstation Live
+    (VirtualBox, 2026-12-09): raíz `overlay` con `upperdir=/run/overlayfs`, sin enlace.
+    """
+    name = "dracut_live"
+
+    def matches(self, info, probe, evidence):
+        root = cmdline_value(info, "root") or ""
+        if root.startswith("live:"):
+            evidence.append(f"cmdline: root={root}")
+            return True
+        if cmdline_has(info, "rd.live.image"):
+            evidence.append("cmdline: rd.live.image")
+            return True
+        return False
+
+    def is_live(self, info, probe, evidence):
+        return True
+
+    def persistence(self, info, probe, evidence):
+        requested = cmdline_value(info, "rd.overlay") or cmdline_value(info, "rd.live.overlay")
+        if requested == "none":
+            evidence.append("cmdline: rd.overlay=none")
+            return False
+        if cmdline_has(info, "rd.overlay.readonly") or cmdline_has(info, "rd.live.overlay.readonly"):
+            evidence.append("cmdline: overlay persistente en solo lectura; los cambios de la sesión no se guardan")
+            return False
+        link = probe.readlink("/run/overlayfs")
+        if link:
+            evidence.append(f"/run/overlayfs enlaza a {link}: capa de escritura persistente")
+            return True
+        root = mount_options(probe, "/", "overlay")
+        if root is not None and root.get("upperdir") == "/run/overlayfs":
+            if requested:
+                evidence.append(f"cmdline pide rd.overlay={requested}, pero la capa de escritura quedó en /run (RAM)")
+            else:
+                evidence.append("raíz overlay con la capa de escritura en /run/overlayfs (RAM), sin rd.overlay")
+            return False
+        if requested:
+            evidence.append(f"cmdline: rd.overlay={requested}; no se pudo confirmar si quedó activa")
+        return None
+
+    def limitations(self):
+        return [
+            "Sesión live: los cambios del sistema se pierden al reiniciar salvo que haya persistencia.",
+            "Fedora live: liveuser no tiene sudo sin contraseña; los pasos con privilegios terminan en "
+            "insufficient_privilege y la unidad se monta con udisksctl (solo si figura como removible).",
+            "Fedora 44 live no incluye lshw, lm-sensors ni nmap (verificado en VM, 2026-12-09).",
+        ]
+
+
 class GenericAdapter(Adapter):
     name = "generic"
 
@@ -140,7 +197,8 @@ class GenericAdapter(Adapter):
         return ["Entorno sin adaptador específico: solo se usan capacidades detectadas por sondeo."]
 
 
-ADAPTERS: tuple[Adapter, ...] = (TailsAdapter(), DebianLiveAdapter(), CasperAdapter(), ArchisoAdapter())
+ADAPTERS: tuple[Adapter, ...] = (TailsAdapter(), DebianLiveAdapter(), CasperAdapter(), ArchisoAdapter(),
+                                 DracutLiveAdapter())
 FALLBACK = GenericAdapter()
 
 

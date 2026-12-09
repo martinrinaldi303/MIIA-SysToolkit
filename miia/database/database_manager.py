@@ -259,6 +259,20 @@ class Store:
             return env_id
         return self.transaction(work)
 
+    def record_model(self, session_id: str, name: str, file_name: str, sha256: str, profile: str,
+                     quantization: str | None, license_: str | None) -> int | None:
+        """Registra el modelo (una fila por hash) y lo asocia a la sesión. La memoria no
+        depende del modelo: esto solo deja constancia de cuál se usó."""
+        def work(conn):
+            conn.execute(
+                "INSERT INTO models (name, file_name, sha256, profile, quantization, license, first_used) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (sha256) DO NOTHING",
+                (name, file_name, sha256, profile, quantization, license_, utc_now()))
+            model_id = conn.execute("SELECT id FROM models WHERE sha256 = ?", (sha256,)).fetchone()[0]
+            conn.execute("UPDATE sessions SET model_id = ? WHERE id = ?", (model_id, session_id))
+            return model_id
+        return self.transaction(work)
+
     def end_session(self, session_id: str) -> None:
         self.transaction(lambda c: c.execute(
             "UPDATE sessions SET status = 'closed', ended_at = ? WHERE id = ?", (utc_now(), session_id)))

@@ -127,22 +127,65 @@ def find_mount_point(probe: Probe, path: str) -> str | None:
     return found[0] if found else None
 
 
+def _dm_names(probe: Probe) -> dict[str, str]:
+    """Dispositivos device-mapper: nombre → nombre de kernel (`dm-N`), leídos de /sys.
+
+    No depende de /dev/mapper: en Kali vía Ventoy 1.1.17 los mapeos existen pero udev
+    no crea los enlaces (verificado en VM el 2026-12-08)."""
+    names = {}
+    for kname in probe.listdir("/sys/class/block"):
+        if kname.startswith("dm-"):
+            name = (probe.read_text(f"/sys/class/block/{kname}/dm/name") or "").strip()
+            if name:
+                names[name] = kname
+    return names
+
+
+def _kernel_name(probe: Probe, source: str) -> str:
+    """`/dev/mapper/sda1` → `dm-1`; `/dev/dm-1` y `/dev/sda1` quedan como su nombre."""
+    base = PurePosixPath(source).name
+    if source.startswith("/dev/mapper/"):
+        return _dm_names(probe).get(base, base)
+    return base
+
+
+def _sectors(probe: Probe, kname: str) -> int | None:
+    text = (probe.read_text(f"/sys/class/block/{kname}/size") or "").strip()
+    return int(text) if text.isdigit() else None
+
+
 def _is_ventoy_device(probe: Probe, source: str) -> bool:
     """El origen del montaje es la partición de datos de Ventoy.
 
     Ventoy documenta /dev/mapper/VentoyPart cuando la partición está tomada por
-    device-mapper; si no, se compara con el enlace por etiqueta (LABEL=Ventoy).
+    device-mapper. En la práctica (VM, 2026-12-08) Ventoy 1.1.17 la mapea entera con
+    el nombre de la partición: `/dev/mapper/sda1` en Arch y `/dev/dm-1` sin enlace en
+    Kali. Se acepta la partición con LABEL=Ventoy, o un dm que la cubra completa (el
+    mapeo `ventoy` de la ISO es más chico y no cuenta).
     """
     if source == "/dev/mapper/VentoyPart":
         return True
     link = probe.readlink("/dev/disk/by-label/Ventoy")
-    return bool(link) and source.startswith("/dev/") and         PurePosixPath(link).name == PurePosixPath(source).name
+    if not link or not source.startswith("/dev/"):
+        return False
+    part = PurePosixPath(link).name
+    kname = _kernel_name(probe, source)
+    if kname == part:
+        return True
+    if not kname.startswith("dm-") or part not in probe.listdir(f"/sys/class/block/{kname}/slaves"):
+        return False
+    size = _sectors(probe, kname)
+    return size is not None and size == _sectors(probe, part)
 
 
 def _ventoy(probe: Probe, bundle: str | None, evidence: list[str]) -> tuple[bool | None, str | None]:
     present: bool | None
+    dm = _dm_names(probe)
     if probe.exists("/dev/mapper/ventoy"):
         evidence.append("existe /dev/mapper/ventoy")
+        present = True
+    elif "ventoy" in dm:
+        evidence.append(f"device-mapper 'ventoy' ({dm['ventoy']}) sin enlace en /dev/mapper")
         present = True
     elif probe.exists("/dev/mapper"):
         evidence.append("/dev/mapper sin entrada 'ventoy'")
@@ -243,13 +286,14 @@ def host_fingerprint(probe: Probe) -> str:
 def capture_fixture(probe: Probe, dest: str) -> list[str]:
     """Copia a `dest` los archivos que usa la detección, para crear fixtures reales.
 
-    Solo copia archivos sin datos personales: os-release, cmdline, cpuinfo, meminfo
-    y osrelease del kernel. Las rutas de /proc/cmdline pueden incluir el nombre de la
-    ISO, que no es sensible.
+    Copia os-release, cmdline, cpuinfo, meminfo, osrelease del kernel y mounts. Pensado
+    para correr en una ISO live: /proc/cmdline puede incluir el nombre de la ISO y
+    /proc/mounts los puntos de montaje (con el nombre del usuario live), que no son
+    datos personales en ese contexto. No capturar en una máquina de uso diario.
     """
     copied = []
     for rel in ("/etc/os-release", "/usr/lib/os-release", "/proc/cmdline", "/proc/cpuinfo",
-                "/proc/meminfo", "/proc/sys/kernel/osrelease"):
+                "/proc/meminfo", "/proc/sys/kernel/osrelease", "/proc/mounts"):
         text = probe.read_text(rel)
         if text is None:
             continue

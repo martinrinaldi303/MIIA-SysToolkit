@@ -14,11 +14,13 @@ from pathlib import Path
 
 from miia import __version__
 from miia.ai.intent_parser import RulesBackend
+from miia.interface.presenters import present
 from miia.core.context_detector import host_fingerprint
 from miia.core.reporting import ReportError, build_report, write_report
 from miia.core.session import Session, preauthorize_sudo_interactive
 from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Tool, summarize  # noqa: F401 (summarize se reexporta)
+from miia.interface.ai_view import AiView
 from miia.interface.memory_view import MemoryView
 
 PREVIEW_LINES = 25
@@ -31,6 +33,7 @@ HELP = """Comandos:
   /historial      operaciones de esta sesión
   /persistencia   estado de la memoria persistente y sesiones anteriores
   /memoria        experiencias anteriores, feedback, soluciones y conocimiento (/memoria ayuda)
+  /ia             IA local: estado, /ia iniciar, /ia detener
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
   /salir          terminar
@@ -123,9 +126,13 @@ class TerminalUI:
         summary = summarize(tool, result)
         for key, value in summary:
             self.term.write(f"    {key}: {sanitize_text(str(value))}")
-        text = "" if summary else sanitize_text(result["stdout"]).rstrip()
-        if text:
-            lines = text.splitlines()
+        if summary:
+            lines = []
+        elif result.get("parsed") is not None:
+            lines = [sanitize_text(ln) for ln in present(tool.id, result["parsed"])]
+        else:
+            lines = sanitize_text(result["stdout"]).rstrip().splitlines()
+        if lines:
             for ln in lines[:PREVIEW_LINES]:
                 self.term.write("    " + ln)
             if len(lines) > PREVIEW_LINES:
@@ -148,6 +155,7 @@ class App:
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
         self.memory_view = MemoryView(session, term)
+        self.ai = AiView(session, term)
 
     # --- pantallas ---------------------------------------------------------------------
     def banner(self) -> None:
@@ -170,7 +178,8 @@ class App:
             self.t.warn(f"Memoria persistente: {store.status.describe()}")
         else:
             self.t.warn("Memoria persistente: no configurada")
-        self.t.warn("IA local: todavía no integrada (Fase 4); se usan reglas y modo experto")
+        ok, line = self.ai.banner_line()
+        (self.t.ok if ok else self.t.warn)(line)
         for lim in ctx.get("limitations", []):
             self.t.warn(lim)
         self.t.ok("Estado: operativo")
@@ -249,7 +258,8 @@ class App:
 
     # --- bucle ---------------------------------------------------------------------------
     def handle_text(self, text: str) -> None:
-        intent = self.rules.parse(text)
+        # Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
+        intent = self.ai.parse(text) or self.rules.parse(text)
         if intent["intent"] == "none":
             self.t.write("MIIA: no encontré una tarea que coincida. Probá /intenciones o /experto.")
             return
@@ -261,7 +271,14 @@ class App:
         self.memory_view.after_run()
 
     def run(self) -> int:
+        try:
+            return self._run()
+        finally:
+            self.ai.stop()  # nunca queda un llama-server huérfano, ni con Ctrl+C
+
+    def _run(self) -> int:
         self.banner()
+        self.ai.offer()
         self.t.write("\nMIIA: ¿Qué necesitás hacer? (/ayuda para ver los comandos)")
         commands = {
             "/ayuda": lambda: self.t.write(HELP),
@@ -283,6 +300,9 @@ class App:
                 name, _, rest = line.partition(" ")
                 if name == "/memoria":
                     self.memory_view.command(rest)
+                    continue
+                if name == "/ia":
+                    self.ai.command(rest)
                     continue
                 action = commands.get(name)
                 if action is None:

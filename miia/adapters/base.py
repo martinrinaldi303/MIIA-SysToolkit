@@ -44,6 +44,20 @@ def cmdline_has(info: BootInfo, token: str) -> bool:
     return any(t == token or t.startswith(token + "=") for t in info.cmdline)
 
 
+def mount_options(probe: Probe, mount_point: str, fstype: str | None = None) -> dict[str, str] | None:
+    """Opciones del último montaje en `mount_point` según /proc/mounts (el que está encima)."""
+    found = None
+    for line in (probe.read_text("/proc/mounts") or "").splitlines():
+        fields = line.split()
+        if len(fields) < 4 or fields[1] != mount_point or (fstype and fields[2] != fstype):
+            continue
+        found = {}
+        for opt in fields[3].split(","):
+            key, _, value = opt.partition("=")
+            found[key] = value
+    return found
+
+
 def cmdline_value(info: BootInfo, key: str) -> str | None:
     for t in info.cmdline:
         if t.startswith(key + "="):

@@ -1,0 +1,171 @@
+"""`/ia` en la TUI: estado, arranque a pedido y caída a reglas (ADR 0010).
+
+La IA es opcional. Mientras no esté activa, o si falla, el texto lo interpreta el
+backend de reglas, como en el MVP. Arrancarla verifica los hashes del catálogo (lee el
+modelo entero, lento desde USB 2.0) y levanta `llama-server` solo en 127.0.0.1.
+"""
+
+from __future__ import annotations
+
+import time
+
+from miia.ai import model_manager as mm
+from miia.ai.llm_backend import LlmBackend, LlmError
+
+AI_HELP = """/ia             estado de la IA local (modelo, perfil, motivo si no está)
+/ia iniciar     verifica el modelo y arranca llama-server (unos minutos desde la unidad)
+/ia detener     detiene el servidor; MIIA sigue con reglas"""
+
+
+class AiView:
+    def __init__(self, session, term, *, catalog_loader=mm.load_catalog, server_factory=mm.LlamaServer,
+                 root=None, models=None):
+        self.s = session
+        self.t = term
+        self._load_catalog = catalog_loader
+        self._server_factory = server_factory
+        self._root, self._models = root, models
+        self.server = None
+        self.backend: LlmBackend | None = None
+        self.selection: mm.Selection | None = None
+
+    # --- estado ------------------------------------------------------------------------
+    def plan(self) -> tuple[mm.Selection | None, str]:
+        try:
+            catalog = self._load_catalog()
+        except mm.ModelError as exc:
+            return None, str(exc)
+        return mm.plan_model(catalog, self.s.context, self._root, self._models)
+
+    @property
+    def active(self) -> bool:
+        return self.backend is not None and self.server is not None and self.server.running
+
+    def banner_line(self) -> tuple[bool, str]:
+        if self.active:
+            return True, f"IA local: activa ({self.selection.model.name}, perfil {self.selection.profile.name})"
+        selection, reason = self.plan()
+        if selection is None:
+            return False, f"IA local: no disponible ({reason}); se usan reglas y modo experto"
+        return False, (f"IA local: disponible ({selection.model.name}, perfil {selection.profile.name}); "
+                       "se activa con /ia iniciar")
+
+    # --- comandos ----------------------------------------------------------------------
+    def command(self, args: str) -> None:
+        sub = args.strip()
+        if sub in ("", "estado"):
+            ok, line = self.banner_line()
+            (self.t.ok if ok else self.t.warn)(line)
+        elif sub == "iniciar":
+            self.start()
+        elif sub == "detener":
+            self.stop()
+            self.t.ok("IA local detenida; sigo con reglas")
+        elif sub == "ayuda":
+            self.t.write(AI_HELP)
+        else:
+            self.t.bad("subcomando desconocido; /ia ayuda")
+
+    def start(self) -> None:
+        if self.active:
+            self.t.ok("la IA local ya está activa")
+            return
+        selection, reason = self.plan()
+        if selection is None:
+            self.t.warn(f"no se puede iniciar la IA local: {reason}")
+            return
+        size_mb = selection.model.size_bytes // (1024 * 1024)
+        began = step = time.monotonic()
+
+        def lap() -> str:
+            nonlocal step
+            now = time.monotonic()
+            took, step = now - step, now
+            return f"{took:.0f} s"
+
+        def progress(done: int, total: int) -> None:
+            self.t.write(f"     {100 * done // total}%")
+
+        self.t.write(f"MIIA: 1/3 verifico {selection.model.name} ({size_mb} MB) contra el catálogo…")
+        try:
+            mm.verify(selection, progress=progress)
+            self.t.write(f"     verificado ({lap()})")
+            threads = mm.server_threads(self.s.context["hardware"].get("cpu_threads"))
+            server = self._server_factory(selection.binary_path, selection.model_path, selection.profile.ctx_size, libs=selection.lib_paths,
+                                          threads=threads)
+            self.t.write("MIIA: 2/3 cargo el modelo en memoria…")
+            server.start()
+            self.t.write(f"     cargado ({lap()})")
+        except (mm.ModelError, OSError) as exc:
+            self.t.bad(f"no se pudo iniciar la IA local: {exc}")
+            return
+        backend = LlmBackend(server, self.s.registry, self.s.context)
+        self.t.write("MIIA: 3/3 preparo el modelo (la primera respuesta es la más lenta)…")
+        try:
+            backend.warm_up()
+        except LlmError as exc:
+            server.stop()
+            self.t.bad(f"la IA local no respondió al prepararla ({exc}); sigo con reglas")
+            return
+        self.t.write(f"     listo ({lap()}; total {time.monotonic() - began:.0f} s)")
+        self.server, self.selection = server, selection
+        self.backend = backend
+        m = selection.model
+        if self.s.store is not None:
+            self.s._store_call(self.s.store.record_model, self.s.session_id, m.name, m.file, m.sha256,
+                               m.profile, m.quantization, m.license)
+        self.s.audit.record("ai_started", model=m.file, sha256=m.sha256, profile=selection.profile.name)
+        self.t.ok(f"IA local activa: {m.name} (perfil {selection.profile.name})")
+
+    def offer(self) -> None:
+        """Al arrancar: si hay un modelo usable, ofrece activarlo sin tener que saber /ia."""
+        if self.active:
+            return
+        selection, _ = self.plan()
+        if selection is None:
+            return
+        answer = self.t.ask(f"\n¿Activo la IA local ({selection.model.name})? Tarda unos minutos; "
+                            "mientras tanto no se puede escribir. [S/n]: ")
+        if answer is None or answer.strip().lower() in ("", "s", "si", "sí", "y", "yes"):
+            self.start()
+        else:
+            self.t.write("MIIA: sigo con reglas; la activás cuando quieras con /ia iniciar")
+
+    def stop(self) -> None:
+        if self.server is not None:
+            self.server.stop()
+            self.s.audit.record("ai_stopped")
+        self.server = self.backend = self.selection = None
+
+    # --- interpretación ------------------------------------------------------------------
+    def references(self, text: str) -> list[str]:
+        """Experiencias relacionadas como contexto NO confiable para el modelo."""
+        memory = self.s.memory
+        if memory is None:
+            return []
+        experiences, _ = memory.recall(intent=None, request=text, context=self.s.context,
+                                       host_id=self.s.host_id, session_id=self.s.session_id)
+        refs = []
+        for exp in experiences:
+            line = f"Pedido: {exp.problem}. Intención: {exp.intent}. Observado: {exp.summary}."
+            verified = [s["description"] for s in exp.solutions if s.get("state") == "verified"]
+            if verified:
+                line += f" Solución verificada por el usuario: {verified[0]}."
+            refs.append(line)
+        return refs
+
+    def parse(self, text: str) -> dict | None:
+        """Intent del modelo, o None si hay que caer a reglas (ya avisado)."""
+        if not self.active:
+            return None
+        # En equipos lentos el modelo tarda; se avisa para que nadie escriba encima.
+        self.t.write("MIIA: pensando…")
+        try:
+            intent = self.backend.parse(text, self.references(text))
+        except LlmError as exc:
+            self.s.audit.record("llm_error", error=str(exc)[:300])
+            self.t.warn(f"la IA local no dio una respuesta válida ({exc}); uso reglas")
+            if not self.server.running:
+                self.stop()
+            return None
+        return intent

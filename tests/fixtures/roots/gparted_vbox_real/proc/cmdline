@@ -1,0 +1,1 @@
+BOOT_IMAGE=/live/vmlinuz initrd=/live/initrd.img boot=live union=overlay username=user config components loglevel=3 noswap  net.ifnames=0  nosplash  ocs_1_cpu_udev scsi_mod.use_blk_mq=0 nvme.poll_queues=1

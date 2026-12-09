@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "miia/model-catalog.schema.json",
+  "title": "Catálogo de modelos y binario de llama.cpp (ADR 0010)",
+  "description": "config/models.catalog.json. Solo se usan archivos cuyo SHA-256 coincide con el catálogo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "llama_server",
+    "profiles",
+    "models"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "llama_server": {
+      "description": "null hasta que se descargue y verifique la release. Los archivos van en MIIA/bin/linux-x86_64/ con su nombre de soname (exFAT no guarda enlaces simbólicos); el ejecutable es siempre llama-server.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "release",
+        "archive",
+        "archive_sha256",
+        "source_url",
+        "min_glibc",
+        "system_libs",
+        "files"
+      ],
+      "properties": {
+        "release": {
+          "type": "string",
+          "pattern": "^b[0-9]{3,6}$"
+        },
+        "archive": {
+          "type": "string",
+          "pattern": "^llama-b[0-9]{3,6}-bin-ubuntu-x64\\.tar\\.gz$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/ggml-org/llama\\.cpp/releases/"
+        },
+        "min_glibc": {
+          "type": "string",
+          "pattern": "^2\\.[0-9]{1,3}$"
+        },
+        "system_libs": {
+          "description": "Bibliotecas que el release no trae y tiene que tener la distro.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "pattern": "^lib[A-Za-z0-9_+-]{1,40}\\.so(\\.[0-9]{1,3}){0,3}$"
+          }
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^(llama-server|lib[A-Za-z0-9_+-]{1,40}\\.so(\\.[0-9]{1,3}){0,3})$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lite",
+        "medium",
+        "advanced"
+      ],
+      "properties": {
+        "lite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_available_mb",
+            "max_file_mb",
+            "ctx_size"
+          ],
+          "properties": {
+            "min_available_mb": {
+              "type": "integer",
+              "minimum": 512
+            },
+            "max_file_mb": {
+              "type": "integer",
+              "minimum": 100
+            },
+            "ctx_size": {
+              "type": "integer",
+              "minimum": 512,
+              "maximum": 32768
+            }
+          }
+        },
+        "medium": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_available_mb",
+            "max_file_mb",
+            "ctx_size"
+          ],
+          "properties": {
+            "min_available_mb": {
+              "type": "integer",
+              "minimum": 512
+            },
+            "max_file_mb": {
+              "type": "integer",
+              "minimum": 100
+            },
+            "ctx_size": {
+              "type": "integer",
+              "minimum": 512,
+              "maximum": 32768
+            }
+          }
+        },
+        "advanced": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_available_mb",
+            "max_file_mb",
+            "ctx_size"
+          ],
+          "properties": {
+            "min_available_mb": {
+              "type": "integer",
+              "minimum": 512
+            },
+            "max_file_mb": {
+              "type": "integer",
+              "minimum": 100
+            },
+            "ctx_size": {
+              "type": "integer",
+              "minimum": 512,
+              "maximum": 32768
+            }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "file",
+          "sha256",
+          "size_bytes",
+          "profile",
+          "quantization",
+          "license",
+          "source_url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,120}\\.gguf$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "profile": {
+            "enum": [
+              "lite",
+              "medium",
+              "advanced"
+            ]
+          },
+          "quantization": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      }
+    }
+  }
+}

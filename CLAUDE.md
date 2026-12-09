@@ -4,13 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado y comandos
 
-Fase 2 (MVP sin IA): código completo (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), las dos arrancadas directo desde la ISO, no vía Ventoy. Resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu, Clonezilla y el arranque real vía Ventoy.
+Fase 2 (MVP sin IA): código completo (`4db82c2`). Probada en VirtualBox con Arch live (root) y Kali live (usuario `kali`, elevación con `sudo -n`), las dos arrancadas directo desde la ISO, no vía Ventoy. Resultados en `docs/compatibility-matrix.md`. Faltan Ubuntu y Clonezilla. El arranque real vía Ventoy ya se probó en Arch y Kali (ver abajo).
 
-Fase 3 (memoria persistente), empezada el 2026-12-08: están la base SQLite (`miia/database/`, ADR 0009), el registro de sesiones, entornos y ejecuciones, y `miia/memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) con `/memoria` en la TUI. Probada en VirtualBox (2026-12-08) con un disco compartido particionado como la unidad: Arch, Kali y Fedora 44 compartieron la base, y desenchufar a mitad de sesión deja la base íntegra y MIIA en modo degradado. Ubuntu 26.04 no arrancó en la VM. Falta la unidad real vía Ventoy (método en `docs/usage.md`, resultados en `docs/compatibility-matrix.md`). Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
+Fase 3 (memoria persistente), empezada el 2026-12-08: están la base SQLite (`miia/database/`, ADR 0009), el registro de sesiones, entornos y ejecuciones, y `miia/memory/` (memory_manager, experience_collector, feedback_manager, knowledge_manager, retrieval_engine) con `/memoria` en la TUI. Probada en VirtualBox (2026-12-08) con un disco compartido particionado como la unidad: Arch, Kali y Fedora 44 compartieron la base, y desenchufar a mitad de sesión deja la base íntegra y MIIA en modo degradado. Ubuntu 26.04 no arrancó en la VM. Con el USB real vía Ventoy, la memoria persistente quedó disponible en Arch y Kali (resultados en `docs/compatibility-matrix.md`). Ver `docs/roadmap.md`. Sin dependencias externas y sin build.
 
-### Prueba con el USB Ventoy real (hecha el 2026-12-08 en Arch)
+Fase 4 (IA local), empezada el 2026-12-08 (ADR 0010).
 
-Método: `D:\MIIA` copiado con `build_bundle.py`, el disco 1 (siempre verificado como "USB Disk 2.0" y **nunca** el 0) como VMDK crudo en una VM nueva, en modo **inmutable** (VirtualBox 7.2.8 lo acepta), y NAT con `--nat-localhostreachable1 on`. El usuario corrió el script de creación en una PowerShell de administrador; después la VM se pudo manejar sin elevación. Las escrituras de la VM no llegaron al USB (`D:\MIIA\data` no existe). Al terminar se desconecta el disco crudo **antes** de borrar la VM, y el descriptor `.vmdk` se borra a mano. Resultados y hallazgos (Ventoy 1.1.17 crea `/dev/mapper/sda1`, no `VentoyPart`) en `docs/compatibility-matrix.md`. Falta repetirlo con Kali, Fedora, Ubuntu y Clonezilla, y con escritura real en la unidad.
+- Hecho:
+  - `ai/model_manager`, `ai/llm_backend` e `interface/ai_view` (`/ia`).
+  - El catálogo `config/models.catalog.json`.
+  - El set `eval/intents.eval.json`, con `--eval-intents`.
+- Probado solo con `tests/fixtures/fake_llama_server.py`.
+- El catálogo fija `llama-server` `b12977` (21 archivos, armados con `deploy/stage_llama.py`) y tres modelos Qwen: Qwen2.5-1.5B (Lite), Qwen3-4B (Medium) y Qwen3-8B (Advanced).
+- En `D:\MIIA` están el binario y los tres modelos (Lite, Medium y Advanced), con los hashes verificados.
+- Al arrancar, la TUI ofrece activar la IA ([S/n]) y muestra el progreso en pasos 1/3 a 3/3. `llama-server` deja un hilo libre, corre con `nice 10` y muere con MIIA (SIGHUP, SIGTERM y `PR_SET_PDEATHSIG`): probado en Kali con `kill -HUP` y `kill -9`.
+- Probado vía Ventoy en VM (Arch y Kali, Qwen3-4B, 31/32): ver `docs/compatibility-matrix.md`.
+
+Fase 5 (adaptadores), empezada el 2026-12-09: adaptador `dracut_live` (Fedora) con fixture real. Fixture real de GParted (`gparted_vbox_real`, `debian_live`). Falta Clonezilla (VM `miia-cap`, creada para capturas) y lo que sigue según el roadmap.
+
+Lanzador `miia` vía Ventoy LiveInjection (`deploy/build_injection.py`, `deploy/live_injection/`): probado en Arch y Kali desde el USB real; falta probar Fedora, Mint y el ícono del menú. Ver `docs/ventoy-integration.md`. Las capturas se hacen con las VMs de ISO directa (`f`, `archilinu`, `kalilinux`, `u`, que leen las ISO de `C:\Users\martin\Desktop\ios`, no del USB) y `capture.sh`. Orden pendiente en `docs/roadmap.md`. Descargar el release oficial de llama.cpp y los GGUF, y copiarlos a `D:\MIIA`, requiere aprobación del usuario en cada paso.
+
+### Prueba con el USB Ventoy real (hecha el 2026-12-08 en Arch y Kali)
+
+Método: `D:\MIIA` copiado con `build_bundle.py`, el disco 1 (siempre verificado como "USB Disk 2.0" y **nunca** el 0) como VMDK crudo en una VM nueva, en modo **inmutable** (VirtualBox 7.2.8 lo acepta), y NAT con `--nat-localhostreachable1 on`. El usuario corrió el script de creación en una PowerShell de administrador; después la VM se pudo manejar sin elevación. Las escrituras de la VM no llegaron al USB (`D:\MIIA\data` no existe). Al terminar se desconecta el disco crudo **antes** de borrar la VM, y el descriptor `.vmdk` se borra a mano. Resultados y hallazgos (Ventoy 1.1.17 crea `/dev/mapper/sda1`, no `VentoyPart`) en `docs/compatibility-matrix.md`. Kali: `/dev/dm-1` sin enlace en `/dev/mapper`, y la detección se corrigió para leer `/sys/class/block/dm-*`. La VM `miia-ventoy` es del usuario: no borrarla. Para arrancarla, VBoxSVC tiene que estar elevado: el usuario cierra VirtualBox y corre `startvm` desde una PowerShell de administrador. Faltan Fedora, Ubuntu y Clonezilla, y la escritura real en la unidad. Para actualizar `D:\MIIA` o `D:\ventoy`, la VM tiene que estar apagada y hace falta aprobación. **Procedimiento completo, problemas conocidos y scripts: `docs/vm-testing.md`.**
 
 ```sh
 python -m unittest discover -s tests -t .                       # todos los tests
@@ -31,6 +47,7 @@ El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en
 - `docs/adr/`: decisiones. Para cambiar una se escribe un ADR nuevo; no se reescribe la anterior.
 - `docs/compatibility-matrix.md`: qué paquetes trae **realmente** cada ISO (verificado leyendo manifiestos). Actualizarla cuando se verifique algo nuevo; no afirmar compatibilidad que no esté ahí.
 - `docs/ventoy-integration.md`: acceso a la partición de Ventoy y mecanismos M1-M5 por entorno.
+- `docs/vm-testing.md`: cómo probar en VirtualBox (ISO directa, disco compartido, USB real vía Ventoy), con los scripts.
 
 ## Arquitectura en una línea
 
@@ -57,7 +74,7 @@ Cada flecha es un contrato en `schemas/*.schema.json`, validado con `miia/core/s
 
 ## Entorno objetivo real (unidad `D:`, etiqueta `Ventoy`)
 
-USB Disk **2.0** de ~125 GB, MBR, partición de datos exFAT. Todavía no existe `D:\ventoy\ventoy.json`. Las ISO y su estado verificado están en `docs/compatibility-matrix.md`. No escribir en `D:` (bundle, `ventoy.json`, persistencia) sin aprobación explícita: es la Fase 6.
+USB Disk **2.0** de ~125 GB, MBR, partición de datos exFAT. `D:\ventoy\ventoy.json` existe desde el 2026-12-09: inyecta `D:\ventoy\miia_injection.tar.gz` en Kali, Arch, Fedora y Mint. Borrarlo desactiva la inyección. Las ISO y su estado verificado están en `docs/compatibility-matrix.md`. No escribir en `D:` (bundle, `ventoy.json`, persistencia) sin aprobación explícita: es la Fase 6.
 
 
 ## Reglas del usuario

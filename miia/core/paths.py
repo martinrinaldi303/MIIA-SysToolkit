@@ -16,10 +16,21 @@ TOOLS_DIR = RUNTIME_ROOT / "tools"
 SCHEMAS_DIR = RUNTIME_ROOT / "schemas"
 
 
+CATALOG_FILE = RUNTIME_ROOT / "config" / "models.catalog.json"
+
+
+def install_root() -> Path:
+    """`MIIA/` en la unidad (padre de `runtime/`); en desarrollo, la raíz del repo."""
+    return RUNTIME_ROOT.parent if RUNTIME_ROOT.name == "runtime" else RUNTIME_ROOT
+
+
 def default_data_dir() -> Path:
-    if RUNTIME_ROOT.name == "runtime":
-        return RUNTIME_ROOT.parent / "data"
-    return RUNTIME_ROOT / "data"
+    return install_root() / "data"
+
+
+def models_dir() -> Path:
+    """`MIIA/models/` (ADR 0010). En desarrollo, `<repo>/models` (ignorado por git)."""
+    return install_root() / "models"
 
 
 def _as_posix(path: str | os.PathLike[str]) -> str:

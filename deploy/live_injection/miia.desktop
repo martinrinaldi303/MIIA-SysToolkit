@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MIIA SysToolkit
+Comment=Asistente técnico offline desde la unidad Ventoy
+Exec=miia
+Terminal=true
+Icon=utilities-terminal
+Categories=System;

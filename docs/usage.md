@@ -17,7 +17,7 @@ Crea `D:\MIIA\miia.sh`, `D:\MIIA\runtime\` y `D:\MIIA\config\miia.example.toml`.
    ```sh
    findmnt -rn -S LABEL=Ventoy -o TARGET
    ```
-   Si no está montada o aparece "busy", seguí la secuencia de `docs/ventoy-integration.md`: montá el dispositivo `/dev/mapper/...` que devuelva `blkid -t LABEL=Ventoy -o device` (en Arch con Ventoy 1.1.17 es `/dev/mapper/sda1`).
+   Si no está montada o aparece "busy", seguí la secuencia de `docs/ventoy-integration.md`: montá el dispositivo `/dev/mapper/...` que devuelva `blkid -t LABEL=Ventoy -o device` (en Arch con Ventoy 1.1.17 es `/dev/mapper/sda1`; en Kali es `/dev/dm-1`, y solo aparece con `sudo blkid`). Si montás con `sudo mount`, agregá `-o uid=$(id -u),gid=$(id -g)`, o MIIA no va a poder escribir en la unidad.
 3. Ejecutá el lanzador, siempre con `sh` (exFAT no guarda permisos de ejecución):
    ```sh
    sh /ruta/del/montaje/MIIA/miia.sh
@@ -56,6 +56,8 @@ Método usado el 2026-12-07 con la VM `archilinu`:
 
 Todo corre en `/tmp` (RAM) de la sesión live; el disco de la VM no se monta.
 
+El procedimiento completo, incluida la prueba con el USB Ventoy real, sus problemas conocidos y los scripts, está en `vm-testing.md`.
+
 ### Memoria compartida entre ISO (Fase 3, 2026-12-08)
 
 Para probar que la base se comparte entre distros sin tocar `D:`:
@@ -67,6 +69,35 @@ Para probar que la base se comparte entre distros sin tocar `D:`:
 5. Al terminar, quitar el controlador USB, restaurar el orden de arranque y borrar el VDI (`closemedium disk ... --delete`).
 
 Las VM corren sin ventana (`--type headless`) para ahorrar RAM. Ubuntu 26.04 desktop no llegó a arrancar así en este host (bloqueos de CPU en el guest), ver `compatibility-matrix.md`.
+
+## IA local (Fase 4)
+
+Es opcional: sin binario ni modelo, MIIA usa reglas, igual que el MVP. El banner dice si está disponible y, si no, por qué.
+
+- `/ia`: muestra el estado.
+- `/ia iniciar`: verifica los hashes del catálogo, que lee el modelo entero (lento desde USB 2.0), y arranca `llama-server` en 127.0.0.1.
+- `/ia detener`: lo apaga. Al salir de MIIA se detiene siempre.
+
+Si el modelo responde algo inválido, MIIA avisa y usa reglas para ese pedido. Lo que el modelo devuelve pasa por la misma política que las reglas: nunca R4 y con argumentos revalidados.
+
+Para medir un intérprete sin abrir la TUI:
+
+```sh
+python3 -I run_miia.py --eval-intents rules   # línea de base
+python3 -I run_miia.py --eval-intents llm     # arranca el modelo del perfil detectado
+```
+
+El catálogo ya fija el binario oficial `b12977`, pero todavía no hay modelos.
+
+El binario se arma desde el release, sin tocar la unidad:
+
+```sh
+python deploy/stage_llama.py llama-b12977-bin-ubuntu-x64.tar.gz \
+    --sha256 59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b \
+    --release b12977 --dest <carpeta vacía>
+```
+
+Después, con aprobación, se copia a `MIIA/bin/linux-x86_64/`.
 
 ## Limitaciones conocidas del MVP
 

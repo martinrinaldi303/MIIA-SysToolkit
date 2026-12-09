@@ -8,6 +8,10 @@
 - `kali_vbox_real/`: capturada en kali-linux-2026.3-live-amd64 en VirtualBox 7.2.8 (2026-12-07), usuario
   `kali` (uid 1000), arrancada directo desde la ISO. `proc/mounts` agregado a mano igual que arriba.
 
+- `fedora_vbox_real/`: capturada en Fedora 44 Workstation Live en VirtualBox 7.2.8 (2026-12-09), usuario
+  `liveuser` (uid 1000), arrancada directo desde la ISO. Es la primera con `proc/mounts` capturado
+  por `--capture-fixture` (antes se agregaba a mano).
+
 ## Sintéticas
 
 **Sintéticos**: escritos a mano con los tokens que documenta cada proyecto (live-boot,

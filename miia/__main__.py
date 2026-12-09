@@ -33,6 +33,49 @@ def resolve_data_dir(config_dir: str, restrictive: bool) -> Path:
     return default_data_dir()
 
 
+def eval_intents(backend: str, registry, context: dict) -> int:
+    from miia.ai import evaluation
+    from miia.ai.intent_parser import RulesBackend
+    cases = evaluation.load_cases()
+    if backend == "rules":
+        report = evaluation.evaluate(RulesBackend(registry.intents).parse, cases)
+    else:
+        from miia.ai import model_manager as mm
+        from miia.ai.llm_backend import LlmBackend, LlmError, allowed_intents
+        try:
+            selection, reason = mm.plan_model(mm.load_catalog(), context)
+            if selection is None:
+                print(f"[MIIA] IA local no disponible: {reason}", file=sys.stderr)
+                return 1
+            print(f"[MIIA] verificando y cargando {selection.model.name} (perfil {selection.profile.name})…")
+            mm.verify(selection)
+            server = mm.LlamaServer(selection.binary_path, selection.model_path, selection.profile.ctx_size, libs=selection.lib_paths,
+                                    threads=mm.server_threads(context["hardware"].get("cpu_threads")))
+            server.start()
+        except (mm.ModelError, OSError) as exc:
+            print(f"[MIIA] no se pudo iniciar la IA local: {exc}", file=sys.stderr)
+            return 1
+        try:
+            import time
+            llm = LlmBackend(server, registry, context)
+            started = time.monotonic()
+            try:
+                llm.warm_up()
+            except LlmError as exc:
+                print(f"[MIIA] la IA local no respondió al prepararla: {exc}", file=sys.stderr)
+                return 1
+            print(f"[MIIA] preparación del modelo: {time.monotonic() - started:.0f} s")
+            started = time.monotonic()
+            report = evaluation.evaluate(lambda text: llm.parse(text, []), cases,
+                                         available=set(allowed_intents(registry, context)), errors=(LlmError,))
+            print(f"[MIIA] {len(cases)} pedidos en {time.monotonic() - started:.0f} s "
+                  f"({(time.monotonic() - started) / len(cases):.1f} s por pedido)")
+        finally:
+            server.stop()
+    print("\n".join(report.lines()))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="miia", description="MIIA SysToolkit: asistente técnico portátil y offline.")
     parser.add_argument("--version", action="version", version=f"MIIA SysToolkit {__version__}")
@@ -40,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--detect", action="store_true", help="muestra el entorno detectado (JSON) y sale")
     parser.add_argument("--list-tools", action="store_true", help="lista herramientas y disponibilidad, y sale")
     parser.add_argument("--capture-fixture", metavar="DIR", help="copia los archivos de detección a DIR (para tests) y sale")
+    parser.add_argument("--eval-intents", choices=("rules", "llm"),
+                        help="mide un intérprete con eval/intents.eval.json y sale (llm arranca el modelo)")
     parser.add_argument("--no-color", action="store_true")
     args = parser.parse_args(argv)
     # Consolas sin UTF-8 (consola de texto de una ISO, locale C): mejor un '?' que un
@@ -73,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{tool.id:32} {tool.risk} {av.status:13} {' '.join(av.missing)}")
         return 0
 
+    if args.eval_intents:
+        return eval_intents(args.eval_intents, registry, detection.context)
+
     from miia.interface.tui import App, Terminal, TerminalUI, use_color  # import diferido: solo el modo interactivo
 
     data_dir = resolve_data_dir(config.data_dir, detection.adapter.restrictive)
@@ -90,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     temporary = "Tails no escribe en la unidad por defecto" if detection.adapter.restrictive else None
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
     session.start(host_fingerprint(probe), __version__)
+    _exit_on_hangup()
     try:
         return App(session, term, data_dir).run()
     except KeyboardInterrupt:
@@ -97,6 +146,21 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     finally:
         session.close()
+
+
+def _exit_on_hangup() -> None:
+    """Cerrar la ventana de la terminal manda SIGHUP; por defecto Python muere sin correr
+    los `finally` y el llama-server quedaba vivo (Kali en VM, 2026-12-09). Se convierte en
+    una salida normal para que se detenga el servidor y se cierre la base."""
+    import signal
+
+    def leave(signum, frame):
+        raise SystemExit(128 + signum)
+
+    for name in ("SIGHUP", "SIGTERM"):
+        sig = getattr(signal, name, None)
+        if sig is not None:
+            signal.signal(sig, leave)
 
 
 if __name__ == "__main__":
