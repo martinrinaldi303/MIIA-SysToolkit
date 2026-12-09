@@ -113,6 +113,7 @@ Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un vali
 - La elevación se hace por paso con `sudo -n` solo para manifiestos con `privilege: root` ya aprobados. El núcleo corre sin root.
 - La validación de argumentos es tipada: `enum`, `integer` con rango, `block_device` (debe existir en `lsblk` y ser de tipo disk o part), `path` (normalizada y dentro de raíces permitidas, sin symlinks fuera), `ipv4_cidr` (por defecto RFC1918 y prefijo ≥ /22), `hostname` (regex estricta), `string` con patrón obligatorio.
 - La salida de los comandos, los logs y los archivos leídos son datos **no confiables**. Si se pasan al LLM para resumir, van delimitados y truncados, y ninguna intención derivada de esa salida se ejecuta sin una nueva confirmación.
+- Las carpetas `.ssh` y los archivos `id_*`, `*.pem` o `*.key` quedan excluidos de lecturas, escaneos e informes (lista de exclusión en la configuración).
 
 ## 5.1 Persistencia (ADR 0009)
 

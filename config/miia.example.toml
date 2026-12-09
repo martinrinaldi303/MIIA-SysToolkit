@@ -14,7 +14,7 @@ auto_allow_r0 = true
 data_dir = ""
 # Rutas que MIIA nunca lee, escanea ni incluye en informes (sin distinguir mayúsculas).
 # Si cambiás esta lista, se REEMPLAZA la de fábrica completa.
-# excluded = ["*/secreto", "*/secreto/*", "*/.ssh", "*/.ssh/*"]
+# excluded = ["*/.ssh", "*/.ssh/*", "*.pem", "*.key"]
 
 [executor]
 default_max_bytes = 262144

@@ -42,7 +42,7 @@ def is_excluded(path: str | os.PathLike[str], patterns: list[str] | tuple[str, .
     """True si la ruta (o alguno de sus ancestros) coincide con un patrón excluido.
 
     Se compara sin distinguir mayúsculas: exFAT y NTFS no las distinguen, así que
-    `secreto` es la misma carpeta que `secreto`.
+    `.SSH` es la misma carpeta que `.ssh`.
     """
     p = PurePosixPath(_as_posix(path).lower())
     candidates = [str(p)] + [str(a) for a in p.parents]

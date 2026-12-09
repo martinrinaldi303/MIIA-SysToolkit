@@ -76,7 +76,6 @@ Cada flecha es un contrato en `schemas/*.schema.json`, validado con `miia/core/s
 
 USB Disk **2.0** de ~125 GB, MBR, partición de datos exFAT. `D:\ventoy\ventoy.json` existe desde el 2026-12-09: inyecta `D:\ventoy\miia_injection.tar.gz` en Kali, Arch, Fedora y Mint. Borrarlo desactiva la inyección. Las ISO y su estado verificado están en `docs/compatibility-matrix.md`. No escribir en `D:` (bundle, `ventoy.json`, persistencia) sin aprobación explícita: es la Fase 6.
 
-
 ## Reglas del usuario
 
 No inventar compatibilidad no comprobada ni funcionalidad ficticia; documentar las limitaciones de cada distro; cada módulo con tests; nada depende de Internet; consultar documentación oficial (Ventoy, llama.cpp, GGUF, distros) cuando haga falta información actual. Responder en español rioplatense.

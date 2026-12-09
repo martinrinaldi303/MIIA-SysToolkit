@@ -82,7 +82,7 @@ def add_note(store: Store, title: str, body: str, category: str | None = None) -
 def import_document(store: Store, path: str, excluded: tuple[str, ...], category: str | None = None) -> int | None:
     """Importa un documento de texto elegido por el usuario como `reference`.
 
-    Respeta las rutas excluidas (claves, `.ssh`, secreto) también después de
+    Respeta las rutas excluidas (claves, `.ssh`) también después de
     resolver enlaces, y solo acepta texto UTF-8 de tamaño acotado.
     """
     if is_excluded(path, excluded):

@@ -46,10 +46,10 @@ class ConfigTests(unittest.TestCase):
 class ExclusionTests(unittest.TestCase):
     patterns = load_config(None).excluded
 
-    def test_ssh_key_folder_excluded_any_case(self):
-        for p in ("/media/user/Ventoy/secreto/id_ed25519",
-                  "/media/user/Ventoy/secreto",
-                  "D:\\secreto\\LEEME.txt"):
+    def test_ssh_folder_excluded_any_case(self):
+        for p in ("/media/user/Ventoy/.SSH/config",
+                  "/media/user/Ventoy/.ssh",
+                  "D:\\.Ssh\\known_hosts"):
             with self.subTest(p=p):
                 self.assertTrue(is_excluded(p, self.patterns))
 

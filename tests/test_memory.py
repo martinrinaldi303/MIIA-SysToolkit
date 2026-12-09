@@ -115,7 +115,7 @@ class Feedback(Base):
 
 class Knowledge(Base):
     def test_document_import_respects_exclusions_type_and_encoding(self):
-        secret = self.base / "secreto" / "notas.txt"
+        secret = self.base / "SECRETO" / "notas.txt"
         secret.parent.mkdir()
         secret.write_text("no leer", encoding="utf-8")
         with self.assertRaises(KnowledgeError):

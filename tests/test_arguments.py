@@ -4,7 +4,7 @@ import unittest
 
 from miia.core.arguments import ArgumentError, render_argv, validate_args, validate_value
 
-EXCLUDED = ("*/secreto", "*/secreto/*")
+EXCLUDED = ("*/.ssh", "*/.ssh/*")
 
 
 def check(param, value, exists=lambda d: True):
@@ -117,7 +117,7 @@ class PathTests(unittest.TestCase):
 
     def test_excluded_rejected(self):
         p = {"name": "p", "type": "path", "required": True, "allowed_roots": ["/media"]}
-        out, errors = check(p, "/media/u/Ventoy/secreto/id_ed25519")
+        out, errors = check(p, "/media/u/Ventoy/.SSH/id_ed25519")
         self.assertIsNone(out)
         self.assertIn("excluida", errors[0])
 

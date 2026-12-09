@@ -54,7 +54,7 @@ class ReportTests(unittest.TestCase):
             self.assertTrue(json_path.is_file() and md_path.is_file())
             validate(json.loads(json_path.read_text(encoding="utf-8")), load_schema("report"))
             with self.assertRaises(ReportError):
-                write_report(report, Path(d) / "secreto", ("*/secreto/*",))
+                write_report(report, Path(d) / "SECRETO", ("*/secreto/*",))
 
 
 class TextSafeTests(unittest.TestCase):

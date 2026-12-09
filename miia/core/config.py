@@ -22,8 +22,6 @@ DEFAULTS: dict[str, dict[str, Any]] = {
     "paths": {
         "data_dir": "",  # vacío = paths.default_data_dir() (o RAM en Tails)
         "excluded": [
-            "*/secreto",
-            "*/secreto/*",
             "*/.ssh",
             "*/.ssh/*",
             "*/id_rsa*",
@@ -31,7 +29,6 @@ DEFAULTS: dict[str, dict[str, Any]] = {
             "*/id_ecdsa*",
             "*.pem",
             "*.key",
-            "*/id_ed25519*",
         ],
     },
     "executor": {
