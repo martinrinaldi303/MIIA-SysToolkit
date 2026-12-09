@@ -26,7 +26,8 @@ class RealRegistry(unittest.TestCase):
         reg = load_registry()
         by_risk = {r: sorted(t.id for t in reg.tools.values() if t.risk == r) for r in ("R2", "R3", "R4")}
         self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.wifi_scan"])
-        self.assertEqual(by_risk["R3"], ["forensics.disk_image", "recovery.backup_files", "recovery.deleted_files"])
+        self.assertEqual(by_risk["R3"], ["forensics.disk_image", "networking.ip_config", "recovery.backup_files",
+                                         "recovery.deleted_files", "storage.fs_repair"])
         self.assertEqual(by_risk["R4"], ["recovery.grub_repair"])
         for tool in reg.tools.values():
             if tool.risk in ("R3", "R4"):

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "networking.ip_config",
+  "intents": ["network.ip_config"],
+  "summary": {
+    "es": "Poner o quitar una IP en la placa de red, o pedir DHCP (p. ej. para entrar a la gestión de un switch). Solo en esta sesión live.",
+    "en": "Add or remove an IP on a network interface, or request DHCP (e.g. to reach a switch's management). Live session only."
+  },
+  "domain": "networking",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "interface", "type": "string", "required": true, "pattern": "^[A-Za-z0-9_.:@][A-Za-z0-9_.:@-]{0,14}$",
+     "description": "Interfaz, p. ej. eth0 o enp3s0"},
+    {"name": "mode", "type": "enum", "required": true, "choices": ["agregar", "quitar", "dhcp"],
+     "description": "agregar o quitar una IP fija, o pedir DHCP"},
+    {"name": "address", "type": "ipv4_interface", "required": false,
+     "description": "IP privada con máscara, p. ej. 192.168.1.50/24 (para agregar o quitar)"},
+    {"name": "gateway", "type": "ipv4_interface", "required": false,
+     "description": "Puerta de enlace opcional, p. ej. 192.168.1.1"}
+  ],
+  "dependencies": {"binaries": ["ip"], "optional_binaries": ["nmcli", "dhcpcd", "dhclient"]},
+  "timeout_seconds": 120,
+  "output": {"format": "text", "max_bytes": 16384},
+  "argv": ["--interface", "{interface}", "--mode", "{mode}", "--address", "{address}", "--gateway", "{gateway}"],
+  "docs": "ip addr add/del y ip route replace default; DHCP con NetworkManager (nmcli device connect), dhcpcd o dhclient. Solo IP privadas (RFC1918), validadas por el núcleo (tipo ipv4_interface) y de nuevo en el script. Agregar suma una dirección sin borrar las existentes. Cambia la red del live, no la del equipo instalado, y se pierde al reiniciar. Denegada en Tails."
+}

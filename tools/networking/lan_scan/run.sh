@@ -11,7 +11,7 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 # Defensa en profundidad: el núcleo ya validó RFC1918 y prefijo >= /22.
-[[ "$network" =~ ^(10|172|192)\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/(2[2-9]|3[0-2])$ ]] || miia_die 2 "red inválida"
+[[ "$network" =~ ^(10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.[0-9]{1,3}\.[0-9]{1,3}/(2[2-9]|3[0-2])$ ]] || miia_die 2 "red inválida"
 case "$mode" in descubrir|puertos) ;; *) miia_die 2 "modo inválido" ;; esac
 miia_require nmap
 miia_require_root

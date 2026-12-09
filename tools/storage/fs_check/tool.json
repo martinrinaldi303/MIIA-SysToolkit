@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "storage.fs_check",
+  "intents": ["storage.fs_repair"],
+  "summary": {
+    "es": "Revisar el sistema de archivos de una partición (NTFS, ext4, FAT, exFAT, btrfs, XFS) sin modificar nada.",
+    "en": "Check a partition's filesystem (NTFS, ext4, FAT, exFAT, btrfs, XFS) without changing anything."
+  },
+  "domain": "storage",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Partición a revisar, p. ej. /dev/sda2"}
+  ],
+  "dependencies": {"binaries": ["blkid", "findmnt"], "optional_binaries": ["ntfsfix", "e2fsck", "fsck.vfat", "fsck.exfat", "btrfs", "xfs_repair"]},
+  "timeout_seconds": 3600,
+  "output": {"format": "text", "max_bytes": 262144},
+  "argv": ["--device", "{device}"],
+  "docs": "Modo solo lectura de cada herramienta: ntfsfix -n, e2fsck -n -f, fsck.vfat -n, fsck.exfat -n, btrfs check --readonly, xfs_repair -n. Se niega si la partición está montada. Un código de 'errores encontrados' no es una falla de la herramienta: se informa como resultado. ntfsfix no reemplaza a chkdsk de Windows."
+}

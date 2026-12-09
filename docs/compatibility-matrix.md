@@ -38,6 +38,10 @@ Archivos leídos: `arch/pkglist.x86_64.txt`, `live/filesystem.packages` (Debian 
 | sleuthkit (`fls`, `mactime`) | - | - | - | sí | - | ? |
 | rsync | sí | sí | sí | sí | sí | ? |
 | grub (`grub-install`) | 2.14 | sí (grub-pc) | sí (grub-pc) | - | sí (grub-pc) | ? |
+| ntfs-3g (`ntfsfix`) | sí | sí | sí | sí | sí | ? |
+| e2fsprogs / dosfstools / exfatprogs | sí / sí / sí | sí / sí / sí | sí / sí / sí | sí / sí / sí | sí / sí / sí | ? |
+| btrfs-progs / xfsprogs | sí / sí | sí / sí | sí / sí | - / - | sí / sí | ? |
+| NetworkManager / dhcpcd / dhclient | - / sí / - | sí / sí / sí | - / - / sí | sí / sí / - | sí / sí / sí | ? |
 | dcfldd / dc3dd / ewf-tools | - | dcfldd | - | - | - | ? |
 
 Filas de tcpdump a dcfldd: manifiestos leídos el **2026-12-09** de las copias de las ISO en el disco del host (montadas solo lectura). El manifiesto de Ubuntu 26.04 no estaba en la ruta esperada: queda `?`. La copia forense no usa ninguna de las tres últimas: es Python stdlib.

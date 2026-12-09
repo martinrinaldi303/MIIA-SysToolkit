@@ -46,6 +46,8 @@ def decide(manifest: dict, context: dict, config: Config, source: str) -> Decisi
 
     if risk == "R2" and restrictive and manifest["domain"] == "networking":
         return Decision(DENY, "R2 de red denegado en Tails (el tráfico saldría por Tor)")
+    if risk == "R3" and restrictive and manifest["domain"] == "networking":
+        return Decision(DENY, "R3 de red denegado en Tails (cambiar la red puede saltear Tor)")
 
     if elevate and context["privileges"]["sudo_noninteractive"] is None and not context["capabilities"]["binaries"].get("sudo"):
         return Decision(DENY, "requiere root y no hay sudo disponible: ejecutá MIIA como root")

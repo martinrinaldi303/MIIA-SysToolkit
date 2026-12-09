@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "storage.space_report",
+  "intents": ["storage.space_report"],
+  "summary": {
+    "es": "Qué ocupa el espacio de un disco montado: carpetas y archivos más grandes y lugares que se suelen poder limpiar.",
+    "en": "What fills a mounted disk: largest folders and files and places that can usually be cleaned."
+  },
+  "domain": "storage",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta donde está montado el disco a analizar, p. ej. /mnt/windows"}
+  ],
+  "dependencies": {"binaries": ["du", "find", "df"]},
+  "timeout_seconds": 1800,
+  "output": {"format": "text", "max_bytes": 262144, "sensitive": true},
+  "argv": ["--root", "{root}"],
+  "docs": "du -x -d 2, find -size +100M y tamaño de temporales, papelera, actualizaciones de Windows, hiberfil/pagefile, cachés de paquetes, journal, ~/.cache y papeleras de Linux. Solo lectura: MIIA no borra (las herramientas no pueden borrar en forma recursiva y borrar datos de un cliente es irreversible)."
+}

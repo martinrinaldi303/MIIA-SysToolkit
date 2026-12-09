@@ -335,6 +335,7 @@ class Backend(unittest.TestCase):
 class ScriptServer:
     """Reemplazo de LlamaServer para la TUI: responde según el pedido y registra el ciclo."""
     instances = []
+    explained = []
     fail_warm_up = False
 
     def __init__(self, binary, model, ctx_size, *, libs=(), threads=None):
@@ -351,8 +352,12 @@ class ScriptServer:
     def running(self):
         return self.started and not self.stopped
 
-    def chat(self, messages, schema, *, timeout):
+    def chat(self, messages, schema, *, timeout, max_tokens=256):
         user = messages[-1]["content"]
+        if "explicás" in messages[0]["content"]:
+            ScriptServer.explained.append(messages)
+            return ('{"explanation": "El disco responde bien.\\nNo hay errores.", '
+                    '"next": ["demo.check", "rm -rf /", "demo.check"]}')
         if ScriptServer.fail_warm_up:
             raise mm.ModelError("sin respuesta de llama-server: timed out")
         if "rompé" in user:
@@ -451,6 +456,28 @@ class AiTui(Base):
         self.assertIn("la activás cuando quieras con /ia iniciar", text)
         self.assertEqual(ScriptServer.instances, [])
         self.assertEqual(session.entries[0]["intent"]["source"], "rules")
+
+
+class ExplainTui(AiTui):
+    def test_explain_last_result_with_ai(self):
+        ScriptServer.instances.clear()
+        ScriptServer.explained.clear()
+        text, _ = self.run_app(["", "revisá el disco", "n", "/explicar", "/salir", "n"])
+        self.assertIn("escribí /explicar", text)
+        self.assertIn("Explicación de la IA (puede equivocarse; no ejecuta nada):", text)
+        self.assertIn("  El disco responde bien.", text)
+        self.assertIn("  No hay errores.", text)
+        self.assertEqual(text.count("  • demo"), 1)    # sin repetidos ni ids fuera del catálogo
+        self.assertNotIn("rm -rf", text)
+        prompt = ScriptServer.explained[-1][-1]["content"]
+        self.assertIn("<<<SALIDA\nhola", prompt)       # la salida de demo.read va como dato
+        self.assertNotIn("demo.disk", prompt)           # el paso cancelado no se explica
+
+    def test_explain_without_ai_or_without_result(self):
+        text, _ = self.run_app(["n", "/explicar", "demo", "n", "/explicar", "/salir", "n"])
+        self.assertIn("todavía no hay un resultado para explicar", text)
+        self.assertIn("activala con /ia iniciar", text)
+        self.assertNotIn("escribí /explicar", text)    # sin IA no se ofrece
 
 
 class Threads(unittest.TestCase):

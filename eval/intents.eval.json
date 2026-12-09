@@ -74,6 +74,15 @@
     {"lang": "en", "text": "fix the bootloader, linux does not boot", "intent": "recovery.boot_repair"},
     {"lang": "es", "text": "la batería de la notebook dura poco", "intent": "hardware.battery"},
     {"lang": "es", "text": "cómo está la salud de la batería?", "intent": "hardware.battery"},
-    {"lang": "en", "text": "check the laptop battery health", "intent": "hardware.battery"}
+    {"lang": "en", "text": "check the laptop battery health", "intent": "hardware.battery"},
+    {"lang": "es", "text": "el disco de windows no monta, dice que está sucio", "intent": "storage.fs_repair"},
+    {"lang": "es", "text": "revisá y repará el sistema de archivos ntfs de /dev/sda2", "intent": "storage.fs_repair"},
+    {"lang": "en", "text": "repair the corrupted filesystem on this partition", "intent": "storage.fs_repair"},
+    {"lang": "es", "text": "el disco está lleno, qué es lo que ocupa tanto?", "intent": "storage.space_report"},
+    {"lang": "es", "text": "necesito liberar espacio en la notebook del cliente", "intent": "storage.space_report"},
+    {"lang": "en", "text": "find what takes space on the drive", "intent": "storage.space_report"},
+    {"lang": "es", "text": "poné una ip fija 192.168.1.50 para entrar al switch", "intent": "network.ip_config"},
+    {"lang": "es", "text": "la placa no tiene ip, pedí dhcp de nuevo", "intent": "network.ip_config"},
+    {"lang": "en", "text": "set a static ip on eth0", "intent": "network.ip_config"}
   ]
 }

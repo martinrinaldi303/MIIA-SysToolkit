@@ -36,7 +36,7 @@
         "type": "object", "additionalProperties": false, "required": ["name", "type", "required"],
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "type": { "enum": ["enum", "integer", "boolean", "block_device", "path", "ipv4_cidr", "hostname", "string"] },
+          "type": { "enum": ["enum", "integer", "boolean", "block_device", "path", "ipv4_cidr", "ipv4_interface", "hostname", "string"] },
           "required": { "type": "boolean" },
           "description": { "type": "string", "maxLength": 200 },
           "choices": { "type": "array", "items": { "type": "string" }, "minItems": 1 },

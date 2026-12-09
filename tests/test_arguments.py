@@ -88,6 +88,16 @@ class NetworkTests(unittest.TestCase):
     def test_too_large_rejected(self):
         self.assertIsNone(check(self.p, "10.0.0.0/8")[0])
 
+    def test_interface_keeps_the_host_address(self):
+        p = {"name": "address", "type": "ipv4_interface", "required": True}
+        self.assertEqual(check(p, "192.168.1.50/24")[0], "192.168.1.50/24")  # no se normaliza a la red
+        self.assertEqual(check(p, "192.168.1.1")[0], "192.168.1.1/32")
+        self.assertEqual(check(p, "172.20.3.4/16")[0], "172.20.3.4/16")
+        for bad in ("8.8.8.8/24", "172.32.0.1/24", "192.169.1.1/24", "127.0.0.1/8", "10.0.0.1/4", "-10.0.0.1",
+                    "fe80::1/64", "192.168.1.300/24"):
+            with self.subTest(bad=bad):
+                self.assertIsNone(check(p, bad)[0])
+
     def test_hostname(self):
         p = {"name": "h", "type": "hostname", "required": True}
         self.assertEqual(check(p, "Example.LOCAL")[0], "example.local")

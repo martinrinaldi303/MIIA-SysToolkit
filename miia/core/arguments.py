@@ -146,6 +146,25 @@ def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[s
             return None
         return str(net)
 
+    if ptype == "ipv4_interface":
+        # Una dirección de ESTE equipo con su máscara (p. ej. 192.168.1.50/24). A diferencia
+        # de ipv4_cidr no se normaliza a la red: la IP del equipo importa.
+        try:
+            iface = ipaddress.ip_interface(raw)
+        except ValueError:
+            errors.append(f"{name}: '{raw}' no es una dirección IPv4 válida")
+            return None
+        if iface.version != 4:
+            errors.append(f"{name}: solo IPv4")
+            return None
+        if not any(iface.ip in r for r in _RFC1918):
+            errors.append(f"{name}: solo se permiten direcciones privadas (RFC1918)")
+            return None
+        if iface.network.prefixlen < 8:
+            errors.append(f"{name}: máscara inválida")
+            return None
+        return str(iface)
+
     if ptype == "hostname":
         if not _HOSTNAME_RE.match(raw):
             errors.append(f"{name}: '{raw}' no es un nombre de host válido")

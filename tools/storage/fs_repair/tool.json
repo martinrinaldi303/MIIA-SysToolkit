@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "storage.fs_repair",
+  "intents": ["storage.fs_repair"],
+  "summary": {
+    "es": "Reparar un sistema de archivos (NTFS, ext4, FAT, exFAT) solo con correcciones automáticas seguras.",
+    "en": "Repair a filesystem (NTFS, ext4, FAT, exFAT) with safe automatic fixes only."
+  },
+  "domain": "storage",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "description": "Partición a reparar, p. ej. /dev/sda2"}
+  ],
+  "dependencies": {"binaries": ["blkid", "findmnt"], "optional_binaries": ["ntfsfix", "e2fsck", "fsck.vfat", "fsck.exfat"]},
+  "timeout_seconds": 7200,
+  "output": {"format": "text", "max_bytes": 262144},
+  "argv": ["--device", "{device}"],
+  "docs": "ntfsfix -d, e2fsck -p -f (preen), fsck.vfat -a, fsck.exfat -p. Se niega si la partición está montada, y nunca repara btrfs ni XFS (recomienda copia forense antes). No fuerza e2fsck -y. Si el disco puede estar fallando, conviene revisar SMART y hacer una copia antes de reparar."
+}

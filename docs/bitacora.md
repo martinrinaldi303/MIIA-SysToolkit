@@ -108,6 +108,31 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
   - batería de una notebook;
   - arrancar un equipo real después de reparar GRUB.
 
+### La IA explica los resultados y herramientas de discos y red (2026-12-09)
+
+- **`/explicar`** (ADR 0011, `miia/ai/explainer.py`): con la IA activa, el modelo explica el último resultado en lenguaje claro y sugiere hasta tres próximos pasos.
+  - La salida va al modelo sanitizada, recortada según el contexto del perfil y delimitada como dato (`<<<SALIDA … SALIDA>>>`); no puede cerrar el bloque.
+  - El modelo responde con un schema que solo tiene `explanation` y `next`; `next` admite solo ids de intenciones disponibles, nunca R4. Python vuelve a validar y nada se ejecuta.
+  - Con la IA activa, MIIA lo ofrece después de cada resultado.
+- **Herramientas nuevas** (30 en total, 29 intenciones):
+  - `storage.fs_check` (R1): revisa NTFS, ext2/3/4, FAT, exFAT, btrfs y XFS sin modificar nada. Se niega si la partición está montada o si es el disco entero. Avisa cuando `e2fsck -n` encuentra diferencias menores aunque termine con código 0.
+  - `storage.fs_repair` (R3): solo correcciones automáticas seguras (`ntfsfix -d`, `e2fsck -p`, `fsck.vfat -a`, `fsck.exfat -p`). Nunca repara btrfs ni XFS, nunca fuerza `e2fsck -y`.
+  - `storage.space_report` (R1): carpetas y archivos más grandes, temporales, papelera, cachés de paquetes. Solo informa; MIIA no borra.
+  - `networking.ip_config` (R3): agregar o quitar una IP privada, con puerta de enlace opcional, o pedir DHCP (NetworkManager, dhcpcd o dhclient). Solo para la sesión live; denegada en Tails.
+- **Núcleo:** tipo de parámetro nuevo `ipv4_interface` (la IP del equipo con su máscara, sin normalizar a la red). Las expresiones de los scripts de red ahora exigen exactamente rangos RFC1918 (antes aceptaban, por ejemplo, 172.32.x.x).
+- **Set de evaluación:** 83 frases; reglas 80/83 (las 3 fallas son las de siempre).
+- **Prueba en Kali vía Ventoy** (disco de prueba en RAM con `scsi_debug`):
+  - **Funcionó:** `e2fsck` (revisión y reparación de contadores), la negativa con la partición montada o con el disco entero, `space_report`, las validaciones de `ip_config` (IP pública, 172.32.x.x, `lo`, interfaz inexistente).
+  - **Encontró tres fallas, ya corregidas:**
+    - `ntfsfix` no acepta `--` antes del dispositivo y no hacía nada (el dispositivo ya está validado, así que se sacó `--` de todos los `fsck`);
+    - la puerta de enlace llegaba sin `/32` y se rechazaba;
+    - `e2fsck -n` devuelve 0 con los contadores de espacio libre mal; ahora se avisa cuando la salida dice "Fix? no".
+  - **Segunda prueba, con las correcciones:** NTFS, ext4, FAT32 y exFAT se revisan y reparan bien. `e2fsck` avisa de los contadores mal, la reparación los corrige y la revisión siguiente queda limpia. `ip_config` agrega la IP con puerta de enlace, se niega a repetirla, la quita, rechaza una puerta de enlace pública y pide DHCP con NetworkManager. La ruta por defecto nueva se **suma** a la del DHCP (métrica 0 contra 100, gana la nueva) y desaparece al quitar la IP.
+  - **Sin probar:** un NTFS realmente "sucio" o hibernado por Windows (no se pudo simular en la VM), btrfs y XFS (Kali no trae las herramientas), y DHCP con `dhcpcd`/`dhclient`.
+  - **`/explicar` con el modelo real** (Qwen3-4B, perfil Medium, VM sin AVX): 280 s la primera explicación y 44 s la segunda. Explicó bien el error de `ntfsfix` y la ausencia de batería, sin inventar valores. Una de las sugerencias (`forensics.timeline`) no venía al caso.
+
+- **Unidad:** con la VM apagada y aprobación del usuario, `D:\MIIA\runtime` y `miia.sh` se actualizaron con el bundle probado (idéntico, comparado con `diff -r`). El paquete de inyección no cambió. Próximo paso: probar en un equipo real, sin VM.
+
 ### Pendiente
 
 - **Lanzador `miia`:** probar en Fedora (sin `sudo -n`, depende de `udisksctl`) y en Mint, y comprobar que el ícono aparezca en el menú.
@@ -116,5 +141,5 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
   - medir tiempos en hardware real; la VM no tiene AVX;
   - probar el perfil Advanced, que necesita 10 GB disponibles;
   - fijar umbrales por perfil.
-- **Que la IA explique los resultados:** hoy el modelo solo elige la intención; lo que más le serviría a un técnico es que interprete la salida, por ejemplo de `smartctl` o del journal.
+- **`/explicar`:** medir la calidad y los tiempos en hardware real; probar NTFS con un disco de Windows real (hibernado, inicio rápido).
 - **Set de evaluación:** ampliarlo a más de 100 frases escritas por alguien que no vio el prompt.

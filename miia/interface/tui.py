@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from miia import __version__
+from miia.ai.explainer import explainable
 from miia.ai.intent_parser import RulesBackend
 from miia.interface.presenters import present
 from miia.core.context_detector import host_fingerprint
@@ -48,6 +49,7 @@ HELP = """Comandos:
   /persistencia   estado de la memoria persistente y sesiones anteriores
   /memoria        experiencias anteriores, feedback, soluciones y conocimiento (/memoria ayuda)
   /ia             IA local: estado, /ia iniciar, /ia detener
+  /explicar       la IA explica el resultado de la última operación
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
   /salir          terminar
@@ -242,6 +244,7 @@ class App:
             self.t.bad("opción inválida")
             return
         self.s.handle_tool(tools[int(choice) - 1].id)
+        self.hint_explain()
 
     def environment(self) -> None:
         ctx = self.s.context
@@ -305,6 +308,11 @@ class App:
         self.memory_view.offer_references(intent, text)
         self.s.handle_intent(intent, text)
         self.memory_view.after_run()
+        self.hint_explain()
+
+    def hint_explain(self) -> None:
+        if self.ai.active and explainable(self.s.entries[-1] if self.s.entries else None):
+            self.t.write("MIIA: escribí /explicar si querés que la IA te explique este resultado.")
 
     def run(self) -> int:
         try:
@@ -325,6 +333,7 @@ class App:
             "/historial": self.history,
             "/persistencia": self.persistence,
             "/informe": self.save_report,
+            "/explicar": lambda: self.ai.explain(self.s.entries[-1] if self.s.entries else None),
         }
         while True:
             line = self.t.ask("\nUsuario> ")

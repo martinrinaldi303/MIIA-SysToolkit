@@ -33,6 +33,7 @@ class PolicyTable(unittest.TestCase):
             ("ser root no evita confirmar R3", manifest("R3", "root"), root, cfg, "manual", "confirm", False),
             ("R2 confirma", manifest("R2", "user", "networking"), user, cfg, "rules", "confirm", False),
             ("R2 de red en Tails se deniega", manifest("R2", "user", "networking"), tails, cfg, "manual", "deny", False),
+            ("R3 de red en Tails se deniega", manifest("R3", "root", "networking"), tails, cfg, "manual", "deny", False),
             ("R4 desde llm siempre se deniega", manifest("R4", "root"), user, cfg_destructive, "llm", "deny", False),
             ("R4 desde reglas se deniega", manifest("R4", "root"), user, cfg_destructive, "rules", "deny", False),
             ("R4 manual sin habilitar se deniega", manifest("R4", "root"), user, cfg, "manual", "deny", False),

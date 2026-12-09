@@ -10,11 +10,13 @@ from __future__ import annotations
 import time
 
 from miia.ai import model_manager as mm
+from miia.ai import explainer
 from miia.ai.llm_backend import LlmBackend, LlmError
 
 AI_HELP = """/ia             estado de la IA local (modelo, perfil, motivo si no está)
 /ia iniciar     verifica el modelo y arranca llama-server (unos minutos desde la unidad)
-/ia detener     detiene el servidor; MIIA sigue con reglas"""
+/ia detener     detiene el servidor; MIIA sigue con reglas
+/explicar       la IA explica el resultado de la última operación"""
 
 
 class AiView:
@@ -136,6 +138,33 @@ class AiView:
             self.server.stop()
             self.s.audit.record("ai_stopped")
         self.server = self.backend = self.selection = None
+
+    # --- explicación de resultados (ADR 0011) ---------------------------------------------
+    def explain(self, entry: dict | None) -> None:
+        if not explainer.explainable(entry):
+            self.t.warn("todavía no hay un resultado para explicar")
+            return
+        if not self.active:
+            self.t.warn("la explicación la hace la IA local: activala con /ia iniciar")
+            return
+        self.t.write("MIIA: la IA está leyendo el resultado… (puede tardar un minuto)")
+        try:
+            text, nxt = explainer.explain(self.server, self.s.registry, self.backend.allowed, entry,
+                                          ctx_size=self.selection.profile.ctx_size)
+        except LlmError as exc:
+            self.s.audit.record("llm_error", error=str(exc)[:300], during="explain")
+            self.t.warn(f"la IA local no pudo explicar el resultado ({exc})")
+            if not self.server.running:
+                self.stop()
+            return
+        self.s.audit.record("explained", tools=[r["tool_id"] for r in entry["results"]], next=nxt)
+        self.t.write("\nExplicación de la IA (puede equivocarse; no ejecuta nada):")
+        for line in text.splitlines():
+            self.t.write("  " + line)
+        if nxt:
+            self.t.write("Para seguir, podés pedir:")
+            for intent_id in nxt:
+                self.t.write(f"  • {self.s.registry.intents[intent_id]['summary']['es']}")
 
     # --- interpretación ------------------------------------------------------------------
     def references(self, text: str) -> list[str]:

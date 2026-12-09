@@ -182,6 +182,27 @@
       "announce": "Voy a leer el estado de la batería.",
       "tools": ["hardware.battery"],
       "keywords": ["bateria", "pila", "autonomia", "dura poco", "carga bateria", "salud bateria", "cargador", "battery"]
+    },
+    {
+      "id": "storage.fs_repair",
+      "summary": { "es": "Revisar y reparar el sistema de archivos de una partición (NTFS, ext4, FAT, exFAT).", "en": "Check and repair a partition's filesystem (NTFS, ext4, FAT, exFAT)." },
+      "announce": "Primero reviso el sistema de archivos sin tocar nada; la reparación te la pido aparte.",
+      "tools": ["storage.fs_check", "storage.fs_repair"],
+      "keywords": ["reparar disco", "repar* particion", "ntfs", "chkdsk", "fsck", "sistema archivos", "no monta", "disco sucio", "corrupt*", "repair filesystem"]
+    },
+    {
+      "id": "storage.space_report",
+      "summary": { "es": "Qué ocupa el espacio de un disco: carpetas y archivos más grandes.", "en": "What fills a disk: largest folders and files." },
+      "announce": "Voy a medir qué carpetas y archivos ocupan más lugar. No borro nada.",
+      "tools": ["storage.space_report"],
+      "keywords": ["liberar espacio", "que ocupa", "ocupa espacio", "archivos grandes", "carpetas grandes", "disco lleno", "sin espacio", "what takes space", "free up space"]
+    },
+    {
+      "id": "network.ip_config",
+      "summary": { "es": "Poner o quitar una IP fija en la placa de red, o pedir DHCP.", "en": "Add or remove a static IP on the network card, or request DHCP." },
+      "announce": "Voy a cambiar la configuración IP de la placa solo para esta sesión live.",
+      "tools": ["networking.ip_config"],
+      "keywords": ["configurar ip", "ip fija", "ip estatica", "cambiar ip", "poner ip", "asignar ip", "dhcp", "pedi* dhcp", "renovar dhcp", "static ip", "set ip"]
     }
   ]
 }

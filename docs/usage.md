@@ -136,7 +136,14 @@ Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter 
   - archivos borrados con PhotoRec;
   - respaldo de una carpeta con rsync (sin `--delete`, sin `.ssh` ni claves);
   - reinstalar GRUB: R4, solo desde `/experto` y con `policy.allow_destructive`. No toca la NVRAM ni un `BOOTX64.EFI` existente.
+- **Discos:**
+  - revisar el sistema de archivos de una partición sin modificar nada (NTFS, ext4, FAT, exFAT, btrfs, XFS);
+  - repararlo solo con las correcciones automáticas seguras (R3: `ntfsfix -d`, `e2fsck -p`, `fsck.vfat -a`, `fsck.exfat -p`). Nunca repara btrfs ni XFS, nunca fuerza `e2fsck -y` y se niega si la partición está montada. Para NTFS, después conviene `chkdsk /f` desde Windows;
+  - qué ocupa el espacio de un disco montado: carpetas y archivos grandes, temporales, papelera, cachés. Solo informa: MIIA no borra.
+- **Red:** poner o quitar una IP fija (solo privada) o pedir DHCP en la placa, por ejemplo para entrar a la gestión de un switch (R3). Vale solo para la sesión live; denegado en Tails.
 - **Hardware:** batería (salud y ciclos).
+
+Con la IA activa, `/explicar` le pide al modelo que explique el último resultado en lenguaje claro y sugiera hasta tres próximos pasos del catálogo. La explicación puede equivocarse y nunca ejecuta nada (ADR 0011).
 
 Las rutas que piden estas herramientas tienen que estar bajo `/mnt`, `/media` o `/run/media`.
 
