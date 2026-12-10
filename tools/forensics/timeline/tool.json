@@ -11,7 +11,8 @@
   "privilege": "root",
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
-    {"name": "device", "type": "block_device", "required": true, "description": "Partición a analizar, p. ej. /dev/sdb2"},
+    {"name": "device", "type": "block_device", "required": true, "suggest": "partition",
+     "description": "Partición a analizar, p. ej. /dev/sdb2"},
     {"name": "days", "type": "integer", "required": false, "minimum": 1, "maximum": 3650, "default": 30,
      "description": "Días hacia atrás."}
   ],

@@ -292,7 +292,7 @@ class MemoryTui(unittest.TestCase):
                             "/memoria inventado", "/salir", "n"])
             term = Terminal(read=lambda prompt: next(answers), write=out.append)
             session = build_session(base / "2", TerminalUI(term, None))
-            session.ui.term.read = lambda prompt: "" if "necesita" in prompt else next(answers)
+            session.ui.term.read = lambda prompt: "" if "(vacío cancela)" in prompt else next(answers)
             session.store = dbm.open_store(base / "data")
             session.start("host-a", "0.test")
             try:

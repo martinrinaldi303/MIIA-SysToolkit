@@ -11,7 +11,8 @@
   "privilege": "root",
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
-    {"name": "device", "type": "block_device", "required": true, "description": "Partición a revisar, p. ej. /dev/sda2"}
+    {"name": "device", "type": "block_device", "required": true, "suggest": "partition",
+     "description": "Partición a revisar, p. ej. /dev/sda2"}
   ],
   "dependencies": {"binaries": ["blkid", "findmnt"], "optional_binaries": ["ntfsfix", "e2fsck", "fsck.vfat", "fsck.exfat", "btrfs", "xfs_repair"]},
   "timeout_seconds": 3600,

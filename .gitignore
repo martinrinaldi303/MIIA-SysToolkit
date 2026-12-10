@@ -6,6 +6,8 @@ __pycache__/
 *.gguf
 models/
 data/
+# ...salvo los datos de udev de las raíces de prueba (run/udev/data/)
+!tests/fixtures/roots/*/run/udev/data/
 reports/
 logs/
 *.dat
@@ -23,3 +25,6 @@ Thumbs.db
 .DS_Store
 .claude/settings.local.json
 bin/
+
+# Instrucciones locales de desarrollo (tienen datos del entorno de quien desarrolla)
+CLAUDE.md

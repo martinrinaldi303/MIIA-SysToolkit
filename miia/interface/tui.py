@@ -17,6 +17,7 @@ from pathlib import Path
 from miia import __version__
 from miia.ai.explainer import explainable
 from miia.ai.intent_parser import RulesBackend
+from miia.core import handoff as handoff_mod
 from miia.interface.presenters import present
 from miia.core.context_detector import host_fingerprint
 from miia.core.reporting import ReportError, build_report, write_report
@@ -53,8 +54,25 @@ HELP = """Comandos:
   /explicar       la IA explica el resultado de la última operación
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
-  /salir          terminar
-O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento"."""
+  /salir, /exit   terminar (también sirven salir o exit sin barra, y Ctrl+D)
+O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento".
+Cuando MIIA necesita un disco, una carpeta montada o una placa de red, te muestra lo que
+encontró en el equipo y elegís con el número."""
+
+# Salir: con o sin barra. En Arch (2026-12-10) "exit" sin barra se tomaba como un pedido y
+# no había forma de salir sin apagar el equipo.
+EXIT_WORDS = frozenset({"/salir", "/exit", "/quit", "/q", "salir", "exit", "quit", "logout"})
+
+
+def is_exit(line: str) -> bool:
+    return line.strip().lower() in EXIT_WORDS
+
+
+NOTHING_FOUND = {
+    "block_device": "no encontré discos en este equipo",
+    "ipv4_cidr": "no encontré una red local privada de /22 o más chica conectada a este equipo",
+    "string": "no encontré placas de red en este equipo",
+}
 
 
 class Terminal:
@@ -141,14 +159,37 @@ class TerminalUI:
         for un in plan["unavailable"]:
             t.warn(f"no disponible: {un['tool_id']}: {un['reason']}")
 
-    def ask_param(self, tool: Tool, param: dict, error: str | None):
+    def ask_param(self, tool: Tool, param: dict, error: str | None, options=None):
+        t = self.term
         if error:
-            self.term.bad(error)
+            t.bad(error)
         desc = param.get("description", "")
-        if param["type"] == "enum":
-            desc += f" opciones: {', '.join(param['choices'])}"
-        answer = self.term.ask(f"{tool.id} necesita '{param['name']}' ({desc}). Valor (vacío cancela): ")
-        return answer or None
+        t.write(f"{tool.id} necesita '{param['name']}'" + (f": {desc}" if desc else ""))
+        if options is None:
+            answer = t.ask("Valor (vacío cancela): ")
+            return answer or None
+        if not options:
+            if param["type"] == "path":
+                t.warn(f"no hay ningún disco montado en {', '.join(param.get('allowed_roots', []))}: montalo primero")
+            else:
+                t.warn(NOTHING_FOUND.get(param["type"], "no encontré opciones en este equipo"))
+            answer = t.ask("Escribilo a mano (vacío cancela): ")
+            return answer or None
+        values = [sanitize_text(o.value) for o in options]
+        width = min(max(len(v) for v in values), 28)
+        for i, (value, opt) in enumerate(zip(values, options), 1):
+            label = sanitize_text(opt.label)
+            t.write(f"  {i:2}. {value:<{width}}" + (f"  {label}" if label else ""))
+        typed = "" if param["type"] == "enum" else " o escribí otro valor"
+        while True:
+            answer = t.ask(f"Elegí un número{typed} (vacío cancela): ")
+            if not answer:
+                return None
+            if not answer.isdigit():
+                return answer  # se valida igual que si viniera de la lista
+            if 1 <= int(answer) <= len(options):
+                return options[int(answer) - 1].value
+            t.bad(f"elegí un número entre 1 y {len(options)}")
 
     def confirm(self, tool, values, reason):
         shown = "".join(f" {k}={v}" for k, v in values.items())
@@ -210,6 +251,10 @@ class App:
         self.report_saved = False
         self.memory_view = MemoryView(session, term)
         self.ai = AiView(session, term)
+        # Comando a ejecutar después de cerrar MIIA (ADR 0019); lo lanza __main__.
+        self.handoff: handoff_mod.Handoff | None = None
+        self.leaving = False
+        self.env = os.environ
 
     # --- pantallas ---------------------------------------------------------------------
     def integrity_line(self) -> None:
@@ -300,6 +345,7 @@ class App:
             return
         self.s.handle_tool(tools[int(choice) - 1].id)
         self.hint_explain()
+        self.offer_desktop()
 
     def environment(self) -> None:
         ctx = self.s.context
@@ -395,10 +441,31 @@ class App:
         self.s.handle_intent(intent, text)
         self.memory_view.after_run()
         self.hint_explain()
+        self.offer_desktop()
 
     def hint_explain(self) -> None:
         if self.ai.active and explainable(self.s.entries[-1] if self.s.entries else None):
             self.t.write("MIIA: escribí /explicar si querés que la IA te explique este resultado.")
+
+    def offer_desktop(self) -> None:
+        """Tras instalar un escritorio en el live, ofrece cerrar MIIA y abrirlo (ADR 0019)."""
+        desktop = handoff_mod.installed_desktop(self.s.entries[-1] if self.s.entries else None)
+        if desktop is None or not self.s.config.runtime_trusted:
+            return
+        ctx = self.s.context
+        plan = handoff_mod.plan_desktop(desktop, self.s.probe, self.env, uid=ctx["privileges"]["uid"],
+                                        sudo=ctx["capabilities"]["binaries"].get("sudo"))
+        if plan is None:
+            return
+        self.t.write(f"MIIA: para que aparezca {handoff_mod.NAMES[desktop]} hay que {plan.description}.")
+        if plan.warning:
+            self.t.warn(plan.warning)
+        answer = self.t.ask("¿Lo hago ahora? MIIA se cierra antes (te ofrece guardar el informe) [S/n]: ")
+        if answer is not None and answer.lower() in ("n", "no"):
+            self.t.write("MIIA: dale. Cuando quieras, salí con «salir» y seguí lo que dice el resultado.")
+            return
+        self.handoff, self.leaving = plan, True
+        self.s.audit.record("handoff", argv=plan.argv, desktop=desktop)
 
     def run(self) -> int:
         try:
@@ -409,7 +476,7 @@ class App:
     def _run(self) -> int:
         self.banner()
         self.ai.offer()
-        self.t.write("\nMIIA: ¿Qué necesitás hacer? (/ayuda para ver los comandos)")
+        self.t.write("\nMIIA: ¿Qué necesitás hacer? (/ayuda para ver los comandos; salir para terminar)")
         commands = {
             "/ayuda": lambda: self.t.write(HELP),
             "/herramientas": self.list_tools,
@@ -421,9 +488,9 @@ class App:
             "/informe": self.save_report,
             "/explicar": lambda: self.ai.explain(self.s.entries[-1] if self.s.entries else None),
         }
-        while True:
+        while not self.leaving:
             line = self.t.ask("\nUsuario> ")
-            if line is None or line in ("/salir", "/exit", "/quit"):
+            if line is None or is_exit(line):
                 break
             if not line:
                 continue
@@ -446,5 +513,10 @@ class App:
             answer = self.t.ask("¿Guardar el informe de la sesión antes de salir? [S/n]: ")
             if answer is None or answer.lower() not in ("n", "no"):
                 self.save_report()
-        self.t.write("MIIA: hasta luego.")
+        if self.handoff is not None:
+            self.t.write(f"MIIA: hasta luego. Ahora voy a {self.handoff.description}.")
+        elif self.env.get("DISPLAY") or self.env.get("WAYLAND_DISPLAY"):
+            self.t.write("MIIA: hasta luego.")
+        else:
+            self.t.write("MIIA: hasta luego. Volvés a la consola (para apagar el equipo: poweroff).")
         return 0

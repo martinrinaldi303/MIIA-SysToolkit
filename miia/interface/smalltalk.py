@@ -67,7 +67,7 @@ def reply(kind: str, capabilities: str) -> str:
     if kind == "thanks":
         return "¡De nada! Si necesitás algo más, decime. Con /explicar la IA te explica el último resultado."
     if kind == "bye":
-        return "¡Hasta luego! Para salir escribí /salir; ahí te ofrezco guardar el informe de la sesión."
+        return "¡Hasta luego! Para cerrar MIIA escribí salir (o /exit); ahí te ofrezco guardar el informe de la sesión."
     if kind == "capabilities":
         return capabilities
     return LIMITS

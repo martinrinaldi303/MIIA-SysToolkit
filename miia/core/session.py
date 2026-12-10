@@ -18,6 +18,7 @@ from miia.core.config import Config
 from miia.core.context_detector import Detection
 from miia.core.executor import Interpreters, execute
 from miia.core.integrity import RuntimeGuard
+from miia.core.inventory import Option, options_for
 from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
@@ -32,7 +33,9 @@ MAX_PARAM_ATTEMPTS = 3
 
 class UserInterface(Protocol):
     def show_plan(self, plan: dict, announce: str | None) -> None: ...
-    def ask_param(self, tool: Tool, param: dict, error: str | None) -> str | None: ...
+    # options: lo que se encontró en el equipo para elegir con un número (None: no hay lista).
+    def ask_param(self, tool: Tool, param: dict, error: str | None,
+                  options: list[Option] | None) -> str | None: ...
     def confirm(self, tool: Tool, values: dict[str, str], reason: str) -> bool: ...
     def confirm_strong(self, tool: Tool, values: dict[str, str], reason: str) -> bool: ...
     def preauthorize_sudo(self) -> bool: ...
@@ -169,7 +172,7 @@ class Session:
             if not missing:
                 return values
             param = next(p for p in tool.parameters if p["name"] == missing[0])
-            answer = self.ui.ask_param(tool, param, error)
+            answer = self.ui.ask_param(tool, param, error, options_for(param, self.probe))
             error = None
             if answer is None:
                 return None

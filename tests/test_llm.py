@@ -395,7 +395,7 @@ class AiTui(Base):
         answers = iter(lines)
         term = Terminal(read=lambda prompt: next(answers), write=out.append)
         session = build_session(self.base / "s", TerminalUI(term, None))
-        session.ui.term.read = lambda prompt: "" if "necesita" in prompt else next(answers)
+        session.ui.term.read = lambda prompt: "" if "(vacío cancela)" in prompt else next(answers)
         session.store = dbm.open_store(self.base / "data")
         session.start("host-a", "0.test")
         app = App(session, term, self.base / "data")

@@ -154,13 +154,19 @@ def main(argv: list[str] | None = None) -> int:
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
     session.start(host_fingerprint(probe), __version__)
     _exit_on_hangup()
+    app = App(session, term, data_dir, check)
     try:
-        return App(session, term, data_dir, check).run()
+        code = app.run()
     except KeyboardInterrupt:
         term.write("\nMIIA: interrumpido.")
         return 130
     finally:
         session.close()
+    if app.handoff is not None:
+        # Con MIIA ya cerrada (IA detenida, base cerrada): abrir el escritorio (ADR 0019).
+        from miia.core.handoff import launch
+        return launch(app.handoff, term.bad)
+    return code
 
 
 def _exit_on_hangup() -> None:

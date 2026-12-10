@@ -12,10 +12,10 @@
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
     {"name": "interface", "type": "string", "required": true, "pattern": "^[A-Za-z0-9_.:@][A-Za-z0-9_.:@-]{0,14}$",
-     "description": "Interfaz, p. ej. eth0 o enp3s0"},
+     "suggest": "interface", "description": "Interfaz, p. ej. eth0 o enp3s0"},
     {"name": "mode", "type": "enum", "required": true, "choices": ["agregar", "quitar", "dhcp"],
      "description": "agregar o quitar una IP fija, o pedir DHCP"},
-    {"name": "address", "type": "ipv4_interface", "required": false,
+    {"name": "address", "type": "ipv4_interface", "required": false, "required_if": {"mode": ["agregar", "quitar"]},
      "description": "IP privada con máscara, p. ej. 192.168.1.50/24 (para agregar o quitar)"},
     {"name": "gateway", "type": "ipv4_interface", "required": false,
      "description": "Puerta de enlace opcional, p. ej. 192.168.1.1"}

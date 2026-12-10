@@ -43,6 +43,22 @@ MIN_IPV4_PREFIX = 22
 _RFC1918 = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 
 
+def is_block_device(path: str) -> bool:
+    """Nombre de disco o partición aceptado (lista cerrada; no mira si existe)."""
+    return bool(_BLOCK_DEVICE_RE.match(path))
+
+
+def scannable_network(net: ipaddress.IPv4Network) -> str | None:
+    """None si la red se puede escanear; si no, el motivo."""
+    # Lista blanca explícita: `is_private` de Python también incluye 0.0.0.0/8,
+    # rangos reservados y de documentación.
+    if not any(net.subnet_of(r) for r in _RFC1918):
+        return "solo se permiten redes privadas (RFC1918)"
+    if net.prefixlen < MIN_IPV4_PREFIX:
+        return f"la red es demasiado grande (mínimo /{MIN_IPV4_PREFIX})"
+    return None
+
+
 def _check_text(name: str, value: str, errors: list[str]) -> bool:
     if _CONTROL_RE.search(value):
         errors.append(f"{name}: contiene caracteres de control")
@@ -136,13 +152,9 @@ def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[s
         if net.version != 4:
             errors.append(f"{name}: solo IPv4")
             return None
-        # Lista blanca explícita: `is_private` de Python también incluye 0.0.0.0/8,
-        # rangos reservados y de documentación.
-        if not any(net.subnet_of(r) for r in _RFC1918):
-            errors.append(f"{name}: solo se permiten redes privadas (RFC1918)")
-            return None
-        if net.prefixlen < MIN_IPV4_PREFIX:
-            errors.append(f"{name}: la red es demasiado grande (mínimo /{MIN_IPV4_PREFIX})")
+        problem = scannable_network(net)
+        if problem:
+            errors.append(f"{name}: {problem}")
             return None
         return str(net)
 
@@ -212,6 +224,13 @@ def validate_args(parameters: list[dict], raw_args: dict, *,
             if v is not None:
                 values[p["name"]] = v
         elif p["required"]:
+            missing.append(p["name"])
+    # Obligatorios según otra elección (p. ej. la IP cuando mode=agregar). Se agregan al
+    # final: primero se pregunta lo que decide si hacen falta.
+    for p in parameters:
+        cond = p.get("required_if")
+        if cond and p["name"] not in values and p["name"] not in missing and all(
+                values.get(k) in allowed for k, allowed in cond.items()):
             missing.append(p["name"])
     if errors:
         raise ArgumentError(errors)

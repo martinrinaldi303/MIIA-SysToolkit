@@ -22,3 +22,11 @@ hechas en cada ISO con:
 
 Los directorios vacíos (`dev/mapper/ventoy`, `sys/class/block/sda`, `etc/amnesia`)
 solo simulan que esa ruta existe.
+
+- `inventory/` (2026-12-10): para `miia/core/inventory.py` (elegir con un número). Tiene un SSD
+  SATA con Windows y Linux, un NVMe con EFI y datos, el USB Ventoy (con su partición tomada
+  por `dm-1`), un lector de tarjetas vacío, carpetas montadas, placas de red y rutas.
+  - En `/sys/block` hay carpetas en vez de enlaces simbólicos.
+  - Los datos de udev se llaman `run/udev/data/b8_0` en lugar de `b8:0`, porque Windows no
+    admite `:` en nombres de archivo. `tests/test_inventory.FixtureProbe` hace ese cambio.
+  - `proc/net/route` está en el orden de un equipo little-endian.

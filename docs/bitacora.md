@@ -19,6 +19,70 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
 
+### Salir sin barra, abrir el escritorio y elegir con un número (2026-12-10)
+
+Martín probó MIIA en Kali y en Arch ("anda de 10"). Encontró tres cosas:
+
+- **En Arch no pudo salir de MIIA** y apagó el equipo con el botón.
+  - `/salir`, `/exit` y Ctrl+D ya funcionaban, pero la ayuda solo mostraba `/salir`, y `exit` o `salir` sin barra se tomaban como un pedido. Es la causa más probable (no confirmada).
+  - Ahora `salir`, `exit` y `quit` cierran MIIA con o sin barra, y el saludo lo dice.
+  - Al salir en una consola de texto, MIIA recuerda que el equipo se apaga con `poweroff`.
+- **Después de instalar un escritorio, que el entorno se reinicie para que aparezca** (ADR 0019).
+  - MIIA pregunta si lo abre ahora. Si la respuesta es sí, se cierra como siempre (informe, IA, base) y ejecuta un comando fijo:
+    - en Arch, sin pantalla de inicio: `startx /usr/bin/startxfce4`;
+    - en Kali, con lightdm: reinicia la pantalla de inicio. La herramienta antes deja el escritorio nuevo como sesión por defecto (`lightdm.conf.d/90-miia-escritorio.conf`, en la RAM del live).
+  - Con gdm no se ofrece: hay que elegir el escritorio al iniciar sesión.
+- **Elegir con un número en vez de escribir rutas** ("que escanee el entorno y solo tengas que elegir"). Lo arma `miia/core/inventory.py`, que lee `/sys`, `/proc` y `/run/udev` sin ejecutar nada:
+  - **discos y particiones:** SATA (SSD o rígido), NVMe, USB, SD; modelo, tamaño, sistema de archivos, etiqueta y dónde está montada. La unidad Ventoy de MIIA aparece marcada;
+  - **carpetas montadas** en `/mnt`, `/media` y `/run/media`, con lo que tienen: Windows, `Linux: <nombre>` según `os-release`, partición EFI o la unidad de MIIA;
+  - **placas de red:** cableada, Wi-Fi o virtual, estado, red y puerta de enlace;
+  - **redes a escanear:** las conectadas que son privadas y de /22 o más chicas;
+  - **opciones de un enum**, numeradas. En `grub_repair` se marca el modo en que arrancó el live (BIOS o UEFI).
+
+  El valor elegido se valida igual que si se escribiera a mano, y escribirlo sigue funcionando.
+- **Manifiestos:**
+  - `suggest` dice qué ofrecer: `disk` (smart_health, grub_repair), `partition` (fs_check, fs_repair, timeline) o `interface` (ip_config, switch_neighbors);
+  - `required_if` pide un parámetro según otra elección: la IP en `ip_config` con agregar o quitar (antes no se preguntaba, y desde la TUI "agregar" fallaba por falta de la IP), la partición EFI en `grub_repair` con UEFI, y la raíz en `desktop_install` con `disco`;
+  - `desktop_install` ahora pregunta el destino (`live` o `disco`).
+- **Tests:** `test_inventory.py` (raíz sintética `tests/fixtures/roots/inventory/`), `test_handoff.py` y casos nuevos en `test_arguments` y `test_registry_planner`. Pasan 303.
+- **Para probar en las ISO:**
+  - salir con `exit` en Arch;
+  - instalar XFCE en el live de Arch y aceptar que lo abra (`startx` como root);
+  - instalar un escritorio en Kali y ver si lightdm entra al nuevo con `autologin-session`;
+  - elegir disco, partición, carpeta y placa de red en un equipo con discos SATA, NVMe y USB.
+
+### Preparación para hacer público el repo (2026-12-10)
+
+Martín va a hacer público el repo y pidió no subir nada que vulnere el proyecto.
+
+- **Revisión del árbol actual y de los 13 commits:**
+  - sin claves, contraseñas ni tokens, ni en el árbol ni en el historial;
+  - las capturas de `tests/fixtures/roots/` no tienen números de serie, hostnames ni IPs públicas;
+  - las MAC que aparecen son de ejemplo, y las claves de los tests son los vectores públicos del RFC 8032.
+- **Agregado:**
+  - `LICENSE`: GPLv3, con el texto oficial de gnu.org;
+  - `SECURITY.md`: reporte privado de vulnerabilidades, qué cuenta como vulnerabilidad, limitaciones conocidas y la huella de la firma;
+  - secciones de seguridad y licencia en el README.
+- **`CLAUDE.md` sale del repo** y queda en `.gitignore`, porque tenía rutas y nombres del entorno de desarrollo. Se conserva en la PC de desarrollo.
+- **El historial se conserva como prueba de autoría.** Quedan visibles el email del autor y el `CLAUDE.md` de los commits viejos, que no tiene datos sensibles.
+- **Pendiente:**
+  - commitear y subir todo esto cuando Martín termine las pruebas en su equipo;
+  - al hacer público el repo, activar *Private vulnerability reporting* en GitHub.
+- **Windows PE:** el plan de compatibilidad quedó en la Fase 5 del roadmap.
+
+### Diseño del instalador de la unidad (2026-12-10)
+
+Martín propuso un instalador "como el de Ventoy" que deje el pen listo para usarse con la ISO que el usuario quiera. Quedó como ADR 0018 (propuesta) y en la Fase 6 del roadmap:
+
+- trabaja encima de Ventoy, sin reimplementarlo;
+- nunca ofrece el disco del sistema y pide confirmación fuerte;
+- instala MIIA firmado desde un release y publica la huella fuera del USB;
+- baja `llama-server` y el modelo con verificación;
+- combina `ventoy.json` sin pisarlo;
+- informa el estado de cada ISO según la matriz.
+
+Falta decidir cómo corre en Windows; la opción recomendada es el Python embebible oficial.
+
 ### Prueba en el equipo real, corte de luz y se retira el cifrado (2026-12-10)
 
 - Martín empezó la prueba en su equipo (Kali). Al crear la memoria cifrada hubo un corte de luz.

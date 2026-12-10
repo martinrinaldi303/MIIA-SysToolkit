@@ -20,10 +20,12 @@ RESULT_SCHEMA = load_schema("execution-result")
 class ScriptedUI:
     def __init__(self, params=(), confirms=(), sudo=True):
         self.params, self.confirms, self.sudo = list(params), list(confirms), sudo
-        self.notes, self.results, self.confirm_calls = [], [], []
+        self.notes, self.results, self.confirm_calls, self.options = [], [], [], []
 
     def show_plan(self, plan, announce): pass
-    def ask_param(self, tool, param, error): return self.params.pop(0) if self.params else None
+    def ask_param(self, tool, param, error, options):
+        self.options.append(options)
+        return self.params.pop(0) if self.params else None
     def confirm(self, tool, values, reason):
         self.confirm_calls.append((tool.id, dict(values)))
         return self.confirms.pop(0) if self.confirms else False

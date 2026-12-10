@@ -102,6 +102,42 @@ Avance (2026-12-09):
 
 Sigue, en este orden: Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
 
+### Compatibilidad con Windows PE (HBCD), planificada el 2026-12-10
+
+Martín pidió sumar Windows PE en las próximas fases. En la unidad está `HBCD_PE_x64.iso`. Según la matriz, es WinPE y no trae Python ni PowerShell, así que MIIA no corre ahí tal como está.
+
+Ventoy ofrece la inyección para WinPE (mecanismo M4 de `ventoy-integration.md`): descomprime un `.zip` o `.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. Nada de esto está probado todavía: no se afirma compatibilidad hasta probarla.
+
+Orden previsto:
+
+1. **Relevar HBCD de verdad.** Arrancarlo en una VM con la ISO directa y anotar qué trae:
+   - la versión de Windows PE;
+   - `cmd`, `wmic`, `reg`, `chkdsk`, `bcdboot`, `robocopy`, `diskpart`, `sfc` y `dism`;
+   - drivers de red y de almacenamiento.
+
+   Actualizar `compatibility-matrix.md` con lo verificado.
+2. **Python en WinPE.** Probar si el Python embebible oficial corre en ese WinPE. Sería el mismo que usaría el instalador de la unidad (ADR 0018).
+   - Si corre, MIIA puede funcionar con su código de siempre (solo stdlib).
+   - Si no corre, el modo queda en "asistencia limitada": solo scripts de lectura, y se documenta como limitación.
+3. **ADR de diseño.** Antes de escribir código, un ADR que defina:
+   - el adaptador `winpe`: `X:` como sistema, discos con letra y BitLocker;
+   - cómo se ejecutan las herramientas en Windows sin `shell=True` y sin pasar texto por `cmd`: argv directo a los ejecutables y nada de `.bat` con parámetros;
+   - el manejo de privilegios: WinPE ya corre como SYSTEM, pero la confirmación sigue siendo de MIIA;
+   - el candado de sesión de la memoria compartida en exFAT: `session_lock.py` ya usa `msvcrt.locking` en Windows, pero falta probarlo con la unidad.
+4. **Inyección M4 vía Ventoy.** `VentoyAutoRun.bat` solo lanza MIIA y no cambia nada del equipo.
+5. **Herramientas para Windows, primero de solo lectura (R0/R1):**
+   - informe del equipo;
+   - discos y particiones;
+   - estado de BitLocker;
+   - registro de eventos de un Windows apagado.
+
+   Después las que escriben:
+   - R3: `chkdsk` con reparación y respaldo con `robocopy`;
+   - R4: reparación del arranque con `bcdboot`, igual que `grub_repair`.
+6. **IA en WinPE.** `llama-server` para Windows, con el asset CPU del mismo release (descarga con aprobación), si la RAM y el WinPE lo permiten. Sin IA, MIIA sigue con reglas.
+
+**Salida:** en HBCD vía Ventoy, MIIA arranca, detecta el entorno, corre las herramientas de lectura y comparte la memoria con las distros Linux. Las limitaciones quedan documentadas.
+
 ## Fase 6: Ventoy y SSD
 
 `deploy/` arma el bundle `MIIA/`, verifica la versión de Ventoy instalada, prueba LiveInjection ISO por ISO, aplica la plantilla de `ventoy.json` **con aprobación** y la persistencia opcional.
@@ -115,6 +151,19 @@ Avance (2026-12-09):
 - **LiveInjection probado:** el comando `miia` (`deploy/build_injection.py`) funciona en Arch y Kali desde el USB real.
 - **`D:\ventoy\ventoy.json`:** escrito con aprobación, declara la inyección para Kali, Arch, Fedora y Mint.
 - **Falta:** probar en Fedora y Mint, y probar el ícono del menú. Ver `ventoy-integration.md`.
+
+### Instalador de la unidad (ADR 0018, propuesto el 2026-12-10)
+
+Un instalador que deja un USB con Ventoy listo para usar MIIA con las ISO que el usuario quiera. No reimplementa Ventoy: trabaja encima de él. Va acá y no después de la Fase 8, porque es lo que hace usable el proyecto para otros. Orden previsto:
+
+1. Decidir cómo corre en Windows (ADR 0018, "Decisiones abiertas"; recomendado: Python embebible oficial).
+2. `deploy/make_release.py`: paquete firmado con el runtime, la inyección, la plantilla de `ventoy.json` y el catálogo. Publicar la huella en el README y en los releases de GitHub.
+3. Elección segura del USB: solo extraíbles, nunca el disco del sistema, etiqueta `Ventoy` obligatoria y confirmación fuerte. Tests con listas de discos falsas.
+4. Instalación y actualización: runtime atómico, `llama-server`, el modelo elegido con reanudación y sha256, y `ventoy.json` combinado (no pisado).
+5. ISO del usuario: estado según la matriz de compatibilidad y entradas de inyección. Antes, verificar en la documentación de Ventoy si la inyección se puede declarar por carpeta.
+6. Prueba con el USB en la VM inmutable y después en un pen de prueba.
+
+**Salida:** con un pen nuevo con Ventoy, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
 
 ## Fase 7: Seguridad y pruebas
 

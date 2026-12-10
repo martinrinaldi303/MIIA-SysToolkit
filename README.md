@@ -33,3 +33,11 @@ Asistente técnico portátil y **offline** que corre desde una unidad Ventoy: ar
 ```sh
 python -m unittest discover -s tests -t .
 ```
+
+## Seguridad
+
+Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.md). No abras un issue público.
+
+## Licencia
+
+MIIA SysToolkit es software libre bajo la [GNU General Public License versión 3](LICENSE).

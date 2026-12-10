@@ -20,6 +20,7 @@
       "name": "device",
       "type": "block_device",
       "required": true,
+      "suggest": "disk",
       "description": "Disco a revisar, p. ej. /dev/sda o /dev/nvme0n1"
     }
   ],

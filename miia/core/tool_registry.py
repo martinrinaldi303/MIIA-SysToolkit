@@ -116,6 +116,20 @@ def _check_manifest(manifest: dict, directory: Path) -> Path:
             errors.append(f"parámetro string '{p['name']}' sin pattern")
         if p["type"] == "path" and not p.get("allowed_roots"):
             errors.append(f"parámetro path '{p['name']}' sin allowed_roots")
+        suggest = p.get("suggest")
+        if suggest in ("disk", "partition") and p["type"] != "block_device":
+            errors.append(f"parámetro '{p['name']}': suggest {suggest} solo vale para block_device")
+        if suggest == "interface" and p["type"] != "string":
+            errors.append(f"parámetro '{p['name']}': suggest interface solo vale para string")
+        by_name = {q["name"]: q for q in manifest["parameters"]}
+        for key, allowed in p.get("required_if", {}).items():
+            other = by_name.get(key)
+            if p["required"] or "default" in p:
+                errors.append(f"parámetro '{p['name']}': required_if solo en opcionales sin default")
+            if other is None or other is p or other["type"] != "enum":
+                errors.append(f"parámetro '{p['name']}': required_if debe referir a otro parámetro enum")
+            elif not set(allowed) <= set(other.get("choices", [])):
+                errors.append(f"parámetro '{p['name']}': required_if usa valores que '{key}' no tiene")
     for token in manifest.get("argv", []):
         if token.startswith("{") and token[1:-1] not in names:
             errors.append(f"argv referencia un parámetro inexistente: {token}")

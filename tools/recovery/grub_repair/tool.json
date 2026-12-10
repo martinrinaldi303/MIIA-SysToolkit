@@ -11,12 +11,13 @@
   "privilege": "root",
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
-    {"name": "disk", "type": "block_device", "required": true, "description": "Disco entero donde arranca el equipo, p. ej. /dev/sda"},
+    {"name": "disk", "type": "block_device", "required": true, "suggest": "disk",
+     "description": "Disco entero donde arranca el equipo, p. ej. /dev/sda"},
     {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
      "description": "Raíz montada del Linux a reparar, p. ej. /mnt/sistema"},
     {"name": "mode", "type": "enum", "required": true, "choices": ["bios", "uefi"],
      "description": "bios: arranque clásico (MBR); uefi: equipos modernos."},
-    {"name": "efi", "type": "path", "required": false, "allowed_roots": ["/mnt", "/media", "/run/media"],
+    {"name": "efi", "type": "path", "required": false, "allowed_roots": ["/mnt", "/media", "/run/media"], "required_if": {"mode": ["uefi"]},
      "description": "Solo UEFI: partición EFI montada, p. ej. /mnt/sistema/boot/efi"}
   ],
   "dependencies": {"binaries": ["grub-install"]},

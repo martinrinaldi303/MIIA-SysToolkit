@@ -21,3 +21,5 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Reemplazada por 0017 |
 | [0016](0016-gpu-vulkan.md) | Asset Vulkan de llama.cpp: GPU si hay libvulkan y una GPU real, si no CPU | Aceptada |
 | [0017](0017-se-retira-la-memoria-cifrada.md) | Se retira la memoria cifrada: tarda mucho en un USB 2.0 y aporta poco | Aceptada |
+| [0018](0018-instalador-de-la-unidad.md) | Instalador que deja un USB con Ventoy listo para MIIA, sin reimplementar Ventoy | Propuesta |
+| [0019](0019-abrir-el-escritorio-al-salir.md) | Salir con o sin barra; tras instalar un escritorio, MIIA se cierra y lo abre (startx o reinicio de la pantalla de inicio) | Aceptada |

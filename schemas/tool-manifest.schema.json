@@ -44,6 +44,10 @@
           "maximum": { "type": "integer" },
           "pattern": { "type": "string" },
           "allowed_roots": { "type": "array", "items": { "type": "string" } },
+          "suggest": { "enum": ["disk", "partition", "interface"],
+                       "description": "Qué ofrecer para elegir: discos o particiones (block_device), placas de red (string)." },
+          "required_if": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                           "description": "Obligatorio cuando otro parámetro enum tiene uno de estos valores." },
           "default": {}
         }
       }

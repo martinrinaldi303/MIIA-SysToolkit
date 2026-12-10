@@ -74,6 +74,16 @@ else
 fi
 [[ "$key" =~ ^[a-z0-9._-]{1,60}$ ]] || miia_die 5 "versión de la distribución inválida"
 
+# Sesión de cada escritorio en /usr/share/{xsessions,wayland-sessions}, en orden de
+# preferencia (X11 primero: anda en más equipos y en VirtualBox).
+case "$desktop" in
+    xfce) sessions=(xfce) ;;
+    kde) sessions=(plasmax11 plasma) ;;
+    gnome) sessions=(gnome-xorg gnome) ;;
+    mate) sessions=(mate) ;;
+    lxqt) sessions=(lxqt) ;;
+esac
+
 dm="" start=""
 case "$family:$desktop" in
     arch:xfce) pkgs=(xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg-server xorg-xinit); dm=lightdm; start=startxfce4 ;;
@@ -347,7 +357,39 @@ if [ "$target" = live ]; then
     esac
 fi
 
+# En el live con pantalla de inicio (Kali: lightdm), el escritorio nuevo queda como sesión
+# por defecto: al reiniciarla (MIIA lo ofrece al terminar, ADR 0019) entra a ese. Es un
+# archivo aparte, en RAM como todo el live; solo lightdm y sddm.
+default_dm=""
+set_default_session() {
+    local link dm_name s f found=""
+    [ -L /etc/systemd/system/display-manager.service ] || return 0
+    link="$(readlink /etc/systemd/system/display-manager.service)"
+    dm_name="$(basename "$link" .service)"
+    for s in "${sessions[@]}"; do
+        for f in "/usr/share/xsessions/$s.desktop" "/usr/share/wayland-sessions/$s.desktop"; do
+            if [ -f "$f" ]; then found="$s"; break 2; fi
+        done
+    done
+    if [ -z "$found" ]; then
+        echo "  Aviso: no encontré la sesión de $desktop en /usr/share/xsessions: elegila a mano al iniciar sesión."
+        return 0
+    fi
+    case "$dm_name" in
+        lightdm)
+            mkdir -p /etc/lightdm/lightdm.conf.d
+            printf '[Seat:*]\nuser-session=%s\nautologin-session=%s\n' "$found" "$found" \
+                > /etc/lightdm/lightdm.conf.d/90-miia-escritorio.conf ;;
+        sddm)
+            mkdir -p /etc/sddm.conf.d
+            printf '[Autologin]\nSession=%s.desktop\n' "$found" > /etc/sddm.conf.d/90-miia-escritorio.conf ;;
+        *) return 0 ;;
+    esac
+    default_dm="$dm_name"
+}
+
 miia_section "Listo"
+[ "$target" != live ] || set_default_session
 if [ "$target" = disco ]; then
     unit=""
     for u in "$root/usr/lib/systemd/system/$dm.service" "$root/lib/systemd/system/$dm.service"; do
@@ -360,14 +402,18 @@ if [ "$target" = disco ]; then
     else
         echo "  $desktop quedó instalado en $root. No se encontró $dm: habilitá una pantalla de inicio en ese sistema."
     fi
+elif [ -n "$default_dm" ]; then
+    echo "  $desktop quedó instalado en este live (en RAM: se pierde al reiniciar)"
+    echo "  y es el escritorio por defecto de $default_dm. Para que aparezca hay que reiniciar"
+    echo "  la pantalla de inicio: MIIA te lo ofrece ahora."
 elif [ -n "$dm_active" ]; then
     echo "  $desktop quedó instalado en este live (en RAM: se pierde al reiniciar)."
     echo "  Cerrá la sesión y elegí $desktop en la pantalla de inicio."
 elif [ -n "$start" ]; then
     echo "  $desktop quedó instalado en este live (en RAM: se pierde al reiniciar)."
-    echo "  Para abrirlo, salí de MIIA y escribí:  startx /usr/bin/$start"
+    echo "  Para abrirlo: MIIA te lo ofrece ahora, o salí (salir) y escribí:  startx /usr/bin/$start"
 else
     echo "  $desktop quedó instalado en este live (en RAM: se pierde al reiniciar)."
-    echo "  Para abrirlo, salí de MIIA y escribí:  systemctl start $dm"
+    echo "  Para abrirlo, salí de MIIA (salir) y escribí:  systemctl start $dm"
 fi
 echo "  Registro completo: $log"

@@ -101,6 +101,20 @@ class BrokenRegistry(unittest.TestCase):
         self.edit("storage/disk_usage/tool.json", lambda m: m.__setitem__("command", "df -h"))
         self.assert_broken()
 
+    def test_suggest_must_match_the_type(self):
+        self.edit("networking/ip_config/tool.json", lambda m: m["parameters"][0].__setitem__("suggest", "disk"))
+        self.assert_broken()
+
+    def test_required_if_must_point_to_an_enum_choice(self):
+        def bad_value(m):
+            m["parameters"][2]["required_if"] = {"mode": ["borrar"]}
+        self.edit("networking/ip_config/tool.json", bad_value)
+        self.assert_broken()
+
+    def test_required_if_only_on_optional_params(self):
+        self.edit("networking/ip_config/tool.json", lambda m: m["parameters"][2].__setitem__("required", True))
+        self.assert_broken()
+
 
 class PlannerTests(unittest.TestCase):
     def setUp(self):

@@ -20,8 +20,12 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 | Correcciones de la auditoría del 2026-12-10 | Implementado | Kali vía Ventoy (VM) | Sin probar: `deleted_files` con PhotoRec fallando y `grub_repair` en UEFI. |
 | CI (unittest, `bash -n`, ShellCheck) | Experimental | — | `.github/workflows/ci.yml`: corre recién al subirlo. |
 | Instalar entornos gráficos (`system.desktop_install`) | Experimental | Solo tests (`--dry-run`) | ADR 0013. Usa Internet o paquetes del USB. Nombres de Arch y Fedora sin verificar. |
+| Abrir el escritorio al salir (startx o reinicio de lightdm/sddm) | Experimental | Solo tests | ADR 0019. Falta probar `startx` como root en Arch y `autologin-session` de lightdm en Kali. Con gdm no se ofrece. |
+| Elegir disco, partición, carpeta montada, placa de red o red con un número | Experimental | Solo tests (raíz sintética) | `core/inventory.py`: lee `/sys`, `/proc` y `/run/udev`. Sin los datos de udev (`/run/udev/data`) no muestra sistema de archivos ni etiqueta. |
+| Salir con `salir`/`exit` con o sin barra | Experimental | Solo tests | En Arch (2026-12-10), `exit` sin barra no cerraba MIIA. |
 | GPU (Vulkan) | Experimental | Solo tests (servidor falso) | ADR 0016. En Arch live queda en CPU (sin libvulkan). Ganancia en GPU integrada sin medir. |
 | Verificación firmada del runtime | Experimental | Solo tests | ADR 0014. Protege si comparás la huella con la anotada fuera del USB. |
 | Cifrado de la memoria (LUKS) | Retirado | Equipo real: tardó mucho y quedó a medio crear por un corte de luz | ADR 0017. La memoria queda sin cifrar (limitación documentada). |
-| HBCD / WinPE | Planificado | — | Fase 5. |
+| Instalador de la unidad | Planificado | — | ADR 0018 (propuesta), Fase 6. Falta decidir cómo corre en Windows. |
+| HBCD / WinPE | Planificado | — | Fase 5; plan en el roadmap. HBCD no trae Python ni PowerShell: primero relevarlo y probar el Python embebible. |
 | LoRA / aprendizaje | Planificado | — | Fase 8, investigación. |

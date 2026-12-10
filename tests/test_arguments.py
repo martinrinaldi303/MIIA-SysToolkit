@@ -154,6 +154,18 @@ class ValidateArgsTests(unittest.TestCase):
         with self.assertRaises(ArgumentError):
             validate_args(self.params, {"device": "/dev/sda", "command": "rm"}, **self.kw())
 
+    def test_required_if_depends_on_the_other_choice(self):
+        # ip_config: la IP hace falta para agregar o quitar, no para DHCP (antes no se
+        # preguntaba y, desde la TUI, "agregar" fallaba por falta de la IP).
+        params = [{"name": "mode", "type": "enum", "required": True, "choices": ["agregar", "quitar", "dhcp"]},
+                  {"name": "address", "type": "ipv4_interface", "required": False,
+                   "required_if": {"mode": ["agregar", "quitar"]}}]
+        self.assertEqual(validate_args(params, {}, **self.kw())[1], ["mode"])  # primero lo que decide
+        self.assertEqual(validate_args(params, {"mode": "agregar"}, **self.kw())[1], ["address"])
+        self.assertEqual(validate_args(params, {"mode": "dhcp"}, **self.kw())[1], [])
+        values, missing = validate_args(params, {"mode": "quitar", "address": "192.168.1.5/24"}, **self.kw())
+        self.assertEqual((values["address"], missing), ("192.168.1.5/24", []))
+
 
 class RenderArgvTests(unittest.TestCase):
     def test_tokens_replaced_whole(self):

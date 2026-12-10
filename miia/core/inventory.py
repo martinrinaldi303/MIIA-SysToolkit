@@ -1,0 +1,334 @@
+"""Lo que hay en el equipo, para elegir con un número en vez de escribir rutas.
+
+Pedido del usuario (2026-12-10): "que escanee el entorno y solo tengas que elegir". Los
+discos y particiones, las carpetas montadas, las placas de red y las redes locales se leen
+de /sys, /proc y /run/udev con `Probe`: solo lectura, sin ejecutar nada y sin root.
+
+Son sugerencias. El valor elegido pasa igual por `validate_args`, como si se hubiera
+escrito a mano. Las etiquetas (modelo del disco, nombre de una partición, sistema que hay
+en un disco montado) vienen del equipo y de los discos: son datos no confiables y la
+interfaz las sanitiza antes de mostrarlas.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import re
+import sys
+from dataclasses import dataclass, field
+
+from miia.core.arguments import is_block_device, scannable_network
+from miia.core.probe import Probe
+
+# Discos enteros con los nombres que acepta `arguments` (sin loop, sr, zram, dm ni md).
+_DISK_RE = re.compile(r"^(sd[a-z]{1,2}|vd[a-z]{1,2}|xvd[a-z]{1,2}|hd[a-z]"
+                      r"|nvme[0-9]{1,2}n[0-9]{1,2}|mmcblk[0-9]{1,2})$")
+# La partición extendida de MBR mide 1 KB y no tiene nada para elegir.
+MIN_PARTITION_BYTES = 1 << 20
+_OCTAL = re.compile(r"\\([0-7]{3})")
+VENTOY_LABELS = {"Ventoy", "VTOYEFI"}
+
+
+@dataclass(frozen=True)
+class Option:
+    value: str
+    label: str = ""
+
+
+@dataclass
+class BlockDevice:
+    name: str
+    size: int
+    fstype: str = ""
+    label: str = ""
+    mountpoints: list[str] = field(default_factory=list)
+    # Solo discos:
+    transport: str = ""
+    model: str = ""
+    partitions: list[BlockDevice] = field(default_factory=list)
+
+    @property
+    def ventoy(self) -> bool:
+        return self.label in VENTOY_LABELS or any(p.label in VENTOY_LABELS for p in self.partitions)
+
+
+# --- utilidades de lectura -------------------------------------------------------------
+def _int(text: str | None) -> int | None:
+    try:
+        return int((text or "").strip())
+    except ValueError:
+        return None
+
+
+def human_size(nbytes: int) -> str:
+    if nbytes >= 10**9:
+        return f"{nbytes / 1e9:.1f} GB"
+    return f"{max(1, round(nbytes / 1e6))} MB"
+
+
+def _udev(probe: Probe, sysdir: str) -> dict[str, str]:
+    """Propiedades de udev del dispositivo (/run/udev/data/b<mayor>:<menor>), si las hay."""
+    dev = (probe.read_text(f"{sysdir}/dev", limit=64) or "").strip()
+    if not re.fullmatch(r"[0-9]{1,4}:[0-9]{1,7}", dev):
+        return {}
+    out = {}
+    for line in (probe.read_text(f"/run/udev/data/b{dev}", limit=65536) or "").splitlines():
+        if line.startswith("E:") and "=" in line:
+            key, _, value = line[2:].partition("=")
+            out[key] = value.strip()
+    return out
+
+
+def _unescape(text: str) -> str:
+    return _OCTAL.sub(lambda m: chr(int(m.group(1), 8)), text)
+
+
+def mount_table(probe: Probe) -> list[tuple[str, str, str]]:
+    """(origen, punto de montaje, tipo) de /proc/mounts."""
+    out = []
+    for line in (probe.read_text("/proc/mounts") or "").splitlines():
+        fields = line.split()
+        if len(fields) >= 3:
+            out.append((_unescape(fields[0]), _unescape(fields[1]), fields[2]))
+    return out
+
+
+def _mountpoints(probe: Probe, sysdir: str, name: str, table) -> list[str]:
+    # Con Ventoy la partición puede estar tomada por device-mapper (/dev/dm-1 o
+    # /dev/mapper/sdb1): lo montado es el dm, no /dev/sdb1.
+    sources = {f"/dev/{name}"}
+    for holder in probe.listdir(f"{sysdir}/holders"):
+        sources.add(f"/dev/{holder}")
+        dm_name = (probe.read_text(f"/sys/block/{holder}/dm/name", limit=256) or "").strip()
+        if dm_name:
+            sources.add(f"/dev/mapper/{dm_name}")
+    return [mp for src, mp, _ in table if src in sources]
+
+
+def _transport(probe: Probe, name: str, udev: dict[str, str]) -> str:
+    if name.startswith("nvme"):
+        return "NVMe"
+    if name.startswith("mmcblk"):
+        return "tarjeta SD/eMMC"
+    if name.startswith(("vd", "xvd")):
+        return "disco virtual"
+    link = probe.readlink(f"/sys/block/{name}") or ""
+    bus = udev.get("ID_BUS", "")
+    if "/usb" in link or bus == "usb":
+        return "USB"
+    if "/ata" in link or bus == "ata":
+        rotational = (probe.read_text(f"/sys/block/{name}/queue/rotational", limit=8) or "").strip()
+        return {"0": "SATA SSD", "1": "SATA disco rígido"}.get(rotational, "SATA")
+    return "disco"
+
+
+# --- discos ------------------------------------------------------------------------------
+def block_devices(probe: Probe) -> list[BlockDevice]:
+    """Discos con sus particiones. Se omiten los vacíos (lector de tarjetas sin tarjeta)."""
+    table = mount_table(probe)
+    disks = []
+    for name in probe.listdir("/sys/block"):
+        if not _DISK_RE.match(name):
+            continue
+        base = f"/sys/block/{name}"
+        size = (_int(probe.read_text(f"{base}/size", limit=32)) or 0) * 512
+        if not size:
+            continue
+        udev = _udev(probe, base)
+        model = (probe.read_text(f"{base}/device/model", limit=256)
+                 or probe.read_text(f"{base}/device/name", limit=256) or "").strip()
+        disk = BlockDevice(name=name, size=size, fstype=udev.get("ID_FS_TYPE", ""),
+                           label=udev.get("ID_FS_LABEL", ""),
+                           mountpoints=_mountpoints(probe, base, name, table),
+                           transport=_transport(probe, name, udev), model=model)
+        for entry in probe.listdir(base):
+            pbase = f"{base}/{entry}"
+            if not (entry.startswith(name) and is_block_device(f"/dev/{entry}")
+                    and probe.exists(f"{pbase}/partition")):
+                continue
+            psize = (_int(probe.read_text(f"{pbase}/size", limit=32)) or 0) * 512
+            if psize < MIN_PARTITION_BYTES:
+                continue
+            pudev = _udev(probe, pbase)
+            disk.partitions.append(BlockDevice(
+                name=entry, size=psize, fstype=pudev.get("ID_FS_TYPE", ""),
+                label=pudev.get("ID_FS_LABEL", ""), mountpoints=_mountpoints(probe, pbase, entry, table)))
+        disk.partitions.sort(key=lambda p: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", p.name)])
+        disks.append(disk)
+    return disks
+
+
+def _fs_text(dev: BlockDevice) -> str:
+    if not dev.fstype:
+        return "sin sistema de archivos reconocido"
+    return dev.fstype + (f" «{dev.label}»" if dev.label else "")
+
+
+def _disk_label(disk: BlockDevice) -> str:
+    parts = [disk.transport]
+    if disk.model:
+        parts.append(disk.model[:40])
+    parts.append(human_size(disk.size))
+    if disk.partitions:
+        n = len(disk.partitions)
+        parts.append(f"{n} partición" if n == 1 else f"{n} particiones")
+    elif disk.fstype:
+        parts.append("sin particiones, " + _fs_text(disk))
+    if disk.mountpoints:
+        parts.append("montado en " + ", ".join(disk.mountpoints[:2]))
+    if disk.ventoy:
+        parts.append("ES LA UNIDAD VENTOY DE MIIA")
+    return " · ".join(parts)
+
+
+def _partition_label(part: BlockDevice, disk: BlockDevice) -> str:
+    parts = [f"partición de {disk.name} ({disk.transport})", _fs_text(part), human_size(part.size)]
+    if part.mountpoints:
+        parts.append("montada en " + ", ".join(part.mountpoints[:2]))
+    if part.label in VENTOY_LABELS:
+        parts.append("ES LA UNIDAD VENTOY DE MIIA")
+    return " · ".join(parts)
+
+
+def block_device_options(probe: Probe, kind: str | None = None) -> list[Option]:
+    """kind: "disk" (discos enteros), "partition" (particiones) o None (las dos cosas)."""
+    out = []
+    for disk in block_devices(probe):
+        if kind != "partition":
+            out.append(Option(f"/dev/{disk.name}", _disk_label(disk)))
+        elif not disk.partitions and disk.fstype:
+            # Disco formateado sin tabla de particiones (pasa con pendrives).
+            out.append(Option(f"/dev/{disk.name}", _disk_label(disk)))
+        if kind != "disk":
+            out.extend(Option(f"/dev/{p.name}", _partition_label(p, disk)) for p in disk.partitions)
+    return out
+
+
+# --- carpetas montadas ---------------------------------------------------------------------
+def _within(path: str, root: str) -> bool:
+    root = root.rstrip("/") or "/"
+    return path == root or path.startswith(root + "/")
+
+
+def _os_name(probe: Probe, mountpoint: str) -> str | None:
+    """Qué hay en un disco montado, por los archivos que tiene (no se ejecuta nada)."""
+    if probe.exists(f"{mountpoint}/MIIA/miia.sh"):
+        return "unidad Ventoy de MIIA"
+    if probe.exists(f"{mountpoint}/Windows/System32"):
+        return "Windows"
+    osr = f"{mountpoint}/etc/os-release"
+    link = probe.readlink(osr)
+    if link and link.startswith("/"):
+        osr = f"{mountpoint}{link}"  # un enlace absoluto apunta adentro del disco, no al live
+    text = probe.read_text(osr, limit=8192)
+    if text is not None:
+        for line in text.splitlines():
+            if line.startswith("PRETTY_NAME="):
+                name = line.partition("=")[2].strip().strip("\"'")
+                return f"Linux: {name[:40]}" if name else "Linux"
+        return "Linux"
+    if probe.exists(f"{mountpoint}/EFI"):
+        return "partición EFI"
+    return None
+
+
+def mount_options(probe: Probe, roots: list[str]) -> list[Option]:
+    out, seen = [], set()
+    for src, mp, fstype in mount_table(probe):
+        if mp in seen or not src.startswith("/dev/") or not any(_within(mp, r) for r in roots):
+            continue
+        seen.add(mp)
+        name = src.rsplit("/", 1)[-1]
+        udev = _udev(probe, f"/sys/class/block/{name}") if is_block_device(src) else {}
+        what = f"{fstype} «{udev['ID_FS_LABEL']}»" if udev.get("ID_FS_LABEL") else fstype
+        parts = [f"{what} en {src}"]
+        found = _os_name(probe, mp)
+        if found:
+            parts.append(found)
+        out.append(Option(mp, " · ".join(parts)))
+    return out
+
+
+# --- red ---------------------------------------------------------------------------------------
+def _hex_ip(text: str) -> ipaddress.IPv4Address:
+    # /proc/net/route muestra la dirección (en orden de red) leída como entero del equipo.
+    return ipaddress.IPv4Address(int(text, 16).to_bytes(4, sys.byteorder))
+
+
+def routes(probe: Probe) -> list[tuple[str, ipaddress.IPv4Network, ipaddress.IPv4Address | None]]:
+    """(interfaz, red, puerta de enlace o None si la red está conectada directamente)."""
+    out = []
+    for line in (probe.read_text("/proc/net/route") or "").splitlines()[1:]:
+        f = line.split()
+        if len(f) < 8:
+            continue
+        try:
+            if not int(f[3], 16) & 0x1:  # RTF_UP
+                continue
+            gateway = _hex_ip(f[2])
+            net = ipaddress.IPv4Network(f"{_hex_ip(f[1])}/{_hex_ip(f[7])}", strict=False)
+        except ValueError:
+            continue
+        out.append((f[0], net, None if int(gateway) == 0 else gateway))
+    return out
+
+
+def interface_options(probe: Probe) -> list[Option]:
+    table = routes(probe)
+    found = []
+    for name in probe.listdir("/sys/class/net"):
+        if name == "lo":
+            continue
+        base = f"/sys/class/net/{name}"
+        if probe.exists(f"{base}/wireless") or probe.exists(f"{base}/phy80211"):
+            kind = "Wi-Fi"
+        elif probe.exists(f"{base}/device"):
+            kind = "cableada"
+        else:
+            kind = "virtual"
+        state = (probe.read_text(f"{base}/operstate", limit=32) or "").strip()
+        parts = [kind, {"up": "conectada", "down": "desconectada", "dormant": "sin conectar"}.get(state, "estado ?")]
+        nets = [str(n) for i, n, g in table if i == name and g is None and n.prefixlen]
+        gateways = [str(g) for i, n, g in table if i == name and g is not None and n.prefixlen == 0]
+        if nets:
+            parts.append("red " + ", ".join(nets))
+        if gateways:
+            parts.append("salida por " + gateways[0])
+        found.append(((kind == "virtual", state != "up", name), Option(name, " · ".join(parts))))
+    return [opt for _, opt in sorted(found, key=lambda x: x[0])]
+
+
+def network_options(probe: Probe) -> list[Option]:
+    out, seen = [], set()
+    for iface, net, gateway in routes(probe):
+        if gateway is not None or str(net) in seen or scannable_network(net) is not None:
+            continue
+        seen.add(str(net))
+        out.append(Option(str(net), f"red de {iface} ({net.num_addresses - 2} direcciones)"))
+    return out
+
+
+# --- elección por parámetro --------------------------------------------------------------------
+def _enum_options(probe: Probe, choices: list[str]) -> list[Option]:
+    hints = {}
+    if "uefi" in choices:
+        uefi = probe.exists("/sys/firmware/efi")
+        hints["uefi" if uefi else "bios"] = "este equipo arrancó el live en este modo"
+    return [Option(c, hints.get(c, "")) for c in choices]
+
+
+def options_for(param: dict, probe: Probe) -> list[Option] | None:
+    """Lo que se puede elegir para un parámetro. None: no hay lista (número, texto libre);
+    []: se buscó en el equipo y no se encontró nada."""
+    ptype = param["type"]
+    if ptype == "enum":
+        return _enum_options(probe, param.get("choices", []))
+    if ptype == "block_device":
+        return block_device_options(probe, param.get("suggest"))
+    if ptype == "path":
+        return mount_options(probe, param.get("allowed_roots", []))
+    if ptype == "ipv4_cidr":
+        return network_options(probe)
+    if ptype == "string" and param.get("suggest") == "interface":
+        return interface_options(probe)
+    return None

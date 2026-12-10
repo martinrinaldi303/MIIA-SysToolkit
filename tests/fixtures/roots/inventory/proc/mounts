@@ -1,0 +1,8 @@
+proc /proc proc rw,nosuid 0 0
+/dev/sda1 /mnt/windows ntfs3 rw 0 0
+/dev/sda2 /mnt/sistema ext4 rw 0 0
+/dev/nvme0n1p1 /mnt/sistema/boot/efi vfat rw 0 0
+/dev/mapper/sdb1 /mnt/ventoy exfat rw 0 0
+/dev/nvme0n1p2 /media/kali/Datos\040USB ext4 rw 0 0
+tmpfs /mnt/tmp tmpfs rw 0 0
+/dev/sr0 /run/live/medium iso9660 ro 0 0
