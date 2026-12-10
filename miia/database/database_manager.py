@@ -34,6 +34,7 @@ except ImportError:  # pragma: no cover - depende del Python de la ISO
 from miia.core.audit import utc_now
 from miia.core.paths import is_excluded
 from miia.core.textsafe import redact, redact_text, sanitize_text
+from miia.database.session_lock import SessionLocks
 from miia.core.tool_registry import Availability, Tool, summarize
 
 DB_NAME = "miia.sqlite3"
@@ -128,8 +129,9 @@ def _configure(conn: "sqlite3.Connection", *, on_disk: bool) -> None:
 class Store:
     """Acceso a la base. Crear con `open_store` u `open_temporary`."""
 
-    def __init__(self, conn: "sqlite3.Connection | None", status: StoreStatus):
+    def __init__(self, conn: "sqlite3.Connection | None", status: StoreStatus, locks: "SessionLocks | None" = None):
         self._conn = conn
+        self.locks = locks
         self.status = status
         self._warning: str | None = None
         if status.mode != PERSISTENT and status.reason:
@@ -195,6 +197,8 @@ class Store:
             return default
 
     def close(self) -> None:
+        if self.locks is not None:
+            self.locks.release_all()
         if self._conn is not None:
             try:
                 self._conn.close()
@@ -228,8 +232,12 @@ class Store:
     def begin_session(self, session_id: str, context: dict, host_id: str, miia_version: str,
                       tools: list[tuple[Tool, Availability]]) -> int | None:
         """Registra el entorno (o lo actualiza), las herramientas disponibles y abre la
-        sesión. Las sesiones que quedaron abiertas (corte, apagado) pasan a `interrupted`.
+        sesión. Las sesiones que quedaron abiertas sin dueño (corte, apagado) pasan a
+        `interrupted`; las de otra MIIA que sigue abierta, no (session_lock).
         Devuelve el id del entorno."""
+        if self.locks is not None:
+            self.locks.acquire(session_id)
+
         def work(conn):
             now = utc_now()
             fingerprint = environment_fingerprint(context, host_id)
@@ -244,7 +252,15 @@ class Store:
                  context["os"].get("version_id"), context["kernel"]["release"], context["kernel"]["machine"],
                  None if live is None else int(bool(live)), now, now, ctx_json))
             env_id = conn.execute("SELECT id FROM environments WHERE fingerprint = ?", (fingerprint,)).fetchone()[0]
-            interrupted = conn.execute("UPDATE sessions SET status = 'interrupted' WHERE status = 'open'").rowcount
+            interrupted = 0
+            for (open_id,) in conn.execute("SELECT id FROM sessions WHERE status = 'open'").fetchall():
+                alive = self.locks.is_alive(open_id) if self.locks is not None else None
+                if alive:
+                    continue
+                interrupted += conn.execute("UPDATE sessions SET status = 'interrupted' WHERE id = ?",
+                                            (open_id,)).rowcount
+                if self.locks is not None:
+                    self.locks.forget(open_id)
             conn.execute("INSERT INTO sessions (id, environment_id, miia_version, started_at) VALUES (?, ?, ?, ?)",
                          (session_id, env_id, miia_version, now))
             for tool, av in tools:
@@ -276,6 +292,8 @@ class Store:
     def end_session(self, session_id: str) -> None:
         self.transaction(lambda c: c.execute(
             "UPDATE sessions SET status = 'closed', ended_at = ? WHERE id = ?", (utc_now(), session_id)))
+        if self.locks is not None:
+            self.locks.release(session_id)
 
     def record_execution(self, session_id: str, intent: dict, request: str | None, tool: Tool,
                          result: dict) -> int | None:
@@ -428,7 +446,7 @@ def open_store(data_dir: Path, *, excluded: tuple[str, ...] = (), temporary_reas
         return open_temporary(f"no se pudo abrir {path} ({type(exc).__name__}: {exc}); no se modificó")
 
     store = Store(conn, StoreStatus(PERSISTENT, path=path, schema_version=schema_version(conn),
-                                    sqlite_version=sqlite3.sqlite_version))
+                                    sqlite_version=sqlite3.sqlite_version), locks=SessionLocks(db_dir / "locks"))
     if applied:
         store.event("info", "migration", versions=applied,
                     backup=backup_path.name if backup_path else None)

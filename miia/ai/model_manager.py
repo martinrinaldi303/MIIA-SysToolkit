@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -111,6 +112,7 @@ class Selection:
     model_path: Path
     server_dir: Path
     server_files: tuple[tuple[str, str], ...]   # (nombre, sha256) del release
+    gpu_ready: bool = False                      # el sistema tiene las bibliotecas del backend de GPU
 
     @property
     def binary_path(self) -> Path:
@@ -153,7 +155,40 @@ def plan_model(catalog: Catalog, context: dict, root: Path | None = None,
         return None, f"no hay modelos instalados para el perfil {profile.name} en {models}"
     model = max(candidates, key=lambda m: (PROFILE_ORDER.index(m.profile), m.size_bytes))
     files = tuple((f["name"], f["sha256"]) for f in server["files"])
-    return Selection(profile, model, models / model.file, server_dir, files), f"perfil {profile.name}"
+    gpu_libs = server.get("gpu_libs") or []
+    gpu_ready = bool(gpu_libs) and not missing_system_libs(gpu_libs, lib_dirs)
+    return (Selection(profile, model, models / model.file, server_dir, files, gpu_ready),
+            f"perfil {profile.name}")
+
+
+# GPU (ADR 0016). Vulkan por software (llvmpipe/lavapipe, SwiftShader) es más lento que la CPU.
+_DEVICE_RE = re.compile(r"^\s*(Vulkan[0-9]{1,2}):\s*(.+?)\s*\(([0-9]+) MiB,\s*([0-9]+) MiB free\)\s*$")
+_SOFTWARE_GPU = ("llvmpipe", "lavapipe", "swiftshader", "software")
+MIN_GPU_FREE_MB = 1024
+
+
+@dataclass(frozen=True)
+class Device:
+    id: str
+    name: str
+    total_mb: int
+    free_mb: int
+
+
+def parse_devices(text: str) -> list[Device]:
+    """Lee la salida de `llama-server --list-devices`."""
+    out = []
+    for line in text.splitlines():
+        m = _DEVICE_RE.match(line)
+        if m:
+            out.append(Device(m.group(1), sanitize_text(m.group(2))[:80], int(m.group(3)), int(m.group(4))))
+    return out
+
+
+def choose_device(devices: list[Device]) -> Device | None:
+    usable = [d for d in devices if not any(s in d.name.lower() for s in _SOFTWARE_GPU)
+              and d.free_mb >= MIN_GPU_FREE_MB]
+    return max(usable, key=lambda d: d.free_mb) if usable else None
 
 
 def sha256_file(path: Path, chunk: int = 1024 * 1024, progress=None) -> str:
@@ -208,6 +243,39 @@ def _die_with_parent() -> None:
         pass  # otro sistema o sin libc: quedan los manejadores de señales de MIIA
 
 
+STAGING_PREFIX = "miia-llama-"
+
+
+def other_servers(proc: Path = Path("/proc"), own_pid: int | None = None) -> list[tuple[int, int]]:
+    """`llama-server` de MIIA ya corriendo (otra terminal): lista de (pid, memoria en MB).
+
+    Se reconocen por la copia privada que ejecuta MIIA (`/tmp/miia-llama-*/llama-server`).
+    Dos modelos a la vez pueden agotar la RAM (2026-12-10: dos terminales, 14 GB)."""
+    found = []
+    try:
+        entries = list(proc.iterdir())
+    except OSError:
+        return found
+    for entry in entries:
+        if not entry.name.isdigit() or int(entry.name) == own_pid:
+            continue
+        try:
+            argv0 = (entry / "cmdline").read_bytes().split(b"\0", 1)[0].decode("utf-8", "replace")
+        except OSError:
+            continue
+        if f"/{STAGING_PREFIX}" not in argv0 or not argv0.endswith("/llama-server"):
+            continue
+        rss_mb = 0
+        try:
+            for line in (entry / "status").read_text(encoding="ascii", errors="replace").splitlines():
+                if line.startswith("VmRSS:"):
+                    rss_mb = int(line.split()[1]) // 1024
+        except (OSError, ValueError, IndexError):
+            pass
+        found.append((int(entry.name), rss_mb))
+    return sorted(found)
+
+
 def _free_port() -> int:
     """La documentación no aclara si `--port 0` funciona: el puerto lo elige el sistema acá."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -217,12 +285,14 @@ def _free_port() -> int:
 
 # llama-server toma casi todas sus opciones también de variables de entorno (LLAMA_ARG_*):
 # LLAMA_ARG_TOOLS o LLAMA_ARG_AGENT encenderían herramientas que ejecutan comandos o
-# escriben archivos. No se heredan: ni esas ni las de Hugging Face ni las de ggml.
-_SERVER_ENV_DROP = ("LLAMA_", "GGML_", "HF_", "HUGGING")
+# escriben archivos, y LD_PRELOAD o un proxy cambiarían lo que hace el proceso. Por eso
+# no se filtra lo peligroso: se pasa solo una lista blanca (auditoría 2026-12-10).
+_SERVER_ENV_KEEP = {"PATH", "HOME", "LANG", "LANGUAGE", "TZ", "TMPDIR",
+                    "SYSTEMROOT", "WINDIR", "TEMP", "TMP"}  # las cuatro últimas, para los tests en Windows
 
 
 def server_env(libdir: Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(_SERVER_ENV_DROP)}
+    env = {k: v for k, v in os.environ.items() if k.upper() in _SERVER_ENV_KEEP or k.upper().startswith("LC_")}
     # Las bibliotecas compartidas del release viajan junto al binario copiado.
     env["LD_LIBRARY_PATH"] = str(libdir)
     return env
@@ -233,7 +303,7 @@ class LlamaServer:
 
     def __init__(self, binary: Path, model: Path, ctx_size: int, *, libs=(), threads: int | None = None,
                  interpreter: list[str] | None = None, extra_args: list[str] | None = None,
-                 load_timeout_s: float | None = None):
+                 load_timeout_s: float | None = None, gpu: bool = False):
         self.binary = binary
         self.libs = tuple(libs)
         self.model = model
@@ -244,6 +314,9 @@ class LlamaServer:
         size = model.stat().st_size if model.exists() else 0
         self.load_timeout_s = load_timeout_s or LOAD_TIMEOUT_BASE_S + size / LOAD_RATE_BYTES_S
         self.port: int | None = None
+        self.gpu = gpu                      # probar la GPU (si hay una utilizable)
+        self.device: Device | None = None   # la GPU en uso; None = CPU
+        self.gpu_note: str | None = None    # por qué quedó en CPU, si se intentó la GPU
         self._key = secrets.token_urlsafe(24)
         self._proc: subprocess.Popen | None = None
         self._workdir: Path | None = None
@@ -253,13 +326,20 @@ class LlamaServer:
     def argv(self, staged: Path) -> list[str]:
         args = [*self.interpreter, str(staged),
                 "--host", "127.0.0.1", "--port", str(self.port),
-                "--api-key", self._key, "--no-webui", "--offline",
+                # La clave va en un archivo del directorio privado: en argv quedaría a la
+                # vista de cualquier usuario en /proc/<pid>/cmdline.
+                "--api-key-file", str(staged.parent / "api.key"), "--no-webui", "--offline",
                 # Herramientas del propio servidor (shell, archivos, MCP): apagadas siempre.
                 # Por defecto ya lo están, pero se dice explícito por si cambia el default.
                 "--no-agent", "--no-ui-mcp-proxy",
                 # Qwen3 piensa antes de responder; MIIA pide JSON directo y corto.
                 "--reasoning", "off",
-                "-m", str(self.model), "-c", str(self.ctx_size), "-ngl", "0"]
+                "-m", str(self.model), "-c", str(self.ctx_size)]
+        if self.device is not None:
+            # 'auto': llama.cpp sube a la GPU las capas que entren en su memoria libre.
+            args += ["--device", self.device.id, "-ngl", "auto"]
+        else:
+            args += ["--device", "none", "-ngl", "0"]
         if self.threads:
             args += ["-t", str(int(self.threads))]
         return args + self.extra_args
@@ -268,7 +348,7 @@ class LlamaServer:
         if self._proc is not None:
             return
         # exFAT sin bit de ejecución (y posiblemente noexec): se ejecuta una copia privada.
-        self._workdir = Path(tempfile.mkdtemp(prefix="miia-llama-"))
+        self._workdir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX))
         os.chmod(self._workdir, 0o700)
         staged = self._workdir / self.binary.name
         try:
@@ -280,6 +360,13 @@ class LlamaServer:
             self.stop()
             raise ModelError(f"no se pudo copiar llama-server a {self._workdir}: {exc}") from exc
         os.chmod(staged, stat.S_IRWXU)
+        key_fd = os.open(self._workdir / "api.key", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(key_fd, "w", encoding="ascii") as fh:
+            fh.write(self._key + "\n")
+        if self.gpu and self.device is None:
+            self.device = choose_device(self._list_devices(staged))
+            if self.device is None and self.gpu_note is None:
+                self.gpu_note = "no hay una GPU utilizable (Vulkan): se usa la CPU"
         self.port = _free_port()
         self._log = open(self._workdir / "server.log", "wb")
         kwargs = {"start_new_session": True, "preexec_fn": _die_with_parent} if os.name == "posix" else {}
@@ -296,7 +383,24 @@ class LlamaServer:
                 os.setpriority(os.PRIO_PROCESS, self._proc.pid, 10)
             except OSError:
                 pass
-        self._wait_ready()
+        try:
+            self._wait_ready()
+        except ModelError as exc:
+            if self.device is None:
+                raise
+            # La GPU falló (driver, memoria): se reintenta en CPU, que es el mismo binario.
+            self.gpu_note = f"la GPU {self.device.name} falló al cargar el modelo; se usa la CPU ({str(exc)[:160]})"
+            self.device, self.gpu = None, False
+            self.start()
+
+    def _list_devices(self, staged: Path) -> list[Device]:
+        try:
+            out = subprocess.run([*self.interpreter, str(staged), "--list-devices"], stdin=subprocess.DEVNULL,
+                                 capture_output=True, cwd=self._workdir, env=server_env(self._workdir),
+                                 timeout=30, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        return parse_devices((out.stdout + out.stderr).decode("utf-8", "replace"))
 
     def _wait_ready(self) -> None:
         deadline = time.monotonic() + self.load_timeout_s

@@ -25,6 +25,7 @@ from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Tool, summarize  # noqa: F401 (summarize se reexporta)
 from miia.interface.ai_view import AiView
 from miia.interface.memory_view import MemoryView
+from miia.interface import smalltalk
 
 PREVIEW_LINES = 25
 
@@ -90,6 +91,35 @@ def use_color(setting: str) -> bool:
     return sys.stdout.isatty() and os.environ.get("TERM", "dumb") != "dumb"
 
 
+SYS_BLOCK = Path("/sys/class/block")
+
+
+def describe_device(device: str, sys_block: Path = SYS_BLOCK) -> str:
+    """Modelo y tamaño de un dispositivo, para que el nombre /dev/sdX (que puede cambiar
+    entre arranques) no sea la única identificación antes de confirmar."""
+    name = Path(device).name
+    node = sys_block / name
+    parts = []
+    try:
+        disk = node.resolve().parent if (node / "partition").exists() else node.resolve()
+        model = (disk / "device" / "model").read_text(encoding="utf-8", errors="replace").strip()
+        if model:
+            parts.append(sanitize_text(model)[:40])
+    except OSError:
+        pass
+    try:
+        size = int((node / "size").read_text(encoding="ascii").strip()) * 512
+        parts.append(f"{size / 1e9:.1f} GB")
+    except (OSError, ValueError):
+        pass
+    return f"{device} ({', '.join(parts)})" if parts else f"{device} (sin datos del dispositivo)"
+
+
+def device_values(tool, values: dict) -> list[str]:
+    return [values[p["name"]] for p in tool.manifest.get("parameters", [])
+            if p["type"] == "block_device" and p["name"] in values]
+
+
 class TerminalUI:
     """Implementa session.UserInterface sobre la terminal."""
 
@@ -122,12 +152,19 @@ class TerminalUI:
 
     def confirm(self, tool, values, reason):
         shown = "".join(f" {k}={v}" for k, v in values.items())
+        for dev in device_values(tool, values):
+            self.term.write(f"    dispositivo: {describe_device(dev)}")
         answer = self.term.ask(f"¿Autorizás {tool.id}{shown}? ({reason}) [s/N]: ")
         return (answer or "").lower() in ("s", "si", "sí", "y", "yes")
 
     def confirm_strong(self, tool, values, reason):
         self.term.warn(f"OPERACIÓN DE ALTO RIESGO: {tool.id} — {reason}")
-        expected = values.get("device") or tool.id
+        # Se escribe el dispositivo afectado, sea cual sea el nombre del parámetro (antes
+        # solo se miraba "device" y grub_repair, que usa "disk", pedía el id de la herramienta).
+        devices = device_values(tool, values)
+        for dev in devices:
+            self.term.warn(f"  dispositivo afectado: {describe_device(dev)}")
+        expected = devices[0] if devices else tool.id
         answer = self.term.ask(f"Para continuar escribí exactamente '{expected}': ")
         return answer == expected
 
@@ -164,16 +201,33 @@ class TerminalUI:
 
 
 class App:
-    def __init__(self, session: Session, term: Terminal, data_dir: Path):
+    def __init__(self, session: Session, term: Terminal, data_dir: Path, integrity=None):
         self.s = session
         self.t = term
         self.data_dir = data_dir
+        self.integrity = integrity
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
         self.memory_view = MemoryView(session, term)
         self.ai = AiView(session, term)
 
     # --- pantallas ---------------------------------------------------------------------
+    def integrity_line(self) -> None:
+        check = self.integrity
+        if check is None or check.status == "unsigned":
+            return
+        if check.status == "ok":
+            self.t.ok(f"Firma del runtime: verificada · huella {check.fingerprint}")
+            self.t.write("  (compará la huella con la que tenés anotada fuera del USB)")
+            return
+        self.t.warn("Firma del runtime: NO VERIFICADA. Solo se permiten lecturas sin privilegios.")
+        for problem in check.problems[:5]:
+            self.t.write(f"  - {sanitize_text(problem)}")
+        if len(check.problems) > 5:
+            self.t.write(f"  - y {len(check.problems) - 5} más")
+        if check.fingerprint:
+            self.t.write(f"  huella de la clave encontrada: {check.fingerprint}")
+
     def banner(self) -> None:
         ctx = self.s.context
         hw, boot = ctx["hardware"], ctx["boot"]
@@ -187,6 +241,7 @@ class App:
         self.t.ok(f"RAM: {hw['mem_total_mb'] or '?'} MB ({hw['mem_available_mb'] or '?'} MB disponibles)")
         self.t.ok(f"Live: {yn[boot['live']]} · Persistencia: {yn[boot['persistence']]} · Ventoy: {yn[boot['ventoy']]}")
         self.t.ok(f"Herramientas disponibles: {available}/{len(reg.tools)}")
+        self.integrity_line()
         store = self.s.store
         if store is not None and store.status.mode == "persistent":
             self.t.ok("Base de datos: conectada · Memoria persistente: disponible")
@@ -296,9 +351,40 @@ class App:
         self.t.ok(f"datos: {json_path}")
 
     # --- bucle ---------------------------------------------------------------------------
+    def capabilities(self) -> str:
+        """Resumen de lo que MIIA puede hacer en ESTE entorno, por área (ADR 0012)."""
+        reg, ctx = self.s.registry, self.s.context
+        groups: dict[str, list[str]] = {}
+        for intent_id, entry in reg.intents.items():
+            tools = [reg.tools[t] for t in entry["tools"] if t in reg.tools]
+            if any(reg.availability(t, ctx).status == "available" for t in tools):
+                groups.setdefault(intent_id.split(".", 1)[0], []).append(entry["summary"]["es"].rstrip("."))
+        lines = ["Soy MIIA, un asistente técnico que corre desde el USB, sin Internet. En este equipo puedo:"]
+        for area in [a for a in AREAS if a in groups] + sorted(a for a in groups if a not in AREAS):
+            examples = sorted(groups[area], key=len)[:2]
+            lines.append(f"  • {AREAS.get(area, area.capitalize())}: {'; '.join(e[0].lower() + e[1:] for e in examples)}"
+                         + (f" (y {len(groups[area]) - 2} más)" if len(groups[area]) > 2 else ""))
+        lines.append("Pedímelo con tus palabras. Antes de ejecutar te muestro el plan y lo que necesite permiso lo pregunto.")
+        lines.append("La lista completa está en /intenciones; lo que no hago, preguntame «qué no podés hacer».")
+        return "\n".join(lines)
+
+    def say(self, text: str) -> None:
+        for i, line in enumerate(text.splitlines()):
+            self.t.write(("MIIA: " if i == 0 else "") + line)
+
     def handle_text(self, text: str) -> None:
+        # Charla (saludos, gracias, qué podés hacer): respuesta inmediata, sin modelo (ADR 0012).
+        kind = smalltalk.classify(text)
+        if kind is not None:
+            self.say(smalltalk.reply(kind, self.capabilities()))
+            return
         # Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
         intent = self.ai.parse(text) or self.rules.parse(text)
+        if intent["intent"] == "chat":
+            self.s.audit.record("chat", source=intent["source"])
+            self.say(intent["reply"])
+            self.t.write("      (respuesta de la IA: puede equivocarse; no ejecuta nada)")
+            return
         if intent["intent"] == "none":
             self.t.write("MIIA: no encontré una tarea que coincida. Probá /intenciones o /experto.")
             return

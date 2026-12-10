@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["intent", "args", "source"],
   "properties": {
-    "intent": { "type": "string", "pattern": "^([a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*|clarify|none)$" },
+    "intent": { "type": "string", "pattern": "^([a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*|chat|clarify|none)$" },
     "args": {
       "type": "object",
       "description": "Valores para parámetros declarados en los manifiestos; el planner valida tipos y descarta claves desconocidas.",
@@ -16,6 +16,7 @@
     "source": { "enum": ["llm", "rules", "manual"] },
     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
     "question": { "type": "string", "maxLength": 300, "description": "Solo si intent == 'clarify'." },
+    "reply": { "type": "string", "maxLength": 800, "description": "Solo si intent == 'chat': respuesta en texto del modelo (ADR 0012). Nunca se ejecuta." },
     "rationale": { "type": "string", "maxLength": 500 }
   }
 }

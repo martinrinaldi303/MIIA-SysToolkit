@@ -2,6 +2,67 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-10: primera prueba en un equipo real (sin VM)
+
+Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Según el usuario, "anda de 10". Lo que se ve en las fotos de la pantalla:
+
+- **Equipo:** AMD Ryzen 5 5600GT (12 hilos), 15848 MB de RAM (14266 MB disponibles), kernel 7.1.5+kali-amd64, monitor Acer, disco interno de 1 TB.
+- **Lanzador `miia`:** funcionó. Avisó "hace falta montar /dev/dm-1; sudo puede pedir la contraseña del usuario live" y montó la unidad.
+- **Banner:** Kali Rolling (`debian_live`), live sí, persistencia no, Ventoy sí, 29/30 herramientas, base de datos conectada y memoria persistente disponible.
+- **IA:** con 14 GB disponibles eligió el perfil **Advanced (Qwen3-8B)**, por primera vez en hardware real. Se activó: en las fotos se ve el paso 1/3 y después `llama-server` corriendo y "MIIA: pensando…".
+- **Memoria persistente:** guardó la experiencia #6 en la unidad.
+- **`/explicar`:** MIIA lo ofreció después del resultado.
+
+**Para revisar:**
+
+- En la lista de procesos aparecen **dos `llama-server`** a la vez (9,5 GB y 4,8 GB de RSS) y dos `qterminal`. Martín confirmó que eran dos MIIA abiertas en dos terminales, cada una con su IA: no es un servidor huérfano. Conviene que MIIA avise cuando ya hay otro `llama-server` de MIIA corriendo, porque dos modelos juntos pueden agotar la RAM.
+- "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
+- Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
+
+### Firma del runtime, memoria cifrada y GPU (2026-12-10)
+
+Martín pidió hacer las tres decisiones pendientes de la auditoría (§7).
+
+- **Firma (ADR 0014):** Ed25519 en Python puro, verificado con los vectores del RFC 8032. `build_bundle.py` firma con la clave de `~/.miia-firma/` (fuera del repo y del USB). MIIA verifica todo al arrancar, muestra la huella y ejecuta cada herramienta desde una copia verificada en RAM. Si la firma falla, solo permite lecturas sin privilegios. Huella: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`.
+- **Cifrado (ADR 0015):** contenedor LUKS2 de 1 GB, `MIIA/data.luks`, abierto con `cryptsetup` (la contraseña la escribe Martín, MIIA no la ve). La primera vez ofrece crearlo y migrar la memoria; la copia original queda como `data.sin-cifrar/`.
+- **GPU (ADR 0016):** se bajó, con aprobación, `llama-b12977-bin-ubuntu-vulkan-x64.tar.gz` (sha256 igual al de GitHub). Es idéntico al de CPU más `libggml-vulkan.so`. MIIA usa la GPU si hay `libvulkan` y una GPU real (no llvmpipe), con `-ngl auto`, y vuelve a CPU si falla.
+- Tests: `test_integrity`, `test_encrypted`, `test_gpu`. Pasan 276.
+- **Sin probar en Linux:** las tres. Martín las prueba en su equipo.
+
+### Instalar entornos gráficos (2026-12-10)
+
+Martín pidió una herramienta para instalar los distintos entornos gráficos, "como en Arch", que arranca sin escritorio. Eligió que sirva para el live y para un Linux instalado, y con paquetes de Internet o del USB (ADR 0013).
+
+- `system.desktop_install` (R3): XFCE, KDE, GNOME, MATE y LXQt, en Arch, Kali, Debian, Ubuntu/Mint y Fedora.
+- `--action descargar` guarda los paquetes en `MIIA/packages/` para instalar sin Internet; se verifican con `SHA256SUMS` antes de usarlos.
+- Nombres de paquetes de Kali, Debian y Ubuntu verificados en sus páginas oficiales. La wiki de Arch y la documentación de Fedora bloquearon la consulta automática: esos nombres quedan por verificar.
+- Tests: `tests/test_desktop_install.py` corre el script con `--dry-run`. La evaluación de intenciones da 84/87.
+- No se probó en VM: las VM tienen 4 GB y Martín lo prueba en su equipo (16 GB).
+
+### Auditoría correctiva, charla y aviso de IA duplicada (2026-12-10)
+
+Martín pidió: que MIIA hable de forma libre y diga qué puede y qué no puede hacer, que avise de una segunda IA, que use la GPU si la hay, y una auditoría correctiva de seguridad antes de la Fase 5. Diagnóstico completo, con evidencia y prioridades: `docs/auditoria-2026-12-10.md`. Estado de cada función: `docs/estado.md`.
+
+- **Charla y conversación libre** (ADR 0012): saludos, "gracias", "qué podés hacer" y "qué no podés hacer" se contestan al instante sin modelo. Con la IA activa, la intención nueva `chat` responde en texto (sanitizado, hasta 800 caracteres, nunca ejecuta nada).
+- **Segunda IA:** antes de cargar el modelo, MIIA busca en `/proc` otro `llama-server` de MIIA; si lo hay, avisa cuánta RAM usa y pregunta (por defecto no carga otro).
+- **Seguridad:**
+  - la clave de `llama-server` pasa a `--api-key-file` (antes se veía en `/proc/<pid>/cmdline`); el binario `b12977` trae la opción;
+  - `llama-server` recibe solo una lista blanca de variables de entorno (antes heredaba `LD_PRELOAD`, proxys, etc.);
+  - la confirmación fuerte pide el dispositivo de cualquier parámetro `block_device` (con `grub_repair` pedía el id de la herramienta) y todas las confirmaciones muestran modelo y tamaño del dispositivo.
+- **Herramientas:**
+  - `fs_repair` y `deleted_files` ya no informan éxito cuando la herramienta externa falla;
+  - `backup_files` exige otro disco físico;
+  - `disk_image` se niega con el origen montado con escritura y escribe `.img.partial` hasta verificar;
+  - `grub_repair` en UEFI exige que `--efi` sea el montaje FAT de una partición de `--disk`.
+- **Privacidad:** la redacción cubre números de serie, WWN, EUI y UUID en texto (no solo en JSON), y también se aplica a la auditoría.
+- **Estabilidad:**
+  - candado por sesión (`db/locks`): abrir una segunda MIIA ya no marca como interrumpida a la primera;
+  - `build_bundle.py` despliega de forma atómica (`runtime.new` → `runtime`, el anterior queda en `runtime.old`).
+- **Calidad:** CI en `.github/workflows/ci.yml` (unittest con Python 3.12 y 3.14, `bash -n`, ShellCheck). Pasan los 250 tests en Windows.
+- **GPU:** el `llama-server` de la unidad es la compilación solo CPU. Para usar la GPU hace falta el asset Vulkan del mismo release (descarga pendiente de aprobación). Kali y Mint traen `mesa-vulkan-drivers` y `libvulkan1`; Arch no.
+- **Prueba en Kali vía Ventoy (VM):** pasaron los 250 tests en Linux, la clave fuera de `/proc`, la lista blanca del entorno, el aviso de otra IA, la charla, dos MIIA a la vez con `flock` en exFAT, el respaldo a otro disco, la copia forense y `fs_repair`. Detalle en la auditoría ("Hecho el 2026-12-10").
+- **Sin probar:** `deleted_files` con PhotoRec fallando, `grub_repair` en UEFI y el CI.
+
 ## 2026-12-08 / 09: Fase 4 (IA local), comienzo de la Fase 5 y lanzador Ventoy
 
 ### IA local (Fase 4, ADR 0010)
@@ -120,7 +181,8 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
   - `storage.space_report` (R1): carpetas y archivos más grandes, temporales, papelera, cachés de paquetes. Solo informa; MIIA no borra.
   - `networking.ip_config` (R3): agregar o quitar una IP privada, con puerta de enlace opcional, o pedir DHCP (NetworkManager, dhcpcd o dhclient). Solo para la sesión live; denegada en Tails.
 - **Núcleo:** tipo de parámetro nuevo `ipv4_interface` (la IP del equipo con su máscara, sin normalizar a la red). Las expresiones de los scripts de red ahora exigen exactamente rangos RFC1918 (antes aceptaban, por ejemplo, 172.32.x.x).
-- **Set de evaluación:** 83 frases; reglas 80/83 (las 3 fallas son las de siempre).
+- **Set de evaluación:** 83 frases (+9: 2 en español y 1 en inglés por intención nueva). Reglas 80/83; las 3 fallas son las de siempre. Hizo falta la palabra clave `pedi* dhcp`: "la placa no tiene ip, pedí dhcp" empataba con el diagnóstico de red. La IA todavía no se midió con el set nuevo: la corrida de la mañana chocó con una sesión de MIIA abierta en la VM.
+- **Tests:** pasan los 230 (3 salteados en Windows). Nuevos: `tests/test_explainer.py` (prompt delimitado, salida hostil, presupuesto por perfil, validación de la respuesta), `ExplainTui` en `tests/test_llm.py` (TUI completa con el servidor falso), `ipv4_interface` en `test_arguments`, R3 de red en Tails en `test_policy`, y la lista revisada de R3 en `test_registry_planner`.
 - **Prueba en Kali vía Ventoy** (disco de prueba en RAM con `scsi_debug`):
   - **Funcionó:** `e2fsck` (revisión y reparación de contadores), la negativa con la partición montada o con el disco entero, `space_report`, las validaciones de `ip_config` (IP pública, 172.32.x.x, `lo`, interfaz inexistente).
   - **Encontró tres fallas, ya corregidas:**
@@ -131,10 +193,23 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
   - **Sin probar:** un NTFS realmente "sucio" o hibernado por Windows (no se pudo simular en la VM), btrfs y XFS (Kali no trae las herramientas), y DHCP con `dhcpcd`/`dhclient`.
   - **`/explicar` con el modelo real** (Qwen3-4B, perfil Medium, VM sin AVX): 280 s la primera explicación y 44 s la segunda. Explicó bien el error de `ntfsfix` y la ausencia de batería, sin inventar valores. Una de las sugerencias (`forensics.timeline`) no venía al caso.
 
-- **Unidad:** con la VM apagada y aprobación del usuario, `D:\MIIA\runtime` y `miia.sh` se actualizaron con el bundle probado (idéntico, comparado con `diff -r`). El paquete de inyección no cambió. Próximo paso: probar en un equipo real, sin VM.
+- **Notas de la prueba:**
+  - El primer intento de la segunda prueba falló por el script de prueba, no por MIIA: `findmnt` devolvió la unidad dos veces (dos líneas) y la ruta quedó mal armada. Se corrigió con `head -1`.
+  - La VM bloquea la pantalla por inactividad. Claude no escribe la contraseña del live: la desbloquea el usuario.
+  - El script de prueba guarda la ruta por defecto original y la restaura al final, porque `ip_config` agrega una ruta por defecto.
+  - Los heredoc de Bash con Python adentro siguen rompiendo `\n` y `\r` (pasó tres veces). Los scripts se escriben a archivo o se corrige con el editor.
+- **Unidad:** con la VM apagada y aprobación del usuario, `D:\MIIA\runtime` y `miia.sh` se actualizaron con el bundle probado (idéntico, comparado con `diff -r`). El paquete de inyección no cambió. Caché del USB vaciada con `Write-VolumeCache`.
+- **Repositorio:** commit `6bfba04` en `main`, a nombre del usuario, subido a GitHub.
 
 ### Pendiente
 
+- **Prueba en un equipo real (sin VM), próxima:**
+  - arrancar Kali o Arch desde el USB, comprobar que el lanzador `miia` aparezca y que la IA arranque (anotar el tiempo de los pasos 1/3 a 3/3);
+  - `/explicar` sobre un SMART real y sobre la revisión de un disco: anotar tiempos y si la explicación es correcta;
+  - `storage.fs_check` y `storage.fs_repair` con un disco de Windows real, sobre todo hibernado o con inicio rápido;
+  - `storage.space_report` con un disco montado en `/mnt`;
+  - `networking.ip_config` con un switch o router real (IP fija para entrar a la gestión, y volver a DHCP);
+  - batería en una notebook, Wi-Fi real y `switch_neighbors` si hay un switch con LLDP/CDP.
 - **Lanzador `miia`:** probar en Fedora (sin `sudo -n`, depende de `udisksctl`) y en Mint, y comprobar que el ícono aparezca en el menú.
 - **Fase 5:** Clonezilla, Puppy, Tails, Mint y Ubuntu (`casper`), las herramientas R2 (red, nmap acotado a RFC1918) y R3, y HBCD (WinPE, con `VentoyAutoRun.bat`).
 - **IA:**

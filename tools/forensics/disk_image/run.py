@@ -74,6 +74,24 @@ def mount_of(path):
     return best
 
 
+def mounted_rw(disks):
+    """Montajes con escritura de cualquier partición de esos discos (según /proc/mounts)."""
+    found = []
+    with open("/proc/mounts", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            fields = line.split()
+            src, mnt, opts = fields[0], fields[1], fields[3].split(",")
+            if not src.startswith("/dev/") or "rw" not in opts:
+                continue
+            try:
+                name = os.path.basename(os.path.realpath(src))
+            except OSError:
+                continue
+            if base_disks(name) & disks:
+                found.append(f"{src} en {mnt.replace(chr(92) + '040', ' ')}")
+    return found
+
+
 def sysfs(name, attr):
     try:
         with open(f"/sys/class/block/{name}/device/{attr}", encoding="utf-8", errors="replace") as fh:
@@ -95,6 +113,11 @@ def main():
 
     dev_name = os.path.basename(os.path.realpath(device))
     src_disks = base_disks(dev_name)
+    # Con el origen montado con escritura la imagen sale inconsistente y deja de ser
+    # evidencia: se exige desmontarlo o montarlo en solo lectura (auditoría 2026-12-10).
+    busy = mounted_rw(src_disks)
+    if busy:
+        die(5, "el origen está montado con escritura (" + "; ".join(busy[:3]) + "): desmontalo o montalo en solo lectura")
     mount = mount_of(dest)
     if mount is None or not mount[0].startswith("/dev/"):
         die(2, "el destino no está en un disco montado (¿está en RAM?)")
@@ -112,9 +135,14 @@ def main():
             die(5, "el destino es FAT32 y la imagen supera 4 GB: usá exFAT, NTFS o ext4")
 
         img_path = os.path.join(dest, name + ".img")
+        # Se escribe como .img.partial y se renombra solo si la verificación coincide:
+        # una copia cortada nunca queda con el nombre de una completa.
+        partial_path = img_path + ".partial"
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        if os.path.lexists(img_path):
+            die(2, f"ya existe una imagen llamada {name} en el destino: elegí otro nombre")
         try:
-            img_fd = os.open(img_path, flags, 0o644)
+            img_fd = os.open(partial_path, flags, 0o644)
             log_fd = os.open(os.path.join(dest, name + ".log"), flags, 0o644)
             sum_fd = os.open(img_path + ".sha256", flags, 0o644)
         except FileExistsError:
@@ -165,10 +193,14 @@ def main():
         source_hash = digest.hexdigest()
         print("Verificando la imagen escrita…", flush=True)
         check = hashlib.sha256()
-        with open(img_path, "rb") as fh:
+        with open(partial_path, "rb") as fh:
             for block in iter(lambda: fh.read(CHUNK), b""):
                 check.update(block)
         verified = check.hexdigest() == source_hash
+        if verified and not os.path.lexists(img_path):
+            os.rename(partial_path, img_path)
+        else:
+            verified = False
         end = datetime.datetime.now(datetime.timezone.utc)
 
         with os.fdopen(sum_fd, "w", encoding="utf-8") as fh:
@@ -183,7 +215,10 @@ def main():
     print(f"sha256: {source_hash}")
     print(f"verificación: {'la imagen coincide con lo leído' if verified else 'LA IMAGEN NO COINCIDE'}")
     print(f"sectores ilegibles: {len(bad)}" + (" (anotados en el .log)" if bad else ""))
-    print(f"archivos: {name}.img, {name}.img.sha256 y {name}.log en {dest}")
+    if verified:
+        print(f"archivos: {name}.img, {name}.img.sha256 y {name}.log en {dest}")
+    else:
+        print(f"la copia quedó como {name}.img.partial (no verificada) en {dest}")
     sys.exit(0 if verified else 1)
 
 

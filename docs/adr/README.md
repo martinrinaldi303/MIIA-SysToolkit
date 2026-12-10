@@ -15,3 +15,8 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0009](0009-sqlite-portable-store.md) | SQLite en la unidad, journal de rollback y degradación a memoria temporal | Aceptada |
 | [0010](0010-fase4-runtime-ia.md) | Runtime de la IA local: release oficial, modelos en la unidad, `/completion` con `json_schema` | Aceptada |
 | [0011](0011-ia-explica-resultados.md) | La IA explica los resultados (`/explicar`): salida como dato delimitado, respuesta con texto e ids de intenciones, nada se ejecuta | Aceptada |
+| [0012](0012-charla-y-conversacion-libre.md) | Charla sin modelo (saludos, qué puede y qué no puede hacer) y conversación libre con la IA (`chat` + `reply`), sin ejecutar nada | Aceptada |
+| [0013](0013-instalar-entornos-graficos.md) | Instalar entornos gráficos en el live o en un Linux instalado, desde Internet o desde paquetes verificados en el USB | Aceptada |
+| [0014](0014-firma-del-runtime.md) | Runtime firmado con Ed25519, huella al arrancar y herramientas ejecutadas desde una copia verificada en RAM | Aceptada |
+| [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Aceptada |
+| [0016](0016-gpu-vulkan.md) | Asset Vulkan de llama.cpp: GPU si hay libvulkan y una GPU real, si no CPU | Aceptada |

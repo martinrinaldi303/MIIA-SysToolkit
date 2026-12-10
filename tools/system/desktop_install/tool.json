@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "system.desktop_install",
+  "intents": ["system.desktop_install"],
+  "summary": {
+    "es": "Instalar un entorno gráfico (XFCE, KDE, GNOME, MATE o LXQt) en el live o en un Linux instalado, desde Internet o desde el USB.",
+    "en": "Install a desktop environment (XFCE, KDE, GNOME, MATE or LXQt) on the live session or an installed Linux, from the Internet or the USB."
+  },
+  "domain": "system",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "desktop", "type": "enum", "required": true, "choices": ["xfce", "kde", "gnome", "mate", "lxqt"],
+     "description": "Entorno gráfico. En un live con poca RAM, XFCE, MATE o LXQt."},
+    {"name": "target", "type": "enum", "required": false, "choices": ["live", "disco"], "default": "live",
+     "description": "live: esta sesión (en RAM, se pierde al reiniciar); disco: un Linux instalado y montado."},
+    {"name": "root", "type": "path", "required": false, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Solo con disco: raíz montada del Linux instalado, p. ej. /mnt/sistema"},
+    {"name": "source", "type": "enum", "required": false, "choices": ["auto", "usb", "internet"], "default": "auto",
+     "description": "auto: los paquetes del USB si están, si no Internet."},
+    {"name": "action", "type": "enum", "required": false, "choices": ["instalar", "descargar"], "default": "instalar",
+     "description": "descargar: baja los paquetes al USB para instalar después sin Internet."}
+  ],
+  "dependencies": {"binaries": ["findmnt", "sha256sum", "df"],
+                   "optional_binaries": ["pacman", "repo-add", "apt-get", "dnf", "chroot", "systemctl"]},
+  "supported_environments": ["debian_live", "casper", "archiso", "dracut_live", "generic"],
+  "timeout_seconds": 7200,
+  "output": {"format": "text", "max_bytes": 65536},
+  "argv": ["--desktop", "{desktop}", "--target", "{target}", "--root", "{root}", "--source", "{source}", "--action", "{action}"],
+  "docs": "ADR 0013. Paquetes por familia: Arch (pacman), Kali/Debian/Ubuntu-Mint (apt-get), Fedora (dnf). Con disco usa chroot con /dev, /proc, /sys y /run del live, y habilita la pantalla de inicio. Los paquetes del USB van en MIIA/packages/<distro>/<escritorio>/ con SHA256SUMS, que se verifica antes de instalar. Necesita Internet salvo con paquetes en el USB. No disponible en Tails. La salida completa queda en /tmp/miia-escritorio.*.log."
+}

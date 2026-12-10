@@ -115,6 +115,26 @@ python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122
 
 Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter verifica el modelo, lo carga y lo prepara, mostrando el avance. Desde la unidad tarda unos minutos y mientras tanto no se puede escribir.
 
+## Conversación (2026-12-10)
+
+- Podés saludar, agradecer o preguntar «¿qué podés hacer?» y «¿qué no podés hacer?»: MIIA contesta al instante, con o sin IA. Lo que dice que puede hacer depende de las herramientas disponibles en ese equipo.
+- Con la IA activa también podés conversar o hacer preguntas generales. La respuesta es solo texto: para revisar el equipo, la IA elige una tarea del catálogo y MIIA te muestra el plan como siempre.
+- Si abrís MIIA en dos terminales, la segunda te avisa que ya hay una IA cargada y cuánta RAM usa, y por defecto no carga otra.
+
+## Firma, memoria cifrada y GPU (2026-12-10)
+
+- **Firma:** al arrancar, MIIA muestra «Firma del runtime: verificada · huella …». Tiene que ser `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. Si no coincide, o si dice «NO VERIFICADA», no uses ese USB para nada que pida root.
+- **Memoria cifrada:** la primera vez en Linux, MIIA pregunta si cifra la memoria. Si aceptás, `cryptsetup` te pide una contraseña dos veces para crearla y una vez para abrirla; después, una vez en cada arranque. Si te equivocás de contraseña, MIIA sigue con memoria temporal. La copia sin cifrar queda en `data.sin-cifrar/`: borrala vos cuando veas que todo anda.
+- **GPU:** al activar la IA, MIIA dice si corre «en CPU» o «en GPU: …». Si la GPU falla, vuelve sola a la CPU y lo avisa.
+
+## Instalar un entorno gráfico (2026-12-10)
+
+Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregunta el escritorio (xfce, kde, gnome, mate o lxqt) y usa estos valores por defecto: en este live, con los paquetes del USB si están o, si no, de Internet.
+
+- **En el live** se instala en RAM y se pierde al reiniciar. En el live de Arch, al terminar, salí de MIIA y escribí `startx /usr/bin/startxfce4` (MATE: `mate-session`, LXQt: `startlxqt`).
+- **En un Linux instalado:** montá su raíz en `/mnt/...` y elegí destino `disco` con esa ruta. Queda instalado con la pantalla de inicio habilitada.
+- **Para usarlo sin Internet:** primero, en un live de la misma distro con red, elegí la acción `descargar`. Los paquetes quedan en `MIIA/packages/` del USB.
+
 ## Herramientas por área (2026-12-09)
 
 `/intenciones` las muestra agrupadas, con frases de ejemplo y si piden autorización. Las que escriben (R3) piden siempre una carpeta en **otro** disco y nunca sobreescriben.

@@ -203,6 +203,13 @@
       "announce": "Voy a cambiar la configuración IP de la placa solo para esta sesión live.",
       "tools": ["networking.ip_config"],
       "keywords": ["configurar ip", "ip fija", "ip estatica", "cambiar ip", "poner ip", "asignar ip", "dhcp", "pedi* dhcp", "renovar dhcp", "static ip", "set ip"]
+    },
+    {
+      "id": "system.desktop_install",
+      "summary": { "es": "Instalar un entorno gráfico (XFCE, KDE, GNOME, MATE o LXQt).", "en": "Install a desktop environment (XFCE, KDE, GNOME, MATE or LXQt)." },
+      "announce": "Voy a instalar un entorno gráfico: cambia el sistema y puede bajar paquetes de Internet.",
+      "tools": ["system.desktop_install"],
+      "keywords": ["entorno grafico", "interfaz grafica", "escritorio grafico", "modo grafico", "instalar escritorio", "instalar entorno", "instalar xfce", "instalar kde", "instalar plasma", "instalar gnome", "instalar mate", "instalar lxqt", "poner escritorio", "desktop environment", "install desktop"]
     }
   ]
 }

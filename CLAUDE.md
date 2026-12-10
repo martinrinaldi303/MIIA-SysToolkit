@@ -22,7 +22,7 @@ Fase 4 (IA local), empezada el 2026-12-08 (ADR 0010).
 
 Fase 5 (adaptadores), empezada el 2026-12-09: adaptador `dracut_live` (Fedora) con fixture real. Fixture real de GParted (`gparted_vbox_real`, `debian_live`). Falta Clonezilla (VM `miia-cap`, creada para capturas) y lo que sigue según el roadmap.
 
-Herramientas: 30, en 8 áreas, con 29 intenciones (`tools/intents.json`). Son R2 latencia, Wi-Fi y nmap; R3 copia forense, PhotoRec, respaldo, reparación de sistemas de archivos e IP fija/DHCP; R4 solo `recovery.grub_repair`. Con la IA activa, `/explicar` explica el último resultado (ADR 0011): la salida va como dato delimitado y el modelo solo devuelve texto e ids de intenciones, nunca comandos. `tests/test_registry_planner` lista las R2+ a propósito: agregar una obliga a revisarla. Las que solo arman informes llaman a `miia_best_effort` después de validar; las que escriben, no. Las pruebas de discos se hacen con `scsi_debug` (ver `docs/vm-testing.md`).
+Herramientas: 31, en 8 áreas, con 30 intenciones (`tools/intents.json`). Son R2 latencia, Wi-Fi y nmap; R3 copia forense, PhotoRec, respaldo, reparación de sistemas de archivos, IP fija/DHCP e instalar entornos gráficos (ADR 0013, la única que puede usar Internet); R4 solo `recovery.grub_repair`. Con la IA activa, `/explicar` explica el último resultado (ADR 0011): la salida va como dato delimitado y el modelo solo devuelve texto e ids de intenciones, nunca comandos. La charla (saludos, qué puede y qué no puede hacer) se contesta sin modelo, y con IA la intención `chat` responde en texto sin ejecutar nada (ADR 0012). `tests/test_registry_planner` lista las R2+ a propósito: agregar una obliga a revisarla. Las que solo arman informes llaman a `miia_best_effort` después de validar; las que escriben, no. Las pruebas de discos se hacen con `scsi_debug` (ver `docs/vm-testing.md`).
 
 Lanzador `miia` vía Ventoy LiveInjection (`deploy/build_injection.py`, `deploy/live_injection/`): probado en Arch y Kali desde el USB real; falta probar Fedora, Mint y el ícono del menú. Ver `docs/ventoy-integration.md`. Las capturas se hacen con las VMs de ISO directa (`f`, `archilinu`, `kalilinux`, `u`, que leen las ISO de `C:\Users\martin\Desktop\ios`, no del USB) y `capture.sh`. Orden pendiente en `docs/roadmap.md`. Descargar el release oficial de llama.cpp y los GGUF, y copiarlos a `D:\MIIA`, requiere aprobación del usuario en cada paso.
 
@@ -42,7 +42,7 @@ En el host Windows, `--list-tools` marca todo como `missing_deps: bash` porque e
 
 El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en Linux arrancado desde Ventoy**. Los scripts Bash no se pueden probar en el host: la validación real se hace en las ISO.
 
-Lo hecho por fecha, hallazgos y pendientes: `docs/bitacora.md` (agregar una entrada por jornada de trabajo).
+Lo hecho por fecha, hallazgos y pendientes: `docs/bitacora.md` (agregar una entrada por jornada de trabajo). Qué está implementado, experimental o planificado: `docs/estado.md`. Auditoría de seguridad del 2026-12-10: `docs/auditoria-2026-12-10.md`. Sus tres decisiones quedaron en los ADR 0014 (runtime firmado: `build_bundle.py` firma con la clave de `~/.miia-firma/`, que nunca va al USB ni al repo; sin ella no se publica una versión), 0015 (memoria en LUKS, la contraseña la pide cryptsetup) y 0016 (GPU Vulkan con vuelta a CPU).
 
 ## Documentos fuente de verdad
 

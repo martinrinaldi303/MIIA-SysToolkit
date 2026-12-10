@@ -87,7 +87,7 @@ class Opening(Base):
         store.close()
         db_dir = self.data / "db"
         # En reposo hay un único archivo: nada de -wal, -shm ni -journal que se pueda separar.
-        self.assertEqual(sorted(p.name for p in db_dir.iterdir()), ["miia.sqlite3"])
+        self.assertEqual(sorted(p.name for p in db_dir.iterdir() if p.is_file()), ["miia.sqlite3"])
 
         # "Reinicio" en otra distro: la memoria anterior sigue ahí.
         arch = make_context()
@@ -116,6 +116,24 @@ class Opening(Base):
         self.assertEqual(status, "interrupted")
         kinds = [r[0] for r in store.conn.execute("SELECT kind FROM system_events")]
         self.assertIn("sessions_interrupted", kinds)
+
+    def test_second_miia_does_not_interrupt_a_live_session(self):
+        # Dos MIIA a la vez (dos terminales, 2026-12-10): la primera sigue viva.
+        first = self.open()
+        self.addCleanup(first.close)
+        self.begin(first, "live0001")
+        second = self.open()
+        self.addCleanup(second.close)
+        self.begin(second, "live0002")
+        status = second.conn.execute("SELECT status FROM sessions WHERE id = 'live0001'").fetchone()[0]
+        self.assertEqual(status, "open")
+        first.close()  # la primera termina sin end_session (corte): ahora sí queda sin dueño
+        third = self.open()
+        self.addCleanup(third.close)
+        self.begin(third, "live0003")
+        rows = dict(third.conn.execute("SELECT id, status FROM sessions").fetchall())
+        self.assertEqual(rows["live0001"], "interrupted")
+        self.assertEqual(rows["live0002"], "open")
 
     def test_corrupt_file_is_left_untouched_and_memory_is_temporary(self):
         db_dir = self.data / "db"

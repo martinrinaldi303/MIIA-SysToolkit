@@ -29,6 +29,8 @@ from pathlib import Path
 
 ENTRY = "llama-server"
 CPU_BACKEND = re.compile(r"^libggml-cpu-[a-z0-9_]+\.so$")
+# Backend de GPU: se carga con dlopen solo si la distro tiene sus bibliotecas (libvulkan).
+GPU_BACKEND = re.compile(r"^libggml-vulkan\.so$")
 # Partes de glibc: se controlan con min_glibc, no como bibliotecas sueltas.
 GLIBC_PARTS = {"libc.so.6", "libm.so.6", "ld-linux-x86-64.so.2", "libpthread.so.0", "libdl.so.2", "librt.so.1"}
 SONAME = re.compile(r"^(llama-server|lib[A-Za-z0-9_+-]{1,40}\.so(\.[0-9]{1,3}){0,3})$")
@@ -87,10 +89,8 @@ def read_release(archive: Path) -> dict[str, bytes]:
     return files
 
 
-def select(files: dict[str, bytes]) -> tuple[dict[str, bytes], list[str], tuple[int, ...]]:
-    if ENTRY not in files:
-        raise StageError("el release no trae llama-server")
-    chosen, system, pending = {}, [], [ENTRY] + sorted(n for n in files if CPU_BACKEND.match(n))
+def _closure(files: dict[str, bytes], roots: list[str], chosen: dict[str, bytes], system: list[str]) -> None:
+    pending = list(roots)
     while pending:
         name = pending.pop(0)
         if name in chosen or name in system or name in GLIBC_PARTS:
@@ -102,8 +102,19 @@ def select(files: dict[str, bytes]) -> tuple[dict[str, bytes], list[str], tuple[
             continue
         chosen[name] = files[name]
         pending.extend(elf_needed(files[name]))
+
+
+def select(files: dict[str, bytes]) -> tuple[dict[str, bytes], list[str], list[str], tuple[int, ...]]:
+    """Devuelve (archivos, bibliotecas obligatorias de la distro, bibliotecas solo para GPU, glibc)."""
+    if ENTRY not in files:
+        raise StageError("el release no trae llama-server")
+    chosen, system = {}, []
+    _closure(files, [ENTRY] + sorted(n for n in files if CPU_BACKEND.match(n)), chosen, system)
+    gpu_system: list[str] = []
+    _closure(files, sorted(n for n in files if GPU_BACKEND.match(n)), chosen, gpu_system)
+    gpu_only = sorted(n for n in gpu_system if n not in system)
     glibc = max(glibc_required(data) for data in chosen.values())
-    return chosen, sorted(system), glibc
+    return chosen, sorted(system), gpu_only, glibc
 
 
 def stage(archive: Path, sha256: str, release: str, dest: Path) -> dict:
@@ -112,7 +123,7 @@ def stage(archive: Path, sha256: str, release: str, dest: Path) -> dict:
         raise StageError(f"el SHA-256 del archivo no coincide: {digest}")
     if dest.exists() and any(dest.iterdir()):
         raise StageError(f"{dest} no está vacío")
-    chosen, system, glibc = select(read_release(archive))
+    chosen, system, gpu_libs, glibc = select(read_release(archive))
     dest.mkdir(parents=True, exist_ok=True)
     entries = []
     for name in sorted(chosen):
@@ -125,6 +136,7 @@ def stage(archive: Path, sha256: str, release: str, dest: Path) -> dict:
         "source_url": f"https://github.com/ggml-org/llama.cpp/releases/tag/{release}",
         "min_glibc": ".".join(str(x) for x in glibc[:2]),
         "system_libs": system,
+        **({"gpu_libs": gpu_libs} if any(GPU_BACKEND.match(n) for n in chosen) else {}),
         "files": entries,
     }
 

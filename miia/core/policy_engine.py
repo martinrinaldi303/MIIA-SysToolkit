@@ -35,6 +35,9 @@ def decide(manifest: dict, context: dict, config: Config, source: str) -> Decisi
     if source not in ("llm", "rules", "manual"):
         return Decision(DENY, f"origen de intención desconocido: {source}")
 
+    if not config.runtime_trusted and (needs_root or risk not in ("R0", "R1")):
+        return Decision(DENY, "el runtime no pasó la verificación de firma: solo se permiten lecturas sin privilegios")
+
     if risk == "R4":
         if source != "manual":
             return Decision(DENY, "R4 (destructivo) solo se puede elegir manualmente en modo experto")

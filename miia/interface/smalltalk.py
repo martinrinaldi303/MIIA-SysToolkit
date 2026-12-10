@@ -1,0 +1,73 @@
+"""Charla de todos los días: saludos, agradecimientos y "¿qué podés hacer?" (ADR 0012).
+
+Antes, "gracias" se interpretaba como pedido y MIIA contestaba "no encontré una tarea"
+(2026-12-10, equipo real). Estas respuestas no pasan por el modelo: son inmediatas,
+funcionan sin IA y nunca ejecutan nada. Solo se reconocen mensajes cortos que son
+charla y nada más; "gracias, ahora revisá el disco" sigue siendo un pedido.
+"""
+
+from __future__ import annotations
+
+from miia.ai.intent_parser import normalize
+
+MAX_WORDS = 7
+
+_GREETING = {"hola", "buenas", "buen", "buenos", "dia", "dias", "tardes", "noches", "hey", "hello", "hi",
+             "que", "tal", "como", "andas", "estas", "va", "todo", "bien", "miia", "che"}
+_THANKS = {"gracias", "muchas", "mil", "genial", "perfecto", "joya", "barbaro", "buenisimo", "excelente",
+           "ok", "dale", "listo", "thanks", "thank", "you", "bueno", "de", "nada", "bro", "capo", "miia"}
+_BYE = {"chau", "adios", "nos", "vemos", "hasta", "luego", "bye", "me", "voy", "miia"}
+_CAN = ("que podes hacer", "que sabes hacer", "que haces", "para que servis", "que puedo pedirte",
+        "que puedo pedir", "como funcionas", "quien sos", "que sos", "what can you do", "who are you",
+        "en que me podes ayudar", "en que me ayudas")
+_CANNOT = ("que no podes hacer", "que no haces", "que no sabes hacer", "cuales son tus limites",
+           "tus limites", "limitaciones", "que no puedo pedirte", "what can t you do")
+
+LIMITS = """Lo que MIIA no hace:
+  • No ejecuta comandos inventados: solo herramientas revisadas de su catálogo, y te muestra el plan antes.
+  • No borra archivos de nadie ni formatea discos.
+  • Lo destructivo (reinstalar GRUB) está apagado por defecto y solo se usa desde /experto, con confirmación fuerte.
+  • No usa Internet: todo, incluida la IA, corre en este equipo.
+  • No adivina: si un dato no se puede saber, lo dice.
+  • Los cambios de red o de sistema valen solo para esta sesión live: se pierden al reiniciar.
+  • La IA puede equivocarse: explica y sugiere, pero no decide qué se ejecuta."""
+
+
+def _phrase(tokens: list[str]) -> str:
+    return " ".join(tokens)
+
+
+def classify(text: str) -> str | None:
+    """greeting | thanks | bye | capabilities | limits | None (no es charla)."""
+    tokens = normalize(text)
+    if not tokens:
+        return None
+    phrase = _phrase(tokens)
+    if any(p in phrase for p in _CANNOT):
+        return "limits"
+    if any(p in phrase for p in _CAN):
+        return "capabilities"
+    if len(tokens) > MAX_WORDS:
+        return None
+    words = set(tokens)
+    if words <= _THANKS and words & {"gracias", "thanks", "thank", "genial", "perfecto", "joya", "barbaro",
+                                     "buenisimo", "excelente", "capo"}:
+        return "thanks"
+    if words <= _BYE and words & {"chau", "adios", "bye", "luego", "vemos", "voy"}:
+        return "bye"
+    if words <= _GREETING and words & {"hola", "buenas", "buen", "buenos", "hey", "hello", "hi", "tal", "andas"}:
+        return "greeting"
+    return None
+
+
+def reply(kind: str, capabilities: str) -> str:
+    if kind == "greeting":
+        return ("¡Hola! Soy MIIA, tu asistente técnico offline. Contame qué le pasa al equipo "
+                "(por ejemplo «revisá el disco» o «no tengo internet»), o preguntame «qué podés hacer».")
+    if kind == "thanks":
+        return "¡De nada! Si necesitás algo más, decime. Con /explicar la IA te explica el último resultado."
+    if kind == "bye":
+        return "¡Hasta luego! Para salir escribí /salir; ahí te ofrezco guardar el informe de la sesión."
+    if kind == "capabilities":
+        return capabilities
+    return LIMITS

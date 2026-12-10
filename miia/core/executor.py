@@ -11,6 +11,8 @@ Garantías:
 - Salida acotada: se lee en streaming hasta `max_bytes`; el resto se descarta pero
   entra en el hash, así el informe indica que hubo truncado.
 - Elevación solo con `sudo -n` y solo si la política lo indicó y el usuario aprobó.
+- Con runtime firmado (ADR 0014), se ejecuta una copia en RAM verificada contra el
+  manifiesto, no el archivo de la unidad.
 """
 
 from __future__ import annotations
@@ -24,9 +26,11 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from miia.core.arguments import render_argv
 from miia.core.audit import utc_now
+from miia.core.integrity import IntegrityError, RuntimeGuard
 from miia.core.probe import SAFE_PATH
 from miia.core.tool_registry import Tool
 
@@ -41,14 +45,16 @@ class Interpreters:
     sudo: str | None = None
 
 
-def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, elevate: bool) -> list[str]:
+def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, elevate: bool,
+               script: Path | None = None) -> list[str]:
     entry = tool.manifest["entrypoint"]
+    script = script or tool.script
     if entry["interpreter"] == "bash":
         if not interpreters.bash:
             raise FileNotFoundError("bash")
-        base = [interpreters.bash, str(tool.script)]
+        base = [interpreters.bash, str(script)]
     else:
-        base = [interpreters.python, "-I", str(tool.script)]
+        base = [interpreters.python, "-I", str(script)]
     argv = base + ["--"] + render_argv(tool.manifest.get("argv", []), values)
     if elevate:
         if not interpreters.sudo:
@@ -59,12 +65,12 @@ def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, e
     return argv
 
 
-def _child_env(tool: Tool) -> dict[str, str]:
+def _child_env(tool: Tool, tool_dir: Path | None = None) -> dict[str, str]:
     env = {
         "PATH": SAFE_PATH,
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
-        "MIIA_TOOL_DIR": str(tool.directory),
+        "MIIA_TOOL_DIR": str(tool_dir or tool.directory),
     }
     if os.name == "nt":  # solo para correr los tests en el host Windows
         env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
@@ -101,7 +107,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 
 
 def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elevate: bool,
-            interpreters: Interpreters, default_max_bytes: int) -> dict:
+            interpreters: Interpreters, default_max_bytes: int, guard: RuntimeGuard | None = None) -> dict:
     max_bytes = tool.manifest["output"].get("max_bytes", default_max_bytes)
     started = utc_now()
     t0 = time.monotonic()
@@ -123,8 +129,22 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
                 res["stderr"] += "\n[MIIA] la salida declarada como JSON no se pudo interpretar"
         return res
 
+    if guard is None:
+        return _run(tool, values, elevate, interpreters, max_bytes, result, tool.script, tool.directory)
     try:
-        argv = build_argv(tool, values, interpreters, elevate)
+        base, script, tool_dir = guard.stage(tool.directory, tool.script)
+    except (IntegrityError, OSError) as exc:
+        return result("error", None, [], err=f"[MIIA] no se ejecuta: {exc}".encode())
+    try:
+        return _run(tool, values, elevate, interpreters, max_bytes, result, script, tool_dir)
+    finally:
+        guard.cleanup(base)
+
+
+def _run(tool: Tool, values: dict[str, str], elevate: bool, interpreters: Interpreters, max_bytes: int,
+         result, script: Path, tool_dir: Path) -> dict:
+    try:
+        argv = build_argv(tool, values, interpreters, elevate, script)
     except FileNotFoundError as exc:
         return result("missing_dependency", None, [], err=f"no se encontró {exc.args[0]}".encode())
 
@@ -133,7 +153,7 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
         popen_kwargs["start_new_session"] = True  # grupo propio, para matar todo en el timeout
     try:
         proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, cwd=tool.directory, env=_child_env(tool),
+                                stderr=subprocess.PIPE, cwd=tool_dir, env=_child_env(tool, tool_dir),
                                 shell=False, **popen_kwargs)
     except OSError as exc:
         return result("error", None, argv, err=f"no se pudo iniciar: {exc}".encode())

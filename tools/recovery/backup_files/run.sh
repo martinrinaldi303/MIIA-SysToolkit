@@ -18,6 +18,13 @@ case "$src/" in "$dest"/*) miia_die 2 "el origen no puede estar dentro del desti
 miia_require rsync findmnt
 miia_require_root
 [ -n "$(miia_path_disks "$dest")" ] || miia_die 2 "el destino no está en un disco montado (¿está en RAM?)"
+# Un respaldo en el mismo disco físico no sirve si ese disco falla (auditoría 2026-12-10).
+src_disks="$(miia_path_disks "$src")"
+for d in $(miia_path_disks "$dest"); do
+    if printf '%s\n' "$src_disks" | grep -qx -- "$d"; then
+        miia_die 2 "el destino está en el mismo disco físico que el origen ($d): usá otro disco"
+    fi
+done
 
 out="$dest/respaldo-$(basename "$src")-$(date +%Y%m%d-%H%M%S)"
 mkdir -- "$out" || miia_die 1 "no se pudo crear $out"

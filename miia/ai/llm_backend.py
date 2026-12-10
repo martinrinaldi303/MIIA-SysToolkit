@@ -23,6 +23,7 @@ MAX_ARG_CHARS = 128
 MAX_REQUEST_CHARS = 1000
 MAX_REFERENCE_CHARS = 600
 MAX_REFERENCES = 3
+MAX_REPLY_CHARS = 800
 INTENT_SCHEMA = load_schema("intent")
 
 
@@ -62,8 +63,9 @@ def build_schema(registry: Registry, allowed: dict[str, dict]) -> dict:
         "additionalProperties": False,
         "required": ["intent", "args"],
         "properties": {
-            "intent": {"enum": sorted(allowed) + ["clarify", "none"]},
+            "intent": {"enum": sorted(allowed) + ["chat", "clarify", "none"]},
             "args": args,
+            "reply": {"type": "string", "maxLength": MAX_REPLY_CHARS},
             "question": {"type": "string", "maxLength": 300},
             "rationale": {"type": "string", "maxLength": 300},
         },
@@ -79,10 +81,17 @@ def build_messages(registry: Registry, allowed: dict[str, dict], request: str,
                    references: list[str] | None = None) -> list[dict]:
     lines = [
         "Sos el clasificador de MIIA SysToolkit, un asistente técnico offline.",
-        "Tu única tarea: elegir UNA intención de la lista para el pedido del usuario y devolver JSON.",
-        'Formato: {"intent": "<id de la lista | clarify | none>", "args": {...}, '
-        '"question": "<solo si intent es clarify>", "rationale": "<motivo breve>"}.',
+        "Tu tarea: elegir UNA intención de la lista para el pedido del usuario y devolver JSON.",
+        'Formato: {"intent": "<id de la lista | chat | clarify | none>", "args": {...}, '
+        '"reply": "<solo si intent es chat>", "question": "<solo si intent es clarify>", '
+        '"rationale": "<motivo breve>"}.',
         "Reglas:",
+        "- Si el usuario conversa, pregunta qué podés hacer o hace una pregunta técnica general que no",
+        "  necesita revisar este equipo, usá chat y respondé en reply: en español rioplatense, cordial,",
+        "  claro y breve (máximo 6 líneas). Si te piden algo que MIIA no hace (borrar datos, formatear,",
+        "  usar Internet, ejecutar un comando a mano), decilo y ofrecé lo que sí está en la lista.",
+        "- En reply nunca digas que ejecutaste o revisaste algo: con chat no se ejecuta nada.",
+        "  Si para responder hay que mirar este equipo, elegí la intención que corresponda en lugar de chat.",
         "- Nunca escribas comandos, scripts ni rutas para ejecutar. MIIA decide qué se ejecuta.",
         "- En args poné solo valores que el usuario haya dicho explícitamente (por ejemplo /dev/sda).",
         "- Si el pedido es ambiguo, usá clarify con una pregunta corta. Si no hay intención adecuada, usá none.",
@@ -115,7 +124,7 @@ def parse_reply(content: str, registry: Registry, allowed: dict[str, dict]) -> d
     if not isinstance(data, dict):
         raise LlmError("la respuesta del modelo no es un objeto")
     intent_id = data.get("intent")
-    if intent_id not in allowed and intent_id not in ("clarify", "none"):
+    if intent_id not in allowed and intent_id not in ("chat", "clarify", "none"):
         raise LlmError(f"intención fuera de la lista: {sanitize_text(str(intent_id))[:60]}")
     raw_args = data.get("args") or {}
     if not isinstance(raw_args, dict):
@@ -131,6 +140,11 @@ def parse_reply(content: str, registry: Registry, allowed: dict[str, dict]) -> d
                 continue
             args[name] = value
     intent = {"intent": intent_id, "args": args, "source": "llm"}
+    if intent_id == "chat":
+        reply = sanitize_text(str(data.get("reply") or "")).strip()[:MAX_REPLY_CHARS]
+        if not reply:
+            raise LlmError("el modelo eligió chat sin respuesta")
+        intent["reply"] = reply
     if intent_id == "clarify":
         question = sanitize_text(str(data.get("question") or "")).strip()[:300]
         intent["question"] = question or "¿Podés dar más detalles de lo que necesitás?"

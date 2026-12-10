@@ -7,7 +7,9 @@ modelo entero, lento desde USB 2.0) y levanta `llama-server` solo en 127.0.0.1.
 
 from __future__ import annotations
 
+import os
 import time
+from pathlib import Path
 
 from miia.ai import model_manager as mm
 from miia.ai import explainer
@@ -21,8 +23,9 @@ AI_HELP = """/ia             estado de la IA local (modelo, perfil, motivo si no
 
 class AiView:
     def __init__(self, session, term, *, catalog_loader=mm.load_catalog, server_factory=mm.LlamaServer,
-                 root=None, models=None):
+                 root=None, models=None, proc_root=Path("/proc")):
         self.s = session
+        self._proc_root = proc_root
         self.t = term
         self._load_catalog = catalog_loader
         self._server_factory = server_factory
@@ -45,7 +48,8 @@ class AiView:
 
     def banner_line(self) -> tuple[bool, str]:
         if self.active:
-            return True, f"IA local: activa ({self.selection.model.name}, perfil {self.selection.profile.name})"
+            return True, (f"IA local: activa ({self.selection.model.name}, perfil {self.selection.profile.name}, "
+                          f"{self._device_text(self.server)})")
         selection, reason = self.plan()
         if selection is None:
             return False, f"IA local: no disponible ({reason}); se usan reglas y modo experto"
@@ -76,6 +80,8 @@ class AiView:
         if selection is None:
             self.t.warn(f"no se puede iniciar la IA local: {reason}")
             return
+        if not self._confirm_alone():
+            return
         size_mb = selection.model.size_bytes // (1024 * 1024)
         began = step = time.monotonic()
 
@@ -94,10 +100,12 @@ class AiView:
             self.t.write(f"     verificado ({lap()})")
             threads = mm.server_threads(self.s.context["hardware"].get("cpu_threads"))
             server = self._server_factory(selection.binary_path, selection.model_path, selection.profile.ctx_size, libs=selection.lib_paths,
-                                          threads=threads)
+                                          threads=threads, gpu=selection.gpu_ready)
             self.t.write("MIIA: 2/3 cargo el modelo en memoria…")
             server.start()
-            self.t.write(f"     cargado ({lap()})")
+            self.t.write(f"     cargado ({lap()}) · {self._device_text(server)}")
+            if getattr(server, "gpu_note", None):
+                self.t.write(f"     {server.gpu_note}")
         except (mm.ModelError, OSError) as exc:
             self.t.bad(f"no se pudo iniciar la IA local: {exc}")
             return
@@ -116,8 +124,30 @@ class AiView:
         if self.s.store is not None:
             self.s._store_call(self.s.store.record_model, self.s.session_id, m.name, m.file, m.sha256,
                                m.profile, m.quantization, m.license)
-        self.s.audit.record("ai_started", model=m.file, sha256=m.sha256, profile=selection.profile.name)
-        self.t.ok(f"IA local activa: {m.name} (perfil {selection.profile.name})")
+        self.s.audit.record("ai_started", model=m.file, sha256=m.sha256, profile=selection.profile.name,
+                            device=self._device_text(server))
+        self.t.ok(f"IA local activa: {m.name} (perfil {selection.profile.name}, {self._device_text(server)})")
+
+    @staticmethod
+    def _device_text(server) -> str:
+        device = getattr(server, "device", None)
+        if device is None:
+            return "en CPU"
+        return f"en GPU: {device.name}"
+
+    def _confirm_alone(self) -> bool:
+        """Si otra MIIA (otra terminal) ya tiene su IA cargada, avisar antes de cargar otra."""
+        others = mm.other_servers(self._proc_root, own_pid=os.getpid())
+        if not others:
+            return True
+        total = sum(mb for _, mb in others)
+        self.t.warn(f"ya hay {len(others)} IA de MIIA corriendo (otra terminal), usando {total} MB de RAM. "
+                    "Cargar otra puede dejar el equipo sin memoria.")
+        answer = self.t.ask("¿Cargo otra igual? Lo recomendable es usar la otra terminal. [s/N]: ")
+        if (answer or "").strip().lower() in ("s", "si", "sí", "y", "yes"):
+            return True
+        self.t.write("MIIA: no cargo otra IA; sigo con reglas (podés usar la otra terminal)")
+        return False
 
     def offer(self) -> None:
         """Al arrancar: si hay un modelo usable, ofrece activarlo sin tener que saber /ia."""

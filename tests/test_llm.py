@@ -53,8 +53,12 @@ class Catalog(Base):
     def test_shipped_catalog_is_valid_and_pins_the_official_release(self):
         cat = mm.load_catalog()
         self.assertEqual(cat.llama_server["release"], "b12977")  # build de la estable v1.1.1
+        # Asset Vulkan (ADR 0016): mismos archivos que el de CPU más libggml-vulkan.so.
+        self.assertEqual(cat.llama_server["archive"], "llama-b12977-bin-ubuntu-vulkan-x64.tar.gz")
         self.assertEqual(cat.llama_server["archive_sha256"],
-                         "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b")  # el de GitHub
+                         "0c594d3959fc30b3bec61f7a6a488552bc78d97f3793ebd9e96400a4c168381a")  # el de GitHub
+        self.assertEqual(cat.llama_server["gpu_libs"], ["libvulkan.so.1"])
+        self.assertNotIn("libvulkan.so.1", cat.llama_server["system_libs"])   # sin Vulkan, igual anda en CPU
         self.assertEqual(set(cat.profiles), {"lite", "medium", "advanced"})
 
     def test_invalid_catalog_is_a_model_error(self):
@@ -139,10 +143,11 @@ class Server(Base):
         srv.port = 1234
         argv = srv.argv(Path("/tmp/x/llama-server"))
         self.assertEqual(argv[argv.index("--host") + 1], "127.0.0.1")
-        for flag in ("--no-webui", "--offline", "--api-key", "--no-agent", "--no-ui-mcp-proxy"):
+        for flag in ("--no-webui", "--offline", "--api-key-file", "--no-agent", "--no-ui-mcp-proxy"):
             self.assertIn(flag, argv)
         self.assertNotIn("--tools", argv)
         self.assertEqual(argv[argv.index("-ngl") + 1], "0")
+        self.assertEqual(argv[argv.index("--device") + 1], "none")   # sin gpu=True, siempre CPU
 
     def test_waits_for_health_then_chats_and_stops(self):
         replies = self.base / "r.json"
@@ -293,7 +298,7 @@ class Backend(unittest.TestCase):
             if any(self.registry.tools[t].manifest["entrypoint"]["interpreter"] == "python3"
                    and not self.registry.tools[t].manifest["dependencies"]["binaries"] for t in e["tools"]))
         self.assertEqual(python_only, ["forensics.evidence_image"])
-        self.assertEqual(sorted(b.schema["properties"]["intent"]["enum"]), sorted(python_only + ["clarify", "none"]))
+        self.assertEqual(sorted(b.schema["properties"]["intent"]["enum"]), sorted(python_only + ["chat", "clarify", "none"]))
 
     def test_valid_reply_becomes_an_llm_intent(self):
         b = self.backend('{"intent": "storage.health_check", "args": {"device": "/dev/sda"}, "rationale": "disco"}')
@@ -338,7 +343,8 @@ class ScriptServer:
     explained = []
     fail_warm_up = False
 
-    def __init__(self, binary, model, ctx_size, *, libs=(), threads=None):
+    def __init__(self, binary, model, ctx_size, *, libs=(), threads=None, gpu=False):
+        self.gpu = gpu
         self.ctx_size, self.threads, self.started, self.stopped, self.replies = ctx_size, threads, False, False, {}
         ScriptServer.instances.append(self)
 
@@ -380,7 +386,7 @@ class AiTui(Base):
         path = self.write_catalog(data)
         return (lambda: mm.load_catalog(path)), root, mdir
 
-    def run_app(self, lines, *, installed=True):
+    def run_app(self, lines, *, installed=True, proc_root=None):
         from miia.database import database_manager as dbm
         from miia.interface.ai_view import AiView
         from miia.interface.tui import App, Terminal, TerminalUI
@@ -395,7 +401,8 @@ class AiTui(Base):
         app = App(session, term, self.base / "data")
         if installed:
             loader, root, mdir = self.install()
-            app.ai = AiView(session, term, catalog_loader=loader, server_factory=ScriptServer, root=root, models=mdir)
+            app.ai = AiView(session, term, catalog_loader=loader, server_factory=ScriptServer, root=root, models=mdir,
+                            proc_root=proc_root or self.base / "sin-proc")
         try:
             app.run()
         finally:
@@ -478,6 +485,31 @@ class ExplainTui(AiTui):
         self.assertIn("todavía no hay un resultado para explicar", text)
         self.assertIn("activala con /ia iniciar", text)
         self.assertNotIn("escribí /explicar", text)    # sin IA no se ofrece
+
+
+class TalkTui(AiTui):
+    def test_small_talk_is_answered_without_the_model(self):
+        ScriptServer.instances.clear()
+        text, session = self.run_app(["", "gracias", "hola", "qué podés hacer?", "qué no podés hacer?",
+                                      "/salir", "n"])
+        self.assertIn("MIIA: ¡De nada!", text)
+        self.assertIn("MIIA: ¡Hola! Soy MIIA", text)
+        self.assertIn("En este equipo puedo:", text)
+        self.assertIn("Lo que MIIA no hace:", text)
+        self.assertNotIn("pensando", text)          # no se consultó al modelo
+        self.assertNotIn("no encontré una tarea", text)
+        self.assertEqual(session.entries, [])
+
+    def test_second_ai_needs_confirmation(self):
+        ScriptServer.instances.clear()
+        proc = self.base / "proc" / "4242"
+        proc.mkdir(parents=True)
+        (proc / "cmdline").write_bytes(b"/tmp/miia-llama-x/llama-server\0--host\0")
+        (proc / "status").write_text("VmRSS:\t9571720 kB\n", encoding="ascii")
+        text, _ = self.run_app(["", "", "/salir", "n"], proc_root=self.base / "proc")
+        self.assertIn("ya hay 1 IA de MIIA corriendo (otra terminal), usando 9347 MB", text)
+        self.assertIn("no cargo otra IA", text)
+        self.assertEqual(ScriptServer.instances, [])  # no se cargó un segundo modelo
 
 
 class Threads(unittest.TestCase):

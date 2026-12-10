@@ -83,6 +83,10 @@
     {"lang": "en", "text": "find what takes space on the drive", "intent": "storage.space_report"},
     {"lang": "es", "text": "poné una ip fija 192.168.1.50 para entrar al switch", "intent": "network.ip_config"},
     {"lang": "es", "text": "la placa no tiene ip, pedí dhcp de nuevo", "intent": "network.ip_config"},
-    {"lang": "en", "text": "set a static ip on eth0", "intent": "network.ip_config"}
+    {"lang": "en", "text": "set a static ip on eth0", "intent": "network.ip_config"},
+    {"lang": "es", "text": "instalame un entorno gráfico en este arch", "intent": "system.desktop_install"},
+    {"lang": "es", "text": "quiero instalar xfce en el linux del disco", "intent": "system.desktop_install"},
+    {"lang": "es", "text": "el live no tiene interfaz gráfica, ponele un escritorio", "intent": "system.desktop_install"},
+    {"lang": "en", "text": "install a desktop environment on this live system", "intent": "system.desktop_install"}
   ]
 }

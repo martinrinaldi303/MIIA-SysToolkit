@@ -17,6 +17,7 @@ from miia.core.audit import AuditLog, utc_now
 from miia.core.config import Config
 from miia.core.context_detector import Detection
 from miia.core.executor import Interpreters, execute
+from miia.core.integrity import RuntimeGuard
 from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
@@ -62,6 +63,8 @@ class Session:
     store: Store | None = None
     host_id: str | None = None
     last_experience_id: int | None = None
+    # Runtime firmado (ADR 0014): cada herramienta corre desde una copia verificada en RAM.
+    guard: RuntimeGuard | None = None
     _memory: MemoryManager | None = field(default=None, repr=False)
 
     @property
@@ -201,7 +204,7 @@ class Session:
                     self.audit.record("approved", plan_id=pid, step=n, tool_id=tool.id, values=values,
                                       verdict=decision["verdict"])
                     res = execute(tool, values, plan_id=pid, step=n, elevate=bool(decision.get("elevate")),
-                                  interpreters=self._interpreters(),
+                                  interpreters=self._interpreters(), guard=self.guard,
                                   default_max_bytes=self.config.default_max_bytes)
             self.audit.record("result", plan_id=pid, step=n, tool_id=tool.id, status=res["status"],
                               exit_code=res["exit_code"], argv=res["argv"], elevated=res["elevated"],

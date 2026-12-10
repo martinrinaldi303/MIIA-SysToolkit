@@ -17,12 +17,25 @@ def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
+# GPU falsa (ADR 0016): los tests pasan como "biblioteca" un fake_gpu.txt con las líneas de
+# --list-devices, y un fake_gpu_fails para que la carga en GPU falle. Ambos quedan en el cwd.
+if "--list-devices" in sys.argv:
+    print("Available devices:")
+    if os.path.exists("fake_gpu.txt"):
+        print(open("fake_gpu.txt", encoding="utf-8").read())
+    sys.exit(0)
+assert ("--device" in sys.argv) and ("-ngl" in sys.argv), "siempre se dice dónde corre el modelo"
+if arg("--device") != "none" and os.path.exists("fake_gpu_fails"):
+    print("ggml_vulkan: device lost")
+    sys.exit(4)
+
 if "--fake-exit" in sys.argv:
     print("error: failed to load model")
     sys.exit(3)
 
 PORT = int(arg("--port"))
-KEY = arg("--api-key")
+KEY = open(arg("--api-key-file"), encoding="ascii").read().strip() if arg("--api-key-file") else None
+assert "--api-key" not in sys.argv, "la clave no va en argv"
 LOADING = [int(arg("--fake-loading", "0"))]
 REPLIES = {}
 if arg("--fake-reply"):
@@ -31,7 +44,7 @@ if arg("--fake-reply"):
 assert arg("--host") == "127.0.0.1", "debe escuchar solo en 127.0.0.1"
 assert "--no-webui" in sys.argv and "--offline" in sys.argv
 assert "--no-agent" in sys.argv and "--no-ui-mcp-proxy" in sys.argv and "--tools" not in sys.argv
-assert not [k for k in os.environ if k.upper().startswith(("LLAMA_", "GGML_", "HF_"))], "entorno heredado"
+assert not [k for k in os.environ if k.upper().startswith(("LLAMA_", "GGML_", "HF_", "LD_PRELOAD", "HTTP"))], "entorno heredado"
 
 
 class Handler(BaseHTTPRequestHandler):

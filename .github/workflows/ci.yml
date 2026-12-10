@@ -1,0 +1,44 @@
+# CI de MIIA SysToolkit (auditoría 2026-12-10).
+# Sin dependencias externas: los tests son unittest de la stdlib. Se prueban el piso
+# verificado (Python 3.12, Mint 22.3) y una versión reciente, en Linux, que es donde
+# corre MIIA. Los scripts Bash se revisan con bash -n y ShellCheck (solo errores).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: unittest
+        run: python -m unittest discover -s tests -t . -v
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n
+        run: |
+          status=0
+          for f in tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia; do
+            bash -n "$f" || status=1
+          done
+          exit "$status"
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck -S error -x tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia

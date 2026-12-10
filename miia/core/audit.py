@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from miia.core.textsafe import redact
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -32,7 +34,9 @@ class AuditLog:
         return warning
 
     def record(self, event: str, **fields: Any) -> dict:
-        entry = {"ts": utc_now(), "session": self.session_id, "event": event, **fields}
+        # Los valores pasan por la misma redacción que los informes: MAC, números de serie,
+        # WWN y UUID no quedan en claro en el registro (auditoría 2026-12-10).
+        entry = {"ts": utc_now(), "session": self.session_id, "event": event, **redact(fields)}
         if self.path is not None:
             line = json.dumps(entry, ensure_ascii=False, sort_keys=True)
             try:

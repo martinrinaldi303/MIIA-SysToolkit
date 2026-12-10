@@ -56,6 +56,8 @@ class Config:
     default_max_bytes: int
     redact: bool
     color: str
+    # False si el runtime de la unidad no pasó la verificación de firma (ADR 0014).
+    runtime_trusted: bool = True
 
 
 def _merge(base: dict, override: dict, where: str) -> None:

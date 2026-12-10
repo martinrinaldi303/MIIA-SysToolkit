@@ -40,12 +40,17 @@ case "$fstype" in
 esac
 
 echo
+# Códigos (e2fsck(8), fsck.fat(8), fsck.exfat(8)): 0 sin errores, 1 corregidos,
+# 2 corregidos y conviene reiniciar (ext), 4 quedan errores, 8 o más falla de la herramienta.
+# Si la reparación falla o deja errores, la herramienta termina con error: MIIA no
+# informa éxito cuando no lo hubo (auditoría 2026-12-10).
+status=0
 case "$fstype:$rc" in
     *:0) echo "Resultado: listo, sin errores pendientes." ;;
-    ext*:1) echo "Resultado: se corrigieron errores." ;;
-    ext*:4) echo "Resultado: quedan errores que necesitan decisiones manuales (e2fsck sin -p). MIIA no los fuerza." ;;
-    ntfs:*) echo "Resultado: ntfsfix terminó con código $rc. Si dice 'hibernated', apagá Windows del todo desde Windows." ;;
-    *) echo "Resultado: terminó con código $rc; mirá la salida." ;;
+    ext*:1|ext*:2|vfat:1|exfat:1) echo "Resultado: se corrigieron errores." ;;
+    ext*:4|exfat:4) echo "Resultado: quedan errores que necesitan decisiones manuales (sin -p). MIIA no los fuerza."; status=1 ;;
+    ntfs:*) echo "Resultado: ntfsfix falló (código $rc). Si dice 'hibernated', apagá Windows del todo desde Windows."; status=1 ;;
+    *) echo "Resultado: la reparación falló (código $rc); mirá la salida."; status=1 ;;
 esac
 [ "$fstype" != ntfs ] || echo "Para una reparación completa de NTFS, corré chkdsk /f desde Windows."
-exit 0
+exit "$status"

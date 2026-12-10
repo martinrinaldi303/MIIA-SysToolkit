@@ -31,6 +31,13 @@ case "$mode" in
         ;;
     uefi)
         [[ "$efi" == /* ]] && [ -d "$efi/EFI" ] || miia_die 2 "--efi debe ser la partición EFI montada (con la carpeta EFI/)"
+        # Tiene que ser el punto de montaje de una partición FAT del mismo disco que --disk:
+        # si no, GRUB se instalaría en otro lado (auditoría 2026-12-10).
+        [ "$(findmnt -rn -M "$efi" -o FSTYPE 2>/dev/null)" = vfat ] \
+            || miia_die 2 "--efi tiene que ser el punto de montaje de la partición EFI (FAT32)"
+        efi_disks="$(miia_path_disks "$efi")"
+        printf '%s\n' "$efi_disks" | grep -qx -- "${disk#/dev/}" \
+            || miia_die 2 "la partición EFI montada en $efi no está en $disk"
         if [ -e "$efi/EFI/BOOT/BOOTX64.EFI" ]; then
             miia_die 5 "ya existe EFI/BOOT/BOOTX64.EFI (puede ser el de Windows u otro sistema): no se reemplaza; reparalo a mano"
         fi

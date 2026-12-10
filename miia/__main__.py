@@ -50,8 +50,11 @@ def eval_intents(backend: str, registry, context: dict) -> int:
             print(f"[MIIA] verificando y cargando {selection.model.name} (perfil {selection.profile.name})…")
             mm.verify(selection)
             server = mm.LlamaServer(selection.binary_path, selection.model_path, selection.profile.ctx_size, libs=selection.lib_paths,
-                                    threads=mm.server_threads(context["hardware"].get("cpu_threads")))
+                                    threads=mm.server_threads(context["hardware"].get("cpu_threads")),
+                                    gpu=selection.gpu_ready)
             server.start()
+            print(f"[MIIA] dispositivo: {server.device.name if server.device else 'CPU'}"
+                  + (f" ({server.gpu_note})" if server.gpu_note else ""))
         except (mm.ModelError, OSError) as exc:
             print(f"[MIIA] no se pudo iniciar la IA local: {exc}", file=sys.stderr)
             return 1
@@ -123,8 +126,27 @@ def main(argv: list[str] | None = None) -> int:
 
     from miia.interface.tui import App, Terminal, TerminalUI, use_color  # import diferido: solo el modo interactivo
 
+    # Firma del runtime (ADR 0014): en la unidad es obligatoria. Si falla, solo lecturas sin
+    # privilegios; si pasa, cada herramienta corre desde una copia verificada en RAM.
+    import dataclasses
+
+    from miia.core import integrity
+    from miia.core.paths import install_root
+    check = integrity.check(RUNTIME_ROOT, required=integrity.is_bundle(RUNTIME_ROOT))
+    if not check.trusted:
+        config = dataclasses.replace(config, runtime_trusted=False)
+
     data_dir = resolve_data_dir(config.data_dir, detection.adapter.restrictive)
     term = Terminal(color=not args.no_color and use_color(config.color))
+    # Memoria cifrada (ADR 0015): solo en la unidad, con la carpeta de datos por defecto.
+    enc, temporary = None, None
+    if os.name == "posix" and integrity.is_bundle(RUNTIME_ROOT) and not config.data_dir \
+            and not detection.adapter.restrictive:
+        from miia.database import encrypted
+        sudo = None if os.geteuid() == 0 else detection.context["capabilities"]["binaries"].get("sudo")
+        enc = encrypted.EncryptedMemory(install_root(), sudo)
+        data_dir, temporary = encrypted.prepare(enc, data_dir, term.ask, term.write,
+                                                Path(tempfile.gettempdir()) / "miia-data")
     ui = TerminalUI(term, detection.context["capabilities"]["binaries"].get("sudo"))
     session = Session(registry=registry, detection=detection, config=config, probe=probe,
                       audit=AuditLog(None, ""), ui=ui)
@@ -135,17 +157,22 @@ def main(argv: list[str] | None = None) -> int:
         session.audit = AuditLog(None, session.session_id)
     from miia.database.database_manager import open_store
     # Tails: por defecto nada se escribe en la unidad (ADR 0009); la memoria queda en RAM.
-    temporary = "Tails no escribe en la unidad por defecto" if detection.adapter.restrictive else None
+    if detection.adapter.restrictive:
+        temporary = "Tails no escribe en la unidad por defecto"
+    if check.status == "ok":
+        session.guard = integrity.RuntimeGuard(RUNTIME_ROOT, check.files, install_root())
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
     session.start(host_fingerprint(probe), __version__)
     _exit_on_hangup()
     try:
-        return App(session, term, data_dir).run()
+        return App(session, term, data_dir, check).run()
     except KeyboardInterrupt:
         term.write("\nMIIA: interrumpido.")
         return 130
     finally:
         session.close()
+        if enc is not None and enc.opened_here and not enc.close():
+            term.write("MIIA: la memoria cifrada sigue abierta (otra MIIA la está usando).")
 
 
 def _exit_on_hangup() -> None:
