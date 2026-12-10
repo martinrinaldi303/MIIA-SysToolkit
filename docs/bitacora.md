@@ -19,6 +19,16 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
 
+### Prueba en el equipo real, corte de luz y se retira el cifrado (2026-12-10)
+
+- Martín empezó la prueba en su equipo (Kali). Al crear la memoria cifrada hubo un corte de luz.
+- **Estado de la unidad**, revisada desde Windows solo leyendo:
+  - `chkdsk D:` sin `/f`: sin problemas ni sectores defectuosos;
+  - la firma del runtime y los 22 archivos de `llama-server` coinciden;
+  - la base `data/db/miia.sqlite3` pasa `integrity_check`, sin sesiones abiertas;
+  - quedó `data.luks.partial` (1 GB) a medio crear. La memoria original no se tocó: el cifrado se prepara antes de abrir la base.
+- Martín decidió **retirar el cifrado** (ADR 0017): tarda mucho en un USB 2.0 y aporta poco. Se borró el código y sus tests.
+
 ### Firma del runtime, memoria cifrada y GPU (2026-12-10)
 
 Martín pidió hacer las tres decisiones pendientes de la auditoría (§7).

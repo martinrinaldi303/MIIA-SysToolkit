@@ -22,6 +22,6 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 | Instalar entornos gráficos (`system.desktop_install`) | Experimental | Solo tests (`--dry-run`) | ADR 0013. Usa Internet o paquetes del USB. Nombres de Arch y Fedora sin verificar. |
 | GPU (Vulkan) | Experimental | Solo tests (servidor falso) | ADR 0016. En Arch live queda en CPU (sin libvulkan). Ganancia en GPU integrada sin medir. |
 | Verificación firmada del runtime | Experimental | Solo tests | ADR 0014. Protege si comparás la huella con la anotada fuera del USB. |
-| Cifrado de la memoria (LUKS) | Experimental | Solo tests (comandos simulados) | ADR 0015. Si se olvida la contraseña, no se recupera. |
+| Cifrado de la memoria (LUKS) | Retirado | Equipo real: tardó mucho y quedó a medio crear por un corte de luz | ADR 0017. La memoria queda sin cifrar (limitación documentada). |
 | HBCD / WinPE | Planificado | — | Fase 5. |
 | LoRA / aprendizaje | Planificado | — | Fase 8, investigación. |

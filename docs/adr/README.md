@@ -18,5 +18,6 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0012](0012-charla-y-conversacion-libre.md) | Charla sin modelo (saludos, qué puede y qué no puede hacer) y conversación libre con la IA (`chat` + `reply`), sin ejecutar nada | Aceptada |
 | [0013](0013-instalar-entornos-graficos.md) | Instalar entornos gráficos en el live o en un Linux instalado, desde Internet o desde paquetes verificados en el USB | Aceptada |
 | [0014](0014-firma-del-runtime.md) | Runtime firmado con Ed25519, huella al arrancar y herramientas ejecutadas desde una copia verificada en RAM | Aceptada |
-| [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Aceptada |
+| [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Reemplazada por 0017 |
 | [0016](0016-gpu-vulkan.md) | Asset Vulkan de llama.cpp: GPU si hay libvulkan y una GPU real, si no CPU | Aceptada |
+| [0017](0017-se-retira-la-memoria-cifrada.md) | Se retira la memoria cifrada: tarda mucho en un USB 2.0 y aporta poco | Aceptada |

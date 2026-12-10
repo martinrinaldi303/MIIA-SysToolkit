@@ -42,7 +42,7 @@ En el host Windows, `--list-tools` marca todo como `missing_deps: bash` porque e
 
 El host de desarrollo es Windows 11 (Python 3.14, sin WSL), pero **MIIA corre en Linux arrancado desde Ventoy**. Los scripts Bash no se pueden probar en el host: la validación real se hace en las ISO.
 
-Lo hecho por fecha, hallazgos y pendientes: `docs/bitacora.md` (agregar una entrada por jornada de trabajo). Qué está implementado, experimental o planificado: `docs/estado.md`. Auditoría de seguridad del 2026-12-10: `docs/auditoria-2026-12-10.md`. Sus tres decisiones quedaron en los ADR 0014 (runtime firmado: `build_bundle.py` firma con la clave de `~/.miia-firma/`, que nunca va al USB ni al repo; sin ella no se publica una versión), 0015 (memoria en LUKS, la contraseña la pide cryptsetup) y 0016 (GPU Vulkan con vuelta a CPU).
+Lo hecho por fecha, hallazgos y pendientes: `docs/bitacora.md` (agregar una entrada por jornada de trabajo). Qué está implementado, experimental o planificado: `docs/estado.md`. Auditoría de seguridad del 2026-12-10: `docs/auditoria-2026-12-10.md`. Sus tres decisiones quedaron en los ADR 0014 (runtime firmado: `build_bundle.py` firma con la clave de `~/.miia-firma/`, que nunca va al USB ni al repo; sin ella no se publica una versión), 0015 (memoria en LUKS, retirada por el ADR 0017: tardaba mucho y aportaba poco) y 0016 (GPU Vulkan con vuelta a CPU).
 
 ## Documentos fuente de verdad
 

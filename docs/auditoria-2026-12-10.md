@@ -86,7 +86,7 @@ Todo lo marcado **Ahora** está implementado, con tests nuevos en `tests/test_au
 
 Martín pidió implementar las tres:
 1. Firma del runtime: ADR 0014 (clave en su PC, huella `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`).
-2. Cifrado: ADR 0015 (contenedor LUKS de 1 GB, migrando la memoria actual).
+2. Cifrado: ADR 0015 (contenedor LUKS de 1 GB), retirado por el ADR 0017 después de probarlo: tardaba mucho y aportaba poco. Se acepta la limitación.
 3. GPU: ADR 0016 (asset Vulkan del mismo release, con vuelta automática a CPU).
 
 Las tres tienen tests y falta probarlas en Linux.

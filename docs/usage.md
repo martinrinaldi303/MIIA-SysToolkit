@@ -121,10 +121,9 @@ Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter 
 - Con la IA activa también podés conversar o hacer preguntas generales. La respuesta es solo texto: para revisar el equipo, la IA elige una tarea del catálogo y MIIA te muestra el plan como siempre.
 - Si abrís MIIA en dos terminales, la segunda te avisa que ya hay una IA cargada y cuánta RAM usa, y por defecto no carga otra.
 
-## Firma, memoria cifrada y GPU (2026-12-10)
+## Firma y GPU (2026-12-10)
 
 - **Firma:** al arrancar, MIIA muestra «Firma del runtime: verificada · huella …». Tiene que ser `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. Si no coincide, o si dice «NO VERIFICADA», no uses ese USB para nada que pida root.
-- **Memoria cifrada:** la primera vez en Linux, MIIA pregunta si cifra la memoria. Si aceptás, `cryptsetup` te pide una contraseña dos veces para crearla y una vez para abrirla; después, una vez en cada arranque. Si te equivocás de contraseña, MIIA sigue con memoria temporal. La copia sin cifrar queda en `data.sin-cifrar/`: borrala vos cuando veas que todo anda.
 - **GPU:** al activar la IA, MIIA dice si corre «en CPU» o «en GPU: …». Si la GPU falla, vuelve sola a la CPU y lo avisa.
 
 ## Instalar un entorno gráfico (2026-12-10)

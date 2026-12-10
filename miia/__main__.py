@@ -138,15 +138,6 @@ def main(argv: list[str] | None = None) -> int:
 
     data_dir = resolve_data_dir(config.data_dir, detection.adapter.restrictive)
     term = Terminal(color=not args.no_color and use_color(config.color))
-    # Memoria cifrada (ADR 0015): solo en la unidad, con la carpeta de datos por defecto.
-    enc, temporary = None, None
-    if os.name == "posix" and integrity.is_bundle(RUNTIME_ROOT) and not config.data_dir \
-            and not detection.adapter.restrictive:
-        from miia.database import encrypted
-        sudo = None if os.geteuid() == 0 else detection.context["capabilities"]["binaries"].get("sudo")
-        enc = encrypted.EncryptedMemory(install_root(), sudo)
-        data_dir, temporary = encrypted.prepare(enc, data_dir, term.ask, term.write,
-                                                Path(tempfile.gettempdir()) / "miia-data")
     ui = TerminalUI(term, detection.context["capabilities"]["binaries"].get("sudo"))
     session = Session(registry=registry, detection=detection, config=config, probe=probe,
                       audit=AuditLog(None, ""), ui=ui)
@@ -157,8 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         session.audit = AuditLog(None, session.session_id)
     from miia.database.database_manager import open_store
     # Tails: por defecto nada se escribe en la unidad (ADR 0009); la memoria queda en RAM.
-    if detection.adapter.restrictive:
-        temporary = "Tails no escribe en la unidad por defecto"
+    temporary = "Tails no escribe en la unidad por defecto" if detection.adapter.restrictive else None
     if check.status == "ok":
         session.guard = integrity.RuntimeGuard(RUNTIME_ROOT, check.files, install_root())
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
@@ -171,8 +161,6 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     finally:
         session.close()
-        if enc is not None and enc.opened_here and not enc.close():
-            term.write("MIIA: la memoria cifrada sigue abierta (otra MIIA la está usando).")
 
 
 def _exit_on_hangup() -> None:
