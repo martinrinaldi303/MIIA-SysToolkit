@@ -1,4 +1,5 @@
-"""Abrir el escritorio recién instalado al cerrar MIIA (ADR 0019).
+"""Comandos que corren después de cerrar MIIA: abrir el escritorio recién instalado
+(ADR 0019) y /apagar o /reiniciar el equipo.
 
 Después de instalar un escritorio en el live (`system.desktop_install`), no aparece solo:
 - Sin pantalla de inicio (Arch live: root en la consola) hay que correr `startx`.
@@ -90,6 +91,28 @@ def plan_desktop(desktop: str, probe: Probe, env: Mapping[str, str], *, uid: int
     if startx and session:
         return Handoff([startx, session], f"abrir {name} en esta pantalla (startx)")
     return None
+
+
+POWER = {"apagar": ("poweroff", "apagar el equipo"), "reiniciar": ("reboot", "reiniciar el equipo")}
+
+
+def plan_power(action: str, probe: Probe, env: Mapping[str, str], *, uid: int,
+               sudo: str | None) -> Handoff | None:
+    """/apagar y /reiniciar: `systemctl poweroff|reboot` (o el comando suelto), con sudo
+    si MIIA no corre como root."""
+    verb, description = POWER[action]
+    systemctl = probe.which("systemctl")
+    plain = probe.which(verb)
+    argv = [systemctl, verb] if systemctl else ([plain] if plain else None)
+    if argv is None:
+        return None
+    if uid != 0:
+        if not sudo:
+            return None
+        argv = [sudo, *argv]
+    graphical = bool(env.get("DISPLAY") or env.get("WAYLAND_DISPLAY"))
+    warning = "Se cierran todas las ventanas y programas abiertos." if graphical else None
+    return Handoff(argv, description, warning)
 
 
 def launch(handoff: Handoff, warn: Callable[[str], None],

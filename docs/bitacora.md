@@ -19,6 +19,39 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
 
+### Montar discos, /apagar y diagnósticos nuevos (2026-12-10)
+
+Martín pidió las tres propuestas que siguen a "elegir con un número".
+
+- **Montar y desmontar** (ADR 0020).
+  - `storage.mount` monta en `/mnt/miia/<partición>`:
+    - por defecto en solo lectura, sin reproducir el journal (ext4 `noload`, XFS `norecovery`, btrfs `rescue=nologreplay`);
+    - con escritura para los destinos;
+    - NTFS con `ntfs3` y, si falla, `ntfs-3g`.
+  - `storage.unmount` nunca fuerza.
+  - Cuando una herramienta pide una carpeta, la lista termina con "→ montar una partición ahora". MIIA monta (en lectura o escritura según la herramienta) y vuelve a preguntar.
+- **Más prolijo al elegir:**
+  - **`/apagar` y `/reiniciar`** (también sin barra): MIIA se cierra bien y después apaga o reinicia. Usan el mismo mecanismo que el ADR 0019 y por defecto responden que no.
+  - **Mismo disco:** los destinos de la copia forense, PhotoRec y el respaldo marcan "MISMO DISCO QUE …" los montajes del disco de origen, también a través de device-mapper.
+  - **Opcionales que importan (`ask_if`):** se preguntan con Enter = valor por defecto.
+    - La puerta de enlace al poner una IP fija sugiere la actual.
+    - Instalar escritorio pregunta acción (instalar o **descargar al USB**, que antes no se podía elegir), destino y origen, en ese orden.
+  - Las preguntas por herramienta ya no tienen tope de 4: se cuentan solo las respuestas inválidas. Con el tope viejo, `grub_repair` en UEFI se cortaba antes de preguntar la partición EFI.
+- **Diagnósticos nuevos:**
+  - **`storage.surface_scan`** (R2): `badblocks` solo lectura. La rápida lee 32 tramos de 128 MB; la completa, todo el disco. Se corta a los 100 bloques ilegibles. Es R2 porque carga el disco por minutos u horas.
+  - **`networking.wifi_diagnostic`** (R1): placa y driver, placas PCI sin driver, rfkill (tecla o software), firmware faltante en `dmesg`, y NetworkManager o iwd. Termina con un diagnóstico en criollo y no cambia nada.
+  - **`system.health_check`** (R1): carga, memoria, temperaturas, SMART de cada disco, espacio, servicios, red (sin tráfico), batería y errores del núcleo. Marca [OK], [ATENCIÓN] y [?], y termina con un resumen. Con la IA activa, `/explicar` lo resume.
+- **Catálogo:** 36 herramientas y 35 intenciones. La evaluación con reglas da 98/101: aciertan todas las frases nuevas, y las 3 que fallan son las de antes. Se agregó "no monta el disco" a la reparación para que no se confunda con montar.
+- **Tests:** `test_session_questions.py` y casos nuevos en `test_inventory`, `test_handoff`, `test_registry_planner` y `test_tools_static`. Este último prohíbe `badblocks -w/-n` y `umount -f/-l`. Pasan 325.
+- **Para probar en las ISO:**
+  - montar en lectura un NTFS y un ext4, también con Windows hibernado;
+  - montar con escritura y hacer un respaldo;
+  - desmontar algo en uso;
+  - la prueba rápida de superficie en un disco real;
+  - el diagnóstico Wi-Fi en una notebook;
+  - el chequeo general en Kali y Arch;
+  - `/apagar` en Arch (root) y en Kali (usuario `kali`, con sudo).
+
 ### Salir sin barra, abrir el escritorio y elegir con un número (2026-12-10)
 
 Martín probó MIIA en Kali y en Arch ("anda de 10"). Encontró tres cosas:

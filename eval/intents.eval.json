@@ -87,6 +87,20 @@
     {"lang": "es", "text": "instalame un entorno gráfico en este arch", "intent": "system.desktop_install"},
     {"lang": "es", "text": "quiero instalar xfce en el linux del disco", "intent": "system.desktop_install"},
     {"lang": "es", "text": "el live no tiene interfaz gráfica, ponele un escritorio", "intent": "system.desktop_install"},
-    {"lang": "en", "text": "install a desktop environment on this live system", "intent": "system.desktop_install"}
+    {"lang": "en", "text": "install a desktop environment on this live system", "intent": "system.desktop_install"},
+    {"lang": "es", "text": "montá la partición de windows para revisarla", "intent": "storage.mount"},
+    {"lang": "es", "text": "montame el pendrive", "intent": "storage.mount"},
+    {"lang": "en", "text": "mount the windows partition", "intent": "storage.mount"},
+    {"lang": "es", "text": "desmontá el disco que monté antes", "intent": "storage.unmount"},
+    {"lang": "en", "text": "unmount /mnt/miia/sda2", "intent": "storage.unmount"},
+    {"lang": "es", "text": "buscá sectores defectuosos en el disco", "intent": "storage.surface_scan"},
+    {"lang": "en", "text": "run a surface scan for bad sectors", "intent": "storage.surface_scan"},
+    {"lang": "es", "text": "no tengo wifi en esta notebook", "intent": "network.wifi_problem"},
+    {"lang": "es", "text": "la placa wifi no anda", "intent": "network.wifi_problem"},
+    {"lang": "en", "text": "wifi is not working on this laptop", "intent": "network.wifi_problem"},
+    {"lang": "es", "text": "hacé un chequeo general de la compu", "intent": "system.health_check"},
+    {"lang": "es", "text": "cómo está la compu?", "intent": "system.health_check"},
+    {"lang": "en", "text": "run a full checkup of this computer", "intent": "system.health_check"},
+    {"lang": "es", "text": "el disco no monta", "intent": "storage.fs_repair", "note": "no confundir con montar"}
   ]
 }

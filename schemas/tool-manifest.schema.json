@@ -44,10 +44,16 @@
           "maximum": { "type": "integer" },
           "pattern": { "type": "string" },
           "allowed_roots": { "type": "array", "items": { "type": "string" } },
-          "suggest": { "enum": ["disk", "partition", "interface"],
-                       "description": "Qué ofrecer para elegir: discos o particiones (block_device), placas de red (string)." },
+          "suggest": { "enum": ["disk", "partition", "interface", "gateway"],
+                       "description": "Qué ofrecer para elegir: discos o particiones (block_device), placas de red (string), puertas de enlace actuales (ipv4_interface)." },
           "required_if": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
                            "description": "Obligatorio cuando otro parámetro enum tiene uno de estos valores." },
+          "ask_if": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                      "description": "Opcional que se pregunta igual (Enter deja el valor por defecto) cuando se cumple la condición; {} = siempre." },
+          "other_disk_than": { "type": "string",
+                               "description": "Destino que tiene que estar en otro disco físico que este parámetro (block_device o path): la lista lo marca." },
+          "mount_mode": { "enum": ["lectura", "escritura"],
+                          "description": "Si no hay carpetas montadas y se ofrece montar una, en qué modo." },
           "default": {}
         }
       }

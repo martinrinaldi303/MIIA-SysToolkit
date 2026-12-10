@@ -25,10 +25,11 @@ class RealRegistry(unittest.TestCase):
         # Alarma: agregar o subir de riesgo una herramienta R2+ obliga a revisarla y anotarla acá.
         reg = load_registry()
         by_risk = {r: sorted(t.id for t in reg.tools.values() if t.risk == r) for r in ("R2", "R3", "R4")}
-        self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.wifi_scan"])
+        self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.wifi_scan",
+                                         "storage.surface_scan"])
         self.assertEqual(by_risk["R3"], ["forensics.disk_image", "networking.ip_config", "recovery.backup_files",
-                                         "recovery.deleted_files", "storage.fs_repair",
-                                         "system.desktop_install"])
+                                         "recovery.deleted_files", "storage.fs_repair", "storage.mount",
+                                         "storage.unmount", "system.desktop_install"])
         self.assertEqual(by_risk["R4"], ["recovery.grub_repair"])
         for tool in reg.tools.values():
             if tool.risk in ("R3", "R4"):
@@ -109,6 +110,24 @@ class BrokenRegistry(unittest.TestCase):
         def bad_value(m):
             m["parameters"][2]["required_if"] = {"mode": ["borrar"]}
         self.edit("networking/ip_config/tool.json", bad_value)
+        self.assert_broken()
+
+    def test_ask_if_must_point_to_an_earlier_enum(self):
+        # source (último) no puede depender de algo que se pregunta después.
+        def later(m):
+            names = [p["name"] for p in m["parameters"]]
+            m["parameters"][names.index("action")]["ask_if"] = {"source": ["auto"]}
+        self.edit("system/desktop_install/tool.json", later)
+        self.assert_broken()
+
+    def test_other_disk_than_must_point_to_a_device_or_path(self):
+        def bad(m):
+            m["parameters"][1]["other_disk_than"] = "name"   # disk_image: name es string
+        self.edit("forensics/disk_image/tool.json", bad)
+        self.assert_broken()
+
+    def test_mount_mode_only_on_paths(self):
+        self.edit("storage/fs_check/tool.json", lambda m: m["parameters"][0].__setitem__("mount_mode", "lectura"))
         self.assert_broken()
 
     def test_required_if_only_on_optional_params(self):

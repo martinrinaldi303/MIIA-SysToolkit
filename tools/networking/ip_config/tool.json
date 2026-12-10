@@ -17,7 +17,7 @@
      "description": "agregar o quitar una IP fija, o pedir DHCP"},
     {"name": "address", "type": "ipv4_interface", "required": false, "required_if": {"mode": ["agregar", "quitar"]},
      "description": "IP privada con máscara, p. ej. 192.168.1.50/24 (para agregar o quitar)"},
-    {"name": "gateway", "type": "ipv4_interface", "required": false,
+    {"name": "gateway", "type": "ipv4_interface", "required": false, "ask_if": {"mode": ["agregar"]}, "suggest": "gateway",
      "description": "Puerta de enlace opcional, p. ej. 192.168.1.1"}
   ],
   "dependencies": {"binaries": ["ip"], "optional_binaries": ["nmcli", "dhcpcd", "dhclient"]},

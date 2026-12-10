@@ -33,6 +33,12 @@ VENTOY_LABELS = {"Ventoy", "VTOYEFI"}
 class Option:
     value: str
     label: str = ""
+    # Una acción (p. ej. "montar una partición ahora") en vez de un valor: la sesión la
+    # reconoce por el valor, que empieza con NUL y nadie puede escribir.
+    action: bool = False
+
+
+MOUNT_ACTION = "\0montar"
 
 
 @dataclass
@@ -206,7 +212,9 @@ def block_device_options(probe: Probe, kind: str | None = None) -> list[Option]:
 
 # --- carpetas montadas ---------------------------------------------------------------------
 def _within(path: str, root: str) -> bool:
-    root = root.rstrip("/") or "/"
+    root = root.rstrip("/")
+    if not root:
+        return path.startswith("/")
     return path == root or path.startswith(root + "/")
 
 
@@ -232,7 +240,9 @@ def _os_name(probe: Probe, mountpoint: str) -> str | None:
     return None
 
 
-def mount_options(probe: Probe, roots: list[str]) -> list[Option]:
+def mount_options(probe: Probe, roots: list[str], avoid: set[str] | None = None,
+                  avoid_what: str = "") -> list[Option]:
+    """avoid: discos físicos donde NO tiene que estar el destino (los del origen)."""
     out, seen = [], set()
     for src, mp, fstype in mount_table(probe):
         if mp in seen or not src.startswith("/dev/") or not any(_within(mp, r) for r in roots):
@@ -245,8 +255,50 @@ def mount_options(probe: Probe, roots: list[str]) -> list[Option]:
         found = _os_name(probe, mp)
         if found:
             parts.append(found)
+        if avoid and source_disks(probe, src) & avoid:
+            parts.append(f"MISMO DISCO QUE {avoid_what}: elegí otro")
         out.append(Option(mp, " · ".join(parts)))
     return out
+
+
+# --- en qué disco físico está algo ---------------------------------------------------------------
+def base_disks(probe: Probe, name: str, depth: int = 0) -> set[str]:
+    """Discos físicos debajo de un dispositivo (atraviesa device-mapper y particiones)."""
+    if depth > 8 or not re.fullmatch(r"[A-Za-z0-9_.-]{1,32}", name):
+        return set()
+    if name.startswith("dm-"):
+        out: set[str] = set()
+        for slave in probe.listdir(f"/sys/block/{name}/slaves"):
+            out |= base_disks(probe, slave, depth + 1)
+        return out
+    if _DISK_RE.match(name) and probe.exists(f"/sys/block/{name}"):
+        return {name}
+    for disk in probe.listdir("/sys/block"):
+        if probe.exists(f"/sys/block/{disk}/{name}/partition"):
+            return {disk}
+    return set()
+
+
+def source_disks(probe: Probe, source: str) -> set[str]:
+    """Discos de un origen de /proc/mounts o de un /dev/... (incluye /dev/mapper/<nombre>)."""
+    if source.startswith("/dev/mapper/"):
+        wanted = source.rsplit("/", 1)[-1]
+        for dm in probe.listdir("/sys/block"):
+            if dm.startswith("dm-") and (probe.read_text(f"/sys/block/{dm}/dm/name", limit=256) or "").strip() == wanted:
+                return base_disks(probe, dm)
+        return set()
+    if source.startswith("/dev/"):
+        return base_disks(probe, source.rsplit("/", 1)[-1])
+    return set()
+
+
+def path_disks(probe: Probe, path: str) -> set[str]:
+    """Discos donde está una ruta (por el montaje más largo que la contiene)."""
+    best = None
+    for src, mp, _ in mount_table(probe):
+        if _within(path, mp) and (best is None or len(mp) >= len(best[1])):
+            best = (src, mp)
+    return source_disks(probe, best[0]) if best else set()
 
 
 # --- red ---------------------------------------------------------------------------------------
@@ -317,18 +369,38 @@ def _enum_options(probe: Probe, choices: list[str]) -> list[Option]:
     return [Option(c, hints.get(c, "")) for c in choices]
 
 
-def options_for(param: dict, probe: Probe) -> list[Option] | None:
+def gateway_options(probe: Probe) -> list[Option]:
+    out, seen = [], set()
+    for iface, net, gateway in routes(probe):
+        if gateway is not None and net.prefixlen == 0 and str(gateway) not in seen:
+            seen.add(str(gateway))
+            out.append(Option(str(gateway), f"la puerta de enlace actual de {iface}"))
+    return out
+
+
+def options_for(param: dict, probe: Probe, values: dict[str, str] | None = None,
+                parameters: list[dict] | None = None) -> list[Option] | None:
     """Lo que se puede elegir para un parámetro. None: no hay lista (número, texto libre);
-    []: se buscó en el equipo y no se encontró nada."""
+    []: se buscó en el equipo y no se encontró nada. `values` son los parámetros ya
+    elegidos (para marcar un destino en el mismo disco que el origen)."""
     ptype = param["type"]
     if ptype == "enum":
         return _enum_options(probe, param.get("choices", []))
     if ptype == "block_device":
         return block_device_options(probe, param.get("suggest"))
     if ptype == "path":
-        return mount_options(probe, param.get("allowed_roots", []))
+        avoid, what = set(), ""
+        ref = param.get("other_disk_than")
+        if ref and values and ref in values:
+            ref_type = next((p["type"] for p in parameters or [] if p["name"] == ref), "path")
+            avoid = (source_disks(probe, values[ref]) if ref_type == "block_device"
+                     else path_disks(probe, values[ref]))
+            what = values[ref]
+        return mount_options(probe, param.get("allowed_roots", []), avoid, what)
     if ptype == "ipv4_cidr":
         return network_options(probe)
     if ptype == "string" and param.get("suggest") == "interface":
         return interface_options(probe)
+    if ptype == "ipv4_interface" and param.get("suggest") == "gateway":
+        return gateway_options(probe)
     return None

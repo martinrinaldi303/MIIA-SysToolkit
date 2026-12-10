@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "storage.surface_scan",
+  "intents": ["storage.surface_scan"],
+  "summary": {
+    "es": "Prueba de superficie de solo lectura: busca sectores ilegibles en un disco (rápida: una muestra de 4 GB; completa: todo el disco, horas).",
+    "en": "Read-only surface test: looks for unreadable sectors (quick: a 4 GB sample; full: the whole disk, hours)."
+  },
+  "domain": "storage",
+  "risk": "R2",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "suggest": "disk",
+     "description": "Disco a probar, p. ej. /dev/sda"},
+    {"name": "mode", "type": "enum", "required": false, "choices": ["rapida", "completa"], "default": "rapida",
+     "ask_if": {}, "description": "rapida: 32 tramos de 128 MB repartidos por el disco (minutos); completa: todo el disco (horas)."}
+  ],
+  "dependencies": {"binaries": ["badblocks"]},
+  "timeout_seconds": 43200,
+  "output": {"format": "text", "max_bytes": 65536},
+  "argv": ["--device", "{device}", "--mode", "{mode}"],
+  "docs": "badblocks en modo solo lectura (sin -w ni -n: no escribe), bloques de 4 KB, se corta a los 100 bloques ilegibles. Es R2 porque carga el disco durante minutos u horas: en un disco que está fallando, conviene copiar los datos antes. MIIA no muestra el avance mientras corre. badblocks viene en e2fsprogs."
+}

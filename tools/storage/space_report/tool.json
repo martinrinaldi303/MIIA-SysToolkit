@@ -12,7 +12,7 @@
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
     {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta donde está montado el disco a analizar, p. ej. /mnt/windows"}
+     "mount_mode": "lectura", "description": "Carpeta donde está montado el disco a analizar, p. ej. /mnt/windows"}
   ],
   "dependencies": {"binaries": ["du", "find", "df"]},
   "timeout_seconds": 1800,

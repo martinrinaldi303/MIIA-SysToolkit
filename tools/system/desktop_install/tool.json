@@ -13,14 +13,15 @@
   "parameters": [
     {"name": "desktop", "type": "enum", "required": true, "choices": ["xfce", "kde", "gnome", "mate", "lxqt"],
      "description": "Entorno gráfico. En un live con poca RAM, XFCE, MATE o LXQt."},
-    {"name": "target", "type": "enum", "required": true, "choices": ["live", "disco"],
+    {"name": "action", "type": "enum", "required": false, "choices": ["instalar", "descargar"], "default": "instalar",
+     "ask_if": {}, "description": "instalar ahora, o descargar los paquetes al USB para instalar después sin Internet."},
+    {"name": "target", "type": "enum", "required": false, "choices": ["live", "disco"], "required_if": {"action": ["instalar"]},
      "description": "live: esta sesión (en RAM, se pierde al reiniciar); disco: un Linux instalado y montado."},
     {"name": "root", "type": "path", "required": false, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "required_if": {"target": ["disco"]}, "description": "Solo con disco: raíz montada del Linux instalado, p. ej. /mnt/sistema"},
+     "required_if": {"target": ["disco"]}, "mount_mode": "escritura",
+     "description": "Solo con disco: raíz montada del Linux instalado, p. ej. /mnt/sistema"},
     {"name": "source", "type": "enum", "required": false, "choices": ["auto", "usb", "internet"], "default": "auto",
-     "description": "auto: los paquetes del USB si están, si no Internet."},
-    {"name": "action", "type": "enum", "required": false, "choices": ["instalar", "descargar"], "default": "instalar",
-     "description": "descargar: baja los paquetes al USB para instalar después sin Internet."}
+     "ask_if": {"action": ["instalar"]}, "description": "auto: los paquetes del USB si están, si no Internet."}
   ],
   "dependencies": {"binaries": ["findmnt", "sha256sum", "df"],
                    "optional_binaries": ["pacman", "repo-add", "apt-get", "dnf", "chroot", "systemctl"]},

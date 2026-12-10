@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "system.health_check",
+  "intents": ["system.health_check"],
+  "summary": {
+    "es": "Chequeo general de solo lectura: discos (SMART), temperaturas, memoria, carga, espacio, servicios, red, batería y errores del sistema, con un resumen.",
+    "en": "General read-only checkup: disks (SMART), temperatures, memory, load, space, services, network, battery and system errors."
+  },
+  "domain": "system",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": ["df"], "optional_binaries": ["smartctl", "systemctl", "dmesg"]},
+  "timeout_seconds": 180,
+  "output": {"format": "text", "max_bytes": 65536},
+  "docs": "Revisión rápida, sin parámetros y sin tráfico de red. Marca [OK], [ATENCIÓN] o [?] y termina con un resumen. SMART: smartctl -H -A -l error de cada disco, interpretando los bits del código de salida (8 fallando, 16 atributo bajo el umbral, 32 bajo el umbral en el pasado, 64 errores registrados; 1, 2 y 4 sin datos). Temperatura alta: 85 °C o más. Espacio: 90 % o más. Batería: menos del 70 % de la capacidad original. Errores del núcleo: I/O, ATA, NVMe, ext4 y MCE en dmesg (por eso root)."
+}

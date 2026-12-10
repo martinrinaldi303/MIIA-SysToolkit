@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "storage.unmount",
+  "intents": ["storage.unmount"],
+  "summary": {
+    "es": "Desmontar una partición montada en /mnt, /media o /run/media (por ejemplo antes de revisarla o de desenchufar el disco).",
+    "en": "Unmount a partition mounted under /mnt, /media or /run/media."
+  },
+  "domain": "storage",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "mountpoint", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
+     "description": "Carpeta donde está montada, p. ej. /mnt/miia/sda2"}
+  ],
+  "dependencies": {"binaries": ["umount", "findmnt"]},
+  "timeout_seconds": 120,
+  "output": {"format": "text", "max_bytes": 8192},
+  "argv": ["--mountpoint", "{mountpoint}"],
+  "docs": "umount de un punto de montaje dentro de /mnt, /media o /run/media. Se niega con la unidad de MIIA (tiene MIIA/miia.sh) y si hay otra cosa montada adentro. Si está en uso, dice que se cierre lo que la usa; no fuerza ni hace umount -l. Borra la carpeta vacía solo si es de /mnt/miia."
+}

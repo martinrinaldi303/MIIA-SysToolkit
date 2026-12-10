@@ -12,9 +12,9 @@
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
     {"name": "source", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta a respaldar, p. ej. /mnt/windows/Users/Ana"},
+     "mount_mode": "lectura", "description": "Carpeta a respaldar, p. ej. /mnt/windows/Users/Ana"},
     {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta del disco de respaldo, p. ej. /media/kali/Respaldo"}
+     "other_disk_than": "source", "mount_mode": "escritura", "description": "Carpeta del disco de respaldo, p. ej. /media/kali/Respaldo"}
   ],
   "dependencies": {"binaries": ["rsync", "findmnt"]},
   "timeout_seconds": 43200,

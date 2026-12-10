@@ -12,13 +12,13 @@ import subprocess
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol
 
-from miia.core.arguments import ArgumentError, validate_args
+from miia.core.arguments import ArgumentError, condition_met, validate_args
 from miia.core.audit import AuditLog, utc_now
 from miia.core.config import Config
 from miia.core.context_detector import Detection
 from miia.core.executor import Interpreters, execute
 from miia.core.integrity import RuntimeGuard
-from miia.core.inventory import Option, options_for
+from miia.core.inventory import MOUNT_ACTION, Option, options_for
 from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
@@ -28,7 +28,10 @@ if TYPE_CHECKING:
     from miia.database.database_manager import Store
     from miia.memory.memory_manager import MemoryManager
 
-MAX_PARAM_ATTEMPTS = 3
+MAX_PARAM_ATTEMPTS = 3  # respuestas inválidas por herramienta
+MAX_QUESTIONS = 30     # tope de vueltas, para que nunca quede en un ciclo
+MOUNT_TOOL = "storage.mount"
+NO_MOUNT_OFFER = {"storage.mount", "storage.unmount"}
 
 
 class UserInterface(Protocol):
@@ -69,6 +72,7 @@ class Session:
     # Runtime firmado (ADR 0014): cada herramienta corre desde una copia verificada en RAM.
     guard: RuntimeGuard | None = None
     _memory: MemoryManager | None = field(default=None, repr=False)
+    _mounting: bool = field(default=False, repr=False)
 
     @property
     def context(self) -> dict:
@@ -153,8 +157,10 @@ class Session:
     # --- ejecución de un plan ----------------------------------------------------------
     def _resolve_values(self, tool: Tool, args: dict) -> dict[str, str] | None:
         raw = dict(args)
+        asked = set(raw)  # lo que vino en la intención no se vuelve a preguntar
         error: str | None = None
-        for _ in range(MAX_PARAM_ATTEMPTS + 1):
+        invalid = 0
+        for _ in range(MAX_QUESTIONS):
             try:
                 values, missing = validate_args(tool.parameters, raw,
                                                 block_device_exists=self._block_device_exists,
@@ -163,22 +169,55 @@ class Session:
                 # Se descarta el valor inválido y se vuelve a preguntar.
                 error = "; ".join(exc.errors)
                 bad = [p["name"] for p in tool.parameters if any(e.startswith(p["name"] + ":") for e in exc.errors)]
-                if not bad:
-                    self.ui.notify(error)
+                invalid += 1
+                if not bad or invalid > MAX_PARAM_ATTEMPTS:
+                    self.ui.notify(error if not bad else "demasiados intentos con valores inválidos")
                     return None
                 for name in bad:
                     raw.pop(name, None)
+                    asked.discard(name)
                 continue
-            if not missing:
+            # En el orden del manifiesto: los obligatorios que faltan y los opcionales que se
+            # preguntan igual (ask_if), así lo que decide una condición se pregunta antes.
+            pending = [p for p in tool.parameters if p["name"] in missing or (
+                "ask_if" in p and p["name"] not in asked and condition_met(p["ask_if"], values))]
+            if not pending:
                 return values
-            param = next(p for p in tool.parameters if p["name"] == missing[0])
-            answer = self.ui.ask_param(tool, param, error, options_for(param, self.probe))
+            param = pending[0]
+            answer = self.ui.ask_param(tool, param, error, self._options(tool, param, values))
             error = None
             if answer is None:
                 return None
+            if answer == MOUNT_ACTION and param["type"] == "path" and self._can_mount(tool):
+                self._mount_for(param)
+                continue
+            asked.add(param["name"])
+            if answer == "":
+                if param["name"] in missing:
+                    return None  # vacío en un obligatorio: cancela
+                continue  # opcional: queda el valor por defecto
             raw[param["name"]] = answer
-        self.ui.notify("demasiados intentos con valores inválidos")
+        self.ui.notify("demasiadas preguntas sin terminar de completar los parámetros")
         return None
+
+    def _options(self, tool: Tool, param: dict, values: dict[str, str]) -> list[Option] | None:
+        options = options_for(param, self.probe, values, tool.parameters)
+        if param["type"] == "path" and options is not None and self._can_mount(tool):
+            options = [*options, Option(MOUNT_ACTION, "montar una partición ahora", action=True)]
+        return options
+
+    def _can_mount(self, tool: Tool) -> bool:
+        mount = self.registry.tools.get(MOUNT_TOOL)
+        return (mount is not None and tool.id not in NO_MOUNT_OFFER and not self._mounting
+                and self.registry.availability(mount, self.context).status == "available")
+
+    def _mount_for(self, param: dict) -> None:
+        """Monta una partición en medio de otra operación y vuelve a preguntar la carpeta."""
+        self._mounting = True
+        try:
+            self.handle_tool(MOUNT_TOOL, {"mode": param["mount_mode"]} if param.get("mount_mode") else {})
+        finally:
+            self._mounting = False
 
     def _run_plan(self, plan: dict, intent: dict, request: str | None, announce: str | None) -> dict:
         self.audit.record("plan", plan=plan)

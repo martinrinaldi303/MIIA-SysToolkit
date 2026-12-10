@@ -188,7 +188,7 @@
       "summary": { "es": "Revisar y reparar el sistema de archivos de una partición (NTFS, ext4, FAT, exFAT).", "en": "Check and repair a partition's filesystem (NTFS, ext4, FAT, exFAT)." },
       "announce": "Primero reviso el sistema de archivos sin tocar nada; la reparación te la pido aparte.",
       "tools": ["storage.fs_check", "storage.fs_repair"],
-      "keywords": ["reparar disco", "repar* particion", "ntfs", "chkdsk", "fsck", "sistema archivos", "no monta", "disco sucio", "corrupt*", "repair filesystem"]
+      "keywords": ["reparar disco", "repar* particion", "ntfs", "chkdsk", "fsck", "sistema archivos", "no monta", "no monta disco*", "no monta particion*", "disco sucio", "corrupt*", "repair filesystem"]
     },
     {
       "id": "storage.space_report",
@@ -210,6 +210,41 @@
       "announce": "Voy a instalar un entorno gráfico: cambia el sistema y puede bajar paquetes de Internet.",
       "tools": ["system.desktop_install"],
       "keywords": ["entorno grafico", "interfaz grafica", "escritorio grafico", "modo grafico", "instalar escritorio", "instalar entorno", "instalar xfce", "instalar kde", "instalar plasma", "instalar gnome", "instalar mate", "instalar lxqt", "poner escritorio", "desktop environment", "install desktop"]
+    },
+    {
+      "id": "storage.mount",
+      "summary": { "es": "Montar una partición (por defecto en solo lectura) para revisarla o guardar algo.", "en": "Mount a partition (read-only by default)." },
+      "announce": "Voy a montar una partición en /mnt/miia para que se pueda usar; por defecto en solo lectura.",
+      "tools": ["storage.mount"],
+      "keywords": ["montar", "montame", "montala", "montalo", "monta* particion*", "monta* disco*", "monta* windows", "monta* usb", "monta* pendrive", "abrir particion", "mount", "mount partition", "mount disk"]
+    },
+    {
+      "id": "storage.unmount",
+      "summary": { "es": "Desmontar una partición (antes de revisarla o de desenchufar el disco).", "en": "Unmount a partition." },
+      "announce": "Voy a desmontar una partición; si algo la está usando, te aviso.",
+      "tools": ["storage.unmount"],
+      "keywords": ["desmonta*", "desmonta* disco*", "desmonta* particion*", "desmonta* usb", "desmonta* pendrive", "umount", "unmount", "unmount disk", "unmount partition", "unmount usb", "expulsar", "eject"]
+    },
+    {
+      "id": "storage.surface_scan",
+      "summary": { "es": "Prueba de superficie: buscar sectores ilegibles en un disco, sin escribir nada.", "en": "Surface test: look for unreadable sectors, read-only." },
+      "announce": "Voy a leer el disco buscando sectores ilegibles, sin escribir nada. La rápida tarda minutos; la completa, horas.",
+      "tools": ["storage.surface_scan"],
+      "keywords": ["sectores defectuosos", "sectores danados", "sectores malos", "sectores ilegibles", "badblocks", "bad blocks", "bad sectors", "prueba superficie", "test superficie", "superficie", "surface test", "surface scan"]
+    },
+    {
+      "id": "network.wifi_problem",
+      "summary": { "es": "Por qué no anda el Wi-Fi: placa, driver, firmware y bloqueos.", "en": "Why Wi-Fi does not work: card, driver, firmware and blocks." },
+      "announce": "Voy a revisar la placa Wi-Fi, su driver, el firmware y si está bloqueada, sin cambiar nada.",
+      "tools": ["networking.wifi_diagnostic"],
+      "keywords": ["no wifi", "sin wifi", "wifi roto", "placa wifi", "driver wifi", "firmware wifi", "rfkill", "wifi bloquead*", "wifi apagad*", "wifi desactivad*", "wifi not working", "no wifi adapter", "wifi driver", "wireless driver", "wifi firmware"]
+    },
+    {
+      "id": "system.health_check",
+      "summary": { "es": "Chequeo general del equipo, de solo lectura, con un resumen.", "en": "General read-only checkup of the machine, with a summary." },
+      "announce": "Voy a hacer un chequeo general de solo lectura: discos, temperaturas, memoria, espacio, servicios, red y errores.",
+      "tools": ["system.health_check"],
+      "keywords": ["chequeo general", "chequeo completo", "chequea todo", "chequear todo", "revision general", "revision completa", "revisa todo", "revisar todo", "revisame todo", "diagnostico general", "estado general", "como esta equipo", "como esta compu", "checkup", "check up", "full check", "full checkup", "general check", "system health", "overall health"]
     }
   ]
 }

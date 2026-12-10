@@ -89,6 +89,21 @@ class PlanDesktop(unittest.TestCase):
         self.assertIsNone(handoff.plan_desktop("xfce", no_sudo, {}, uid=1000, sudo=None))
 
 
+class PlanPower(unittest.TestCase):
+    def test_systemctl_with_sudo_when_not_root(self):
+        plan = handoff.plan_power("apagar", FakeProbe(which=["systemctl"]), {}, uid=1000, sudo="/usr/bin/sudo")
+        self.assertEqual(plan.argv, ["/usr/bin/sudo", "/usr/bin/systemctl", "poweroff"])
+        plan = handoff.plan_power("reiniciar", FakeProbe(which=["systemctl"]), {"DISPLAY": ":0"}, uid=0, sudo=None)
+        self.assertEqual(plan.argv, ["/usr/bin/systemctl", "reboot"])
+        self.assertIn("ventanas", plan.warning)
+
+    def test_without_systemd_or_sudo(self):
+        self.assertEqual(handoff.plan_power("apagar", FakeProbe(which=["poweroff"]), {}, uid=0, sudo=None).argv,
+                         ["/usr/bin/poweroff"])
+        self.assertIsNone(handoff.plan_power("apagar", FakeProbe(), {}, uid=0, sudo=None))
+        self.assertIsNone(handoff.plan_power("apagar", FakeProbe(which=["systemctl"]), {}, uid=1000, sudo=None))
+
+
 class Launch(unittest.TestCase):
     def test_execs_the_fixed_command_with_a_safe_path(self):
         calls = []
@@ -153,6 +168,23 @@ class AppFlow(unittest.TestCase):
         self.assertIn("Ahora voy a abrir XFCE", text)
         events = (self.base / "audit.jsonl").read_text(encoding="utf-8")
         self.assertIn('"event": "handoff"', events)
+
+    def test_power_off_asks_and_then_leaves(self):
+        app, out = self.app(["/apagar"], answers=["s"])
+        app.s.probe = FakeProbe(which=["systemctl"])
+        app.s.context["privileges"]["uid"] = 0
+        self.assertEqual(app.run(), 0)
+        self.assertEqual(app.handoff.argv, ["/usr/bin/systemctl", "poweroff"])
+        self.assertIn("Ahora voy a apagar el equipo", "\n".join(out))
+        self.assertIn('"power": "apagar"', (self.base / "audit.jsonl").read_text(encoding="utf-8"))
+
+    def test_power_words_without_slash_and_default_no(self):
+        app, out = self.app(["reiniciar"], answers=[""])   # Enter = no
+        app.s.probe = FakeProbe(which=["systemctl"])
+        app.s.context["privileges"]["uid"] = 0
+        self.assertEqual(app.run(), 0)
+        self.assertIsNone(app.handoff)
+        self.assertIn("¿Reiniciar el equipo?", "\n".join(out))
 
     def test_declined_or_untrusted_runtime_keeps_miia_open(self):
         app, out = self.app(answers=["n"])

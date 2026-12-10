@@ -12,7 +12,7 @@
   "entrypoint": {"interpreter": "bash", "script": "run.sh"},
   "parameters": [
     {"name": "root", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta donde está montada la raíz del Linux a revisar, p. ej. /mnt/evidencia"},
+     "mount_mode": "lectura", "description": "Carpeta donde está montada la raíz del Linux a revisar, p. ej. /mnt/evidencia"},
     {"name": "days", "type": "integer", "required": false, "minimum": 1, "maximum": 365, "default": 7,
      "description": "Días hacia atrás para listar archivos modificados."}
   ],

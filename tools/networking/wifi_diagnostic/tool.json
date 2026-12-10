@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "networking.wifi_diagnostic",
+  "intents": ["network.wifi_problem"],
+  "summary": {
+    "es": "Por qué no anda el Wi-Fi: placa y driver, firmware faltante, bloqueo por tecla o rfkill, y si está conectada.",
+    "en": "Why Wi-Fi does not work: card and driver, missing firmware, rfkill block, connection state."
+  },
+  "domain": "networking",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [],
+  "dependencies": {"binaries": [], "optional_binaries": ["dmesg", "nmcli", "iwctl", "systemctl"]},
+  "timeout_seconds": 30,
+  "output": {"format": "text", "max_bytes": 65536},
+  "docs": "Solo lee: /sys/class/net, /sys/bus/pci (placas de clase 0x0280 con o sin driver), /sys/class/rfkill, dmesg (errores de firmware; por eso root) y el estado de NetworkManager o iwd. No enciende la placa ni cambia rfkill: dice cómo hacerlo. No genera tráfico."
+}

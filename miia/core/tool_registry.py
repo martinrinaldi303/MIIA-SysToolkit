@@ -117,19 +117,33 @@ def _check_manifest(manifest: dict, directory: Path) -> Path:
         if p["type"] == "path" and not p.get("allowed_roots"):
             errors.append(f"parámetro path '{p['name']}' sin allowed_roots")
         suggest = p.get("suggest")
-        if suggest in ("disk", "partition") and p["type"] != "block_device":
-            errors.append(f"parámetro '{p['name']}': suggest {suggest} solo vale para block_device")
-        if suggest == "interface" and p["type"] != "string":
-            errors.append(f"parámetro '{p['name']}': suggest interface solo vale para string")
+        suggest_types = {"disk": "block_device", "partition": "block_device", "interface": "string",
+                         "gateway": "ipv4_interface"}
+        if suggest and p["type"] != suggest_types[suggest]:
+            errors.append(f"parámetro '{p['name']}': suggest {suggest} solo vale para {suggest_types[suggest]}")
+        if p.get("mount_mode") and p["type"] != "path":
+            errors.append(f"parámetro '{p['name']}': mount_mode solo vale para path")
+        position = {q["name"]: i for i, q in enumerate(manifest["parameters"])}
         by_name = {q["name"]: q for q in manifest["parameters"]}
-        for key, allowed in p.get("required_if", {}).items():
-            other = by_name.get(key)
-            if p["required"] or "default" in p:
+        here = position[p["name"]]
+        if "other_disk_than" in p:
+            other = by_name.get(p["other_disk_than"])
+            if p["type"] != "path" or other is None or other["type"] not in ("block_device", "path") or other is p:
+                errors.append(f"parámetro '{p['name']}': other_disk_than debe ser un path y referir a otro block_device o path")
+        if "required_if" in p and "ask_if" in p:
+            errors.append(f"parámetro '{p['name']}': required_if y ask_if no van juntos")
+        for rule in ("required_if", "ask_if"):
+            if rule in p and p["required"]:
+                errors.append(f"parámetro '{p['name']}': {rule} solo en opcionales")
+            if rule == "required_if" and rule in p and "default" in p:
                 errors.append(f"parámetro '{p['name']}': required_if solo en opcionales sin default")
-            if other is None or other is p or other["type"] != "enum":
-                errors.append(f"parámetro '{p['name']}': required_if debe referir a otro parámetro enum")
-            elif not set(allowed) <= set(other.get("choices", [])):
-                errors.append(f"parámetro '{p['name']}': required_if usa valores que '{key}' no tiene")
+            for key, allowed in p.get(rule, {}).items():
+                other = by_name.get(key)
+                # La condición se pregunta antes: tiene que ser un enum anterior en la lista.
+                if other is None or other["type"] != "enum" or position[key] >= here:
+                    errors.append(f"parámetro '{p['name']}': {rule} debe referir a un parámetro enum anterior")
+                elif not set(allowed) <= set(other.get("choices", [])):
+                    errors.append(f"parámetro '{p['name']}': {rule} usa valores que '{key}' no tiene")
     for token in manifest.get("argv", []):
         if token.startswith("{") and token[1:-1] not in names:
             errors.append(f"argv referencia un parámetro inexistente: {token}")

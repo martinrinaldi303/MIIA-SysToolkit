@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "storage.mount",
+  "intents": ["storage.mount"],
+  "summary": {
+    "es": "Montar una partición en /mnt/miia/<nombre>, en solo lectura (por defecto) o con escritura, para revisarla o guardar algo en ella.",
+    "en": "Mount a partition under /mnt/miia/<name>, read-only (default) or read-write."
+  },
+  "domain": "storage",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {"interpreter": "bash", "script": "run.sh"},
+  "parameters": [
+    {"name": "device", "type": "block_device", "required": true, "suggest": "partition",
+     "description": "Partición a montar, p. ej. /dev/sda2"},
+    {"name": "mode", "type": "enum", "required": false, "choices": ["lectura", "escritura"], "default": "lectura",
+     "ask_if": {}, "description": "lectura: no cambia nada del disco (para revisar); escritura: para guardar un respaldo o instalar algo."}
+  ],
+  "dependencies": {"binaries": ["mount", "blkid", "findmnt"], "optional_binaries": ["ntfs-3g"]},
+  "timeout_seconds": 120,
+  "output": {"format": "text", "max_bytes": 16384},
+  "argv": ["--device", "{device}", "--mode", "{mode}"],
+  "docs": "Monta en /mnt/miia/<partición> con nosuid,nodev. En lectura además ro,noexec y sin reproducir el journal (ext3/ext4: noload; XFS: norecovery; btrfs: rescue=nologreplay), así no se escribe nada en el disco. NTFS: ntfs3 del núcleo y, si falla, ntfs-3g. FAT, exFAT y NTFS quedan con el uid/gid de quien usa MIIA (SUDO_UID). Si ya está montada, dice dónde. Se niega con swap, LUKS, BitLocker, LVM, RAID, ZFS y particiones tomadas por device-mapper (la unidad Ventoy)."
+}

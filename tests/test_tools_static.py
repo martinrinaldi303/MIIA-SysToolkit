@@ -19,6 +19,7 @@ FORBIDDEN = [
     (re.compile(r"\b(mkfs|wipefs|fdisk|sfdisk|parted\s+\S+\s+(mklabel|rm|mkpart))\b"), "comando destructivo de disco"),
     (re.compile(r"\brm\s+-[a-zA-Z]*r"), "rm recursivo"),
     (re.compile(r"\bsmartctl\b.*\s-t\s"), "autotest SMART (escribe en el disco)"),
+    (re.compile(r"\bbadblocks\b[^\n]*\s-[a-zA-Z]*[wn]\b"), "badblocks con escritura (-w o -n)"),
 ]
 
 
@@ -42,6 +43,16 @@ class ToolScripts(unittest.TestCase):
             for pattern, label in FORBIDDEN:
                 with self.subTest(script=str(script.relative_to(TOOLS_DIR)), rule=label):
                     self.assertIsNone(pattern.search(code))
+
+    def test_mount_tools_stay_safe(self):
+        # Desmontar nunca fuerza (-f) ni deja diferido (-l): si está en uso, se avisa.
+        unmount = "\n".join(line for line in (TOOLS_DIR / "storage" / "unmount" / "run.sh")
+                            .read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#"))
+        self.assertIsNone(re.search(r"\bumount\b[^\n]*\s-[a-zA-Z]*[lf]\b", unmount))
+        # Montar en lectura: ro, noexec y sin reproducir el journal.
+        mount = (TOOLS_DIR / "storage" / "mount" / "run.sh").read_text(encoding="utf-8")
+        for option in ('opts="ro,noexec,$opts"', "noload", "norecovery", "nosuid,nodev"):
+            self.assertIn(option, mount)
 
     def test_lf_line_endings(self):
         for script in self.scripts + [TOOLS_DIR / "_lib" / "common.sh"]:

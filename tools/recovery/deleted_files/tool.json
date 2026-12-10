@@ -13,7 +13,7 @@
   "parameters": [
     {"name": "device", "type": "block_device", "required": true, "description": "Disco o partición de donde recuperar, p. ej. /dev/sdb1"},
     {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta en OTRO disco donde guardar lo recuperado"},
+     "other_disk_than": "device", "mount_mode": "escritura", "description": "Carpeta en OTRO disco donde guardar lo recuperado"},
     {"name": "area", "type": "enum", "required": false, "choices": ["todo", "libre"], "default": "todo",
      "description": "todo: todo el dispositivo; libre: solo el espacio libre (más rápido, para archivos borrados)."}
   ],

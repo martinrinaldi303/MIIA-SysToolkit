@@ -55,6 +55,7 @@ HELP = """Comandos:
   /informe        guarda el informe de la sesión (JSON + Markdown)
   /ayuda          esta ayuda
   /salir, /exit   terminar (también sirven salir o exit sin barra, y Ctrl+D)
+  /apagar         cierra MIIA y apaga el equipo (/reiniciar lo reinicia)
 O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento".
 Cuando MIIA necesita un disco, una carpeta montada o una placa de red, te muestra lo que
 encontró en el equipo y elegís con el número."""
@@ -66,6 +67,11 @@ EXIT_WORDS = frozenset({"/salir", "/exit", "/quit", "/q", "salir", "exit", "quit
 
 def is_exit(line: str) -> bool:
     return line.strip().lower() in EXIT_WORDS
+
+
+# /apagar y /reiniciar (también sin barra): MIIA se cierra bien y después apaga o reinicia.
+POWER_WORDS = {"/apagar": "apagar", "apagar": "apagar", "poweroff": "apagar",
+               "/reiniciar": "reiniciar", "reiniciar": "reiniciar", "reboot": "reiniciar"}
 
 
 NOTHING_FOUND = {
@@ -164,27 +170,37 @@ class TerminalUI:
         if error:
             t.bad(error)
         desc = param.get("description", "")
-        t.write(f"{tool.id} necesita '{param['name']}'" + (f": {desc}" if desc else ""))
-        if options is None:
-            answer = t.ask("Valor (vacío cancela): ")
-            return answer or None
-        if not options:
+        optional = "ask_if" in param  # opcional que se pregunta igual: Enter deja el valor por defecto
+        t.write(f"{tool.id} {'pregunta' if optional else 'necesita'} '{param['name']}'" + (f": {desc}" if desc else ""))
+        empty = f"Enter: {param['default'] if 'default' in param else 'ninguno'}" if optional else "vacío cancela"
+        if optional:
+            empty = sanitize_text(empty)
+        real = [o for o in options or [] if not o.action]
+        if options is not None and not real:
             if param["type"] == "path":
-                t.warn(f"no hay ningún disco montado en {', '.join(param.get('allowed_roots', []))}: montalo primero")
+                roots = ", ".join(param.get("allowed_roots", []))
+                more = ": podés montar una ahora" if options else ": montalo primero"
+                t.warn(f"no hay ningún disco montado en {roots}{more}")
             else:
                 t.warn(NOTHING_FOUND.get(param["type"], "no encontré opciones en este equipo"))
-            answer = t.ask("Escribilo a mano (vacío cancela): ")
-            return answer or None
-        values = [sanitize_text(o.value) for o in options]
-        width = min(max(len(v) for v in values), 28)
-        for i, (value, opt) in enumerate(zip(values, options), 1):
+        if not options:
+            answer = t.ask(f"{'Valor' if options is None else 'Escribilo a mano'} ({empty}): ")
+            return "" if optional and answer == "" else (answer or None)
+        values = [sanitize_text(o.value) for o in real]
+        width = min(max((len(v) for v in values), default=0), 28)
+        for i, opt in enumerate(options, 1):
             label = sanitize_text(opt.label)
-            t.write(f"  {i:2}. {value:<{width}}" + (f"  {label}" if label else ""))
+            if opt.action:
+                t.write(f"  {i:2}. → {label}")
+            else:
+                t.write(f"  {i:2}. {sanitize_text(opt.value):<{width}}" + (f"  {label}" if label else ""))
         typed = "" if param["type"] == "enum" else " o escribí otro valor"
         while True:
-            answer = t.ask(f"Elegí un número{typed} (vacío cancela): ")
-            if not answer:
+            answer = t.ask(f"Elegí un número{typed} ({empty}): ")
+            if answer is None:
                 return None
+            if not answer:
+                return "" if optional else None
             if not answer.isdigit():
                 return answer  # se valida igual que si viniera de la lista
             if 1 <= int(answer) <= len(options):
@@ -467,6 +483,22 @@ class App:
         self.handoff, self.leaving = plan, True
         self.s.audit.record("handoff", argv=plan.argv, desktop=desktop)
 
+    def power(self, action: str) -> None:
+        ctx = self.s.context
+        plan = handoff_mod.plan_power(action, self.s.probe, self.env, uid=ctx["privileges"]["uid"],
+                                      sudo=ctx["capabilities"]["binaries"].get("sudo"))
+        if plan is None:
+            self.t.bad(f"no encontré cómo {handoff_mod.POWER[action][1]} desde acá: usá el menú del sistema")
+            return
+        if plan.warning:
+            self.t.warn(plan.warning)
+        answer = self.t.ask(f"¿{action.capitalize()} el equipo? MIIA se cierra antes (te ofrece guardar el informe) [s/N]: ")
+        if (answer or "").lower() not in ("s", "si", "sí", "y", "yes"):
+            self.t.write("MIIA: no hago nada.")
+            return
+        self.handoff, self.leaving = plan, True
+        self.s.audit.record("handoff", argv=plan.argv, power=action)
+
     def run(self) -> int:
         try:
             return self._run()
@@ -493,6 +525,9 @@ class App:
             if line is None or is_exit(line):
                 break
             if not line:
+                continue
+            if line.strip().lower() in POWER_WORDS:
+                self.power(POWER_WORDS[line.strip().lower()])
                 continue
             if line.startswith("/"):
                 name, _, rest = line.partition(" ")

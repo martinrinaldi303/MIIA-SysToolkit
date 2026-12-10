@@ -197,6 +197,11 @@ def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[s
     return None
 
 
+def condition_met(cond: dict[str, list[str]], values: dict[str, str]) -> bool:
+    """Condición de `required_if` / `ask_if`: cada parámetro nombrado tiene uno de esos valores."""
+    return all(values.get(k) in allowed for k, allowed in cond.items())
+
+
 def validate_args(parameters: list[dict], raw_args: dict, *,
                   block_device_exists: Callable[[str], bool],
                   excluded: tuple[str, ...]) -> tuple[dict[str, str], list[str]]:
@@ -229,8 +234,7 @@ def validate_args(parameters: list[dict], raw_args: dict, *,
     # final: primero se pregunta lo que decide si hacen falta.
     for p in parameters:
         cond = p.get("required_if")
-        if cond and p["name"] not in values and p["name"] not in missing and all(
-                values.get(k) in allowed for k, allowed in cond.items()):
+        if cond and p["name"] not in values and p["name"] not in missing and condition_met(cond, values):
             missing.append(p["name"])
     if errors:
         raise ArgumentError(errors)

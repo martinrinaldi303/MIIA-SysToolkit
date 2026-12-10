@@ -13,7 +13,7 @@
   "parameters": [
     {"name": "device", "type": "block_device", "required": true, "description": "Disco o partición a copiar, p. ej. /dev/sdb"},
     {"name": "destination", "type": "path", "required": true, "allowed_roots": ["/mnt", "/media", "/run/media"],
-     "description": "Carpeta en OTRO disco donde guardar la imagen, p. ej. /media/kali/Evidencias"},
+     "other_disk_than": "device", "mount_mode": "escritura", "description": "Carpeta en OTRO disco donde guardar la imagen, p. ej. /media/kali/Evidencias"},
     {"name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9_-]{1,40}$",
      "description": "Nombre de la imagen sin extensión, p. ej. caso01_disco1"}
   ],

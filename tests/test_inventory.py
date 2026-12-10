@@ -100,9 +100,46 @@ class Network(unittest.TestCase):
         self.assertEqual(label(opts, "wlan0"), "Wi-Fi · desconectada")
         self.assertTrue(label(opts, "docker0").startswith("virtual"))
 
+    def test_current_gateway_is_suggested(self):
+        opts = inventory.options_for({"name": "gateway", "type": "ipv4_interface", "suggest": "gateway"}, probe())
+        self.assertEqual(values(opts), ["192.168.1.1"])
+        self.assertIn("eth0", opts[0].label)
+
     def test_only_scannable_networks_are_offered(self):
         # 172.17.0.0/16 es demasiado grande (mínimo /22) y la ruta caída de wlan0 no cuenta.
         self.assertEqual(values(inventory.network_options(probe())), ["192.168.1.0/24"])
+
+
+class SameDisk(unittest.TestCase):
+    """Un destino en el mismo disco que el origen se marca antes de elegirlo."""
+
+    def test_disks_of_devices_and_paths(self):
+        p = probe()
+        self.assertEqual(inventory.source_disks(p, "/dev/sda2"), {"sda"})
+        self.assertEqual(inventory.source_disks(p, "/dev/mapper/sdb1"), {"sdb"})   # Ventoy vía dm-1
+        self.assertEqual(inventory.source_disks(p, "/dev/nvme0n1"), {"nvme0n1"})
+        self.assertEqual(inventory.path_disks(p, "/mnt/windows/Users/Ana"), {"sda"})
+        self.assertEqual(inventory.path_disks(p, "/mnt/sistema/boot/efi/EFI"), {"nvme0n1"})  # el montaje más largo
+        self.assertEqual(inventory.path_disks(p, "/tmp"), set())
+
+    def test_destination_on_the_same_disk_is_marked(self):
+        params = [{"name": "device", "type": "block_device"},
+                  {"name": "destination", "type": "path", "allowed_roots": MOUNT_ROOTS, "other_disk_than": "device"}]
+        opts = inventory.options_for(params[1], probe(), {"device": "/dev/sda1"}, params)
+        self.assertIn("MISMO DISCO QUE /dev/sda1", label(opts, "/mnt/windows"))
+        self.assertIn("MISMO DISCO", label(opts, "/mnt/sistema"))
+        self.assertNotIn("MISMO DISCO", label(opts, "/media/kali/Datos USB"))
+        self.assertNotIn("MISMO DISCO", label(opts, "/mnt/ventoy"))
+        # Sin el origen elegido todavía, no se marca nada.
+        plain = inventory.options_for(params[1], probe(), {}, params)
+        self.assertFalse(any("MISMO DISCO" in o.label for o in plain))
+
+    def test_backup_source_is_a_path(self):
+        params = [{"name": "source", "type": "path"},
+                  {"name": "destination", "type": "path", "allowed_roots": MOUNT_ROOTS, "other_disk_than": "source"}]
+        opts = inventory.options_for(params[1], probe(), {"source": "/mnt/windows/Users/Ana"}, params)
+        self.assertIn("MISMO DISCO", label(opts, "/mnt/sistema"))
+        self.assertNotIn("MISMO DISCO", label(opts, "/media/kali/Datos USB"))
 
 
 class OptionsFor(unittest.TestCase):
@@ -154,6 +191,29 @@ class AskParamTui(unittest.TestCase):
         value, text = self.ask(["/mnt/x"], {"name": "root", "type": "path", "allowed_roots": ["/mnt", "/media"]}, [])
         self.assertEqual(value, "/mnt/x")
         self.assertIn("no hay ningún disco montado en /mnt, /media", text)
+
+    def test_optional_question_enter_keeps_the_default(self):
+        param = {"name": "action", "type": "enum", "choices": ["instalar", "descargar"], "default": "instalar",
+                 "ask_if": {}}
+        opts = [inventory.Option("instalar"), inventory.Option("descargar")]
+        value, text = self.ask([""], param, opts)
+        self.assertEqual(value, "")             # la sesión deja el valor por defecto
+        self.assertIn("Enter: instalar", text)
+        self.assertIn("pregunta 'action'", text)
+        self.assertEqual(self.ask(["2"], param, opts)[0], "descargar")
+        free = {"name": "gateway", "type": "ipv4_interface", "ask_if": {"mode": ["agregar"]}}
+        value, text = self.ask([""], free, None)
+        self.assertEqual(value, "")
+        self.assertIn("Enter: ninguno", text)
+
+    def test_mount_action_is_listed_and_returned(self):
+        mount = inventory.Option(inventory.MOUNT_ACTION, "montar una partición ahora", action=True)
+        param = {"name": "root", "type": "path", "allowed_roots": ["/mnt"]}
+        value, text = self.ask(["1"], param, [mount])
+        self.assertEqual(value, inventory.MOUNT_ACTION)
+        self.assertIn("podés montar una ahora", text)
+        self.assertIn("1. → montar una partición ahora", text)
+        self.assertNotIn("\0", text)
 
     def test_labels_from_the_disk_are_sanitized(self):
         opts = [inventory.Option("/dev/sda", "modelo \x1b[2J\x1b[31mfalso")]
