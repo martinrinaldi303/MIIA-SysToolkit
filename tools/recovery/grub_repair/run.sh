@@ -16,7 +16,13 @@ miia_valid_block_device "$disk" || miia_die 2 "disco inválido o inexistente"
 [ -e "/sys/class/block/${disk#/dev/}/partition" ] && miia_die 2 "--disk debe ser el disco entero (p. ej. /dev/sda), no una partición"
 [[ "$root" == /* ]] && [ -d "$root/boot" ] || miia_die 2 "--root debe ser la raíz montada del Linux a reparar (con boot/)"
 [ "$root" != / ] || miia_die 2 "esto repara otro sistema montado, no el live"
-[ -e "$root/boot/grub/grub.cfg" ] || [ -e "$root/boot/grub2/grub.cfg" ] || miia_die 5 "no hay boot/grub/grub.cfg en $root: no es un sistema con GRUB"
+if [ ! -e "$root/boot/grub/grub.cfg" ] && [ ! -e "$root/boot/grub2/grub.cfg" ]; then
+    # Con /boot en una partición aparte, la carpeta existe pero está vacía hasta montarla.
+    if awk '$1 !~ /^#/ && $2 == "/boot" {f = 1} END {exit !f}' "$root/etc/fstab" 2>/dev/null; then
+        miia_die 5 "este sistema tiene /boot en otra partición (lo dice su etc/fstab): montala en $root/boot y probá de nuevo"
+    fi
+    miia_die 5 "no hay boot/grub/grub.cfg en $root: no es un sistema con GRUB"
+fi
 miia_require grub-install
 miia_require_root
 

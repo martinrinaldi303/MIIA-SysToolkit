@@ -15,8 +15,9 @@ miia_require_root
 
 fstype="$(blkid -o value -s TYPE -- "$device" 2>/dev/null || true)"
 [ -n "$fstype" ] || miia_die 5 "no se reconoce un sistema de archivos en $device"
-if findmnt -rn -S "$device" >/dev/null 2>&1; then
-    miia_die 5 "$device está montado: desmontalo antes de repararlo"
+# Reparar algo en uso lo daña: incluye lo montado a través de device-mapper (la unidad Ventoy).
+if why="$(miia_device_busy "$device")"; then
+    miia_die 5 "$device $why: desmontalo antes de repararlo"
 fi
 
 echo "Reparando $device ($fstype) solo con correcciones automáticas seguras."

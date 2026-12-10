@@ -59,6 +59,55 @@ miia_base_disks() {  # miia_base_disks <nombre en /sys/class/block>
     printf '%s\n' "$n"
 }
 
+# El dispositivo, sus particiones y lo que device-mapper arma encima (la unidad Ventoy, LVM,
+# un disco cifrado abierto), como nombres de /sys/class/block.
+miia_block_tree() {  # miia_block_tree <nombre>
+    local n="$1" p h
+    printf '%s\n' "$n"
+    for p in "/sys/class/block/$n/$n"*; do
+        [ -e "$p/partition" ] && miia_block_tree "${p##*/}"
+    done
+    for h in "/sys/class/block/$n/holders/"*; do
+        miia_block_tree "${h##*/}"
+    done
+    return 0
+}
+
+# Montajes del dispositivo o de algo armado sobre él, por número de dispositivo (así se ven
+# también los que pasan por device-mapper). Una línea por montaje: "destino opciones".
+miia_mounts_of() {  # miia_mounts_of <dispositivo>
+    local n majmin
+    for n in $(miia_block_tree "$(basename "$(readlink -f "$1")")" | sort -u); do
+        majmin="$(cat "/sys/class/block/$n/dev" 2>/dev/null)" || continue
+        findmnt -rn -S "$majmin" -o TARGET,OPTIONS 2>/dev/null || true
+    done
+}
+
+# Si el dispositivo está en uso, imprime por qué y devuelve 0; si no, devuelve 1. Revisar o
+# reparar un sistema de archivos en uso da errores falsos o lo daña: la partición de la
+# unidad Ventoy no figura montada (lo montado es /dev/mapper/sda1) y se revisaba igual
+# (revisión de herramientas del 2026-12-10).
+miia_device_busy() {  # miia_device_busy <dispositivo>
+    local dev n mp h
+    dev="$(readlink -f "$1")"
+    mp="$(miia_mounts_of "$dev" | head -n 1)"
+    if [ -n "$mp" ]; then
+        printf 'está montado (en %s, directamente o a través de device-mapper)' "${mp%% *}"
+        return 0
+    fi
+    for n in $(miia_block_tree "${dev#/dev/}"); do
+        if awk -v d="/dev/$n" 'NR > 1 && $1 == d {f = 1} END {exit !f}' /proc/swaps 2>/dev/null; then
+            printf 'se usa como memoria de intercambio (swap)'
+            return 0
+        fi
+    done
+    for h in "/sys/class/block/${dev#/dev/}/holders/"*; do
+        printf 'está tomado por device-mapper (%s): un disco cifrado abierto, LVM o la unidad Ventoy' "${h##*/}"
+        return 0
+    done
+    return 1
+}
+
 # Discos físicos donde está una ruta. Vacío si está en RAM o no se puede saber.
 miia_path_disks() {  # miia_path_disks <ruta>
     local src

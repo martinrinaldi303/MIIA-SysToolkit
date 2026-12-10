@@ -8,8 +8,8 @@
   "privilege": "user",
   "entrypoint": { "interpreter": "bash", "script": "run.sh" },
   "parameters": [],
-  "dependencies": { "binaries": ["ss"] },
+  "dependencies": { "binaries": [], "optional_binaries": ["ss", "netstat"] },
   "timeout_seconds": 20,
   "output": { "format": "text", "sensitive": false },
-  "docs": "ss -tuln. Sin root no muestra el proceso dueño de cada puerto (eso necesitaría -p y R1). No escanea la red."
+  "docs": "ss -tuln; si no está (Puppy), netstat -tuln. Sin root no muestra el proceso dueño de cada puerto (eso necesitaría -p y R1). No escanea la red."
 }

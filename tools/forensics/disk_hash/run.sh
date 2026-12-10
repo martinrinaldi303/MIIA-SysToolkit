@@ -26,11 +26,14 @@ for f in model serial vendor; do
     [ -z "$v" ] || echo "  $f: $v"
 done
 echo "  solo lectura en el kernel: $([ "$(cat "/sys/class/block/$name/ro" 2>/dev/null)" = 1 ] && echo sí || echo no)"
-mounts="$(awk -v d="$device" '$1==d {print $2" ("$4")"}' /proc/mounts)"
-if [ -n "$mounts" ]; then
-    echo "  AVISO: está montado: $mounts. Montado con escritura puede cambiar mientras se calcula."
-else
+# También lo montado a través de device-mapper y las particiones de un disco entero.
+mounts="$(miia_mounts_of "$device" | awk '{print $1 " (" ($2 ~ /(^|,)ro(,|$)/ ? "solo lectura" : "con escritura") ")"}' | head -n 5 | paste -sd ';' -)"
+if [ -z "$mounts" ]; then
     echo "  montado: no"
+elif [[ "$mounts" == *"con escritura"* ]]; then
+    echo "  AVISO: está montado y con escritura en al menos un lugar ($mounts). Puede cambiar mientras se calcula y el hash no se podrá repetir."
+else
+    echo "  montado en solo lectura: $mounts"
 fi
 
 miia_section "Hash $algorithm"

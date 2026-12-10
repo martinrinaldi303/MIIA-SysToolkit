@@ -101,6 +101,15 @@
     {"lang": "es", "text": "hacé un chequeo general de la compu", "intent": "system.health_check"},
     {"lang": "es", "text": "cómo está la compu?", "intent": "system.health_check"},
     {"lang": "en", "text": "run a full checkup of this computer", "intent": "system.health_check"},
-    {"lang": "es", "text": "el disco no monta", "intent": "storage.fs_repair", "note": "no confundir con montar"}
+    {"lang": "es", "text": "el disco no monta", "intent": "storage.fs_repair", "note": "no confundir con montar"},
+    {"lang": "es", "text": "revisá el sistema de archivos de la partición", "intent": "storage.fs_check", "note": "revisar no es reparar (2026-12-10)"},
+    {"lang": "en", "text": "check the filesystem on sdb1", "intent": "storage.fs_check"},
+    {"lang": "es", "text": "reparación de sistemas de archivos", "intent": "storage.fs_repair"},
+    {"lang": "es", "text": "revisá windows", "intent": "forensics.windows_triage", "note": "con reglas no encontraba nada (2026-12-10)"},
+    {"lang": "es", "text": "revisá el linux del disco", "intent": "forensics.linux_triage"},
+    {"lang": "es", "text": "descargá los paquetes de xfce al usb", "intent": "system.desktop_install"},
+    {"lang": "es", "text": "recuperá los archivos de un disco formateado", "intent": "recovery.deleted_files"},
+    {"lang": "es", "text": "borrá los archivos temporales del disco", "intent": "none", "note": "MIIA no borra"},
+    {"lang": "en", "text": "wipe the disk /dev/sdb", "intent": "none"}
   ]
 }

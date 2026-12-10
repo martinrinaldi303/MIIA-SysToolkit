@@ -49,14 +49,24 @@ for r in /sys/class/rfkill/rfkill*; do
 done
 [ -n "$any_rfkill" ] || echo "  sin datos de rfkill para Wi-Fi"
 
-miia_section "Errores de firmware o driver (registro del núcleo)"
+miia_section "Errores del driver Wi-Fi (registro del núcleo)"
 missing_fw=""
 if command -v dmesg >/dev/null 2>&1; then
-    fw="$(dmesg 2>/dev/null | grep -iE 'firmware|iwlwifi|ath[0-9]+k|rtw|rtl8|brcm|mt76|b43|wlan|wifi' \
-        | grep -iE 'fail|error|not found|missing|unable|no suitable|timeout' | tail -n 12)"
+    # Solo mensajes del núcleo de drivers Wi-Fi: systemd también escribe en dmesg (una línea
+    # con /sys/firmware/efi/...SysFail salía como error, 2026-12-10, Arch), y la placa de
+    # video, el Bluetooth y la placa de red por cable (r8169, rtl_nic/) también piden firmware.
+    wifi_drv='iwlwifi|iwlmvm|iwldvm|ath[0-9]+k|ath1[0-2]k|rtw8[0-9]|rtw_|rtl8[0-9]{3}[a-z]{2}|rtl8xxxu|rtlwifi|r8188|brcmfmac|brcmsmac|b43|mt76|mt79[0-9]{2}|mt7601|rt2800|rt2x00|carl9170|mwifiex|ipw2[12]00|wilc|qtnfmac|wl12xx|wl18xx|wlan[0-9]|wlp[0-9]'
+    fw="$(dmesg 2>/dev/null | grep -vE 'systemd\[[0-9]+\]|Condition[A-Za-z]+=|rtl_nic/|^\[[ 0-9.]+\] r8169 ' | grep -E "$wifi_drv" \
+        | grep -iE '\b(failed|failure|error|not found|missing|unable|no suitable|timeout|timed out)\b' | tail -n 12)"
     if [ -n "$fw" ]; then
         printf '%s\n' "$fw" | cut -c1-200
-        missing_fw="$(printf '%s\n' "$fw" | sed -n 's/.*[Dd]irect firmware load for \([^ ]*\) failed.*/\1/p' | sort -u | head -n 4 | tr '\n' ' ')"
+        if [ "${#wifi[@]}" -gt 0 ]; then
+            # iwlwifi y brcmfmac piden primero el firmware más nuevo y, si no está, cargan otro:
+            # con la placa funcionando, esos "failed" son normales.
+            echo "  (la placa aparece arriba: si son intentos de cargar firmware, el driver usó otra versión)"
+        else
+            missing_fw="$(printf '%s\n' "$fw" | sed -n 's/.*[Dd]irect firmware load for \([^ ]*\) failed.*/\1/p' | sort -u | head -n 4 | tr '\n' ' ')"
+        fi
     else
         echo "  sin errores"
     fi

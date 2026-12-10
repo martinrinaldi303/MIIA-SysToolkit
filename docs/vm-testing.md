@@ -23,7 +23,7 @@ Problemas que aparecieron:
 
 - `VBoxManage controlvm <vm> keyboardputstring '...'` escribe con distribución de teclado de EE. UU. Desde el teclado español del usuario no sale el `:` en la consola de Arch, así que conviene escribir los comandos con esta orden.
 - **Se puede perder el primer carácter.** Pasó con `curl`, que zsh recibió como `url`. Por eso los comandos van con dos espacios adelante: `'  curl ...'`.
-- Teclas especiales con `keyboardputscancode`: Enter `1c 9c`, flecha abajo `e0 50 e0 d0`, Ctrl+C `1d 2e ae 9d`, Ctrl+Alt+T (abrir terminal en Kali) `1d 38 14 94 b8 9d`.
+- Teclas especiales con `keyboardputscancode`: Enter `1c 9c`, Esc `01 81`, espacio `39 b9`, flecha abajo `e0 50 e0 d0`, flecha arriba `e0 48 e0 c8`, Fin `e0 4f e0 cf`, F5 `3f bf`, Ctrl+C `1d 2e ae 9d`, Ctrl+Alt+T (abrir terminal en Kali) `1d 38 14 94 b8 9d`, Ctrl+Alt+F3 (consola de texto) `1d 38 3d bd b8 9d`, Win+R (Windows PE) `e0 5b 13 93 e0 db`.
 - Pantalla: `VBoxManage controlvm <vm> screenshotpng archivo.png`.
 - En Kali, si la terminal pierde el foco, lo que se escribe no llega. Hay que abrir otra con Ctrl+Alt+T.
 
@@ -50,7 +50,7 @@ Resultados: Arch, Kali y Fedora 44 compartieron la base. **Ubuntu 26.04 desktop 
 Leer el disco crudo requiere permisos de administrador. El usuario corre `usb-vm.ps1` (abajo) en una **PowerShell de administrador**. El script:
 
 1. Verifica que el disco 1 es el USB.
-2. Crea `C:\Users\martin\VirtualBox VMs\miia-ventoy\usb-raw.vmdk` apuntando a `\\.\PhysicalDrive1`.
+2. Crea `%USERPROFILE%\VirtualBox VMs\miia-ventoy\usb-raw.vmdk` apuntando a `\\.\PhysicalDrive1`.
 3. Crea la VM `miia-ventoy` (4 GB, 2 vCPU, NAT con `localhost` accesible) con el disco **inmutable**. VirtualBox 7.2.8 lo acepta.
 4. La arranca.
 
@@ -69,7 +69,11 @@ Get-Process VirtualBox, VBoxSVC -ErrorAction SilentlyContinue | Stop-Process -Fo
 
 Una vez encendida, se la puede manejar desde un `VBoxManage` sin elevar: teclado, capturas, apagado.
 
-Si la VM desaparece de la lista pero sus archivos siguen, se registra de nuevo con `VBoxManage registervm "C:\Users\martin\VirtualBox VMs\miia-ventoy\miia-ventoy.vbox"`.
+El 2026-12-10 arrancó desde un `VBoxManage` sin elevar, con `VBoxSVC` sin elevar, y abrió el disco crudo (`\\.\PhysicalDrive1`) sin error. No se sabe qué cambió. Si vuelve a cerrarse enseguida, usar el procedimiento de arriba.
+
+**No usar `controlvm reset` en esta VM.** El 2026-12-10, al reiniciarla, el proceso de VirtualBox se cayó (violación de acceso en `VBoxVMM.DLL`, mientras la BIOS virtual leía el disco). Quedó en *aborted* sin daño y volvió a arrancar. Para reiniciarla: `poweroff` y después `startvm`.
+
+Si la VM desaparece de la lista pero sus archivos siguen, se registra de nuevo con `VBoxManage registervm "$env:USERPROFILE\VirtualBox VMs\miia-ventoy\miia-ventoy.vbox"`.
 
 ### En el menú de Ventoy (1.1.17, BIOS)
 
@@ -128,9 +132,47 @@ Para probar herramientas que leen o escriben discos sin tocar ninguno real: `sud
 
 **Cuidado:** con `num_tgts=2`, los dos discos **comparten** la misma memoria (comportamiento por defecto de `scsi_debug`). Escribir en uno cambia el otro. Para tener origen y destino, usar un solo disco con dos particiones. La primera prueba dio un hash "distinto" por esto, no por la herramienta. Al montar, el kernel avisa `couldn't mount as ext3/ext2`: es normal, después monta como ext4. Scripts usados: `t5.sh`, `t6.sh` (Kali) y `t7.sh` (GRUB en Arch), en `usbtest/www/` del scratchpad.
 
+### Verificar `ventoy.json` con el propio Ventoy
+
+En el menú: F5 (*Tools*) → *Check plugin json configuration (ventoy.json)* → *Check injection plugin configuration*. Lista cada entrada: `[OK]` si la imagen o la carpeta existe, y `[*]` si es un comodín. Con espacio se pasa de página y con Enter se sale. Así se verificó el ADR 0021 el 2026-12-10.
+
 ### Pendiente
 
-Fedora, Ubuntu, Clonezilla y Mint vía Ventoy; hardware real (SMART, sensores); y una prueba que escriba de verdad en la unidad (sin inmutable), con aprobación del usuario.
+Fedora, Clonezilla y Mint vía Ventoy; hardware real (SMART, sensores); y una prueba que escriba de verdad en la unidad (sin inmutable), con aprobación del usuario.
+
+## 4. Las herramientas en varias ISO (2026-12-10)
+
+Prueba de las 36 herramientas, cada ISO arrancada directo desde la lectora virtual, sin el USB. En el host:
+
+1. Desde la raíz del repo, `python -I <carpeta de prueba>/mkrepo.py <carpeta de prueba>/www/miia-repo.tar.gz` empaqueta el repo, incluidos los cambios sin commitear.
+2. `server.py` lo sirve, junto con `www/herramientas.sh`.
+
+En la VM: `curl -fsS http://10.0.2.2:8765/herramientas.sh | bash -s <nombre>`. Ubuntu 26.10 y GParted no traen `curl`. En ese caso:
+
+```sh
+python3 -c "import urllib.request as u; print(u.urlopen('http://10.0.2.2:8765/herramientas.sh').read().decode())" | bash -s <nombre>
+```
+
+El script corre las herramientas como MIIA: `bash run.sh -- args`, con el entorno limpio y `sudo -n` si hay. Si `sudo` pide contraseña, corre como el usuario. Arma estos casos en la RAM de la VM:
+
+- un disco `scsi_debug` con cuatro particiones: un Linux falso con `os-release` como enlace absoluto y `/boot` en otra partición, un FAT, una partición tomada por device-mapper y montada, y un ext4 con el journal pendiente;
+- un disco loop como destino aparte;
+- dos Windows falsos, uno hibernado y otro no;
+- una placa `dummy` para la IP fija.
+
+Cada caso lleva una línea `ESPERADO:` al lado. El resultado sube como `results/herr-<nombre>.log`.
+
+Por ISO:
+
+- **Fedora 45:** en el menú de arranque, Esc saltea la verificación del medio. GNOME se cae en VirtualBox: pasar a la consola de texto con Ctrl+Alt+F3 y entrar como `liveuser`, sin contraseña. `sudo` pide contraseña.
+- **Ubuntu 26.10:** Ctrl+Alt+F3, usuario `ubuntu` sin contraseña, `sudo -n` anda.
+- **Mint:** terminal con Ctrl+Alt+T.
+- **Puppy:** en la VM el escritorio se cierra y queda una consola de root.
+- **Clonezilla:** elegir la consola (`Enter_shell`). No levanta la red sola: `sudo dhclient`.
+- **Rocky 10.3:** no arranca en esta VM (exige x86-64-v3 y la VM no tiene AVX).
+- **Hiren's (Windows PE):** pide 4 GB de RAM. Se abre `cmd` con Win+R. No trae `curl` ni `where`:
+  - para ver si existe un programa: `for %c in (python.exe curl.exe) do @echo %c = [%~$PATH:c]`;
+  - para subir un archivo, PowerShell con `Invoke-WebRequest -Method Put`.
 
 ## Scripts
 
@@ -167,6 +209,211 @@ port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 ```
 
+### `mkrepo.py` (host)
+
+```python
+"""Arma www/miia-repo.tar.gz con los archivos del repo (sin models/, data/ ni CLAUDE.md).
+Se corre desde la raíz del repo: python -I mkrepo.py <salida.tar.gz>"""
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True,
+                       check=True).stdout.splitlines()
+n = 0
+with tarfile.open(sys.argv[1], "w:gz") as tar:
+    for f in files:
+        if f.startswith(("models/", "data/", "CLAUDE.md")) or not Path(f).is_file():
+            continue
+        info = tar.gettarinfo(f, arcname=f)
+        info.uid = info.gid = 0
+        info.uname = info.gname = "root"
+        info.mode = 0o644
+        with open(f, "rb") as fh:
+            tar.addfile(info, fh)
+        n += 1
+print("paquete del repo:", n, "archivos")
+```
+
+### `www/herramientas.sh` (dentro de la VM)
+
+```bash
+#!/usr/bin/env bash
+# Revisión de las herramientas de MIIA (2026-12-10) dentro de una ISO arrancada directo
+# (VM con la ISO en la lectora, sin el USB). Corre cada herramienta como lo hace MIIA
+# (bash run.sh -- args, entorno limpio) y sube la salida al host. Los discos de prueba son
+# de RAM (scsi_debug): no se toca ningún disco real. Uso:  curl -fsS http://10.0.2.2:8765/herramientas.sh | bash -s arch
+H=http://10.0.2.2:8765
+NAME=${1:-iso}
+LOG=/tmp/herr-$NAME.log
+exec 3>&1 4>&2 >"$LOG" 2>&1
+S=""
+if [ "$(id -u)" -ne 0 ]; then
+    if sudo -n true 2>/dev/null; then S="sudo -n"; else echo "SIN ROOT: sudo pide contraseña; se corre como usuario (como MIIA)"; fi
+fi
+cd /tmp || exit 1
+# Sin curl (GParted, Clonezilla): python3, que MIIA necesita igual.
+fetch() { if command -v curl >/dev/null 2>&1; then curl -fsS "$1" -o "$2"; else
+    python3 -c 'import sys, urllib.request; open(sys.argv[2], "wb").write(urllib.request.urlopen(sys.argv[1]).read())' "$1" "$2"; fi; }
+upload() { if command -v curl >/dev/null 2>&1; then curl -fsS -T "$1" "$2" >/dev/null; else
+    python3 -c 'import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[2], data=open(sys.argv[1], "rb").read(), method="PUT"))' "$1" "$2"; fi; }
+fetch "$H/miia-repo.tar.gz" miia-repo.tar.gz && rm -rf /tmp/mt && mkdir /tmp/mt && tar -C /tmp/mt -xzf miia-repo.tar.gz
+M=/tmp/mt
+T=$M/tools
+SAFE=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+run() {  # run <herramienta> [args...]
+    local t="$1"; shift
+    echo; echo "######## $t $*"
+    $S env -i PATH=$SAFE LANG=C.UTF-8 LC_ALL=C.UTF-8 timeout 900 bash "$T/$t/run.sh" -- "$@"
+    echo "######## código: $?"
+}
+runpy() {
+    local t="$1"; shift
+    echo; echo "######## $t $*"
+    $S env -i PATH=$SAFE LANG=C.UTF-8 timeout 900 python3 -I "$T/$t/run.py" -- "$@"
+    echo "######## código: $?"
+}
+
+echo "== sistema =="; uname -a; grep PRETTY /etc/os-release; id
+echo "== unittest en Linux =="
+(cd $M && python3 -m unittest discover -s tests -t . 2>&1 | tail -4)
+echo "== --list-tools =="
+(cd $M && python3 run_miia.py --list-tools 2>&1 | grep -v ' available ')
+
+echo; echo "================ 1. Herramientas sin parámetros ================"
+for t in storage/block_devices storage/disk_usage administration/failed_services hardware/battery hardware/pci_usb \
+         hardware/sensors networking/dns_config networking/interface_diagnostic networking/latency \
+         networking/serial_console security/listening_ports security/firewall_status system/cpu_memory \
+         system/hardware_report networking/wifi_diagnostic networking/wifi_scan system/health_check; do
+    run "$t"
+done
+echo "== argumento de más (tiene que dar 2) =="; run system/health_check --evil
+
+echo; echo "================ 2. Discos de prueba en RAM ================"
+$S modprobe scsi_debug dev_size_mb=320 || echo "SIN scsi_debug"
+sleep 3
+D="$(lsblk -dnpo NAME,MODEL | awk '$2=="scsi_debug"{print $1; exit}')"
+echo "disco de prueba: ${D:-ninguno}"
+if [ -n "$D" ]; then
+    if command -v sfdisk >/dev/null 2>&1; then
+        printf 'label: gpt\nsize=64M, type=L\nsize=48M, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\nsize=64M, type=L\nsize=64M, type=L\n' | $S sfdisk -q "$D"
+    else  # Puppy no trae sfdisk
+        $S parted -s "$D" mklabel gpt mkpart linux ext4 1MiB 65MiB mkpart windows fat32 65MiB 113MiB \
+            mkpart p3 ext4 113MiB 177MiB mkpart p4 ext4 177MiB 241MiB set 2 msftdata on
+    fi
+    $S partx -u "$D" 2>/dev/null; sleep 2
+    P1=${D}1 P2=${D}2 P3=${D}3 P4=${D}4
+    $S mkfs.ext4 -q -F -L linux "$P1"; $S mkfs.vfat -n WINDOWS "$P2" >/dev/null; $S mkfs.ext4 -q -F "$P3"; $S mkfs.ext4 -q -F "$P4"
+    $S udevadm settle; lsblk -o NAME,SIZE,FSTYPE,LABEL,PARTTYPE "$D"
+    echo "== rol de las particiones (lo que lee MIIA de udev) =="
+    for p in "$P1" "$P2"; do n=${p#/dev/}; grep -h ID_PART_ENTRY_TYPE "/run/udev/data/b$(cat /sys/class/block/$n/dev)"; done
+
+    # Linux falso en P1: os-release como enlace ABSOLUTO, /boot en otra partición, su SUID en /bin.
+    $S mkdir -p /mnt/arma; $S mount "$P1" /mnt/arma
+    $S mkdir -p /mnt/arma/etc /mnt/arma/usr/lib /mnt/arma/boot /mnt/arma/bin /mnt/arma/home/bob /mnt/arma/usr/local/bin
+    printf 'PRETTY_NAME="Debian de prueba MIIA"\n' | $S tee /mnt/arma/usr/lib/os-release >/dev/null
+    $S ln -sf /usr/lib/os-release /mnt/arma/etc/os-release
+    printf 'root:x:0:0:root:/root:/bin/bash\nbob:x:1000:1000::/home/bob:/bin/bash\n' | $S tee /mnt/arma/etc/passwd >/dev/null
+    printf 'sudo:x:27:bob\n' | $S tee /mnt/arma/etc/group >/dev/null
+    printf 'UUID=1234 / ext4 defaults 0 1\nUUID=5678 /boot ext4 defaults 0 2\n' | $S tee /mnt/arma/etc/fstab >/dev/null
+    $S cp /bin/true /mnt/arma/bin/su; $S chmod 4755 /mnt/arma/bin/su
+    $S cp /bin/true /mnt/arma/usr/local/bin/evil; $S chmod 4755 /mnt/arma/usr/local/bin/evil
+    $S umount /mnt/arma
+
+    echo; echo "== montar P1 en lectura y revisar el Linux =="
+    run storage/mount --device "$P1" --mode lectura
+    run forensics/linux_triage --root "/mnt/miia/${P1#/dev/}" --days 7
+    echo "ESPERADO: 'Debian de prueba MIIA' (no el live); /bin/su NO, /usr/local/bin/evil tampoco (está en /usr); sin SUID listados"
+    run recovery/grub_repair --disk "$D" --root "/mnt/miia/${P1#/dev/}" --mode bios
+    echo "ESPERADO: código 5, '/boot en otra partición'"
+    run storage/space_report --root "/mnt/miia/${P1#/dev/}"
+    run storage/mount --device "$P1" --mode lectura
+    echo "ESPERADO: 'ya está montada'"
+    # Disco de destino aparte: un loop sobre un archivo en RAM (otro disco para MIIA).
+    $S truncate -s 200M /tmp/destino.img; LOOP="$($S losetup -f --show /tmp/destino.img)"
+    $S mkfs.ext4 -q -F -L destino "$LOOP"; $S mkdir -p /mnt/destino; $S mount "$LOOP" /mnt/destino
+    $S mkdir -p /mnt/destino/photorec; echo "destino: $LOOP en /mnt/destino"
+    run recovery/backup_files --source "/mnt/miia/${P1#/dev/}/etc" --destination /tmp
+    echo "ESPERADO: código 2, destino en RAM"
+    run recovery/backup_files --source "/mnt/miia/${P1#/dev/}/etc" --destination /mnt/destino
+    echo "ESPERADO: copia de etc con passwd, group, fstab"; ls -R /mnt/destino | head -20
+    run storage/unmount --mountpoint "/mnt/miia/${P1#/dev/}"
+
+    echo; echo "== P3 tomada por device-mapper y montada (como la unidad Ventoy) =="
+    $S dmsetup create miiaprueba --table "0 $($S blockdev --getsz "$P3") linear $P3 0"
+    $S mkdir -p /mnt/dmprueba; $S mount /dev/mapper/miiaprueba /mnt/dmprueba
+    run storage/fs_check --device "$P3"
+    echo "ESPERADO: código 5, 'está montado (en /mnt/dmprueba'"
+    run storage/fs_repair --device "$P3"
+    echo "ESPERADO: código 5, sin reparar"
+    run storage/mount --device "$P3"
+    echo "ESPERADO: código 5 (device-mapper)"
+    run forensics/disk_hash --device "$P3" --algorithm md5
+    echo "ESPERADO: AVISO montado con escritura (/mnt/dmprueba)"
+    $S umount /mnt/dmprueba; $S dmsetup remove miiaprueba
+
+    echo; echo "== P4 ext4 con el journal pendiente =="
+    $S debugfs -w -R "feature needs_recovery" "$P4"
+    run storage/fs_check --device "$P4"
+    echo "ESPERADO: NO CONCLUYENTE"
+    echo "== P3 ext4 limpio =="
+    run storage/fs_check --device "$P3"
+    echo "ESPERADO: sin errores detectados"
+    echo "== P2 vfat =="
+    run storage/fs_check --device "$P2"
+    echo "== copia forense, PhotoRec =="
+    runpy forensics/disk_image --device "$P2" --destination /mnt/destino --name prueba
+    echo "ESPERADO: imagen de 48 MB con hash igual al del disco"; ls -la /mnt/destino; $S sha256sum "$P2"
+    $S mount -o rw "$P1" /mnt/arma
+    runpy forensics/disk_image --device "$P2" --destination /mnt/arma --name mismo
+    echo "ESPERADO: código 2, mismo disco"; $S umount /mnt/arma
+    run recovery/deleted_files --device "$P2" --destination /mnt/destino/photorec --area libre
+    echo "ESPERADO: PhotoRec corre (0 archivos en un FAT vacío)"
+    $S umount /mnt/destino; $S losetup -d "$LOOP"
+
+    echo; echo "== disco entero =="
+    run storage/smart_health --device "$D"
+    run storage/surface_scan --device "$D" --mode rapida
+    run forensics/timeline --device "$P3" --days 30
+fi
+
+echo; echo "================ 3. Windows falso (en RAM, no en disco) ================"
+for w in hib nohib; do
+    W=/mnt/win-$w
+    $S mkdir -p "$W/Windows/System32/config" "$W/Windows/Prefetch" "$W/Users/Ana/Desktop"
+    $S touch "$W/Windows/Prefetch/CHROME.EXE-11111111.pf" "$W/Users/Ana/NTUSER.DAT" "$W/pagefile.sys"
+    if [ "$w" = hib ]; then printf 'HIBR' | $S tee "$W/hiberfil.sys" >/dev/null; else $S head -c 4096 /dev/zero | $S tee "$W/hiberfil.sys" >/dev/null; fi
+    run forensics/windows_triage --root "$W" --days 7
+done
+echo "ESPERADO: win-hib dice HIBERNADO; win-nohib dice 'no quedó hibernado'; ninguno menciona pagefile"
+
+echo; echo "================ 4. Red y sistema con parámetros ================"
+$S ip link add miia0 type dummy 2>/dev/null
+run networking/ip_config --interface miia0 --mode agregar --address 192.168.77.5/24
+run networking/ip_config --interface miia0 --mode quitar --address 192.168.77.5/24
+$S ip link del miia0 2>/dev/null
+NET="$(ip -4 route | awk '/proto kernel/ && $1 ~ /^(10|192\.168)\./ {print $1; exit}')"
+[ -z "$NET" ] || run networking/lan_scan --network "$NET" --mode descubrir
+run networking/switch_neighbors --seconds 35
+echo "(desktop_install no se corre: instalaría un escritorio de verdad; solo se prueba la carpeta de pacman abajo)"
+
+if command -v pacman >/dev/null 2>&1; then
+    echo; echo "== pacman 7 con DownloadUser: la carpeta temporal tiene que poder recorrerla alpm =="
+    grep -n DownloadUser /etc/pacman.conf
+    st="$($S mktemp -d /tmp/miia-pacman.XXXXXX)"; $S mkdir -p "$st/db" "$st/pkg"; $S chmod 755 "$st" "$st/db" "$st/pkg"
+    $S pacman -Syw --noconfirm --dbpath "$st/db" --cachedir "$st/pkg" nano && ls "$st/pkg"
+    echo "######## pacman con 755: código $?"
+    $S rm -rf "$st"
+fi
+
+echo; echo "================ 5. Resumen de marcas ================"
+grep -nE '\[ATENCIÓN\]|\[AVISO\]|HAY ERRORES|AVISO:' "$LOG" | grep -v ESPERADO
+echo "FIN"
+exec 1>&3 2>&4
+upload "$LOG" "$H/results/herr-$NAME.log" && echo "Listo: herr-$NAME.log enviado" || echo "no se pudo subir el resultado: está en $LOG"
+```
+
 ### `usb-vm.ps1` (host, PowerShell de administrador)
 
 ```powershell
@@ -177,7 +424,7 @@ param([switch]$Limpiar)
 $ErrorActionPreference = 'Stop'
 $VB  = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe'
 $VM  = 'miia-ventoy'
-$Dir = 'C:\Users\martin\VirtualBox VMs\miia-ventoy'
+$Dir = "$env:USERPROFILE\VirtualBox VMs\miia-ventoy"
 $Vmdk = "$Dir\usb-raw.vmdk"
 
 if ($Limpiar) {
@@ -211,7 +458,7 @@ New-Item -ItemType Directory -Force $Dir | Out-Null
 if ($LASTEXITCODE) { throw 'no se pudo crear el VMDK crudo' }
 
 # 3. VM nueva con el disco en modo inmutable
-& $VB createvm --name $VM --ostype Linux_64 --basefolder 'C:\Users\martin\VirtualBox VMs' --register
+& $VB createvm --name $VM --ostype Linux_64 --basefolder "$env:USERPROFILE\VirtualBox VMs" --register
 & $VB modifyvm $VM --memory 4096 --cpus 2 --vram 32 --graphicscontroller vmsvga --nic1 nat --nat-localhostreachable1 on --boot1 disk --boot2 none --audio-enabled off
 & $VB storagectl $VM --name SATA --add sata --controller IntelAhci
 & $VB storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $Vmdk --mtype immutable

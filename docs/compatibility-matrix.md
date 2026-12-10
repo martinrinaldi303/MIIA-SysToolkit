@@ -52,9 +52,10 @@ Filas de tcpdump a dcfldd: manifiestos leídos el **2026-12-09** de las copias d
 |---|---|---|
 | Fedora Workstation Live 44 | Solo `LiveOS/squashfs.img`. Arrancada en VM (2026-12-09): ver "Pruebas de ejecución real". | exFAT por herramienta (`exfatprogs`) y la persistencia vía Ventoy. |
 | Rocky 10.2 **boot** | Es instalador de red (`images/install.img`), no un escritorio live. | Solo tendría utilidad en el modo rescue de Anaconda; queda fuera del MVP. |
+| Rocky 10.3 Workstation **live** | En la VM, kernel panic a los 2,7 s (`Attempted to kill init`, código 127), 2026-12-10. Rocky 10, como RHEL 10, exige un procesador **x86-64-v3** (AVX2) y la VM no expone AVX. | Probar en hardware real. **No arranca en PC anteriores a ~2013.** Para esas, Rocky 9 (x86-64-v2). |
 | Tails 7.11 (`.img`) | Windows no puede montar `.img` crudas. | Todo. Además tiene restricciones propias (Tor, amnesia, sin root por defecto). |
-| TrixiePup64 (Puppy) | Varios `.SFS` en la raíz; normalmente corre como **root**. | python3 y herramientas. |
-| Hiren's BootCD PE x64 | WinPE (`sources/boot.wim`). | No es Linux. Faltan PowerShell y Python. |
+| TrixiePup64 (Puppy) 2606-261203 | Corre como **root**. Python 3.13.5, bash y curl. El `ip` es el de **BusyBox** (sin `-j` ni `-br`), no trae `ss`, `sfdisk`, `smartctl`, `nmap`, `tcpdump`, PhotoRec ni Sleuth Kit, y no tiene la configuración regional `C.UTF-8`. En la VM, el escritorio (labwc) se cierra y deja una consola de root. Ver "Pruebas de ejecución real" (2026-12-10). | Vía Ventoy y en hardware real. |
+| Hiren's BootCD PE x64 | WinPE de Windows 11 22H2 (10.0.22621.2428), arrancado directo en VM el 2026-12-10. **Trae PowerShell 5.1** (Desktop, 64 bits; corrige lo anotado antes), cmd, wmic, reg, chkdsk, bcdboot, bcdedit, robocopy, diskpart, sfc, dism, manage-bde, netsh y wpeutil. **No trae** Python, curl, tar, certutil, `where` ni 7z. La red anda por DHCP. La ISO queda en `Y:` (UDF). Con 4 GB de RAM quedan libres unos 1,4 GB. | Python embebible (paso 2 del plan del roadmap) y la inyección M4. |
 | Windows 11 25H2 | Instalador. | Fuera del alcance de MIIA. |
 
 ## Pruebas de ejecución real
@@ -87,6 +88,7 @@ Kali vía Ventoy (2026-12-09): el ícono **Ventoy** del escritorio (Thunar/udisk
 
 | 2026-12-09 | **Herramientas nuevas en Kali vía Ventoy** (USB real, VM `miia-ventoy`, discos de prueba en RAM con `scsi_debug`) | 215/215 tests en Linux. 25/26 herramientas disponibles (falta `grub-install`). Probadas con resultado correcto: latencia, consola serie (sin adaptador), switch (sin avisos: NAT de VirtualBox), escaneo de 10.0.2.0/24 (rechaza 8.8.8.0/24), revisión de Linux y de Windows sobre árboles armados para la prueba, hash (coincide con `sha256sum`), copia forense (imagen idéntica, verificada, no sobreescribe, rechaza mismo disco y RAM), PhotoRec (recuperó un PNG borrado, más falsos positivos), respaldo (excluye `.ssh` y claves). Sin placa Wi-Fi ni batería en la VM. |
 | 2026-12-09 | **Reparación de GRUB en Arch vía Ventoy** (disco de prueba en RAM) | BIOS: GRUB queda en el sector 0 y en `boot/grub/i386-pc`. UEFI: crea `EFI/BOOT/BOOTX64.EFI` y se niega a reemplazarlo la segunda vez. Rechaza una partición como disco. 215/215 tests en Arch. En Arch falta Sleuth Kit (línea de tiempo no disponible). Sin probar arrancando un equipo real reparado. |
+| 2026-12-10 | **Equipo real (sin VM), Arch vía Ventoy**, root, IA con Qwen3-8B (perfil Advanced) en CPU | IA: verificación del modelo 180 s, carga 3 s, preparación 62 s (total 245 s). **Funcionó:** montar en el momento (`storage.mount` en solo lectura de una partición EFI vfat de un NVMe, que después apareció en la lista); prueba de superficie rápida de la unidad USB (32 tramos de 128 MB, 2 min 42 s, unos 26 MB/s, 0 bloques ilegibles); diagnóstico Wi-Fi en un equipo sin placa Wi-Fi (iwd activo). **Fallaron, corregidos sin probar todavía:** (1) con la IA, «revisá windows» llegó con `root=/mnt/windows` (el ejemplo de la descripción, inexistente), «hacé un respaldo» con un origen inventado y «sectores defectuosos» con `/dev/sda` (la unidad de MIIA) sin preguntar; (2) «descargar al USB» falló porque pacman 7 baja con el usuario `alpm` y no podía entrar a la carpeta temporal (700), y la carpeta destino era la copia en RAM; (3) el diagnóstico Wi-Fi mostró como error de firmware una línea de systemd (`SysFail`); (4) la lista de particiones no decía cuál era la EFI y cuál la de Windows. |
 
 Notas de la prueba de IA:
 
@@ -96,7 +98,19 @@ Notas de la prueba de IA:
 
 Notas de esta prueba: en una VM nueva de VirtualBox 7, el NAT no deja llegar al `localhost` del host (`--nat-localhostreachable1 on` hace falta para el método de `usage.md`). Al escribir con `keyboardputstring` en una VM con ventana se puede perder el primer carácter: conviene empezar con un espacio.
 
-**Sigue sin probarse:** hardware real (SMART, sensores), Fedora, Ubuntu y Clonezilla **vía Ventoy**, y la escritura real en la unidad (la prueba vía Ventoy usó un disco inmutable).
+| 2026-12-10 | **Las 36 herramientas en 8 ISO arrancadas directo en VirtualBox** (no vía Ventoy), con discos de prueba en RAM (`scsi_debug`), un disco de destino aparte (loop) y casos armados a propósito: una partición tomada por device-mapper y montada, un ext4 con el journal pendiente, un Windows hibernado y otro no, y un Linux con `os-release` como enlace absoluto y `/boot` en otra partición. ISO: Kali 2026.3 (`sudo -n`), Arch 2026.12.01 (root), Fedora 45 (`liveuser` sin `sudo -n`), Mint 22.3 Cinnamon y Ubuntu 26.10 (`sudo -n`), TrixiePup64 261203 y GParted 1.8.1 (root), Clonezilla 3.3.3 (`user`, `sudo -n`) | Tests unitarios OK en todas. En las 8, los casos de falso positivo dieron lo esperado: revisar y reparar se niegan con la partición tomada, el journal pendiente da NO CONCLUYENTE, Windows hibernado sí y no, el Linux del disco y no el del live, y `/boot` en otra partición. La copia forense coincide con el disco (sha256) y se niega a copiar al mismo disco. El chequeo general no dio falsos positivos en ninguna. Faltan según la ISO: Sleuth Kit (todas menos Kali), nmap, PhotoRec y smartctl (Ubuntu, Mint, Fedora, Puppy), `grub-install` (Kali, Fedora, Puppy) y tcpdump (Puppy, GParted). Corregido a partir de esta prueba: ver la bitácora del 2026-12-10. |
+
+| 2026-12-10 | **Ubuntu 26.10 vía Ventoy 1.1.17** (USB real, VM con el disco inmutable), usuario `ubuntu`, `sudo -n` | La inyección por `ventoy.json` anduvo: `/usr/local/bin/miia` y el ícono, con dueño `ubuntu` (LiveInjection elige al único usuario de `/home`). `miia` montó `/dev/dm-1` con sudo y arrancó MIIA: firma verificada, base de datos conectada, 32/36 herramientas. Entra por el adaptador **genérico** (live y persistencia `?`). **La IA no arranca:** Ubuntu 26.10 trae **OpenSSL 4.0.3** (`libssl.so.4`, `libcrypto.so.4`) y `llama-server` b12977 pide `libssl.so.3` y `libcrypto.so.3`. MIIA lo avisa y sigue con reglas. Antes de arrancar, Ventoy validó el `ventoy.json` nuevo (F5): 17 entradas reconocidas (ADR 0021). |
+
+Notas de la prueba en 8 ISO (2026-12-10):
+
+- **Fedora 45:** `gnome-shell` se cae en VirtualBox (pantalla negra, core dump); se usó la consola de texto (Ctrl+Alt+F3, `liveuser` sin contraseña). `sudo` pide contraseña: MIIA corre las de solo lectura y para las que piden root usa `sudo -v` en la terminal. Falta comprobar si `sudo` acepta la contraseña vacía de `liveuser`.
+- **Ubuntu 26.10:** arranca en la misma VM en la que la 26.04 no arrancaba. Trae el **coreutils en Rust** (uutils, `/usr/lib/cargo/bin/coreutils`): ninguna herramienta dio error. No trae `curl` (MIIA no lo usa).
+- **GParted 1.8.1:** su menú de arranque ya trae **Memtest86+**. No trae `curl`.
+- **Clonezilla 3.3.3:** al elegir la consola (`Enter_shell`) no levanta la red; hace falta `sudo dhclient`. `zfs-load-module` falla (normal en el live).
+- **Puppy:** ver la fila de la tabla anterior (BusyBox, sin `ss`, sin `C.UTF-8`).
+
+**Sigue sin probarse:** hardware real (SMART, sensores); Fedora, Mint y Clonezilla **vía Ventoy**; la IA en distros con OpenSSL 4; la inyección por comodín y por carpeta (`deploy/ventoy_config.py`) con el USB real; Python en Windows PE; y la escritura real en la unidad (la prueba vía Ventoy usó un disco inmutable).
 
 ## Consecuencias de diseño
 

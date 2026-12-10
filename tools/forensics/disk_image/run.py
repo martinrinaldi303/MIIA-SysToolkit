@@ -74,8 +74,33 @@ def mount_of(path):
     return best
 
 
-def mounted_rw(disks):
-    """Montajes con escritura de cualquier partición de esos discos (según /proc/mounts)."""
+def parent_disk(name):
+    """Disco al que pertenece una partición, o None si no es una partición."""
+    if os.path.exists(f"/sys/class/block/{name}/partition"):
+        return os.path.basename(os.path.dirname(os.path.realpath(f"/sys/class/block/{name}")))
+    return None
+
+
+def leaves(name):
+    """Particiones o discos debajo de un dispositivo: atraviesa device-mapper sin subir al disco."""
+    slaves = f"/sys/class/block/{name}/slaves"
+    if os.path.isdir(slaves) and os.listdir(slaves):
+        out = set()
+        for s in os.listdir(slaves):
+            out |= leaves(s)
+        return out
+    return {name}
+
+
+def overlaps(a, b, parent):
+    """Si algún dispositivo de `a` comparte datos con alguno de `b`: es el mismo, o uno es
+    partición del otro. Dos particiones distintas del mismo disco no se pisan."""
+    return any(x == y or parent(x) == y or parent(y) == x for x in a for y in b)
+
+
+def mounted_rw(src_leaves, parent=parent_disk):
+    """Montajes con escritura que tocan lo que se va a copiar (según /proc/mounts). Copiar una
+    partición no se frena porque otra del mismo disco esté montada (VM, 2026-12-10)."""
     found = []
     with open("/proc/mounts", encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -87,7 +112,7 @@ def mounted_rw(disks):
                 name = os.path.basename(os.path.realpath(src))
             except OSError:
                 continue
-            if base_disks(name) & disks:
+            if overlaps(leaves(name), src_leaves, parent):
                 found.append(f"{src} en {mnt.replace(chr(92) + '040', ' ')}")
     return found
 
@@ -103,7 +128,11 @@ def sysfs(name, attr):
 def main():
     opts = parse(sys.argv[1:])
     device, dest, name = opts["device"], opts["destination"], opts["name"]
-    if not DEVICE_RE.match(device) or not stat.S_ISBLK(os.stat(device).st_mode):
+    try:
+        is_block = stat.S_ISBLK(os.stat(device).st_mode)
+    except OSError:  # se desenchufó entre la validación de MIIA y acá
+        is_block = False
+    if not DEVICE_RE.match(device) or not is_block:
         die(2, "dispositivo inválido o inexistente")
     if not dest.startswith("/") or not os.path.isdir(dest):
         die(2, "el destino debe ser una carpeta existente")
@@ -115,7 +144,7 @@ def main():
     src_disks = base_disks(dev_name)
     # Con el origen montado con escritura la imagen sale inconsistente y deja de ser
     # evidencia: se exige desmontarlo o montarlo en solo lectura (auditoría 2026-12-10).
-    busy = mounted_rw(src_disks)
+    busy = mounted_rw(leaves(dev_name))
     if busy:
         die(5, "el origen está montado con escritura (" + "; ".join(busy[:3]) + "): desmontalo o montalo en solo lectura")
     mount = mount_of(dest)

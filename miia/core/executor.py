@@ -65,11 +65,32 @@ def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, e
     return argv
 
 
+def detect_locale(setlocale=None) -> str:
+    """C.UTF-8 si este sistema la tiene; si no, C. Puppy borra /usr/lib/locale y bash avisaba
+    "cannot change locale" en cada herramienta (VM, 2026-12-10)."""
+    if os.name == "nt":
+        return "C.UTF-8"
+    import locale
+    setlocale = setlocale or locale.setlocale
+    try:
+        previous = setlocale(locale.LC_CTYPE)
+        try:
+            setlocale(locale.LC_CTYPE, "C.UTF-8")
+        finally:
+            setlocale(locale.LC_CTYPE, previous)
+    except locale.Error:
+        return "C"
+    return "C.UTF-8"
+
+
+CHILD_LOCALE = detect_locale()  # al importar, antes de que haya hilos
+
+
 def _child_env(tool: Tool, tool_dir: Path | None = None) -> dict[str, str]:
     env = {
         "PATH": SAFE_PATH,
-        "LANG": "C.UTF-8",
-        "LC_ALL": "C.UTF-8",
+        "LANG": CHILD_LOCALE,
+        "LC_ALL": CHILD_LOCALE,
         "MIIA_TOOL_DIR": str(tool_dir or tool.directory),
     }
     if os.name == "nt":  # solo para correr los tests en el host Windows

@@ -44,7 +44,9 @@ else
 fi
 
 miia_section "Prueba de superficie de $device (solo lectura)"
-echo "  Tamaño: $(( total * 4096 / 1000000000 )) GB. Se lee: $what ($(( read_blocks * 4096 / 1000000 )) MB)."
+bytes=$(( total * 4096 ))
+if [ "$bytes" -ge 1000000000 ]; then size="$(( bytes / 1000000000 )) GB"; else size="$(( bytes / 1000000 )) MB"; fi
+echo "  Tamaño: $size. Se lee: $what ($(( read_blocks * 4096 / 1000000 )) MB)."
 failed=""
 for range in "${ranges[@]}"; do
     first="${range% *}" last="${range#* }"

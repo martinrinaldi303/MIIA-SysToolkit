@@ -54,6 +54,57 @@ class ToolScripts(unittest.TestCase):
         for option in ('opts="ro,noexec,$opts"', "noload", "norecovery", "nosuid,nodev"):
             self.assertIn(option, mount)
 
+    def test_desktop_download_reaches_the_drive(self):
+        # 2026-12-10, Arch: los paquetes iban a la copia en RAM y pacman 7 (DownloadUser=alpm)
+        # no podía escribir en la carpeta temporal de root.
+        text = (TOOLS_DIR / "system" / "desktop_install" / "run.sh").read_text(encoding="utf-8")
+        self.assertIn('if [ -f "$miia_dir/unidad" ]; then', text)
+        self.assertIn('chmod 755 "$stage"', text)
+
+    def read(self, rel: str) -> str:
+        return (TOOLS_DIR / rel).read_text(encoding="utf-8")
+
+    def test_busy_filesystems_are_never_checked_or_repaired(self):
+        # Revisión del 2026-12-10: la partición de la unidad Ventoy no figura montada (lo
+        # montado es /dev/mapper/sda1) y la revisión y la reparación la tomaban como libre.
+        common = self.read("_lib/common.sh")
+        self.assertIn("holders/", common)
+        self.assertIn('findmnt -rn -S "$majmin"', common)   # por número: ve lo de device-mapper
+        for tool in ("storage/fs_check/run.sh", "storage/fs_repair/run.sh"):
+            self.assertIn('if why="$(miia_device_busy "$device")"; then', self.read(tool), tool)
+        self.assertIn('miia_mounts_of "$device"', self.read("forensics/disk_hash/run.sh"))
+
+    def test_known_false_positives_stay_fixed(self):
+        wifi = self.read("networking/wifi_diagnostic/run.sh")
+        self.assertIn("systemd\\[[0-9]+\\]", wifi)          # SysFail de systemd en dmesg
+        self.assertIn("rtl_nic/", wifi)                      # firmware de la placa por cable
+        self.assertNotIn("grep -iE 'firmware|", wifi)        # cualquier firmware (video, Bluetooth)
+        health = self.read("system/health_check/run.sh")
+        self.assertNotIn("mce:", health)                     # "mce: CPU0: Thermal monitoring enabled"
+        self.assertIn("(sr|fd|loop)", health)                # lectora, disquetera y loop
+        self.assertIn("corrected error", health)             # errores de hardware corregidos
+        self.assertIn("(( rc & 32 )) && notes+=", health)    # bajo el umbral alguna vez: AVISO
+        self.assertIn("(( rc & 64 )) && notes+=", health)    # errores viejos en el registro: AVISO
+        windows = self.read("forensics/windows_triage/run.sh")
+        self.assertIn('[ "$sig" = HIBR ]', windows)          # hiberfil.sys existe casi siempre
+        code = "\n".join(l for l in windows.splitlines() if not l.lstrip().startswith("#"))
+        self.assertNotIn("pagefile.sys", code)                # existe siempre: no dice nada
+        fs_check = self.read("storage/fs_check/run.sh")
+        self.assertIn("NO CONCLUYENTE", fs_check)            # journal sin aplicar
+        self.assertIn("skipping journal recovery", fs_check)
+        linux = self.read("forensics/linux_triage/run.sh")
+        self.assertIn('-path "$root/bin"', linux)             # su y mount de Debian 10
+        self.assertIn('f="$root$link"', linux)               # os-release del disco, no del live
+        grub = self.read("recovery/grub_repair/run.sh")
+        self.assertIn('$2 == "/boot"', grub)                 # /boot en otra partición
+
+    def test_busybox_systems_are_handled(self):
+        # Puppy (VM, 2026-12-10): ip de BusyBox sin -j/-br, y sin ss.
+        self.assertIn("ip -j link show >/dev/null", self.read("networking/interface_diagnostic/run.sh"))
+        self.assertIn('ip -4 addr show dev "$iface"', self.read("networking/ip_config/run.sh"))
+        self.assertIn("netstat -tuln", self.read("security/listening_ports/run.sh"))
+        self.assertEqual(self.registry.tools["security.listening_ports"].manifest["dependencies"]["binaries"], [])
+
     def test_lf_line_endings(self):
         for script in self.scripts + [TOOLS_DIR / "_lib" / "common.sh"]:
             with self.subTest(script=str(script.relative_to(TOOLS_DIR))):

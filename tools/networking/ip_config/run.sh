@@ -58,7 +58,8 @@ case "$mode" in
         ;;
 esac
 miia_section "Estado de $iface"
-ip -4 -br addr show dev "$iface" | sed 's/^/  /'
+# El ip de BusyBox (Puppy) no tiene -br.
+{ ip -4 -br addr show dev "$iface" 2>/dev/null || ip -4 addr show dev "$iface"; } | sed 's/^/  /'
 ip -4 route show default | sed 's/^/  ruta: /'
 echo
 echo "  El cambio vale solo para esta sesión live: se pierde al reiniciar."

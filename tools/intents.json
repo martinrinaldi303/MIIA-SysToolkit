@@ -41,7 +41,7 @@
       "summary": { "es": "Diagnóstico de discos: listado y estado SMART.", "en": "Disk diagnostics: listing and SMART status." },
       "announce": "Voy a revisar los discos conectados, sus particiones y el estado SMART.",
       "tools": ["storage.block_devices", "storage.smart_health"],
-      "keywords": ["smart", "salud disco", "estado disco", "diagnostic* almacenamiento", "diagnostic* disco*", "disco fall*", "sectores", "disk health"]
+      "keywords": ["smart", "salud disco", "estado disco", "diagnostic* almacenamiento", "diagnostic* disco*", "disco fall*", "disco muriendo", "disco murio", "sectores", "disk health"]
     },
     {
       "id": "storage.disk_usage",
@@ -55,7 +55,7 @@
       "summary": { "es": "Diagnóstico de interfaces de red y DNS.", "en": "Network interface and DNS diagnostics." },
       "announce": "Voy a revisar las interfaces de red, sus direcciones, las rutas y la configuración de DNS.",
       "tools": ["network.interface_diagnostic", "network.dns_config"],
-      "keywords": ["red", "interfaz*", "conexion", "internet", "ip", "wifi", "ethernet", "network", "sin internet"]
+      "keywords": ["red", "interfaz*", "conexion", "internet", "ip", "wifi", "ethernet", "network", "sin internet", "levanta ip", "toma ip", "agarra ip", "sin ip", "obtiene ip"]
     },
     {
       "id": "network.dns_check",
@@ -139,14 +139,14 @@
       "summary": { "es": "Revisión forense rápida de un Linux montado.", "en": "Quick forensic triage of a mounted Linux." },
       "announce": "Voy a revisar usuarios, tareas programadas, servicios, claves SSH y archivos recientes del Linux montado.",
       "tools": ["forensics.linux_triage"],
-      "keywords": ["forense linux", "triage linux", "analizar linux", "intrusion", "hacke*", "comprometid*", "persistencia malware", "backdoor", "linux triage"]
+      "keywords": ["forense linux", "triage linux", "analizar linux", "revisa* linux", "revision linux", "chequea* linux", "linux instalado", "check linux", "intrusion", "hacke*", "comprometid*", "persistencia malware", "backdoor", "linux triage"]
     },
     {
       "id": "forensics.windows_triage",
       "summary": { "es": "Revisión forense rápida de un Windows apagado.", "en": "Quick forensic triage of an offline Windows." },
       "announce": "Voy a revisar usuarios, arranque automático, tareas, Prefetch y archivos recientes del Windows montado.",
       "tools": ["forensics.windows_triage"],
-      "keywords": ["forense windows", "triage windows", "analizar windows", "windows hackeado", "windows comprometido", "virus windows", "prefetch", "windows triage"]
+      "keywords": ["forense windows", "triage windows", "analizar windows", "revisa* windows", "revision windows", "chequea* windows", "examina* windows", "check windows", "windows hackeado", "windows comprometido", "virus windows", "prefetch", "windows triage"]
     },
     {
       "id": "forensics.timeline",
@@ -184,11 +184,18 @@
       "keywords": ["bateria", "pila", "autonomia", "dura poco", "carga bateria", "salud bateria", "cargador", "battery"]
     },
     {
+      "id": "storage.fs_check",
+      "summary": { "es": "Revisar el sistema de archivos de una partición sin cambiar nada.", "en": "Check a partition's filesystem without changing anything." },
+      "announce": "Voy a revisar el sistema de archivos sin tocar nada; si hay errores, te digo cómo repararlos.",
+      "tools": ["storage.fs_check"],
+      "keywords": ["revisa* sistema* archivos", "revision* sistema* archivos", "chequea* sistema* archivos", "verifica* sistema* archivos", "comproba* sistema* archivos", "check filesystem", "filesystem check"]
+    },
+    {
       "id": "storage.fs_repair",
       "summary": { "es": "Revisar y reparar el sistema de archivos de una partición (NTFS, ext4, FAT, exFAT).", "en": "Check and repair a partition's filesystem (NTFS, ext4, FAT, exFAT)." },
       "announce": "Primero reviso el sistema de archivos sin tocar nada; la reparación te la pido aparte.",
       "tools": ["storage.fs_check", "storage.fs_repair"],
-      "keywords": ["reparar disco", "repar* particion", "ntfs", "chkdsk", "fsck", "sistema archivos", "no monta", "no monta disco*", "no monta particion*", "disco sucio", "corrupt*", "repair filesystem"]
+      "keywords": ["reparar disco", "repar* particion", "ntfs", "chkdsk", "fsck", "sistema archivos", "sistemas archivos", "repar* sistema* archivos", "no monta", "no monta disco*", "no monta particion*", "disco sucio", "corrupt*", "repair filesystem"]
     },
     {
       "id": "storage.space_report",
@@ -209,7 +216,7 @@
       "summary": { "es": "Instalar un entorno gráfico (XFCE, KDE, GNOME, MATE o LXQt).", "en": "Install a desktop environment (XFCE, KDE, GNOME, MATE or LXQt)." },
       "announce": "Voy a instalar un entorno gráfico: cambia el sistema y puede bajar paquetes de Internet.",
       "tools": ["system.desktop_install"],
-      "keywords": ["entorno grafico", "interfaz grafica", "escritorio grafico", "modo grafico", "instalar escritorio", "instalar entorno", "instalar xfce", "instalar kde", "instalar plasma", "instalar gnome", "instalar mate", "instalar lxqt", "poner escritorio", "desktop environment", "install desktop"]
+      "keywords": ["entorno grafico", "interfaz grafica", "escritorio grafico", "modo grafico", "instalar escritorio", "instalar entorno", "instalar xfce", "instalar kde", "instalar plasma", "instalar gnome", "instalar mate", "instalar lxqt", "poner escritorio", "descarga* escritorio", "descarga* entorno", "descarga* xfce", "descarga* kde", "descarga* plasma", "descarga* gnome", "descarga* mate", "descarga* lxqt", "paquetes escritorio", "desktop environment", "install desktop"]
     },
     {
       "id": "storage.mount",

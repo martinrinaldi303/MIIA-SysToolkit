@@ -132,6 +132,21 @@ class Guard(Tmp):
         self.assertEqual(out["status"], "error")
         self.assertIn("no coincide con el manifiesto firmado", out["stderr"])
 
+    def test_the_copy_knows_where_the_real_drive_is(self):
+        # 2026-12-10, Arch: "descargar al USB" bajó los paquetes a /tmp/miia-tool-*/MIIA/packages.
+        root = self.runtime()
+        script = ("import pathlib, sys\n"
+                  "print(pathlib.Path(sys.argv[0]).resolve().parents[4].joinpath('unidad').read_text())")
+        tool = python_tool(root / "tools" / "system" / "eco", "system.eco", script)
+        integrity.sign_runtime(root, SECRET, "0.test")
+        drive = root.parent
+        guard = integrity.RuntimeGuard(root, integrity.check(root, required=True).files, drive)
+        out = execute(tool, {}, plan_id="0a1b2c3d4e5f", step=1, elevate=False,
+                      interpreters=Interpreters(bash=None, python=PYTHON), default_max_bytes=65536, guard=guard)
+        self.assertEqual(out["status"], "ok", out["stderr"])
+        self.assertEqual(out["stdout"].strip(), str(drive))
+        self.assertNotIn(str(drive), out["argv"][-2])   # el script sigue corriendo desde la copia
+
     def test_tool_outside_the_manifest_is_refused(self):
         root = self.runtime()
         integrity.sign_runtime(root, SECRET, "0.test")

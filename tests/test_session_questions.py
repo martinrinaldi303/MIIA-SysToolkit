@@ -39,6 +39,7 @@ class RecordingUI(ScriptedUI):
 
     def ask_param(self, tool, param, error, options):
         self.asked.append((tool.id, param["name"]))
+        self.errors = getattr(self, "errors", []) + [error]
         return super().ask_param(tool, param, error, options)
 
 
@@ -115,6 +116,15 @@ class MountInTheMiddle(unittest.TestCase):
 
     def session(self, ui, tools):
         return Questions.session(self, ui, *tools)
+
+    def test_a_folder_that_does_not_exist_is_asked_again(self):
+        # 2026-12-10: la IA pasó /mnt/windows, que no existía, y la herramienta falló.
+        ui = RecordingUI(["/mnt/windows", ""])
+        entry = self.session(ui, self.tools()).handle_tool("demo.triage")
+        self.assertEqual(ui.asked, [("demo.triage", "root"), ("demo.triage", "root")])
+        self.assertIn("no existe la carpeta", ui.errors[1])
+        self.assertEqual(entry["results"][0]["status"], "cancelled")
+        self.assertEqual(ui.confirm_calls, [])
 
     def test_mount_now_runs_the_mount_tool_and_asks_again(self):
         ui = RecordingUI([MOUNT_ACTION, "/dev/sda"], confirms=[True])

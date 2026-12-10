@@ -37,6 +37,20 @@ def keyword_score(keyword: str, tokens: list[str]) -> int:
     return len(words) if all(_word_matches(w, tokens) for w in words) else 0
 
 
+# Pedidos que MIIA no hace (formatear, borrar): sin esto, "formateá el disco" caía en el
+# resumen de discos por la palabra "disco". Solo la forma de orden: "recuperá archivos de
+# un disco formateado", "los que borré" y "antes de formatear, un respaldo" siguen siendo
+# pedidos válidos (por eso no van los infinitivos).
+REFUSED_WORDS = frozenset({"formatea", "formateame", "formatealo", "formateala", "format", "wipe", "borra",
+                           "borrame", "borralo", "borrala", "elimina", "eliminame", "delete", "erase"})
+REFUSED_REPLY = ("Eso no lo hago: MIIA no formatea discos ni borra datos. Si querés salvar lo que hay antes,\n"
+                 "pedí «hacé un respaldo» o «copia forense». Lo que sí hago: preguntame «qué podés hacer».")
+
+
+def is_refused(text: str) -> bool:
+    return bool(REFUSED_WORDS & set(normalize(text)))
+
+
 class RulesBackend:
     def __init__(self, intents: dict[str, dict]):
         self.intents = intents
@@ -56,6 +70,9 @@ class RulesBackend:
         if device:
             args["device"] = device.group(0)
 
+        if is_refused(text):
+            return {"intent": "none", "args": {}, "source": "rules", "confidence": 0.0,
+                    "rationale": "MIIA no formatea, no borra ni elimina datos"}
         scores = self.scores(text)
         if not scores:
             return {"intent": "none", "args": {}, "source": "rules", "confidence": 0.0,

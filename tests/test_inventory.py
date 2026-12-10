@@ -57,9 +57,17 @@ class BlockDevices(unittest.TestCase):
         opts = inventory.block_device_options(probe())
         self.assertEqual(label(opts, "/dev/nvme0n1"), "NVMe · Samsung SSD 980 500GB · 500.1 GB · 2 particiones")
         self.assertTrue(label(opts, "/dev/sda").startswith("SATA SSD · CT500MX500SSD1 · 256.1 GB"))
-        self.assertEqual(label(opts, "/dev/sda1"),
-                         "partición de sda (SATA SSD) · ntfs «Windows» · 104.9 GB · montada en /mnt/windows")
+        self.assertEqual(label(opts, "/dev/sda1"), "partición de sda (SATA SSD) · datos de Windows (C: u otra unidad)"
+                                                   " · ntfs «Windows» · 104.9 GB · montada en /mnt/windows")
         self.assertIn("sin sistema de archivos reconocido", label(opts, "/dev/sda5"))
+
+    def test_partition_role_comes_from_the_table(self):
+        # 2026-12-10: en la lista no se veía cuál era la EFI y cuál la de Windows.
+        opts = inventory.block_device_options(probe(), "partition")
+        self.assertIn("· arranque EFI · vfat", label(opts, "/dev/nvme0n1p1"))   # GUID en mayúsculas
+        self.assertIn("· Linux · ext4", label(opts, "/dev/sda2"))
+        self.assertNotIn("Linux", label(opts, "/dev/nvme0n1p2"))               # sin tipo: no se adivina
+        self.assertNotIn("0x7", label(opts, "/dev/sdb1"))                       # tipo sin rol conocido
 
     def test_the_ventoy_drive_is_marked(self):
         opts = inventory.block_device_options(probe())

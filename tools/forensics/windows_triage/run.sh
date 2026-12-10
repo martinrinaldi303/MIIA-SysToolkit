@@ -39,9 +39,18 @@ miia_section "Montaje"
 opts="$(findmnt -no OPTIONS -T "$root" 2>/dev/null || true)"
 echo "  $root: $(findmnt -no SOURCE,FSTYPE -T "$root" 2>/dev/null || echo '?') ($opts)"
 case ",$opts," in *,ro,*) echo "  montado en solo lectura: bien" ;; *) echo "  AVISO: montado con escritura. Para evidencia, montalo con -o ro." ;; esac
-for f in hiberfil.sys pagefile.sys; do
-    p="$(ci "$root" "$f")"; [ -z "$p" ] || echo "  $f presente ($(stat -c %s "$p") bytes): Windows pudo quedar hibernado; no lo montes con escritura"
-done
+# hiberfil.sys existe en casi todo Windows 10/11 (inicio rápido): lo que indica que quedó
+# hibernado es la firma del principio, HIBR, como mira ntfs-3g. Antes alcanzaba con que el
+# archivo existiera, y pagefile.sys no dice nada (revisión del 2026-12-10).
+hib="$(ci "$root" hiberfil.sys)"
+if [ -n "$hib" ]; then
+    sig="$(head -c 4 "$hib" 2>/dev/null | tr -cd 'A-Za-z' | tr 'a-z' 'A-Z')"
+    if [ "$sig" = HIBR ]; then
+        echo "  Windows quedó HIBERNADO (o se apagó con inicio rápido): no lo montes con escritura, se pierde la sesión guardada."
+    else
+        echo "  Windows no quedó hibernado (hiberfil.sys existe, pero sin una sesión guardada)."
+    fi
+fi
 
 miia_section "Usuarios (carpeta, y fecha de NTUSER.DAT ≈ último uso)"
 users="$(ci "$root" Users)"

@@ -19,6 +19,107 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
 
+### ISO nuevas, las herramientas en 8 ISO, Windows PE e inyección por comodín (2026-12-10)
+
+- **ISO nuevas en la unidad.** Se bajaron de los sitios oficiales y se verificó la suma oficial leyendo desde el USB:
+  - Arch 2026.12.01, Fedora Workstation 45-1.4, Mint 22.3 Cinnamon, Rocky 10.3 Workstation live y Ubuntu 26.10 (SHA256);
+  - TrixiePup64 2606-261203 (MD5 de SourceForge, a donde lleva el sitio oficial de Puppy).
+
+  Se bajan primero a la PC: el USB escribe a ~4 MB/s. Las versiones viejas (Ubuntu 26.04, Fedora 44 y Mint MATE) siguen en la unidad, porque el entorno de trabajo no deja borrar en la raíz de `D:`. Las borra Martín.
+- **`D:\MIIA`** quedó con lo corregido en la revisión de las herramientas: firma válida y los 130 archivos iguales al repo.
+- **Prueba en VM de las 36 herramientas en 8 ISO,** cada una arrancada directo: resultados en `compatibility-matrix.md`. En ninguna hubo falsos positivos en los casos armados a propósito. Se corrigió:
+  - **Copia forense:** se negaba a copiar una partición si otra del mismo disco estaba montada con escritura. Ahora solo cuenta lo que se copia: el mismo dispositivo, su disco o sus particiones.
+  - **Puppy:** su `ip` es el de BusyBox.
+    - El diagnóstico de interfaces ahora explica por qué no puede y sugiere alternativas, en vez de mostrar la ayuda de BusyBox.
+    - La IP fija muestra el estado con `ip addr`.
+    - Los puertos se leen con `netstat` si no hay `ss`.
+    - El ejecutor usa la configuración regional `C` si no existe `C.UTF-8`, porque bash avisaba en cada herramienta.
+  - **Chequeo general:**
+    - en los primeros 15 minutos no avisa por la carga, porque el promedio todavía incluye el arranque (pasó en Mint);
+    - `geoclue`, `anacron`, `mcelog` y `zfs-load-module` no cuentan como AVISO, porque en un live fallan casi siempre.
+  - **Servicios con errores:** una línea por mensaje, porque un volcado de memoria de `gnome-shell` tapaba el resto.
+  - **Textos:**
+    - tamaño en MB en discos de menos de 1 GB;
+    - "sistemas de archivos montados: N";
+    - la línea de tiempo dice cuántas entradas hay en el período;
+    - el aviso del hash ya no tiene paréntesis duplicados.
+- **Rocky 10.3:** no arranca en la VM, porque exige un procesador x86-64-v3. Tampoco arrancaría en PC anteriores a ~2013.
+- **Hiren's (Windows PE):** relevado, ver la matriz. Trae PowerShell 5.1 y no trae Python.
+- **`ventoy.json` con comodín y carpeta** (ADR 0021, `deploy/ventoy_config.py`). Martín preguntó qué pasa si no se actualiza al cambiar una ISO: MIIA desaparece de esa distro sin aviso. Ahora la unidad tiene:
+  - los nombres exactos de las ISO probadas;
+  - 7 comodines, que cubren las versiones nuevas;
+  - la carpeta `/MIIA-ISO`.
+
+  El anterior quedó en `ventoy/ventoy.json.anterior`.
+- **VM con el USB real:**
+  - **Encendida durante las escrituras.** La VM estaba prendida desde las 13:22, en el menú de Ventoy, mientras se copiaban las ISO, el bundle y `ventoy.json` a `D:`. Esta sesión no la había arrancado, pero tampoco revisó si estaba prendida antes de escribir. Eso va contra la regla de `vm-testing.md`.
+  - **La unidad no corrió riesgo.** El disco está en modo inmutable y lo último escrito en `MIIA/data` es de la madrugada, del uso en el equipo real.
+  - **Reset.** Con `controlvm reset`, el proceso de VirtualBox se cayó (violación de acceso en `VBoxVMM.DLL`). Volvió a arrancar sin daño, y esta vez **sin elevar**.
+  - **`ventoy.json` validado por el propio Ventoy** (F5): los 9 nombres exactos y la carpeta dan `[OK]` y los 7 comodines aparecen como `[*]`.
+  - **Ubuntu 26.10 vía Ventoy.** La inyección anduvo y `miia` montó `/dev/dm-1` con sudo. Arrancó MIIA con la firma verificada y la memoria disponible.
+  - **La IA no anda en Ubuntu 26.10.** Trae OpenSSL 4.0.3 (`libssl.so.4`), y `llama-server` b12977 pide `libssl.so.3` y `libcrypto.so.3`. MIIA lo detecta y sigue con reglas.
+  - **Sin adaptador.** Ubuntu entra por el adaptador genérico: "Live: ?" y "Persistencia: ?", porque falta uno para casper.
+  - La VM quedó apagada.
+- 351 tests.
+- **Pendiente:**
+  - arrancar una ISO que entre solo por comodín o solo por carpeta (hace falta copiar o renombrar una ISO en la unidad, con aprobación);
+  - IA en distros con OpenSSL 4 (Ubuntu 26.10): llevar `libssl.so.3` y `libcrypto.so.3` en `bin/linux-x86_64` o usar un `llama-server` sin OpenSSL (MIIA no descarga nada desde el servidor);
+  - adaptador para casper (Ubuntu y Mint), para que detecte live y persistencia;
+  - actualizar `D:\MIIA` con lo corregido hoy en las VM;
+  - Python embebible en Windows PE (descarga con aprobación);
+  - borrar las ISO viejas;
+  - ver si en Fedora real `sudo` acepta la contraseña vacía de `liveuser`.
+
+### Revisión de las 36 herramientas: falsos positivos y rutas (2026-12-10)
+
+Martín pidió revisar todas las herramientas antes de seguir, para no volver a ver un falso positivo ni una ruta que no existe. Se leyeron los 36 scripts y la biblioteca común.
+
+- **Dos fallas graves, corregidas:** la revisión y la reparación de sistemas de archivos tomaban como libre una partición montada a través de device-mapper, como `/dev/sda1` de la unidad Ventoy, que está montada como `/dev/mapper/sda1`.
+  - La revisión daba errores falsos.
+  - La reparación habría escrito sobre un sistema de archivos en uso.
+  - Ahora `miia_device_busy` (en `common.sh`) busca los montajes por número de dispositivo, atravesando device-mapper, y también mira swap y los dispositivos que device-mapper tiene tomados. La usan la revisión, la reparación y el hash.
+- **Avisos falsos corregidos:**
+  - **Revisión de sistemas de archivos:**
+    - un ext4 o XFS con el journal sin aplicar (no se apagó bien) daba «HAY ERRORES»; ahora da «NO CONCLUYENTE»;
+    - si solo difieren los contadores de espacio libre, ya no es un error;
+    - un FAT con la marca de «no se desmontó bien» ya no se informa como daño.
+  - **Chequeo general:**
+    - separa `[ATENCIÓN]` (problema casi seguro) de `[AVISO]` (puede ser normal);
+    - ya no cuenta como error de hardware a `mce:` (mensajes del arranque), al timeout de apagado de NVMe, a los errores de la lectora, la disquetera o los loop, ni a los errores corregidos;
+    - los bits 32 y 64 de SMART (umbral pasado, errores viejos) pasan a AVISO, y miran sectores pendientes, incorregibles y reasignados, el desgaste NVMe y la autoprueba;
+    - la temperatura se compara con el límite de cada sensor;
+    - la batería ya no mezcla energía con carga y usa los umbrales de la herramienta de batería;
+    - la carga usa el promedio de 5 minutos;
+    - sin red ya no es ATENCIÓN.
+  - **Wi-Fi:** el firmware de la placa de video, del Bluetooth o de la red por cable (`rtl_nic`) se mostraba como de Wi-Fi. Y si la placa funciona, los intentos fallidos de `iwlwifi` o `brcmfmac` con versiones nuevas son normales.
+  - **Revisión de Windows:** decía «pudo quedar hibernado» con solo ver `hiberfil.sys` o `pagefile.sys`, que existen casi siempre. Ahora lee la firma `HIBR`.
+  - **Revisión de Linux:** con `os-release` como enlace absoluto mostraba la distribución del live, y listaba como SUID sospechosos a `su` y `mount` de `/bin` (Debian 10).
+  - **GRUB:** con `/boot` en otra partición decía «no es un sistema con GRUB». Ahora lo detecta por `etc/fstab`.
+- **Pedidos mal enrutados (reglas):**
+  - «revisá el sistema de archivos» iba a la reparación (nueva intención `storage.fs_check`, solo lectura);
+  - «revisá windows» no encontraba nada;
+  - «revisá el linux del disco» iba al resumen de discos;
+  - «formateá el disco» iba al resumen de discos. Ahora se rechaza, con o sin IA (`is_refused`); «recuperá archivos de un disco formateado» sigue funcionando.
+  - Las frases que las herramientas sugieren («salud del disco», «prueba de superficie», etc.) se verificaron una por una.
+  - Evaluación con reglas: 110/110 (antes 98/101).
+- **Pequeños:** la copia forense da un mensaje claro si el disco se desenchufa antes de empezar.
+- **Sin cambios, revisadas:** listado de discos, uso de disco, SMART, espacio, montar, desmontar, prueba de superficie, DNS, interfaces, latencia, nmap, redes Wi-Fi, switch, consola serie, IP fija, puertos, firewall, servicios, batería, PCI/USB, sensores, CPU y memoria, hardware, línea de tiempo, respaldo, PhotoRec e instalar escritorio. Solo muestran datos o ya validaban lo necesario.
+- 334 tests. Falta correr `herramientas.sh` en las VM de Arch y Kali (discos `scsi_debug` con device-mapper, journal pendiente y Windows falso).
+
+### Prueba de montar y los diagnósticos en el equipo real (2026-12-10)
+
+Martín probó en Arch, desde el USB, con Qwen3-8B. Funcionaron montar en el momento (una EFI en solo lectura), la prueba de superficie rápida y el diagnóstico Wi-Fi. Se corrigió:
+
+- **La IA completaba valores que el usuario no dijo:** `/mnt/windows` (el ejemplo de la descripción), un origen para el respaldo y `/dev/sda` (la unidad de MIIA) para la prueba de superficie. La instrucción del prompt no alcanzó. Ahora `llm_backend.grounded` descarta cada argumento del modelo que no aparece en el pedido (las opciones fijas valen por la raíz: «rápida», «descargá»), y la sesión lo pregunta con la lista.
+- **Una carpeta que no existe** ya no llega a la herramienta: la sesión la vuelve a preguntar con la lista («¿falta montar el disco?»).
+- **Descargar al USB:**
+  - pacman 7 baja con el usuario `alpm`, que no podía entrar a la carpeta temporal de root (700): ahora es 755.
+  - Además, la descarga iba a la copia verificada en RAM (`/tmp/miia-tool-*`), porque el enlace a `packages/` solo se creaba si ya existía. Ahora la copia lleva `MIIA/unidad` con la ruta real.
+- **Wi-Fi:** una línea de systemd (`SysFail`, `/sys/firmware/efi`) salía como error de firmware. Ahora solo cuentan los mensajes del núcleo.
+- **Particiones con su rol:** la lista dice «arranque EFI», «datos de Windows (C: u otra unidad)», «recuperación de Windows», «Linux», etc., según el tipo en la tabla (`ID_PART_ENTRY_TYPE` de udev). Sin ese dato no se muestra nada.
+- **«¿Cómo salgo?»** (pedido de Martín): responde con salir, `/apagar` y `/reiniciar`, sin pasar por el modelo. «Chau» también nombra `/apagar`.
+- 331 tests; evaluación con reglas sin cambios (98/101). Falta probar en Arch: descargar al USB, «revisá windows» con la IA, y los roles en un disco real.
+
 ### Montar discos, /apagar y diagnósticos nuevos (2026-12-10)
 
 Martín pidió las tres propuestas que siguen a "elegir con un número".

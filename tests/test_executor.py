@@ -105,5 +105,32 @@ class ArgvTests(unittest.TestCase):
                 build_argv(tool, {}, Interpreters(bash=None, python=PYTHON, sudo=None), elevate=True)
 
 
+class LocaleTests(unittest.TestCase):
+    """Puppy no trae C.UTF-8 y bash avisaba en cada herramienta (VM, 2026-12-10)."""
+
+    def detect(self, fails: bool) -> tuple[str, list]:
+        import locale
+        from types import SimpleNamespace
+        from unittest import mock
+        from miia.core import executor
+        calls = []
+
+        def fake(category, value=None):
+            calls.append(value)
+            if value == "C.UTF-8" and fails:
+                raise locale.Error("unsupported locale setting")
+            return "C"
+        with mock.patch.object(executor, "os", SimpleNamespace(name="posix")):
+            return executor.detect_locale(fake), calls
+
+    def test_uses_c_utf8_when_available(self):
+        self.assertEqual(self.detect(fails=False)[0], "C.UTF-8")
+
+    def test_falls_back_to_c_and_restores_the_previous_locale(self):
+        result, calls = self.detect(fails=True)
+        self.assertEqual(result, "C")
+        self.assertEqual(calls, [None, "C.UTF-8", "C"])
+
+
 if __name__ == "__main__":
     unittest.main()

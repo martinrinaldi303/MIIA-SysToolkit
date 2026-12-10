@@ -27,6 +27,27 @@ _DISK_RE = re.compile(r"^(sd[a-z]{1,2}|vd[a-z]{1,2}|xvd[a-z]{1,2}|hd[a-z]"
 MIN_PARTITION_BYTES = 1 << 20
 _OCTAL = re.compile(r"\\([0-7]{3})")
 VENTOY_LABELS = {"Ventoy", "VTOYEFI"}
+# Para qué es cada partición, según su tipo en la tabla (ID_PART_ENTRY_TYPE de udev): GUID en
+# GPT, número en MBR. Es lo que dice la tabla, no lo que hay adentro. Martín eligió la EFI de
+# 105 MB para revisar Windows porque la lista no lo decía (2026-12-10).
+PART_ROLES = {
+    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b": "arranque EFI",
+    "e3c9e316-0b5c-4db8-817d-f92df00215ae": "reservada de Windows (MSR)",
+    "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7": "datos de Windows (C: u otra unidad)",
+    "de94bba4-06d1-4d40-a16a-bfd50179d6ac": "recuperación de Windows",
+    "0fc63daf-8483-4772-8e79-3d69d8477de4": "Linux",
+    "4f68bce3-e8cd-4db1-96e7-fbcaf984b709": "Linux (raíz)",
+    "933ac7e1-2eb4-4f13-b844-0e14e2aef915": "Linux (/home)",
+    "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f": "swap de Linux",
+    "21686148-6449-6e6f-744e-656564454649": "arranque BIOS de GRUB",
+    "e6d6d379-f507-44c2-a23c-238f2a3df928": "LVM",
+    "a19d880f-05fc-4d3b-a006-743f0f84911e": "RAID de Linux",
+    "0xef": "arranque EFI",
+    "0x27": "recuperación (oculta)",
+    "0x82": "swap de Linux",
+    "0x83": "Linux",
+    "0x8e": "LVM",
+}
 
 
 @dataclass(frozen=True)
@@ -48,6 +69,7 @@ class BlockDevice:
     fstype: str = ""
     label: str = ""
     mountpoints: list[str] = field(default_factory=list)
+    role: str = ""  # solo particiones: PART_ROLES
     # Solo discos:
     transport: str = ""
     model: str = ""
@@ -158,7 +180,8 @@ def block_devices(probe: Probe) -> list[BlockDevice]:
             pudev = _udev(probe, pbase)
             disk.partitions.append(BlockDevice(
                 name=entry, size=psize, fstype=pudev.get("ID_FS_TYPE", ""),
-                label=pudev.get("ID_FS_LABEL", ""), mountpoints=_mountpoints(probe, pbase, entry, table)))
+                label=pudev.get("ID_FS_LABEL", ""), mountpoints=_mountpoints(probe, pbase, entry, table),
+                role=PART_ROLES.get(pudev.get("ID_PART_ENTRY_TYPE", "").lower(), "")))
         disk.partitions.sort(key=lambda p: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", p.name)])
         disks.append(disk)
     return disks
@@ -189,6 +212,8 @@ def _disk_label(disk: BlockDevice) -> str:
 
 def _partition_label(part: BlockDevice, disk: BlockDevice) -> str:
     parts = [f"partición de {disk.name} ({disk.transport})", _fs_text(part), human_size(part.size)]
+    if part.role and part.label not in VENTOY_LABELS:
+        parts.insert(1, part.role)
     if part.mountpoints:
         parts.append("montada en " + ", ".join(part.mountpoints[:2]))
     if part.label in VENTOY_LABELS:

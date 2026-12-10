@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "storage.fs_check",
-  "intents": ["storage.fs_repair"],
+  "intents": ["storage.fs_repair", "storage.fs_check"],
   "summary": {
     "es": "Revisar el sistema de archivos de una partición (NTFS, ext4, FAT, exFAT, btrfs, XFS) sin modificar nada.",
     "en": "Check a partition's filesystem (NTFS, ext4, FAT, exFAT, btrfs, XFS) without changing anything."

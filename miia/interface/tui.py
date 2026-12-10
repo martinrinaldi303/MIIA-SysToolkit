@@ -16,7 +16,7 @@ from pathlib import Path
 
 from miia import __version__
 from miia.ai.explainer import explainable
-from miia.ai.intent_parser import RulesBackend
+from miia.ai.intent_parser import REFUSED_REPLY, RulesBackend, is_refused
 from miia.core import handoff as handoff_mod
 from miia.interface.presenters import present
 from miia.core.context_detector import host_fingerprint
@@ -439,6 +439,11 @@ class App:
         kind = smalltalk.classify(text)
         if kind is not None:
             self.say(smalltalk.reply(kind, self.capabilities()))
+            return
+        # Formatear o borrar: MIIA no lo hace, con o sin IA (el modelo lo mandaba a una
+        # herramienta de solo lectura y las reglas al resumen de discos).
+        if is_refused(text):
+            self.say(REFUSED_REPLY)
             return
         # Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
         intent = self.ai.parse(text) or self.rules.parse(text)

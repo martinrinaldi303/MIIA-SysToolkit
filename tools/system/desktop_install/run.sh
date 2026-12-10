@@ -113,8 +113,15 @@ case "$family" in arch) pm=pacman ;; fedora) pm=dnf ;; *) pm=apt-get ;; esac
 case "$desktop" in kde|gnome) need_mb=4500 ;; *) need_mb=2000 ;; esac
 
 # Carpeta MIIA de la unidad: runtime/tools/system/desktop_install/../../../.. (sin variables
-# de entorno, que sudo limpia). Fuera del bundle no hay paquetes guardados.
+# de entorno, que sudo limpia). Fuera del bundle no hay paquetes guardados. MIIA corre las
+# herramientas desde una copia verificada en RAM y deja en MIIA/unidad dónde está la real:
+# sin eso, la descarga quedaba en la copia y se borraba al terminar (2026-12-10, Arch).
 miia_dir="$(cd "$(dirname "$0")/../../../.." && pwd)"
+if [ -f "$miia_dir/unidad" ]; then
+    real="$(head -n 1 "$miia_dir/unidad")"
+    [[ "$real" == /* ]] && [ -d "$real/runtime/tools" ] || miia_die 1 "no se encontró la carpeta MIIA de la unidad"
+    miia_dir="$real"
+fi
 if [ -d "$miia_dir/runtime/tools" ]; then
     pkgdir="$miia_dir/packages/$key/$desktop"
 else
@@ -282,6 +289,10 @@ if [ "$action" = descargar ]; then
             # Base vacía: pacman baja todas las dependencias. Se baja a RAM porque los nombres
             # con ':' (epoch) no se pueden guardar en exFAT, y se copian con '_'.
             stage="$(mktemp -d /tmp/miia-pacman.XXXXXX)"; mkdir -p "$stage/db" "$stage/pkg"
+            # pacman 7 baja con el usuario sin privilegios de DownloadUser (alpm en Arch), que
+            # necesita atravesar estas carpetas: mktemp -d las crea 700 y fallaba con
+            # "Permission denied" en core.db.part (2026-12-10, Arch).
+            chmod 755 "$stage" "$stage/db" "$stage/pkg"
             step "Bajando los paquetes con todas sus dependencias" \
                 in_sys pacman -Syw --noconfirm --dbpath "$stage/db" --cachedir "$stage/pkg" "${pkgs[@]}"
             for f in "$stage/pkg"/*.pkg.tar.zst "$stage/pkg"/*.pkg.tar.xz; do

@@ -9,5 +9,8 @@ if [ -n "$out" ]; then printf '%s\n' "$out"; else echo "ninguno"; fi
 
 if command -v journalctl >/dev/null 2>&1; then
     miia_section "Errores del journal en este arranque (últimos 50)"
-    journalctl -b -p err -n 50 --no-pager -o short-iso 2>&1 || echo "sin permiso para leer el journal"
+    # Una línea por mensaje: los de varias líneas (volcados de memoria) tapaban el resto (VM, 2026-12-10).
+    journalctl -b -p err -n 50 --no-pager -o short-iso 2>&1 \
+        | awk '/^[[:space:]]/ { skipped++; next } { print } END { if (skipped) print "  (" skipped " líneas de detalle omitidas, por ejemplo volcados de memoria)" }' \
+        || echo "sin permiso para leer el journal"
 fi

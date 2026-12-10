@@ -23,7 +23,14 @@ echo "  $root: $(findmnt -no SOURCE,FSTYPE -T "$root" 2>/dev/null || echo '?') (
 case ",$opts," in *,ro,*) echo "  montado en solo lectura: bien" ;; *) echo "  AVISO: montado con escritura. Para evidencia, montalo con -o ro,noload (ext4) o ro,norecovery (xfs)." ;; esac
 
 miia_section "Sistema"
+# Un enlace absoluto (/usr/lib/os-release) apunta adentro del disco revisado, no al live:
+# seguirlo tal cual mostraba la distribución del live (revisión del 2026-12-10).
 for f in "$root/etc/os-release" "$root/usr/lib/os-release"; do
+    if [ -L "$f" ]; then
+        link="$(readlink "$f")"
+        case "$link" in /*) f="$root$link" ;; *) f="$(dirname "$f")/$link" ;; esac
+        case "$(realpath -ms -- "$f")" in "$root"/*) ;; *) continue ;; esac   # sin salir del disco con ../
+    fi
     [ -r "$f" ] && { sed -n 's/^PRETTY_NAME=//p' "$f" | head -n 1 | tr -d '"' | sed 's/^/  /'; break; }
 done
 [ -r "$root/etc/hostname" ] && echo "  hostname: $(head -c 100 "$root/etc/hostname")"
@@ -70,8 +77,10 @@ for d in etc root home tmp var/tmp usr/local/bin usr/local/sbin opt; do
     find "$root/$d" -xdev -type f -mtime "-$days" -printf '%TY-%Tm-%Td %TH:%TM  %s\t%p\n' 2>/dev/null
 done | sort -r | head -n 300 | sed "s|$root||; s/^/  /"
 
-miia_section "Ejecutables SUID/SGID fuera de /usr"
-find "$root" -xdev \( -path "$root/usr" -o -path "$root/proc" -o -path "$root/sys" \) -prune -o \
+# /bin y /sbin también son del sistema: en las distribuciones sin /usr unificado (Debian 10,
+# Ubuntu 18.04) su y mount están ahí y no son sospechosos.
+miia_section "Ejecutables SUID/SGID fuera de las carpetas del sistema (/usr, /bin, /sbin)"
+find "$root" -xdev \( -path "$root/usr" -o -path "$root/bin" -o -path "$root/sbin" -o -path "$root/proc" -o -path "$root/sys" \) -prune -o \
     -type f \( -perm -4000 -o -perm -2000 \) -printf '  %M %u %p\n' 2>/dev/null | sed "s|$root||" | head -n 50
 echo
 echo "  MIIA solo leyó archivos. Revisá a mano lo marcado con AVISO."

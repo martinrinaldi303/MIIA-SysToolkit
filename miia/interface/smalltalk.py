@@ -20,6 +20,20 @@ _BYE = {"chau", "adios", "nos", "vemos", "hasta", "luego", "bye", "me", "voy", "
 _CAN = ("que podes hacer", "que sabes hacer", "que haces", "para que servis", "que puedo pedirte",
         "que puedo pedir", "como funcionas", "quien sos", "que sos", "what can you do", "who are you",
         "en que me podes ayudar", "en que me ayudas")
+# "¿Cómo salgo?" (Martín, 2026-12-10: que diga también /apagar y /reiniciar). Solo si todas las
+# palabras son de esta lista: "cómo cierro el puerto 22" sigue siendo un pedido.
+_EXIT_ACTIONS = {"salgo", "salir", "sale", "salis", "cierro", "cerrar", "cierra", "termino", "terminar",
+                 "apago", "apagar", "apaga", "reinicio", "reiniciar", "reinicia", "exit", "quit", "leave",
+                 "shut", "shutdown", "reboot", "restart"}
+_EXIT_ASK = {"como", "hago", "hacer", "puedo", "quiero", "necesito", "donde", "comando", "how", "where",
+             "want"}
+_EXIT_WORDS = _EXIT_ACTIONS | _EXIT_ASK | {
+    "se", "para", "que", "tengo", "hay", "de", "del", "el", "la", "lo", "esto", "aca", "ahora", "miia",
+    "programa", "compu", "computadora", "pc", "equipo", "maquina", "notebook", "sistema", "sesion", "y",
+    "o", "esta", "boton", "do", "i", "to", "can", "the", "this", "out", "of", "get", "down", "computer",
+    "program", "app", "is"}
+MAX_EXIT_WORDS = 10
+
 _CANNOT = ("que no podes hacer", "que no haces", "que no sabes hacer", "cuales son tus limites",
            "tus limites", "limitaciones", "que no puedo pedirte", "what can t you do")
 
@@ -33,12 +47,19 @@ LIMITS = """Lo que MIIA no hace:
   • La IA puede equivocarse: explica y sugiere, pero no decide qué se ejecuta."""
 
 
+EXIT_HELP = """Para salir:
+  • salir (o /exit): cierra MIIA y volvés a la terminal. Antes te ofrezco guardar el informe.
+  • /apagar: cierra MIIA y apaga el equipo.
+  • /reiniciar: cierra MIIA y reinicia el equipo.
+Para apagar o reiniciar te pido confirmación, y MIIA se cierra bien antes (no hace falta el botón)."""
+
+
 def _phrase(tokens: list[str]) -> str:
     return " ".join(tokens)
 
 
 def classify(text: str) -> str | None:
-    """greeting | thanks | bye | capabilities | limits | None (no es charla)."""
+    """greeting | thanks | bye | exit_help | capabilities | limits | None (no es charla)."""
     tokens = normalize(text)
     if not tokens:
         return None
@@ -47,9 +68,11 @@ def classify(text: str) -> str | None:
         return "limits"
     if any(p in phrase for p in _CAN):
         return "capabilities"
+    words = set(tokens)
+    if len(tokens) <= MAX_EXIT_WORDS and words <= _EXIT_WORDS and words & _EXIT_ACTIONS and words & _EXIT_ASK:
+        return "exit_help"
     if len(tokens) > MAX_WORDS:
         return None
-    words = set(tokens)
     if words <= _THANKS and words & {"gracias", "thanks", "thank", "genial", "perfecto", "joya", "barbaro",
                                      "buenisimo", "excelente", "capo"}:
         return "thanks"
@@ -67,7 +90,10 @@ def reply(kind: str, capabilities: str) -> str:
     if kind == "thanks":
         return "¡De nada! Si necesitás algo más, decime. Con /explicar la IA te explica el último resultado."
     if kind == "bye":
-        return "¡Hasta luego! Para cerrar MIIA escribí salir (o /exit); ahí te ofrezco guardar el informe de la sesión."
+        return ("¡Hasta luego! Para cerrar MIIA escribí salir (o /exit); ahí te ofrezco guardar el informe de la sesión. "
+                "Para apagar el equipo, /apagar.")
+    if kind == "exit_help":
+        return EXIT_HELP
     if kind == "capabilities":
         return capabilities
     return LIMITS

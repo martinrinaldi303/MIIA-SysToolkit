@@ -95,6 +95,11 @@ class Session:
         name = device.rsplit("/", 1)[-1]
         return self.probe.exists(f"/sys/class/block/{name}")
 
+    def _dir_exists(self, path: str) -> bool:
+        # Las sondas de los tests (FakeProbe) pueden no tener is_dir: ahí no se verifica.
+        is_dir = getattr(self.probe, "is_dir", None)
+        return is_dir(path) if is_dir is not None else True
+
     # --- ciclo de vida y memoria -----------------------------------------------------
     def start(self, host_id: str, miia_version: str) -> None:
         """Registra el entorno, las herramientas disponibles y abre la sesión en la base."""
@@ -164,7 +169,8 @@ class Session:
             try:
                 values, missing = validate_args(tool.parameters, raw,
                                                 block_device_exists=self._block_device_exists,
-                                                excluded=self.config.excluded)
+                                                excluded=self.config.excluded,
+                                                dir_exists=self._dir_exists)
             except ArgumentError as exc:
                 # Se descarta el valor inválido y se vuelve a preguntar.
                 error = "; ".join(exc.errors)

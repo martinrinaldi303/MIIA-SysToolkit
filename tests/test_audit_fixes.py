@@ -122,10 +122,31 @@ class SmallTalk(unittest.TestCase):
                  "hola miia, ¿cómo andás?": "greeting", "chau": "bye", "¿qué podés hacer?": "capabilities",
                  "¿qué no podés hacer?": "limits", "gracias, ahora revisá el disco": None,
                  "revisá el disco": None, "hola, revisá el disco": None, "el disco no anda bien": None,
-                 "¿qué podés revisar del disco?": None}
+                 "¿qué podés revisar del disco?": None,
+                 # Martín, 2026-12-10: al preguntar cómo salir, que diga /apagar y /reiniciar.
+                 "¿cómo salgo?": "exit_help", "como hago para salir de miia": "exit_help",
+                 "¿cómo apago la compu?": "exit_help", "quiero reiniciar el equipo": "exit_help",
+                 "how do I exit": "exit_help", "cómo cierro el puerto 22": None,
+                 "cómo reinicio el servicio de red": None, "salir": None}
         for text, kind in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(smalltalk.classify(text), kind)
+
+    def test_exit_help_names_every_way_out(self):
+        text = smalltalk.reply("exit_help", "")
+        for word in ("salir", "/exit", "/apagar", "/reiniciar"):
+            self.assertIn(word, text)
+        self.assertIn("/apagar", smalltalk.reply("bye", ""))
+
+    def test_format_and_delete_are_refused(self):
+        from miia.ai.intent_parser import is_refused
+        for text in ("formateá el disco /dev/sdb", "borrá los temporales", "wipe the disk", "eliminá la partición"):
+            with self.subTest(text=text):
+                self.assertTrue(is_refused(text))
+        for text in ("recuperá archivos de un disco formateado", "recuperar los archivos que borré",
+                     "antes de formatear quiero un respaldo", "recuperar archivos borrados"):
+            with self.subTest(text=text):
+                self.assertFalse(is_refused(text))
 
     def test_limits_are_explicit(self):
         text = smalltalk.reply("limits", "")

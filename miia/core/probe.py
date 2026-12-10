@@ -36,6 +36,9 @@ class Probe:
     def exists(self, rel: str) -> bool:
         return self._p(rel).exists()
 
+    def is_dir(self, rel: str) -> bool:
+        return self._p(rel).is_dir()
+
     def listdir(self, rel: str) -> list[str]:
         try:
             return sorted(os.listdir(self._p(rel)))

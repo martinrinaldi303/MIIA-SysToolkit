@@ -6,7 +6,7 @@ Fuente: documentación oficial de Ventoy (consultada el 2026-12-07): `plugin_inj
 
 - Ventoy **arranca** la imagen. No ejecuta programas propios dentro del sistema arrancado.
 - La imagen se mapea con device-mapper, así que la partición de datos (exFAT, `D:` en Windows) puede figurar como "busy" dentro de la ISO.
-- La configuración se lee de `ventoy/ventoy.json` en la partición 1. Es UTF-8, sensible a mayúsculas y no admite comentarios. **Hoy no existe en la unidad.**
+- La configuración se lee de `ventoy/ventoy.json` en la partición 1. Es UTF-8, sensible a mayúsculas y no admite comentarios. En la unidad existe desde el 2026-12-09 y lo arma `deploy/ventoy_config.py` (ADR 0021).
 
 ## Acceso a la partición de datos desde Linux
 
@@ -40,7 +40,7 @@ Inyecta dos archivos:
 
 Al copiar, LiveInjection pone como dueño de los archivos nuevos al usuario live si hay uno solo en `/home`. Es su comportamiento original y se deja así.
 
-`ventoy.json` declara la inyección por imagen, con la ruta completa. Primero: Kali, Arch, Fedora y Mint. **Estado:** probado en **Kali** vía Ventoy (VM con el USB real, 2026-12-09):
+`ventoy.json` declara la inyección por imagen. Desde el 2026-12-10 (ADR 0021) cada ISO de Kali, Arch, Fedora Workstation, Mint y Ubuntu desktop tiene tres entradas: el nombre exacto, un comodín que cubre las versiones nuevas y la carpeta `/MIIA-ISO`. Se arman con `python deploy/ventoy_config.py <unidad>` (agregando `--escribir` para guardar). **Estado:** probado en **Kali** vía Ventoy (VM con el USB real, 2026-12-09):
 
 - Los dos archivos aparecen con dueño root, 755/644, y `/usr` queda en 755.
 - La primera versión del lanzador falló: sin root, `lsblk` solo ve la etiqueta `Ventoy` en `/dev/sda1` (ocupada) y no en el `dm`. Ahora busca en `/sys/class/block/dm-*` el `dm` que toma la partición entera. Con eso `miia` montó `/dev/dm-1` con sudo y arrancó MIIA desde la unidad.
@@ -50,7 +50,9 @@ Con el paquete final en la unidad (sha256 `5061e05c…`), `miia` funcionó arran
 - **Arch:** como root, montó la unidad y arrancó MIIA.
 - **Kali:** montó `/dev/dm-1` con sudo y arrancó MIIA.
 
-Falta probar Fedora (pide contraseña para sudo; depende de `udisksctl`) y Mint, y que aparezca el ícono en el menú. Para desactivar la inyección alcanza con borrar `D:entoyentoy.json`. HBCD necesita M4 (Windows PE). Tails, Puppy, GParted y Clonezilla quedan afuera hasta probarlas.
+- **Ubuntu 26.10** (2026-12-10): con la entrada nueva de `ventoy.json`, montó `/dev/dm-1` con sudo y arrancó MIIA.
+
+Falta probar Fedora (pide contraseña para sudo; depende de `udisksctl`) y Mint, y que aparezca el ícono en el menú. Para desactivar la inyección alcanza con borrar `ventoy/ventoy.json` de la unidad. HBCD necesita M4 (Windows PE). Tails, Puppy, GParted y Clonezilla quedan afuera hasta probarlas.
 
 ## Consideraciones por imagen
 
@@ -59,17 +61,18 @@ Falta probar Fedora (pide contraseña para sudo; depende de `udisksctl`) y Mint,
 - **Clonezilla:** consola de texto. La TUI no debe depender de un escritorio ni de colores ANSI obligatorios.
 - **GParted Live:** escritorio mínimo con terminal y python3 3.13.
 
-## ventoy.json previsto (borrador; se escribe en la unidad solo en la Fase 6 y con aprobación)
+## ventoy.json en la unidad
+
+Lo arma `deploy/ventoy_config.py` (ADR 0021). Estas son las entradas de una ISO de Arch; las de la carpeta van una sola vez:
 
 ```json
 {
   "injection": [
-    { "image": "/ubuntu-26.04-desktop-amd64.iso", "archive": "/MIIA/injection/live_injection.tar.gz" }
-  ],
-  "persistence": [
-    { "image": "/kali-linux-2026.3-live-amd64.iso", "backend": "/MIIA/persistence/kali.dat" }
+    { "image": "/archlinux-2026.12.01-x86_64.iso", "archive": "/ventoy/miia_injection.tar.gz" },
+    { "image": "/archlinux-****.**.**-x**_**.iso", "archive": "/ventoy/miia_injection.tar.gz" },
+    { "parent": "/MIIA-ISO", "archive": "/ventoy/miia_injection.tar.gz" }
   ]
 }
 ```
 
-Sin `autosel`, Ventoy le pregunta al usuario en cada arranque si quiere usar la persistencia. Según la documentación, `autosel` sin `timeout` elige sin preguntar (`0` = sin persistencia), así que no se usa.
+La persistencia (M3) todavía no se declara. Cuando se agregue, hay que tener en cuenta que sin `autosel` Ventoy pregunta al usuario en cada arranque si quiere usar la persistencia. Según la documentación, `autosel` sin `timeout` elige sin preguntar (`0` = sin persistencia), así que no se usa.

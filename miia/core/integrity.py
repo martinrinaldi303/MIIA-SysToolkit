@@ -149,9 +149,12 @@ class RuntimeGuard:
                 dest = runtime / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
-            # Lo que no es código (paquetes guardados en la unidad) se enlaza, no se copia.
-            if self.install_root is not None and (self.install_root / "packages").is_dir() and os.name == "posix":
-                (base / "MIIA" / "packages").symlink_to(self.install_root / "packages", target_is_directory=True)
+            # Dónde está la carpeta MIIA de verdad, para lo que no es código (los paquetes de
+            # escritorio guardados en la unidad). Antes se enlazaba `packages/` solo si ya
+            # existía: la primera descarga quedaba en esta copia y se borraba (2026-12-10, Arch).
+            # Va en un archivo porque sudo limpia las variables de entorno.
+            if self.install_root is not None:
+                (base / "MIIA" / "unidad").write_text(f"{self.install_root}\n", encoding="utf-8")
         except BaseException:
             self.cleanup(base)
             raise

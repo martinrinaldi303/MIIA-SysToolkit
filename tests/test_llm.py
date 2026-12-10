@@ -278,6 +278,29 @@ class Backend(unittest.TestCase):
             broken.warm_up()
         self.assertEqual(broken.timeout_s, 120.0)
 
+    def test_values_the_user_did_not_write_are_dropped(self):
+        # 2026-12-10, Qwen3-8B en un equipo real: completó la carpeta con el ejemplo de la
+        # descripción y eligió la unidad de MIIA para la prueba de superficie.
+        cases = [
+            ("revisa windowa", "forensics.windows_triage", {"root": "/mnt/windows"}, {}),
+            ("mostra sectores defectuosos", "storage.surface_scan", {"device": "/dev/sda", "mode": "rapida"}, {}),
+            ("hace un respaldo", "recovery.backup", {"source": "/mnt/windows/Users"}, {}),
+            ("revisá /mnt/windows", "forensics.windows_triage", {"root": "/mnt/windows"}, {"root": "/mnt/windows"}),
+            ("buscá sectores malos en sdb, la rápida", "storage.surface_scan",
+             {"device": "/dev/sdb", "mode": "rapida"}, {"device": "/dev/sdb", "mode": "rapida"}),
+            ("escaneá 192.168.0.0/24", "network.lan_scan", {"network": "192.168.0.0/24"},
+             {"network": "192.168.0.0/24"}),
+            ("escaneá la red", "network.lan_scan", {"network": "192.168.0.0/24"}, {}),
+            ("revisá sda1", "storage.surface_scan", {"device": "/dev/sda"}, {}),   # no es lo que dijo
+            ("descargá xfce al usb", "system.desktop_install", {"desktop": "xfce", "action": "descargar"},
+             {"desktop": "xfce", "action": "descargar"}),
+            ("poné un escritorio liviano", "system.desktop_install", {"desktop": "xfce"}, {}),
+        ]
+        for text, intent, args, kept in cases:
+            with self.subTest(text=text):
+                b = self.backend(json.dumps({"intent": intent, "args": args}))
+                self.assertEqual(b.parse(text)["args"], kept)
+
     def test_schema_lists_only_available_non_destructive_intents(self):
         b = self.backend()
         enum = b.schema["properties"]["intent"]["enum"]
@@ -427,7 +450,7 @@ class AiTui(Base):
 
     def test_start_interpret_fallback_and_stop_on_exit(self):
         ScriptServer.instances.clear()
-        text, session = self.run_app(["n", "/ia", "/ia iniciar", "revisá el disco", "n",
+        text, session = self.run_app(["n", "/ia", "/ia iniciar", "revisá el disco /dev/sda", "n",
                                       "rompé todo demo", "/salir", "n"])
         # 6000 MB disponibles = perfil Medium; usa el mejor modelo instalado (Lite).
         self.assertIn("IA local: disponible (demo.gguf, perfil medium)", text)
