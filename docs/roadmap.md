@@ -79,7 +79,7 @@ Falta:
 - el tiempo de carga desde USB 2.0 en hardware real; la VM no expone AVX;
 - el umbral por perfil, que se fija con mediciones reales.
 
-## Fase 5: Adaptadores (~continuo)
+## Fase 5: Adaptadores ✅ (cerrada el 2026-12-10, con pendientes)
 
 Fedora Live, Tails (sin escritura ni red por defecto), Puppy (root), GParted, SystemRescue, Rocky, R2 de red (nmap acotado a RFC1918) y R3. Modo asistencia WinPE para HBCD. Para cada entorno: capturar fixtures reales y actualizar `compatibility-matrix.md`.
 
@@ -101,6 +101,23 @@ Avance (2026-12-09):
   Probadas en Kali y Arch vía Ventoy; ver `bitacora.md`.
 
 Sigue, en este orden: Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
+
+**Cierre (2026-12-10).** Martín dio la fase por terminada.
+
+Hecho:
+
+- adaptadores `debian_live`, `archiso`, `dracut_live` y genérico, con fixtures reales de Arch, Kali, Fedora y GParted;
+- las 36 herramientas (R0 a R4) probadas en VM en Kali, Arch, Fedora 45, Mint 22.3, Ubuntu 26.10, Puppy, GParted y Clonezilla, sin falsos positivos en los casos armados;
+- Hiren's (Windows PE) relevado: trae PowerShell 5.1 y no trae Python.
+
+**Quedó sin hacer:**
+
+- Adaptador para casper: Ubuntu 26.10 y Mint entran por el genérico, con live y persistencia `?`. El fixture `ubuntu_casper` es sintético y no coincide con el Ubuntu real.
+- Fixtures reales de Clonezilla y Puppy.
+- Tails, sin probar.
+- SystemRescue, que no está en la unidad.
+- Rocky 10: no arranca sin un procesador x86-64-v3. Es una limitación documentada, no algo pendiente de MIIA.
+- Windows PE: los pasos 2 a 6 del plan de abajo (Python embebible, ADR, inyección M4, herramientas e IA).
 
 ### Compatibilidad con Windows PE (HBCD), planificada el 2026-12-10
 
@@ -138,7 +155,7 @@ Orden previsto:
 
 **Salida:** en HBCD vía Ventoy, MIIA arranca, detecta el entorno, corre las herramientas de lectura y comparte la memoria con las distros Linux. Las limitaciones quedan documentadas.
 
-## Fase 6: Ventoy y SSD
+## Fase 6: Ventoy y SSD ✅ (cerrada el 2026-12-10, con pendientes)
 
 `deploy/` arma el bundle `MIIA/`, verifica la versión de Ventoy instalada, prueba LiveInjection ISO por ISO, aplica la plantilla de `ventoy.json` **con aprobación** y la persistencia opcional.
 
@@ -151,6 +168,25 @@ Avance (2026-12-09):
 - **LiveInjection probado:** el comando `miia` (`deploy/build_injection.py`) funciona en Arch y Kali desde el USB real.
 - **`D:\ventoy\ventoy.json`:** escrito con aprobación, declara la inyección para Kali, Arch, Fedora y Mint.
 - **Falta:** probar en Fedora y Mint, y probar el ícono del menú. Ver `ventoy-integration.md`.
+
+Avance y cierre (2026-12-10). Martín dio la fase por terminada.
+
+Hecho:
+
+- **Bundle firmado** (ADR 0014) en la unidad, verificado contra el repo.
+- **El comando `miia`** probado vía Ventoy en Arch, Kali y Ubuntu 26.10.
+- **`ventoy.json`** con nombre exacto, comodín por familia y carpeta `/MIIA-ISO` (ADR 0021), validado por el propio Ventoy.
+- **OpenSSL 3 de respaldo** para la IA en distros con OpenSSL 4 (ADR 0022), probado en Ubuntu 26.10 vía Ventoy con Qwen3 4B.
+- **Memoria SQLite compartida** entre distros en la unidad.
+
+**Quedó sin hacer:**
+
+- Fedora, Mint y Clonezilla vía Ventoy.
+- El ícono del menú.
+- Una ISO que entre solo por comodín o solo por carpeta.
+- La persistencia opcional (M3).
+- Una prueba que escriba de verdad en la unidad (todas usaron el disco inmutable).
+- Todo el instalador de la unidad (abajo).
 
 ### Instalador de la unidad (ADR 0018, propuesto el 2026-12-10)
 

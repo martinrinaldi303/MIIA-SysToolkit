@@ -37,6 +37,9 @@ LOAD_TIMEOUT_BASE_S = 60.0
 MAX_RESPONSE_BYTES = 256 * 1024
 BIN_DIR = Path("bin") / "linux-x86_64"   # relativo a la carpeta MIIA de la unidad
 ENTRY = "llama-server"
+# Copias de bibliotecas del sistema que la unidad lleva por si la distro no las trae
+# (OpenSSL 3 en distros que pasaron a OpenSSL 4, como Ubuntu 26.10). ADR 0022.
+COMPAT_DIR = "compat"
 # Donde las distros x86_64 dejan las bibliotecas del sistema (Debian/Ubuntu, Fedora, Arch).
 SYSTEM_LIB_DIRS = (Path("/usr/lib/x86_64-linux-gnu"), Path("/lib/x86_64-linux-gnu"), Path("/usr/lib64"),
                    Path("/lib64"), Path("/usr/lib"), Path("/lib"))
@@ -90,6 +93,9 @@ def load_catalog(path: Path = CATALOG_FILE) -> Catalog:
         names = [f["name"] for f in server["files"]]
         if ENTRY not in names or len(set(names)) != len(names):
             raise ModelError("catálogo: los archivos de llama-server no incluyen el ejecutable o se repiten")
+        compat = [f["name"] for f in (server.get("compat_libs") or {}).get("files", [])]
+        if len(set(compat)) != len(compat) or not set(compat) <= set(server["system_libs"]):
+            raise ModelError("catálogo: las bibliotecas de respaldo se repiten o no reemplazan a una del sistema")
     return Catalog(server, profiles, models)
 
 
@@ -113,6 +119,7 @@ class Selection:
     server_dir: Path
     server_files: tuple[tuple[str, str], ...]   # (nombre, sha256) del release
     gpu_ready: bool = False                      # el sistema tiene las bibliotecas del backend de GPU
+    compat: tuple[str, ...] = ()                 # bibliotecas de respaldo de la unidad que se usan
 
     @property
     def binary_path(self) -> Path:
@@ -143,8 +150,18 @@ def plan_model(catalog: Catalog, context: dict, root: Path | None = None,
     if absent:
         return None, f"faltan {len(absent)} archivos de llama-server en {BIN_DIR.as_posix()} (por ejemplo {absent[0]})"
     missing = missing_system_libs(server["system_libs"], lib_dirs)
+    compat_files: tuple[tuple[str, str], ...] = ()
     if missing:
-        return None, f"a este sistema le faltan bibliotecas que llama-server necesita: {', '.join(missing)}"
+        compat = server.get("compat_libs")
+        covered = {f["name"] for f in compat["files"]} if compat else set()
+        if not set(missing) <= covered:
+            return None, f"a este sistema le faltan bibliotecas que llama-server necesita: {', '.join(missing)}"
+        # Van todas juntas (libssl y libcrypto son un par): nunca una del USB con otra de la distro.
+        absent = [f["name"] for f in compat["files"] if not (server_dir / COMPAT_DIR / f["name"]).is_file()]
+        if absent:
+            return None, (f"a este sistema le faltan bibliotecas que llama-server necesita ({', '.join(missing)}) "
+                          f"y la unidad no trae la copia de respaldo en {BIN_DIR.as_posix()}/{COMPAT_DIR}")
+        compat_files = tuple((f"{COMPAT_DIR}/{f['name']}", f["sha256"]) for f in compat["files"])
     profile = select_profile(catalog, context["hardware"].get("mem_available_mb"))
     if profile is None:
         return None, "no hay RAM disponible suficiente para el perfil Lite"
@@ -154,10 +171,11 @@ def plan_model(catalog: Catalog, context: dict, root: Path | None = None,
     if not candidates:
         return None, f"no hay modelos instalados para el perfil {profile.name} en {models}"
     model = max(candidates, key=lambda m: (PROFILE_ORDER.index(m.profile), m.size_bytes))
-    files = tuple((f["name"], f["sha256"]) for f in server["files"])
+    files = tuple((f["name"], f["sha256"]) for f in server["files"]) + compat_files
     gpu_libs = server.get("gpu_libs") or []
     gpu_ready = bool(gpu_libs) and not missing_system_libs(gpu_libs, lib_dirs)
-    return (Selection(profile, model, models / model.file, server_dir, files, gpu_ready),
+    compat_names = tuple(Path(name).name for name, _ in compat_files)
+    return (Selection(profile, model, models / model.file, server_dir, files, gpu_ready, compat_names),
             f"perfil {profile.name}")
 
 
@@ -295,6 +313,9 @@ def server_env(libdir: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k.upper() in _SERVER_ENV_KEEP or k.upper().startswith("LC_")}
     # Las bibliotecas compartidas del release viajan junto al binario copiado.
     env["LD_LIBRARY_PATH"] = str(libdir)
+    # MIIA no usa TLS. Sin la configuración del sistema, OpenSSL no carga motores ni módulos,
+    # y el OpenSSL 3 de respaldo no lee la configuración del OpenSSL 4 de la distro (ADR 0022).
+    env["OPENSSL_CONF"] = os.devnull
     return env
 
 

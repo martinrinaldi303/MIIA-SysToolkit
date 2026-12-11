@@ -16,6 +16,22 @@
     "gpu_libs": [
       "libvulkan.so.1"
     ],
+    "compat_libs": {
+      "package": "libssl3",
+      "version": "3.0.22-1~deb12u2",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_amd64.deb",
+      "sha256": "cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd",
+      "files": [
+        {
+          "name": "libcrypto.so.3",
+          "sha256": "aa01e614af634bc7c8b678c9250b5c4f613c61989bacf0a5d6aed6570e7dcabd"
+        },
+        {
+          "name": "libssl.so.3",
+          "sha256": "cab3f5b0a1febd4a80db5319f3bca4a9378c797dc6e5dc8bce36a575eaa77e78"
+        }
+      ]
+    },
     "files": [
       {
         "name": "libggml-base.so.1",

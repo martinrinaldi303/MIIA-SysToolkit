@@ -19,6 +19,25 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
 
+### OpenSSL 3 de respaldo para la IA y cierre de las fases 5 y 6 (2026-12-10)
+
+- **Problema.** En Ubuntu 26.10 la IA no arrancaba. Ubuntu 26.10 trae OpenSSL 4, y dos bibliotecas del `llama-server` oficial (compilado en Ubuntu 22.04) piden `libssl.so.3` y `libcrypto.so.3`.
+- **Solución (ADR 0022), elegida por Martín entre tres opciones.** La unidad lleva OpenSSL 3 del paquete `libssl3` de Debian 12 (3.0.22-1~deb12u2, `bookworm-security`), y MIIA lo usa solo si la distro no lo trae.
+  - Se verificó la cadena completa: la firma de `InRelease`, con la clave cuya huella publica ftp-master.debian.org; el hash de `Packages.xz`; y el hash del `.deb`, que también coincide con packages.debian.org.
+  - `deploy/stage_compat.py` saca las dos bibliotecas, el copyright y la licencia Apache 2.0. El texto de la licencia salió del Ubuntu live, y su hash es el canónico.
+  - `llama-server` corre con `OPENSSL_CONF=/dev/null`.
+- **Prueba en Ubuntu 26.10 vía Ventoy** (VM con el USB inmutable, runtime nuevo pasado por HTTP):
+  - el plan eligió el respaldo;
+  - `/proc/<pid>/maps` muestra `libssl.so.3` y `libcrypto.so.3` cargadas desde la carpeta privada de `llama-server`;
+  - Qwen3 4B respondió en 6 s;
+  - el banner de la TUI dice "con libcrypto.so.3 y libssl.so.3 de la unidad", y la activación pasó la verificación (1/3) y la carga (2/3);
+  - el calentamiento (3/3) tardó más de 6 minutos. Es la lentitud conocida de esta VM sin AVX (el límite es 600 s); en el equipo real tardó 62 s.
+  - Martín vio la IA funcionando en Ubuntu y después apagó la VM.
+- **En la unidad:** `bin/linux-x86_64/compat/`, con permiso de Martín.
+- **Fases 5 y 6:** Martín las dio por cerradas. Lo que quedó sin hacer está anotado en `roadmap.md`, en el cierre de cada fase.
+- **Martín borró las ISO viejas** de la unidad: Ubuntu 26.04, Fedora 44, Mint MATE, Puppy 260801 y Rocky 10.2 boot. `ventoy.json` todavía tiene los nombres exactos de las que ya no están. No molestan, pero se limpian volviendo a correr `deploy/ventoy_config.py`.
+- 362 tests.
+
 ### ISO nuevas, las herramientas en 8 ISO, Windows PE e inyección por comodín (2026-12-10)
 
 - **ISO nuevas en la unidad.** Se bajaron de los sitios oficiales y se verificó la suma oficial leyendo desde el USB:
@@ -63,7 +82,7 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - 351 tests.
 - **Pendiente:**
   - arrancar una ISO que entre solo por comodín o solo por carpeta (hace falta copiar o renombrar una ISO en la unidad, con aprobación);
-  - IA en distros con OpenSSL 4 (Ubuntu 26.10): llevar `libssl.so.3` y `libcrypto.so.3` en `bin/linux-x86_64` o usar un `llama-server` sin OpenSSL (MIIA no descarga nada desde el servidor);
+  - IA en distros con OpenSSL 4 (Ubuntu 26.10): resuelto el mismo día (ADR 0022);
   - adaptador para casper (Ubuntu y Mint), para que detecte live y persistencia;
   - actualizar `D:\MIIA` con lo corregido hoy en las VM;
   - Python embebible en Windows PE (descarga con aprobación);

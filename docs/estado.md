@@ -12,7 +12,7 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 | Planificador, política R0-R4 y ejecutor | Implementado | Arch, Kali (VM y vía Ventoy); Kali (equipo real) | R4 apagado por defecto. |
 | Memoria persistente SQLite en la unidad | Implementado | Arch, Kali, Fedora (VM); Kali (equipo real) | Sesiones simultáneas con candado: probado en Kali vía Ventoy (`flock` en exFAT). |
 | Lanzador `miia` (LiveInjection) | Implementado | Arch, Kali y Ubuntu 26.10 vía Ventoy; Kali (equipo real) | Fedora, Mint y el ícono del menú: sin probar. |
-| IA local (`llama-server`, Qwen) | Implementado | Kali y Arch vía Ventoy (Medium); Kali y Arch equipo real (Advanced) | Solo CPU. No arranca en Ubuntu 26.10 (OpenSSL 4, sin `libssl.so.3`): MIIA sigue con reglas. Desde el 2026-12-10, los valores que el modelo propone se descartan si el usuario no los escribió (`grounded`): sin probar en ISO. |
+| IA local (`llama-server`, Qwen) | Implementado | Kali y Arch vía Ventoy (Medium); Kali y Arch equipo real (Advanced) | Solo CPU. En distros con OpenSSL 4 (Ubuntu 26.10) usa el OpenSSL 3 de la unidad (ADR 0022): probado en Ubuntu 26.10 vía Ventoy. Desde el 2026-12-10, los valores que el modelo propone se descartan si el usuario no los escribió (`grounded`): sin probar en ISO. |
 | `/explicar` | Experimental | Kali vía Ventoy (Medium) | Calidad y tiempos en equipo real: sin medir. |
 | Charla sin modelo y conversación libre (`chat`) | Experimental | Charla: Kali vía Ventoy. `chat` con IA: solo tests | ADR 0012. |
 | Aviso de una segunda IA de MIIA | Experimental | Kali vía Ventoy (detección con `llama-server` real) | Lee `/proc`. |
@@ -34,6 +34,7 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 | Verificación firmada del runtime | Experimental | Solo tests | ADR 0014. Protege si comparás la huella con la anotada fuera del USB. |
 | Cifrado de la memoria (LUKS) | Retirado | Equipo real: tardó mucho y quedó a medio crear por un corte de luz | ADR 0017. La memoria queda sin cifrar (limitación documentada). |
 | `ventoy.json` con nombre exacto, comodín y carpeta (`deploy/ventoy_config.py`) | Experimental | Ventoy 1.1.17 lo valida (F5) con el USB real en VM | ADR 0021. Falta arrancar una ISO que entre solo por comodín o solo por carpeta. |
+| OpenSSL 3 de respaldo para `llama-server` (`deploy/stage_compat.py`) | Implementado | Ubuntu 26.10 vía Ventoy (VM) | ADR 0022. Se usa solo si la distro no trae OpenSSL 3. |
 | Instalador de la unidad | Planificado | — | ADR 0018 (propuesta), Fase 6. Falta decidir cómo corre en Windows. |
 | HBCD / WinPE | Planificado | Relevado en VM (2026-12-10) | Fase 5; plan en el roadmap. HBCD trae PowerShell 5.1 y no trae Python ni `curl` (ver matriz). Falta probar el Python embebible. |
 | LoRA / aprendizaje | Planificado | — | Fase 8, investigación. |

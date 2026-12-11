@@ -25,3 +25,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0019](0019-abrir-el-escritorio-al-salir.md) | Salir con o sin barra; tras instalar un escritorio, MIIA se cierra y lo abre (startx o reinicio de la pantalla de inicio) | Aceptada |
 | [0020](0020-montar-y-desmontar.md) | Montar (por defecto en solo lectura, sin reproducir el journal) y desmontar sin forzar; montar en el momento cuando una herramienta pide una carpeta | Aceptada |
 | [0021](0021-inyeccion-por-comodin-y-carpeta.md) | `ventoy.json` con el nombre exacto, un comodín por familia probada y la carpeta `/MIIA-ISO`, para que una ISO nueva no pierda `miia` | Aceptada |
+| [0022](0022-openssl-de-respaldo.md) | OpenSSL 3 de Debian en la unidad para `llama-server`, usado solo si la distro no lo trae (Ubuntu 26.10 tiene OpenSSL 4) | Aceptada |

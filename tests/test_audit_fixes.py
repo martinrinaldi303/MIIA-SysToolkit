@@ -36,6 +36,8 @@ class ServerHardening(Tmp):
         self.assertEqual(env["LANG"], "es_AR.UTF-8")
         self.assertEqual(env["LC_ALL"], "C")
         self.assertEqual(env["LD_LIBRARY_PATH"], str(Path("/tmp/lib")))
+        # MIIA no usa TLS: OpenSSL no lee la configuración del sistema (ADR 0022).
+        self.assertEqual(env["OPENSSL_CONF"], os.devnull)
 
     def test_api_key_is_not_in_argv(self):
         model = self.base / "m.gguf"

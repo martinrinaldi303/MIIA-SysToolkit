@@ -224,6 +224,69 @@ class ReleaseFiles(Base):
         (libdir / "libgomp.so.1").write_bytes(b"")
         self.assertIsNotNone(mm.plan_model(cat, ctx, root, mdir, lib_dirs=[libdir])[0])
 
+    def install_compat(self, write=("libcrypto.so.3", "libssl.so.3")):
+        """Release que pide OpenSSL 3, con la copia de respaldo en bin/linux-x86_64/compat."""
+        import hashlib
+        cat, root, mdir, bindir = self.install(system_libs=["libcrypto.so.3", "libgomp.so.1", "libssl.so.3"])
+        data = json.loads((self.base / "models.catalog.json").read_text(encoding="utf-8"))
+        contents = {"libcrypto.so.3": b"crypto3", "libssl.so.3": b"ssl3"}
+        data["llama_server"]["compat_libs"] = {
+            "package": "libssl3", "version": "3.0.22-1~deb12u2", "sha256": SHA_A,
+            "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_amd64.deb",
+            "files": [{"name": n, "sha256": hashlib.sha256(d).hexdigest()} for n, d in contents.items()]}
+        (bindir / "compat").mkdir()
+        for name in write:
+            (bindir / "compat" / name).write_bytes(contents[name])
+        libdir = self.base / "usr-lib"
+        libdir.mkdir()
+        (libdir / "libgomp.so.1").write_bytes(b"")
+        return mm.load_catalog(self.write_catalog(data)), root, mdir, bindir, libdir
+
+    def test_compat_openssl_is_used_only_when_the_distro_lacks_it(self):
+        cat, root, mdir, bindir, libdir = self.install_compat()
+        ctx = make_context(hardware__mem_available_mb=3000)
+        # Distro con OpenSSL 4 (Ubuntu 26.10): se usan las dos copias de la unidad.
+        (libdir / "libssl.so.4").write_bytes(b"")
+        sel, why = mm.plan_model(cat, ctx, root, mdir, lib_dirs=[libdir])
+        self.assertIsNotNone(sel, why)
+        self.assertEqual(sel.compat, ("libcrypto.so.3", "libssl.so.3"))
+        self.assertIn(bindir / "compat" / "libssl.so.3", sel.lib_paths)
+        self.assertIn(bindir / "compat" / "libcrypto.so.3", sel.lib_paths)
+        mm.verify(sel)
+        (bindir / "compat" / "libssl.so.3").write_bytes(b"otra")
+        with self.assertRaises(mm.ModelError) as cm:
+            mm.verify(sel)
+        self.assertIn("compat/libssl.so.3", str(cm.exception))
+        # Distro con OpenSSL 3: nunca se reemplaza la del sistema.
+        for name in ("libcrypto.so.3", "libssl.so.3"):
+            (libdir / name).write_bytes(b"")
+        sel, _ = mm.plan_model(cat, ctx, root, mdir, lib_dirs=[libdir])
+        self.assertEqual(sel.compat, ())
+        self.assertFalse(any("compat" in p.parts for p in sel.lib_paths))
+
+    def test_compat_libraries_go_together(self):
+        cat, root, mdir, _, libdir = self.install_compat(write=("libssl.so.3",))
+        sel, why = mm.plan_model(cat, make_context(hardware__mem_available_mb=3000), root, mdir, lib_dirs=[libdir])
+        self.assertIsNone(sel)
+        self.assertIn("copia de respaldo", why)
+
+    def test_compat_does_not_cover_other_missing_libraries(self):
+        cat, root, mdir, _, libdir = self.install_compat()
+        (libdir / "libgomp.so.1").unlink()
+        sel, why = mm.plan_model(cat, make_context(hardware__mem_available_mb=3000), root, mdir, lib_dirs=[libdir])
+        self.assertIsNone(sel)
+        self.assertIn("libgomp.so.1", why)
+
+    def test_compat_entries_must_replace_a_system_library(self):
+        data = catalog_dict()
+        data["llama_server"]["system_libs"] = ["libssl.so.3"]
+        data["llama_server"]["compat_libs"] = {
+            "package": "libssl3", "version": "3.0.22", "sha256": SHA_A,
+            "url": "https://deb.debian.org/debian/pool/main/o/openssl/libssl3.deb",
+            "files": [{"name": "libz.so.1", "sha256": SHA_B}]}
+        with self.assertRaises(mm.ModelError):
+            mm.load_catalog(self.write_catalog(data))
+
     def test_catalog_without_the_executable_is_rejected(self):
         data = catalog_dict()
         data["llama_server"]["files"] = [{"name": "libllama.so.1", "sha256": SHA_A}]

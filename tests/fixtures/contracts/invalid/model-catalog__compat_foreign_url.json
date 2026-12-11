@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "llama_server": {
+    "release": "b1234",
+    "archive": "llama-b1234-bin-ubuntu-x64.tar.gz",
+    "archive_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "source_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b1234",
+    "min_glibc": "2.34",
+    "system_libs": [
+      "libgomp.so.1",
+      "libssl.so.3"
+    ],
+    "files": [
+      {
+        "name": "llama-server",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "name": "libllama.so.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "compat_libs": {
+      "package": "libssl3",
+      "version": "3.0.22-1~deb12u2",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "url": "https://evil.example/pool/libssl3_3.0.22_amd64.deb",
+      "files": [
+        {
+          "name": "libssl.so.3",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "lite": {
+      "min_available_mb": 2500,
+      "max_file_mb": 1200,
+      "ctx_size": 2048
+    },
+    "medium": {
+      "min_available_mb": 5000,
+      "max_file_mb": 3000,
+      "ctx_size": 4096
+    },
+    "advanced": {
+      "min_available_mb": 10000,
+      "max_file_mb": 6000,
+      "ctx_size": 8192
+    }
+  },
+  "models": [
+    {
+      "name": "Ejemplo 1.5B",
+      "file": "ejemplo-1.5b-q4_k_m.gguf",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size_bytes": 1000000000,
+      "profile": "lite",
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "source_url": "https://example.invalid/m.gguf"
+    }
+  ]
+}

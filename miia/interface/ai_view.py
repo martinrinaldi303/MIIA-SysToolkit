@@ -53,7 +53,8 @@ class AiView:
         selection, reason = self.plan()
         if selection is None:
             return False, f"IA local: no disponible ({reason}); se usan reglas y modo experto"
-        return False, (f"IA local: disponible ({selection.model.name}, perfil {selection.profile.name}); "
+        compat = f", con {' y '.join(selection.compat)} de la unidad" if selection.compat else ""
+        return False, (f"IA local: disponible ({selection.model.name}, perfil {selection.profile.name}{compat}); "
                        "se activa con /ia iniciar")
 
     # --- comandos ----------------------------------------------------------------------
