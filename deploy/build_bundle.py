@@ -61,6 +61,9 @@ def build(dest: Path, secret: bytes | None = None) -> list[str]:
     # El catálogo de modelos es parte del código (hashes verificados): va dentro del runtime.
     (runtime / "config").mkdir()
     shutil.copy2(REPO / "config" / "models.catalog.json", runtime / "config" / "models.catalog.json")
+    # Igual el de programas portables (ADR 0023): los programas van aparte, en MIIA/portable/.
+    if (REPO / "config" / "portable.catalog.json").exists():
+        shutil.copy2(REPO / "config" / "portable.catalog.json", runtime / "config" / "portable.catalog.json")
     if secret is not None:
         integrity.sign_runtime(runtime, secret, __version__)
     # Recién con todo copiado (y firmado) se cambia el runtime en uso.

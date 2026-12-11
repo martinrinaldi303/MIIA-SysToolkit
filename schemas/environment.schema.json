@@ -63,7 +63,8 @@
         "binaries": { "type": "object", "additionalProperties": { "type": ["string", "null"] }, "description": "nombre -> ruta absoluta, o null si falta." },
         "package_manager": { "type": ["string", "null"] },
         "python_version": { "type": "string" },
-        "network_online": { "type": ["boolean", "null"] }
+        "network_online": { "type": ["boolean", "null"] },
+        "portable": { "type": "array", "maxItems": 128, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,40}$" }, "description": "Programas que la distro no tiene y MIIA lleva en la unidad (ADR 0023)." }
       }
     },
     "limitations": { "type": "array", "items": { "type": "string" } }

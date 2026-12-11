@@ -52,6 +52,7 @@
                       "description": "Opcional que se pregunta igual (Enter deja el valor por defecto) cuando se cumple la condición; {} = siempre." },
           "other_disk_than": { "type": "string",
                                "description": "Destino que tiene que estar en otro disco físico que este parámetro (block_device o path): la lista lo marca." },
+          "path_kind": { "enum": ["dir", "file"], "description": "Para type path: una carpeta (por defecto) o un archivo (ADR 0023)." },
           "mount_mode": { "enum": ["lectura", "escritura"],
                           "description": "Si no hay carpetas montadas y se ofrece montar una, en qué modo." },
           "default": {}

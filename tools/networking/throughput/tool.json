@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "networking.throughput",
+  "intents": [
+    "network.throughput"
+  ],
+  "summary": {
+    "es": "Velocidad real de la red entre dos equipos con iperf3: este espera (servidor) o mide contra otro (cliente).",
+    "en": "Real network throughput between two machines with iperf3: this one waits (server) or measures against another (client)."
+  },
+  "domain": "networking",
+  "risk": "R2",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "mode",
+      "type": "enum",
+      "required": true,
+      "choices": [
+        "cliente",
+        "servidor"
+      ],
+      "description": "cliente: mide contra otro equipo; servidor: espera una prueba (5 minutos, una conexión)"
+    },
+    {
+      "name": "host",
+      "type": "hostname",
+      "required": false,
+      "required_if": {
+        "mode": [
+          "cliente"
+        ]
+      },
+      "description": "Equipo que espera con iperf3 -s, p. ej. 192.168.1.20"
+    },
+    {
+      "name": "seconds",
+      "type": "integer",
+      "required": false,
+      "minimum": 5,
+      "maximum": 60,
+      "default": 10,
+      "description": "Segundos por prueba (subida y bajada)."
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "iperf3",
+      "timeout"
+    ],
+    "optional_binaries": [
+      "ip"
+    ]
+  },
+  "timeout_seconds": 420,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--mode",
+    "{mode}",
+    "--host",
+    "{host}",
+    "--seconds",
+    "{seconds}"
+  ],
+  "docs": "iperf3 en el puerto 5201. Cliente: subida y bajada (-R) contra un equipo que espera. Servidor: iperf3 -s -1 hasta 5 minutos y una sola conexión; muestra las IP de este equipo. Abre un puerto o genera tráfico: R2. El firewall de la distro (firewalld en Fedora) puede bloquear el servidor. iperf3: el de la unidad (ADR 0023)."
+}

@@ -13,7 +13,7 @@ Estado de verificación (ver docs/compatibility-matrix.md):
 
 from __future__ import annotations
 
-from miia.adapters.base import Adapter, BootInfo, cmdline_has, cmdline_value, mount_options
+from miia.adapters.base import RAM_FS, Adapter, BootInfo, cmdline_has, cmdline_value, fstype_at, mount_options
 from miia.core.probe import Probe
 
 
@@ -135,6 +135,9 @@ class DracutLiveAdapter(Adapter):
     capa persistente es un directorio del dispositivo enlazado en `/run/overlayfs`; una
     temporal es una carpeta en `/run` (tmpfs). Verificado en Fedora 44 Workstation Live
     (VirtualBox, 2026-12-09): raíz `overlay` con `upperdir=/run/overlayfs`, sin enlace.
+    Fedora 45 (dracut 111, vía Ventoy, 2026-12-11) crea el enlace también en RAM:
+    `/run/overlayfs` -> `/run/initramfs/overlay/overlayfs`, dentro del tmpfs de `/run`. Por eso
+    el enlace solo cuenta como persistencia si su destino no está en tmpfs.
     """
     name = "dracut_live"
 
@@ -161,7 +164,18 @@ class DracutLiveAdapter(Adapter):
             return False
         link = probe.readlink("/run/overlayfs")
         if link:
-            evidence.append(f"/run/overlayfs enlaza a {link}: capa de escritura persistente")
+            target = link if link.startswith("/") else "/run/" + link
+            fstype = fstype_at(probe, target)
+            if fstype is None:
+                evidence.append(f"/run/overlayfs enlaza a {link}, pero no se pudo saber en qué sistema de archivos está")
+                return None
+            if fstype in RAM_FS:
+                if requested:
+                    evidence.append(f"cmdline pide rd.overlay={requested}, pero /run/overlayfs enlaza a {link}, en {fstype} (RAM)")
+                else:
+                    evidence.append(f"/run/overlayfs enlaza a {link}, en {fstype} (RAM): sin persistencia")
+                return False
+            evidence.append(f"/run/overlayfs enlaza a {link}, en {fstype}: capa de escritura persistente")
             return True
         root = mount_options(probe, "/", "overlay")
         if root is not None and root.get("upperdir") == "/run/overlayfs":
@@ -177,9 +191,10 @@ class DracutLiveAdapter(Adapter):
     def limitations(self):
         return [
             "Sesión live: los cambios del sistema se pierden al reiniciar salvo que haya persistencia.",
-            "Fedora live: liveuser no tiene sudo sin contraseña; los pasos con privilegios terminan en "
-            "insufficient_privilege y la unidad se monta con udisksctl (solo si figura como removible).",
-            "Fedora 44 live no incluye lshw, lm-sensors ni nmap (verificado en VM, 2026-12-09).",
+            "Fedora live: sudo sin contraseña depende de la versión y de que el live haya terminado de "
+            "arrancar (Fedora 44 la pedía; Fedora 45 no, salvo en el primer minuto). Si la pide, los pasos "
+            "con privilegios terminan en insufficient_privilege.",
+            "Fedora 44 live no incluye lshw, lm-sensors ni nmap (verificado en VM, 2026-12-09); lshw lo trae la unidad.",
         ]
 
 

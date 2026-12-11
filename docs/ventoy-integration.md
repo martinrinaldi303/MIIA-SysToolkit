@@ -52,7 +52,7 @@ Con el paquete final en la unidad (sha256 `5061e05c…`), `miia` funcionó arran
 
 - **Ubuntu 26.10** (2026-12-10): con la entrada nueva de `ventoy.json`, montó `/dev/dm-1` con sudo y arrancó MIIA.
 
-Falta probar Fedora (pide contraseña para sudo; depende de `udisksctl`) y Mint, y que aparezca el ícono en el menú. Para desactivar la inyección alcanza con borrar `ventoy/ventoy.json` de la unidad. HBCD necesita M4 (Windows PE). Tails, Puppy, GParted y Clonezilla quedan afuera hasta probarlas.
+Mint 22.3 (2026-12-10) y Fedora 45 (2026-12-11, con Ventoy 1.1.19) también tienen `miia` y el ícono en el menú. Para Fedora, `build_injection.py` corrige `distro/rhel7/hook.sh` de LiveInjection v1.2, que copiaba su hook a `/lib/dracut/hooks`, una ruta que dracut 111 ya no tiene. En Fedora, `udisksctl --no-user-interaction` no tiene permiso y el lanzador monta con `sudo`, que autoriza sin preguntar porque `liveuser` no tiene contraseña. Clonezilla no tiene entrada en `ventoy.json`. Para desactivar la inyección alcanza con borrar `ventoy/ventoy.json` de la unidad. HBCD necesita M4 (Windows PE). Tails, Puppy, GParted y Clonezilla quedan afuera hasta probarlas.
 
 ## Consideraciones por imagen
 

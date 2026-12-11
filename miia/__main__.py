@@ -79,6 +79,29 @@ def eval_intents(backend: str, registry, context: dict) -> int:
     return 0
 
 
+
+def _portable_pack(context: dict, probe):
+    """Programas que la distro no tiene y la unidad sí (ADR 0023); los anota en el contexto."""
+    from miia.core import portable
+    from miia.core.paths import install_root
+    try:
+        catalog = portable.load_catalog()
+    except portable.PortableError as exc:
+        print(f"[MIIA] aviso: {exc}; no se usan los programas de la unidad", file=sys.stderr)
+        return None
+    root = portable.pack_root(install_root())
+    glibc = portable.glibc_version()
+    if not root.is_dir():
+        return None
+    if glibc is None or glibc < catalog.min_glibc:
+        print(f"[MIIA] aviso: los programas de la unidad piden glibc {'.'.join(map(str, catalog.min_glibc))}; "
+              "esta distro no la tiene y no se usan", file=sys.stderr)
+        return None
+    missing = [n for n, p in context["capabilities"]["binaries"].items() if not p]
+    usable = portable.available(catalog, root, missing, probe.which)
+    context["capabilities"]["portable"] = usable
+    return portable.Pack(catalog, root, frozenset(usable), probe.which)
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="miia", description="MIIA SysToolkit: asistente técnico portátil y offline.")
     parser.add_argument("--version", action="version", version=f"MIIA SysToolkit {__version__}")
@@ -111,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
 
     bundle = os.environ.get("MIIA_BUNDLE") or str(RUNTIME_ROOT)
     detection = detect(probe, registry.required_binaries(), bundle=bundle)
+    pack = _portable_pack(detection.context, probe)
 
     if args.detect:
         print(json.dumps(detection.context, ensure_ascii=False, indent=2))
@@ -150,7 +174,9 @@ def main(argv: list[str] | None = None) -> int:
     # Tails: por defecto nada se escribe en la unidad (ADR 0009); la memoria queda en RAM.
     temporary = "Tails no escribe en la unidad por defecto" if detection.adapter.restrictive else None
     if check.status == "ok":
-        session.guard = integrity.RuntimeGuard(RUNTIME_ROOT, check.files, install_root())
+        session.guard = integrity.RuntimeGuard(RUNTIME_ROOT, check.files, install_root(), pack)
+    else:
+        detection.context["capabilities"]["portable"] = []  # sin copia verificada no se usan
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
     session.start(host_fingerprint(probe), __version__)
     _exit_on_hangup()

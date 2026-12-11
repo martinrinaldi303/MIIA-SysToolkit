@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "forensics.firmware_scan",
+  "intents": [
+    "forensics.firmware_scan"
+  ],
+  "summary": {
+    "es": "Analizar una imagen de firmware con binwalk: qué contiene (sistemas de archivos, kernel, comprimidos) y su entropía, sin extraer nada.",
+    "en": "Analyze a firmware image with binwalk: what it contains (filesystems, kernel, archives) and its entropy, extracting nothing."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "file",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Imagen de firmware, p. ej. /media/kali/router.bin"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "binwalk",
+      "timeout"
+    ]
+  },
+  "timeout_seconds": 1800,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--file",
+    "{file}"
+  ],
+  "docs": "binwalk --signature y --entropy --nplot. Nunca extrae (-e): eso corre programas externos sobre datos ajenos y tuvo fallas de seguridad (CVE-2022-4510). Sin root. binwalk 2.4.3 (Python): el de la unidad (ADR 0023)."
+}

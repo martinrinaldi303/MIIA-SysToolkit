@@ -26,3 +26,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0020](0020-montar-y-desmontar.md) | Montar (por defecto en solo lectura, sin reproducir el journal) y desmontar sin forzar; montar en el momento cuando una herramienta pide una carpeta | Aceptada |
 | [0021](0021-inyeccion-por-comodin-y-carpeta.md) | `ventoy.json` con el nombre exacto, un comodín por familia probada y la carpeta `/MIIA-ISO`, para que una ISO nueva no pierda `miia` | Aceptada |
 | [0022](0022-openssl-de-respaldo.md) | OpenSSL 3 de Debian en la unidad para `llama-server`, usado solo si la distro no lo trae (Ubuntu 26.10 tiene OpenSSL 4) | Aceptada |
+| [0023](0023-programas-portables.md) | Programas portables en la unidad (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) desde paquetes oficiales verificados, usados solo si la distro no los trae | Aceptada |

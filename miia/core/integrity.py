@@ -127,13 +127,17 @@ def check(root: Path, *, required: bool) -> Integrity:
 class RuntimeGuard:
     """Copia cada herramienta a RAM verificada contra el manifiesto antes de ejecutarla."""
 
-    def __init__(self, root: Path, files: dict[str, str], install_root: Path | None = None):
+    def __init__(self, root: Path, files: dict[str, str], install_root: Path | None = None, portable=None):
         self.root = root
         self.files = files
         self.install_root = install_root
+        self.portable = portable  # portable.Pack o None (ADR 0023)
 
-    def stage(self, tool_dir: Path, script: Path) -> tuple[Path, Path, Path]:
-        """Devuelve (directorio temporal, script copiado, carpeta de la herramienta copiada)."""
+    def stage(self, tool_dir: Path, script: Path, binaries=()) -> tuple[Path, Path, Path]:
+        """Devuelve (directorio temporal, script copiado, carpeta de la herramienta copiada).
+
+        `binaries`: los que declara la herramienta. Los que la distro no tiene y la unidad sí
+        se copian verificados a `MIIA/portable/` y `common.sh` los agrega al final del PATH."""
         tool_rel = tool_dir.resolve().relative_to(self.root.resolve()).as_posix()
         wanted = [p for p in self.files if p.startswith(tool_rel + "/") or p.startswith("tools/_lib/")]
         if not any(p.startswith(tool_rel + "/") for p in wanted):
@@ -155,6 +159,10 @@ class RuntimeGuard:
             # Va en un archivo porque sudo limpia las variables de entorno.
             if self.install_root is not None:
                 (base / "MIIA" / "unidad").write_text(f"{self.install_root}\n", encoding="utf-8")
+            if self.portable is not None:
+                needed = self.portable.needed(binaries)
+                if needed:
+                    self.portable.stage(needed, base / "MIIA" / "portable")
         except BaseException:
             self.cleanup(base)
             raise

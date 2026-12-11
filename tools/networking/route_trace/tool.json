@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "networking.route_trace",
+  "intents": [
+    "network.route_trace"
+  ],
+  "summary": {
+    "es": "Ruta hasta un destino con mtr: cada salto con su pérdida y latencia, para ver dónde se corta o se pone lento.",
+    "en": "Route to a destination with mtr: each hop with its loss and latency, to see where it breaks or slows down."
+  },
+  "domain": "networking",
+  "risk": "R2",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "target",
+      "type": "hostname",
+      "required": true,
+      "description": "Destino, p. ej. 8.8.8.8 o google.com"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "mtr",
+      "mtr-packet"
+    ]
+  },
+  "timeout_seconds": 180,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--target",
+    "{target}"
+  ],
+  "docs": "mtr -r -w -n -c 10: diez sondas por salto, sin resolver los saltos. Genera tráfico hacia un destino que escribe el usuario: R2. Root para las sondas (mtr-packet). La pérdida en saltos intermedios con el destino sin pérdida se explica como normal. mtr: el de la unidad (ADR 0023)."
+}

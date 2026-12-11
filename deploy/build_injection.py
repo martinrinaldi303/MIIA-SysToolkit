@@ -10,6 +10,11 @@ cualquiera y, como después se copia con `cp -a` sobre carpetas que ya existen (
 `/usr/local`), podría cambiarles los permisos. Acá los modos se fijan al empaquetar:
 755 para carpetas y ejecutables, 644 para el resto, dueño root.
 
+Segundo cambio: `internal/distro/rhel7/hook.sh` copia su hook a `/lib/dracut/hooks/pre-pivot`,
+una ruta fija. Ventoy usa el tipo `rhel7` para Fedora, y desde dracut-ng (Fedora 45, dracut 111)
+los hooks están en `/var/lib/dracut/hooks`: la copia fallaba y `miia` no aparecía (VM con el USB
+real, 2026-12-10). Se elige la carpeta como ya lo hace `distro/dracut/hook.sh` del mismo release.
+
 El resultado se usa con el Injection Plugin de Ventoy (`/ventoy/ventoy.json`, clave
 `injection`). Ventoy lo descomprime en la raíz del initramfs y llama a
 `/live_injection_*/hook.sh`. El código de LiveInjection no se guarda en este repositorio:
@@ -35,10 +40,20 @@ SYSROOT = {  # ruta dentro de sysroot -> (archivo del repo, modo)
     "usr/local/bin/miia": (HERE / "live_injection" / "miia", 0o755),
     "usr/share/applications/miia.desktop": (HERE / "live_injection" / "miia.desktop", 0o644),
 }
+RHEL7_HOOK = "distro/rhel7/hook.sh"
+RHEL7_FIXED = "/lib/dracut/hooks/pre-pivot/"
+DRACUTDIR_BLOCK = """if [ -d /var/lib/dracut/hooks ]; then
+    DRACUTDIR=/var/lib/dracut/hooks
+else
+    DRACUTDIR=/lib/dracut/hooks
+fi
+"""
 NOTICE = """Este paquete contiene LiveInjection de Ventoy (https://github.com/ventoy/LiveInjection),
-release {release}, licencia GNU GPL v3.0. Cambio respecto del original: se quitó la línea
-"{chmod}" de hook.sh; los permisos se fijan al empaquetar. El resto (hook.sh y distro/)
-es el original con fin de línea LF. Agrega: /usr/local/bin/miia y
+release {release}, licencia GNU GPL v3.0. Cambios respecto del original: se quitó la línea
+"{chmod}" de hook.sh (los permisos se fijan al empaquetar), y distro/rhel7/hook.sh
+elige /var/lib/dracut/hooks o /lib/dracut/hooks como distro/dracut/hook.sh, en lugar de la
+ruta fija /lib/dracut/hooks (Fedora 45 usa dracut-ng). El resto (hook.sh y distro/) es el
+original con fin de línea LF. Agrega: /usr/local/bin/miia y
 /usr/share/applications/miia.desktop (MIIA SysToolkit).
 """
 
@@ -85,6 +100,17 @@ def patch_hook(hook: bytes) -> bytes:
     return "\n".join(lines).encode("utf-8")
 
 
+def patch_rhel7(hook: bytes) -> bytes:
+    """Cambia la ruta fija de los hooks de dracut por la que exista (dracut-ng: /var/lib)."""
+    text = hook.decode("utf-8")
+    lines = text.split("\n")
+    path_line = [i for i, ln in enumerate(lines) if ln.startswith("PATH=")]
+    if len(path_line) != 1 or text.count(RHEL7_FIXED) != 3 or "DRACUTDIR" in text:
+        raise BuildError(f"{RHEL7_HOOK} cambió respecto de v1.2: revisar la ruta de los hooks antes de usarlo")
+    lines.insert(path_line[0] + 1, "\n" + DRACUTDIR_BLOCK.rstrip("\n"))
+    return "\n".join(lines).replace(RHEL7_FIXED, "$DRACUTDIR/pre-pivot/").encode("utf-8")
+
+
 def _add(tar: tarfile.TarFile, name: str, data: bytes | None, mode: int) -> None:
     info = tarfile.TarInfo(name)
     info.uid = info.gid = 0
@@ -129,6 +155,9 @@ def sysroot_tar() -> bytes:
 def build_package(archive: Path, sha256: str) -> bytes:
     top, files = read_internal(archive, sha256)
     files["hook.sh"] = patch_hook(files["hook.sh"])
+    if RHEL7_HOOK not in files:
+        raise BuildError(f"falta {RHEL7_HOOK}: el release no es el v1.2 esperado")
+    files[RHEL7_HOOK] = patch_rhel7(files[RHEL7_HOOK])
     release = top or "?"
 
     def build(tar):

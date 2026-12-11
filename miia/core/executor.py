@@ -31,6 +31,7 @@ from pathlib import Path
 from miia.core.arguments import render_argv
 from miia.core.audit import utc_now
 from miia.core.integrity import IntegrityError, RuntimeGuard
+from miia.core.portable import PortableError
 from miia.core.probe import SAFE_PATH
 from miia.core.tool_registry import Tool
 
@@ -153,8 +154,10 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
     if guard is None:
         return _run(tool, values, elevate, interpreters, max_bytes, result, tool.script, tool.directory)
     try:
-        base, script, tool_dir = guard.stage(tool.directory, tool.script)
-    except (IntegrityError, OSError) as exc:
+        deps = tool.manifest["dependencies"]
+        base, script, tool_dir = guard.stage(tool.directory, tool.script,
+                                             deps["binaries"] + deps.get("optional_binaries", []))
+    except (IntegrityError, PortableError, OSError) as exc:
         return result("error", None, [], err=f"[MIIA] no se ejecuta: {exc}".encode())
     try:
         return _run(tool, values, elevate, interpreters, max_bytes, result, script, tool_dir)

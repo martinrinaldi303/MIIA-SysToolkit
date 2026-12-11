@@ -39,6 +39,9 @@ class Probe:
     def is_dir(self, rel: str) -> bool:
         return self._p(rel).is_dir()
 
+    def is_file(self, rel: str) -> bool:
+        return self._p(rel).is_file()
+
     def listdir(self, rel: str) -> list[str]:
         try:
             return sorted(os.listdir(self._p(rel)))

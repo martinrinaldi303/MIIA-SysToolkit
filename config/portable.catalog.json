@@ -1,0 +1,5735 @@
+{
+ "schema_version": 1,
+ "platform": "linux-x86_64",
+ "min_glibc": "2.36",
+ "packages": [
+  {
+   "id": "base-files",
+   "version": "12.4+deb12u15",
+   "url": "https://deb.debian.org/debian/pool/main/b/base-files/base-files_12.4+deb12u15_amd64.deb",
+   "sha256": "3eb1ea6d85488f488cc2a163b98ad640ef88cee4c79287cf14e361aaf6206f47",
+   "source": "base-files 12.4+deb12u15 (Debian bookworm)",
+   "license": "licenses/base-files.copyright"
+  },
+  {
+   "id": "ewf-tools",
+   "version": "20140813-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libe/libewf/ewf-tools_20140813-1+b1_amd64.deb",
+   "sha256": "b8c105832dec2250b27ac8e2dcc454e71ec3c9a3471e49f7b6d82d3181bafccd",
+   "source": "libewf 20140813-1+b1 (Debian bookworm)",
+   "license": "licenses/ewf-tools.copyright"
+  },
+  {
+   "id": "gddrescue",
+   "version": "1.27-1",
+   "url": "https://deb.debian.org/debian/pool/main/g/gddrescue/gddrescue_1.27-1_amd64.deb",
+   "sha256": "51553df49794ffde6eaa5901712a916ecf0c2821cd3e2885f88c3c1d1634971d",
+   "source": "gddrescue 1.27-1 (Debian bookworm)",
+   "license": "licenses/gddrescue.copyright"
+  },
+  {
+   "id": "iperf3",
+   "version": "3.12-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/i/iperf3/iperf3_3.12-1+deb12u1_amd64.deb",
+   "sha256": "57c4b2a0f90640f5d2158da84eb6c4e1a7c467e605e8b9e7123289cd54ab0603",
+   "source": "iperf3 3.12-1+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/iperf3.copyright"
+  },
+  {
+   "id": "libafflib0v5",
+   "version": "3.7.20-1",
+   "url": "https://deb.debian.org/debian/pool/main/a/afflib/libafflib0v5_3.7.20-1_amd64.deb",
+   "sha256": "3df54ac0d5b8a096325cdd24098daf26bb3efac14f10c9e704cb5351e151e51d",
+   "source": "afflib 3.7.20-1 (Debian bookworm)",
+   "license": "licenses/libafflib0v5.copyright"
+  },
+  {
+   "id": "libbfio1",
+   "version": "20170123-6",
+   "url": "https://deb.debian.org/debian/pool/main/libb/libbfio/libbfio1_20170123-6_amd64.deb",
+   "sha256": "6bd91f93374d560f9f5f62c9c1ba938e6a9d69e82dcacd546aa68ef7ab79bfa7",
+   "source": "libbfio 20170123-6 (Debian bookworm)",
+   "license": "licenses/libbfio1.copyright"
+  },
+  {
+   "id": "libbrotli1",
+   "version": "1.0.9-2+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/b/brotli/libbrotli1_1.0.9-2+deb12u1_amd64.deb",
+   "sha256": "e27b3d655fa6fadd7a56f706687e94573c0af68b7d6df394a32a381a3a6c6d8b",
+   "source": "brotli 1.0.9-2+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libbrotli1.copyright"
+  },
+  {
+   "id": "libbz2-1.0",
+   "version": "1.0.8-5+b1",
+   "url": "https://deb.debian.org/debian/pool/main/b/bzip2/libbz2-1.0_1.0.8-5+b1_amd64.deb",
+   "sha256": "54149da3f44b22d523b26b692033b84503d822cc5122fed606ea69cc83ca5aeb",
+   "source": "bzip2 1.0.8-5+b1 (Debian bookworm)",
+   "license": "licenses/libbz2-1.0.copyright"
+  },
+  {
+   "id": "libcap2",
+   "version": "1:2.66-4+deb12u3+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libc/libcap2/libcap2_2.66-4+deb12u3+b1_amd64.deb",
+   "sha256": "8d684c673e7483802a5c447834b0df6fce006eb3a7109e1be412f5ad425bb24f",
+   "source": "libcap2 1:2.66-4+deb12u3+b1 (Debian bookworm)",
+   "license": "licenses/libcap2.copyright"
+  },
+  {
+   "id": "libcom-err2",
+   "version": "1.47.0-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/e/e2fsprogs/libcom-err2_1.47.0-2+b2_amd64.deb",
+   "sha256": "a2bac7015e78fbc0c504df3e441f3a22292f1d2d77f9ccda760057f3690e22f2",
+   "source": "e2fsprogs 1.47.0-2+b2 (Debian bookworm)",
+   "license": "licenses/libcom-err2.copyright"
+  },
+  {
+   "id": "libcurl4",
+   "version": "7.88.1-10+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/c/curl/libcurl4_7.88.1-10+deb12u5_amd64.deb",
+   "sha256": "619b592d51c0e75be0b153dbb671e732739d306bf22f42f8e1bc103235299f0d",
+   "source": "curl 7.88.1-10+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libcurl4.copyright"
+  },
+  {
+   "id": "libdbus-1-3",
+   "version": "1.14.10-1~deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/d/dbus/libdbus-1-3_1.14.10-1~deb12u2_amd64.deb",
+   "sha256": "fd8cd60e45f18165be06ca87f76a43b4ac54bb24689ef987029698604f1aada3",
+   "source": "dbus 1.14.10-1~deb12u2 (Debian bookworm-security)",
+   "license": "licenses/libdbus-1-3.copyright"
+  },
+  {
+   "id": "libewf2",
+   "version": "20140813-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libe/libewf/libewf2_20140813-1+b1_amd64.deb",
+   "sha256": "a1af1004bd01c7d084e7288739d1d3aa093f3c4aea8001994f9023750329adad",
+   "source": "libewf 20140813-1+b1 (Debian bookworm)",
+   "license": "licenses/libewf2.copyright"
+  },
+  {
+   "id": "libexpat1",
+   "version": "2.5.0-1+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/e/expat/libexpat1_2.5.0-1+deb12u5_amd64.deb",
+   "sha256": "cae5ded666d8573dd33060bc66fbac21eea8b101a6b56e2af8bd590fcfa65d79",
+   "source": "expat 2.5.0-1+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libexpat1.copyright"
+  },
+  {
+   "id": "libext2fs2",
+   "version": "1.47.0-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/e/e2fsprogs/libext2fs2_1.47.0-2+b2_amd64.deb",
+   "sha256": "dff731f2318df99da4b8bf5f330f415f95b94c609bac29e7b2edba0a38f22a98",
+   "source": "e2fsprogs 1.47.0-2+b2 (Debian bookworm)",
+   "license": "licenses/libext2fs2.copyright"
+  },
+  {
+   "id": "libffi8",
+   "version": "3.4.4-1",
+   "url": "https://deb.debian.org/debian/pool/main/libf/libffi/libffi8_3.4.4-1_amd64.deb",
+   "sha256": "6d9f6c25c30efccce6d4bceaa48ea86c329a3432abb360a141f76ac223a4c34a",
+   "source": "libffi 3.4.4-1 (Debian bookworm)",
+   "license": "licenses/libffi8.copyright"
+  },
+  {
+   "id": "libgcrypt20",
+   "version": "1.10.1-3+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libg/libgcrypt20/libgcrypt20_1.10.1-3+deb12u1_amd64.deb",
+   "sha256": "e7a56552139c693904a6f9712234c05fe918353273a7cbdb5e62f423ad71bb97",
+   "source": "libgcrypt20 1.10.1-3+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libgcrypt20.copyright"
+  },
+  {
+   "id": "libgmp10",
+   "version": "2:6.2.1+dfsg1-1.1",
+   "url": "https://deb.debian.org/debian/pool/main/g/gmp/libgmp10_6.2.1+dfsg1-1.1_amd64.deb",
+   "sha256": "187aedef2ed763f425c1e523753b9719677633c7eede660401739e9c893482bd",
+   "source": "gmp 2:6.2.1+dfsg1-1.1 (Debian bookworm)",
+   "license": "licenses/libgmp10.copyright"
+  },
+  {
+   "id": "libgnutls30",
+   "version": "3.7.9-2+deb12u7",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/g/gnutls28/libgnutls30_3.7.9-2+deb12u7_amd64.deb",
+   "sha256": "30abec8c824feb1d2d7e9000a34083cccd19d139625e1b21547e3ac53b922f8e",
+   "source": "gnutls28 3.7.9-2+deb12u7 (Debian bookworm-security)",
+   "license": "licenses/libgnutls30.copyright"
+  },
+  {
+   "id": "libgpg-error0",
+   "version": "1.46-1",
+   "url": "https://deb.debian.org/debian/pool/main/libg/libgpg-error/libgpg-error0_1.46-1_amd64.deb",
+   "sha256": "89944ee11d7370ce6ef46fc52f094c4a6512eff8943ec4c6ebefeae6360ceada",
+   "source": "libgpg-error 1.46-1 (Debian bookworm)",
+   "license": "licenses/libgpg-error0.copyright"
+  },
+  {
+   "id": "libgssapi-krb5-2",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "d8b87aea91b956b416c01a28c44ff6228315ae3b73de40acddac3dc5043607d2",
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libgssapi-krb5-2.copyright"
+  },
+  {
+   "id": "libhogweed6",
+   "version": "3.8.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/n/nettle/libhogweed6_3.8.1-2_amd64.deb",
+   "sha256": "ed8185c28b2cb519744a5a462dcd720d3b332c9b88a1d0002eac06dc8550cb94",
+   "source": "nettle 3.8.1-2 (Debian bookworm)",
+   "license": "licenses/libhogweed6.copyright"
+  },
+  {
+   "id": "libidn2-0",
+   "version": "2.3.3-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libi/libidn2/libidn2-0_2.3.3-1+b1_amd64.deb",
+   "sha256": "d50716d5824083d667427817d506b45d3f59dc77e1ca52de000f3f62d4918afa",
+   "source": "libidn2 2.3.3-1+b1 (Debian bookworm)",
+   "license": "licenses/libidn2-0.copyright"
+  },
+  {
+   "id": "libiperf0",
+   "version": "3.12-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/i/iperf3/libiperf0_3.12-1+deb12u1_amd64.deb",
+   "sha256": "b80c90bf86a921a9eb951f90cb4de52815d2f726fe147bf28c5fb8ff1b41de15",
+   "source": "iperf3 3.12-1+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libiperf0.copyright"
+  },
+  {
+   "id": "libjansson4",
+   "version": "2.14-2",
+   "url": "https://deb.debian.org/debian/pool/main/j/jansson/libjansson4_2.14-2_amd64.deb",
+   "sha256": "3fc9742f9f1a37bcb9931df6074b4d1483419ef832ad5349f47323e75fc27864",
+   "source": "jansson 2.14-2 (Debian bookworm)",
+   "license": "licenses/libjansson4.copyright"
+  },
+  {
+   "id": "libjpeg62-turbo",
+   "version": "1:2.1.5-2",
+   "url": "https://deb.debian.org/debian/pool/main/libj/libjpeg-turbo/libjpeg62-turbo_2.1.5-2_amd64.deb",
+   "sha256": "95ec30140789a342add8f8371ed018924de51b539056522b66f207b25cba9cad",
+   "source": "libjpeg-turbo 1:2.1.5-2 (Debian bookworm)",
+   "license": "licenses/libjpeg62-turbo.copyright"
+  },
+  {
+   "id": "libk5crypto3",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libk5crypto3_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "7b6e47d15c5c9cdcd456137533d8308aeba608a54cec73b28bd59bfc4b54cf06",
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libk5crypto3.copyright"
+  },
+  {
+   "id": "libkeyutils1",
+   "version": "1.6.3-2",
+   "url": "https://deb.debian.org/debian/pool/main/k/keyutils/libkeyutils1_1.6.3-2_amd64.deb",
+   "sha256": "cfac89e6a7a54ff3c6a4f843310e25efeddaa771baeae470bd98bd588c373563",
+   "source": "keyutils 1.6.3-2 (Debian bookworm)",
+   "license": "licenses/libkeyutils1.copyright"
+  },
+  {
+   "id": "libkrb5-3",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libkrb5-3_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "c90801be09701af221b54dd502a59cb378b7284ff31e480738baca317d2f7653",
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libkrb5-3.copyright"
+  },
+  {
+   "id": "libkrb5support0",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libkrb5support0_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "8b9c05f2d8d461a10d657b118f572af5bf8fd6c8f93dcef81e852c5ab0f428ab",
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)",
+   "license": "licenses/libkrb5support0.copyright"
+  },
+  {
+   "id": "libldap-2.5-0",
+   "version": "2.5.13+dfsg-5",
+   "url": "https://deb.debian.org/debian/pool/main/o/openldap/libldap-2.5-0_2.5.13+dfsg-5_amd64.deb",
+   "sha256": "4b6c30f6554149c594628d945edc6003f0eea8d0cc1341638c0e71375db147ed",
+   "source": "openldap 2.5.13+dfsg-5 (Debian bookworm)",
+   "license": "licenses/libldap-2.5-0.copyright"
+  },
+  {
+   "id": "liblz4-1",
+   "version": "1.9.4-1",
+   "url": "https://deb.debian.org/debian/pool/main/l/lz4/liblz4-1_1.9.4-1_amd64.deb",
+   "sha256": "64cde86cef1deaf828bd60297839b59710b5cd8dc50efd4f12643caaee9389d3",
+   "source": "lz4 1.9.4-1 (Debian bookworm)",
+   "license": "licenses/liblz4-1.copyright"
+  },
+  {
+   "id": "liblzma5",
+   "version": "5.4.1-1+deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/x/xz-utils/liblzma5_5.4.1-1+deb12u2_amd64.deb",
+   "sha256": "3d8c29c8c21ec6007635e1b2591edf98b771c9572a085968f47452b33040f384",
+   "source": "xz-utils 5.4.1-1+deb12u2 (Debian bookworm-security)",
+   "license": "licenses/liblzma5.copyright"
+  },
+  {
+   "id": "libmagic1",
+   "version": "1:5.44-3",
+   "url": "https://deb.debian.org/debian/pool/main/f/file/libmagic1_5.44-3_amd64.deb",
+   "sha256": "a241c2adc7438a7e217f32544028489981768a349d3e48673392703255c7b88e",
+   "source": "file 1:5.44-3 (Debian bookworm)",
+   "license": "licenses/libmagic1.copyright"
+  },
+  {
+   "id": "libncurses6",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libncurses6_6.4-4_amd64.deb",
+   "sha256": "72300f09f02669c06c99b641ea795d52300ec7eb65eaccddf7bc3b72934f0ef5",
+   "source": "ncurses 6.4-4 (Debian bookworm)",
+   "license": "licenses/libncurses6.copyright"
+  },
+  {
+   "id": "libncursesw6",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libncursesw6_6.4-4_amd64.deb",
+   "sha256": "98fa7a53dc565a38b65fb70422ad08001bf5361d8fbc74255280c329996a6bec",
+   "source": "ncurses 6.4-4 (Debian bookworm)",
+   "license": "licenses/libncursesw6.copyright"
+  },
+  {
+   "id": "libnettle8",
+   "version": "3.8.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/n/nettle/libnettle8_3.8.1-2_amd64.deb",
+   "sha256": "45922e6e289ffd92f0f92d2bb9159e84236ff202d552a461bf10e5335b3f0261",
+   "source": "nettle 3.8.1-2 (Debian bookworm)",
+   "license": "licenses/libnettle8.copyright"
+  },
+  {
+   "id": "libnghttp2-14",
+   "version": "1.52.0-1+deb12u3",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/n/nghttp2/libnghttp2-14_1.52.0-1+deb12u3_amd64.deb",
+   "sha256": "5a5736cee57e51c1baed869979e6ecdbc6495e939e33203d6cfe3b6e5a149e3f",
+   "source": "nghttp2 1.52.0-1+deb12u3 (Debian bookworm-security)",
+   "license": "licenses/libnghttp2-14.copyright"
+  },
+  {
+   "id": "libntfs-3g89",
+   "version": "1:2022.10.3-1+deb12u4",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/n/ntfs-3g/libntfs-3g89_2022.10.3-1+deb12u4_amd64.deb",
+   "sha256": "7b86205c767409736ca8dfd5c3b726128f4827a05b2f6b2a55715fbdb7f238e4",
+   "source": "ntfs-3g 1:2022.10.3-1+deb12u4 (Debian bookworm-security)",
+   "license": "licenses/libntfs-3g89.copyright"
+  },
+  {
+   "id": "libp11-kit0",
+   "version": "0.24.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/p/p11-kit/libp11-kit0_0.24.1-2_amd64.deb",
+   "sha256": "251330faddbf013f060fcdb41f4b0c037c8a6e89ba7c09b04bfcc4e3f0807b22",
+   "source": "p11-kit 0.24.1-2 (Debian bookworm)",
+   "license": "licenses/libp11-kit0.copyright"
+  },
+  {
+   "id": "libpcap0.8",
+   "version": "1.10.3-1",
+   "url": "https://deb.debian.org/debian/pool/main/libp/libpcap/libpcap0.8_1.10.3-1_amd64.deb",
+   "sha256": "856014904c4d7ec9a9ba864c546d91c059b9bf00c7c89eda6fd0a16045f8faac",
+   "source": "libpcap 1.10.3-1 (Debian bookworm)",
+   "license": "licenses/libpcap0.8.copyright"
+  },
+  {
+   "id": "libpcre2-8-0",
+   "version": "10.42-1+deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/p/pcre2/libpcre2-8-0_10.42-1+deb12u2_amd64.deb",
+   "sha256": "d2f7edfcc7689b9e0761c2742cc824ac86a20768bc5e8057818dc6875291fe76",
+   "source": "pcre2 10.42-1+deb12u2 (Debian bookworm-security)",
+   "license": "licenses/libpcre2-8-0.copyright"
+  },
+  {
+   "id": "libpsl5",
+   "version": "0.21.2-1",
+   "url": "https://deb.debian.org/debian/pool/main/libp/libpsl/libpsl5_0.21.2-1_amd64.deb",
+   "sha256": "4f0d35610204e4e754b057748719744114621f2f6f4202d846c314860a981afb",
+   "source": "libpsl 0.21.2-1 (Debian bookworm)",
+   "license": "licenses/libpsl5.copyright"
+  },
+  {
+   "id": "librtmp1",
+   "version": "2.4+20151223.gitfa8646d.1-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2+b2_amd64.deb",
+   "sha256": "e1f69020dc2c466e421ec6a58406b643be8b5c382abf0f8989011c1d3df91c87",
+   "source": "rtmpdump 2.4+20151223.gitfa8646d.1-2+b2 (Debian bookworm)",
+   "license": "licenses/librtmp1.copyright"
+  },
+  {
+   "id": "libsasl2-2",
+   "version": "2.1.28+dfsg-10+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg-10+deb12u1_amd64.deb",
+   "sha256": "d6f20408e2be92ebd9f5e3b1c1935b075efb3f03abb5f48f7b991a0ad3e2d6a5",
+   "source": "cyrus-sasl2 2.1.28+dfsg-10+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libsasl2-2.copyright"
+  },
+  {
+   "id": "libsctp1",
+   "version": "1.0.19+dfsg-2",
+   "url": "https://deb.debian.org/debian/pool/main/l/lksctp-tools/libsctp1_1.0.19+dfsg-2_amd64.deb",
+   "sha256": "e42749da6321b526dc617480d573732180c183a84a3393e5c398eb34f0ed0ff5",
+   "source": "lksctp-tools 1.0.19+dfsg-2 (Debian bookworm)",
+   "license": "licenses/libsctp1.copyright"
+  },
+  {
+   "id": "libselinux1",
+   "version": "3.4-1+b6",
+   "url": "https://deb.debian.org/debian/pool/main/libs/libselinux/libselinux1_3.4-1+b6_amd64.deb",
+   "sha256": "2b07f5287b9105f40158b56e4d70cc1652dac56a408f3507b4ab3d061eed425f",
+   "source": "libselinux 3.4-1+b6 (Debian bookworm)",
+   "license": "licenses/libselinux1.copyright"
+  },
+  {
+   "id": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "url": "https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.40.1-2+deb12u2_amd64.deb",
+   "sha256": "a8d78b40e9b4e422224aeebfe0e4dfc243f6acf3532490b0c05480d4283d41e2",
+   "source": "sqlite3 3.40.1-2+deb12u2 (Debian bookworm)",
+   "license": "licenses/libsqlite3-0.copyright"
+  },
+  {
+   "id": "libssh2-1",
+   "version": "1.10.0-3+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libs/libssh2/libssh2-1_1.10.0-3+deb12u1_amd64.deb",
+   "sha256": "fff72a194e493f88e100a2567e22472bb4ab828d429c2956965c6f2f134f1b3a",
+   "source": "libssh2 1.10.0-3+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libssh2-1.copyright"
+  },
+  {
+   "id": "libssl3",
+   "version": "3.0.22-1~deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_amd64.deb",
+   "sha256": "cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd",
+   "source": "openssl 3.0.22-1~deb12u2 (Debian bookworm-security)",
+   "license": "licenses/libssl3.copyright"
+  },
+  {
+   "id": "libsystemd0",
+   "version": "252.38-1~deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/s/systemd/libsystemd0_252.38-1~deb12u1_amd64.deb",
+   "sha256": "a77825fd9043c5e01c65aea2f7893b30749f98501da681f861517ab255ad80e2",
+   "source": "systemd 252.38-1~deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libsystemd0.copyright"
+  },
+  {
+   "id": "libtasn1-6",
+   "version": "4.19.0-2+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libt/libtasn1-6/libtasn1-6_4.19.0-2+deb12u1_amd64.deb",
+   "sha256": "2c27c613b69be248d09432839ea3d3382f6ee27fabaa65987aa2d884cd00afda",
+   "source": "libtasn1-6 4.19.0-2+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libtasn1-6.copyright"
+  },
+  {
+   "id": "libtinfo6",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb",
+   "sha256": "072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51",
+   "source": "ncurses 6.4-4 (Debian bookworm)",
+   "license": "licenses/libtinfo6.copyright"
+  },
+  {
+   "id": "libtsk19",
+   "version": "4.11.1+dfsg-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/sleuthkit/libtsk19_4.11.1+dfsg-1+b1_amd64.deb",
+   "sha256": "77b0ee34b3983c55fd5d9e7518f6d81bd45b8110998be115803fb492108868a7",
+   "source": "sleuthkit 4.11.1+dfsg-1+b1 (Debian bookworm)",
+   "license": "licenses/libtsk19.copyright"
+  },
+  {
+   "id": "libunistring2",
+   "version": "1.0-2",
+   "url": "https://deb.debian.org/debian/pool/main/libu/libunistring/libunistring2_1.0-2_amd64.deb",
+   "sha256": "d466bbfe011d764d793c1d9d777cad9c7cf65b938e11598f27408171ad95a951",
+   "source": "libunistring 1.0-2 (Debian bookworm)",
+   "license": "licenses/libunistring2.copyright"
+  },
+  {
+   "id": "libvhdi1",
+   "version": "20210425-1+b2",
+   "url": "https://deb.debian.org/debian/pool/main/libv/libvhdi/libvhdi1_20210425-1+b2_amd64.deb",
+   "sha256": "93bdc1dd9caec4ac315e9f6123d7ae8cb95261161fdbaf03d9ee8056fb577833",
+   "source": "libvhdi 20210425-1+b2 (Debian bookworm)",
+   "license": "licenses/libvhdi1.copyright"
+  },
+  {
+   "id": "libvmdk1",
+   "version": "20200926-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/libv/libvmdk/libvmdk1_20200926-2+b2_amd64.deb",
+   "sha256": "6a11416b4338e68f4b897d2ead7edaf79470c3ce4911c157028fa3fd803c97c2",
+   "source": "libvmdk 20200926-2+b2 (Debian bookworm)",
+   "license": "licenses/libvmdk1.copyright"
+  },
+  {
+   "id": "libyara9",
+   "version": "4.2.3-4",
+   "url": "https://deb.debian.org/debian/pool/main/y/yara/libyara9_4.2.3-4_amd64.deb",
+   "sha256": "04e705e25aa4d42b2298b6509adb29bd2671e5195ca192243c349106de89401b",
+   "source": "yara 4.2.3-4 (Debian bookworm)",
+   "license": "licenses/libyara9.copyright"
+  },
+  {
+   "id": "libzstd1",
+   "version": "1.5.4+dfsg2-5+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb",
+   "sha256": "67dc1ee693e5c22b1a2be2bb70d8244b040836ce3f5dd79e006f7806bc3d9f1c",
+   "source": "libzstd 1.5.4+dfsg2-5+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/libzstd1.copyright"
+  },
+  {
+   "id": "lshw",
+   "version": "02.19.git.2021.06.19.996aaad9c7-2+b1",
+   "url": "https://deb.debian.org/debian/pool/main/l/lshw/lshw_02.19.git.2021.06.19.996aaad9c7-2+b1_amd64.deb",
+   "sha256": "6e2481ebc0a740e7cf1f25d39b8e44a97d10fed33b3eeb271a7a57af594669d7",
+   "source": "lshw 02.19.git.2021.06.19.996aaad9c7-2+b1 (Debian bookworm)",
+   "license": "licenses/lshw.copyright"
+  },
+  {
+   "id": "mtr-tiny",
+   "version": "0.95-1",
+   "url": "https://deb.debian.org/debian/pool/main/m/mtr/mtr-tiny_0.95-1_amd64.deb",
+   "sha256": "3f14c574dead81a4d24c4cd8237f7abde55729365b9be392b304d616cfdc5101",
+   "source": "mtr 0.95-1 (Debian bookworm)",
+   "license": "licenses/mtr-tiny.copyright"
+  },
+  {
+   "id": "nvme-cli",
+   "version": "3.3",
+   "url": "https://github.com/linux-nvme/nvme-cli/releases/download/v3.3/nvme-cli-v3.3-x86_64",
+   "sha256": "c2790a0ec9526f99f1192269ecf812e6cd55835c0817769eb87159d2a1c5d043",
+   "source": "https://github.com/linux-nvme/nvme-cli/archive/refs/tags/v3.3.tar.gz (binario estático oficial del release)",
+   "license": "licenses/nvme-cli.copyright"
+  },
+  {
+   "id": "python3-binwalk",
+   "version": "2.4.3+dfsg1-2+deb13u1",
+   "url": "https://deb.debian.org/debian/pool/main/b/binwalk/python3-binwalk_2.4.3+dfsg1-2+deb13u1_all.deb",
+   "sha256": "b857724e8b9eab3859aca97605961633d9a051cc8e207bd230be2beb92f652c3",
+   "source": "binwalk 2.4.3+dfsg1-2+deb13u1 (Debian trixie)",
+   "license": "licenses/python3-binwalk.copyright"
+  },
+  {
+   "id": "python3-pefile",
+   "version": "2024.8.26-2.1",
+   "url": "https://deb.debian.org/debian/pool/main/p/python-pefile/python3-pefile_2024.8.26-2.1_all.deb",
+   "sha256": "2100cbd75b5dfd8a8ed5a8fe6ee7adf174e78b34004dcbb5885661834d2f972e",
+   "source": "python-pefile 2024.8.26-2.1 (Debian trixie)",
+   "license": "licenses/python3-pefile.copyright"
+  },
+  {
+   "id": "rizin",
+   "version": "0.9.1",
+   "url": "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-v0.9.1-static-x86_64.tar.xz",
+   "sha256": "9102249a9f0b6319c5334a2e5cf8d9cc3f2035e1d3def027c41f6a90f647e8cf",
+   "source": "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-src-v0.9.1.tar.xz (binario estático oficial del release)",
+   "license": "licenses/rizin.copyright"
+  },
+  {
+   "id": "sleuthkit",
+   "version": "4.11.1+dfsg-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/sleuthkit/sleuthkit_4.11.1+dfsg-1+b1_amd64.deb",
+   "sha256": "1f1e770774d2deba4cec557b35fbecc789d28ef48b2e80f7a071314d93d71d17",
+   "source": "sleuthkit 4.11.1+dfsg-1+b1 (Debian bookworm)",
+   "license": "licenses/sleuthkit.copyright"
+  },
+  {
+   "id": "smartmontools",
+   "version": "7.3-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/smartmontools/smartmontools_7.3-1+b1_amd64.deb",
+   "sha256": "724cd3dd49dec76f6fb0297252aeb860db54716d131387493180209f54d68d51",
+   "source": "smartmontools 7.3-1+b1 (Debian bookworm)",
+   "license": "licenses/smartmontools.copyright"
+  },
+  {
+   "id": "tcpdump",
+   "version": "4.99.3-1",
+   "url": "https://deb.debian.org/debian/pool/main/t/tcpdump/tcpdump_4.99.3-1_amd64.deb",
+   "sha256": "43cedfb738376d263f3f9a29b7d9b2d70c1c12e14e76a20ce7aa0a867b39dfa8",
+   "source": "tcpdump 4.99.3-1 (Debian bookworm)",
+   "license": "licenses/tcpdump.copyright"
+  },
+  {
+   "id": "testdisk",
+   "version": "7.1-5+nmu1",
+   "url": "https://deb.debian.org/debian/pool/main/t/testdisk/testdisk_7.1-5+nmu1_amd64.deb",
+   "sha256": "38ad1c0ce8087688e0d8e34d55e58de55ced2402ef6467af661427f4c9f6a949",
+   "source": "testdisk 7.1-5+nmu1 (Debian bookworm)",
+   "license": "licenses/testdisk.copyright"
+  },
+  {
+   "id": "volatility3",
+   "version": "2.28.2",
+   "url": "https://github.com/volatilityfoundation/volatility3/releases/download/v2.28.2/volatility3-2.28.2-py3-none-any.whl",
+   "sha256": "0461d6dd71b9ddbaf70c96e079c06efdf174ac65383b3dcf10dd165181fbd3c3",
+   "source": "https://github.com/volatilityfoundation/volatility3/archive/refs/tags/v2.28.2.tar.gz",
+   "license": "licenses/volatility3.copyright"
+  },
+  {
+   "id": "yara",
+   "version": "4.2.3-4",
+   "url": "https://deb.debian.org/debian/pool/main/y/yara/yara_4.2.3-4_amd64.deb",
+   "sha256": "426cd24540e4117964b31ae9391886da306abc27c9e0b57f7388fa8907be85ad",
+   "source": "yara 4.2.3-4 (Debian bookworm)",
+   "license": "licenses/yara.copyright"
+  },
+  {
+   "id": "zlib1g",
+   "version": "1:1.2.13.dfsg-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1+deb12u1_amd64.deb",
+   "sha256": "ad9f1ea0537a32c9eaecc619563a9db596a5dee33afce8393b1083f22d301e1d",
+   "source": "zlib 1:1.2.13.dfsg-1+deb12u1 (Debian bookworm-security)",
+   "license": "licenses/zlib1g.copyright"
+  }
+ ],
+ "programs": [
+  {
+   "name": "ddrescue",
+   "kind": "elf",
+   "entry": "bin/ddrescue",
+   "needs": [],
+   "package": "gddrescue"
+  },
+  {
+   "name": "ewfacquire",
+   "kind": "elf",
+   "entry": "bin/ewfacquire",
+   "needs": [
+    "lib/libcrypto.so.3",
+    "lib/libewf.so.2",
+    "lib/libz.so.1"
+   ],
+   "package": "ewf-tools"
+  },
+  {
+   "name": "ewfverify",
+   "kind": "elf",
+   "entry": "bin/ewfverify",
+   "needs": [
+    "lib/libcrypto.so.3",
+    "lib/libewf.so.2",
+    "lib/libz.so.1"
+   ],
+   "package": "ewf-tools"
+  },
+  {
+   "name": "ewfinfo",
+   "kind": "elf",
+   "entry": "bin/ewfinfo",
+   "needs": [
+    "lib/libewf.so.2",
+    "lib/libz.so.1"
+   ],
+   "package": "ewf-tools"
+  },
+  {
+   "name": "smartctl",
+   "kind": "elf",
+   "entry": "bin/smartctl",
+   "needs": [
+    "lib/libselinux.so.1",
+    "lib/libpcre2-8.so.0"
+   ],
+   "package": "smartmontools"
+  },
+  {
+   "name": "photorec",
+   "kind": "elf",
+   "entry": "bin/photorec",
+   "needs": [
+    "lib/libncursesw.so.6",
+    "lib/libtinfo.so.6",
+    "lib/libjpeg.so.62",
+    "lib/libz.so.1",
+    "lib/libntfs-3g.so.89",
+    "lib/libext2fs.so.2",
+    "lib/libcom_err.so.2"
+   ],
+   "package": "testdisk"
+  },
+  {
+   "name": "fls",
+   "kind": "elf",
+   "entry": "bin/fls",
+   "needs": [
+    "lib/libtsk.so.19",
+    "lib/libvmdk.so.1",
+    "lib/libvhdi.so.1",
+    "lib/libewf.so.2",
+    "lib/libz.so.1",
+    "lib/libafflib.so.0",
+    "lib/libsqlite3.so.0",
+    "lib/libbfio.so.1",
+    "lib/libcrypto.so.3",
+    "lib/libcurl.so.4",
+    "lib/libexpat.so.1",
+    "lib/libnghttp2.so.14",
+    "lib/libidn2.so.0",
+    "lib/librtmp.so.1",
+    "lib/libssh2.so.1",
+    "lib/libpsl.so.5",
+    "lib/libssl.so.3",
+    "lib/libgssapi_krb5.so.2",
+    "lib/libldap-2.5.so.0",
+    "lib/liblber-2.5.so.0",
+    "lib/libzstd.so.1",
+    "lib/libbrotlidec.so.1",
+    "lib/libunistring.so.2",
+    "lib/libgnutls.so.30",
+    "lib/libhogweed.so.6",
+    "lib/libnettle.so.8",
+    "lib/libgmp.so.10",
+    "lib/libkrb5.so.3",
+    "lib/libk5crypto.so.3",
+    "lib/libcom_err.so.2",
+    "lib/libkrb5support.so.0",
+    "lib/libsasl2.so.2",
+    "lib/libbrotlicommon.so.1",
+    "lib/libp11-kit.so.0",
+    "lib/libtasn1.so.6",
+    "lib/libkeyutils.so.1",
+    "lib/libffi.so.8"
+   ],
+   "package": "sleuthkit"
+  },
+  {
+   "name": "mactime",
+   "kind": "perl",
+   "entry": "perl/mactime",
+   "needs": [],
+   "package": "sleuthkit"
+  },
+  {
+   "name": "mtr",
+   "kind": "elf",
+   "entry": "bin/mtr",
+   "needs": [
+    "lib/libjansson.so.4",
+    "lib/libncurses.so.6",
+    "lib/libtinfo.so.6"
+   ],
+   "package": "mtr-tiny"
+  },
+  {
+   "name": "mtr-packet",
+   "kind": "elf",
+   "entry": "bin/mtr-packet",
+   "needs": [],
+   "package": "mtr-tiny"
+  },
+  {
+   "name": "iperf3",
+   "kind": "elf",
+   "entry": "bin/iperf3",
+   "needs": [
+    "lib/libiperf.so.0",
+    "lib/libcrypto.so.3",
+    "lib/libsctp.so.1"
+   ],
+   "package": "iperf3"
+  },
+  {
+   "name": "yara",
+   "kind": "elf",
+   "entry": "bin/yara",
+   "needs": [
+    "lib/libyara.so.9",
+    "lib/libcrypto.so.3",
+    "lib/libmagic.so.1",
+    "lib/libjansson.so.4",
+    "lib/liblzma.so.5",
+    "lib/libbz2.so.1.0",
+    "lib/libz.so.1"
+   ],
+   "package": "yara"
+  },
+  {
+   "name": "lshw",
+   "kind": "elf",
+   "entry": "bin/lshw",
+   "needs": [],
+   "package": "lshw"
+  },
+  {
+   "name": "tcpdump",
+   "kind": "elf",
+   "entry": "bin/tcpdump",
+   "needs": [
+    "lib/libcrypto.so.3",
+    "lib/libpcap.so.0.8",
+    "lib/libdbus-1.so.3",
+    "lib/libsystemd.so.0",
+    "lib/libcap.so.2",
+    "lib/libgcrypt.so.20",
+    "lib/liblzma.so.5",
+    "lib/libzstd.so.1",
+    "lib/liblz4.so.1",
+    "lib/libgpg-error.so.0"
+   ],
+   "package": "tcpdump"
+  },
+  {
+   "name": "nvme",
+   "kind": "elf",
+   "entry": "bin/nvme",
+   "needs": [],
+   "package": "nvme-cli"
+  },
+  {
+   "name": "rizin",
+   "kind": "elf",
+   "entry": "bin/rizin",
+   "needs": [
+    "share/rizin/"
+   ],
+   "package": "rizin",
+   "prefix_env": "RZ_PREFIX"
+  },
+  {
+   "name": "binwalk",
+   "kind": "python",
+   "entry": "python/miia-run-binwalk",
+   "needs": [
+    "python/binwalk/"
+   ],
+   "package": "python3-binwalk"
+  },
+  {
+   "name": "vol",
+   "kind": "python",
+   "entry": "python/miia-run-vol",
+   "needs": [
+    "python/volatility3/",
+    "python/pefile.py",
+    "python/peutils.py",
+    "python/ordlookup/"
+   ],
+   "package": "volatility3"
+  }
+ ],
+ "files": [
+  {
+   "path": "bin/ddrescue",
+   "sha256": "f09d1bbbedc695b14d1c615098450f60df93a6f8cbebdd170f36c0729ce13731",
+   "size": 139008
+  },
+  {
+   "path": "bin/ewfacquire",
+   "sha256": "17e58f8652fcd83ddef7e710288f3b3b308d3186c2bfafc522f61fb0a8f15495",
+   "size": 1359584
+  },
+  {
+   "path": "bin/ewfinfo",
+   "sha256": "eb9399a3fbaed12983bea17c90e4f649f61dee312b8b020664ef3f28ea12b21b",
+   "size": 646368
+  },
+  {
+   "path": "bin/ewfverify",
+   "sha256": "259b0f588bd3bd896c7ad71cc5e826bb104064026a2558e173e18ac40be7dd96",
+   "size": 675040
+  },
+  {
+   "path": "bin/fls",
+   "sha256": "e5dfe871db34742c3477a4de16800ef2269eb7615e4766869c2725aafec9967a",
+   "size": 14576
+  },
+  {
+   "path": "bin/iperf3",
+   "sha256": "c49bca91d987e7380b7965c0bb68ce5bd6de46186b23e41d4d06616923176049",
+   "size": 14416
+  },
+  {
+   "path": "bin/lshw",
+   "sha256": "c457ada368b68c4487147d5838ff934b185bf4c1ed31f672a85210812d258349",
+   "size": 903656
+  },
+  {
+   "path": "bin/mtr",
+   "sha256": "8f4abc32147ca5d4539971d84b87dc949378f16c963a26a2fb088e4ebc6a4be6",
+   "size": 78008
+  },
+  {
+   "path": "bin/mtr-packet",
+   "sha256": "9e7a56ddf3419d352c1c45d7c2afede32ea99aa3deeb144d3bb42c9c5c10c8f6",
+   "size": 39224
+  },
+  {
+   "path": "bin/nvme",
+   "sha256": "c2790a0ec9526f99f1192269ecf812e6cd55835c0817769eb87159d2a1c5d043",
+   "size": 3704888
+  },
+  {
+   "path": "bin/photorec",
+   "sha256": "411f51f5a2742ade7bafdede48cbff5b1d7f6731406468daff1630d5b977c565",
+   "size": 625488
+  },
+  {
+   "path": "bin/rizin",
+   "sha256": "ab5614cf137608cffc5a3f4f471a91c995cfa7c0c35465bfb73876e5b95561ba",
+   "size": 59344432
+  },
+  {
+   "path": "bin/smartctl",
+   "sha256": "e24f6515295bf85140dbcd30fa133d419fde1288ed65ccf669598f1c0d09ec0f",
+   "size": 954336
+  },
+  {
+   "path": "bin/tcpdump",
+   "sha256": "c97881e39b54571829ec22b98cfa9c2348c7449a92fd761ebee7826b47ef4616",
+   "size": 1269784
+  },
+  {
+   "path": "bin/yara",
+   "sha256": "abde7039540db98543899073c6a51f503f985379f5107d93fb0ddf0ed8f47584",
+   "size": 37544
+  },
+  {
+   "path": "lib/libafflib.so.0",
+   "sha256": "30368b5b3ba90ebaef3adbf8714c17b8ed61c715cfcfc3d1d16f21f2da3cd6fe",
+   "size": 420784
+  },
+  {
+   "path": "lib/libbfio.so.1",
+   "sha256": "60a69459dde03a32a75ff3c60be542481e69aae97ef4b0a4ea5269774fc312ef",
+   "size": 823496
+  },
+  {
+   "path": "lib/libbrotlicommon.so.1",
+   "sha256": "7a22eb878ad6033f1ee0908faeb5d665aa0809a1da2eb6f49bf37081cfff888a",
+   "size": 137376
+  },
+  {
+   "path": "lib/libbrotlidec.so.1",
+   "sha256": "0ed56000cc214627a4f00af7b7a20c86ffdc9de4d81d56ce12cba637ab9b3ff0",
+   "size": 47264
+  },
+  {
+   "path": "lib/libbz2.so.1.0",
+   "sha256": "e4f501c8bd22390e42422691093d8af4e744a3e854809b809948055e8b08bda5",
+   "size": 74688
+  },
+  {
+   "path": "lib/libcap.so.2",
+   "sha256": "206b61879ef80e797677e3b4c21f7b76ef9e963c4c4fd4e1311eb44fdde13165",
+   "size": 47128
+  },
+  {
+   "path": "lib/libcom_err.so.2",
+   "sha256": "857baae57e13a2e8aab83e0c29f660e28a9e1c209bf0ac277edccdedb29fab38",
+   "size": 18344
+  },
+  {
+   "path": "lib/libcrypto.so.3",
+   "sha256": "aa01e614af634bc7c8b678c9250b5c4f613c61989bacf0a5d6aed6570e7dcabd",
+   "size": 4742424
+  },
+  {
+   "path": "lib/libcurl.so.4",
+   "sha256": "e49ffc8219d9c2c152ad2f691f14bffd5af3c5f1f65f717411a6d79249f15ad5",
+   "size": 716216
+  },
+  {
+   "path": "lib/libdbus-1.so.3",
+   "sha256": "e261093c3097526075dd61ec381024d9093f8d7c2fd18dc04191b6a6ac741b53",
+   "size": 346264
+  },
+  {
+   "path": "lib/libewf.so.2",
+   "sha256": "b7041fd786154c1cdbd7447ee5acd435b18a20fc01c6f80d4080f2fac5d69b42",
+   "size": 1641464
+  },
+  {
+   "path": "lib/libexpat.so.1",
+   "sha256": "b342d94f6a71df596f19b1b0d4d3af9b883f0333027de6c3fc0dbc9ff8c45057",
+   "size": 186472
+  },
+  {
+   "path": "lib/libext2fs.so.2",
+   "sha256": "dc840deeb5e4348fc46b8390527359309b230b53329cae237d2cc95f77699380",
+   "size": 438608
+  },
+  {
+   "path": "lib/libffi.so.8",
+   "sha256": "983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68",
+   "size": 43480
+  },
+  {
+   "path": "lib/libgcrypt.so.20",
+   "sha256": "14d0ad938ee07d31ad774567059ac3bb1139e692c6ad21a1450785e880eeb1e8",
+   "size": 1332480
+  },
+  {
+   "path": "lib/libgmp.so.10",
+   "sha256": "7376c9af0afd6e7698a64ee19de3c8a0199418664974384c70435a51c7ff7f3f",
+   "size": 529216
+  },
+  {
+   "path": "lib/libgnutls.so.30",
+   "sha256": "779b25d20249988bea2c1aa6bbeb218f5ae7ea8a9d30ce4f54ea37372965cc4b",
+   "size": 2209528
+  },
+  {
+   "path": "lib/libgpg-error.so.0",
+   "sha256": "f93b4f9a2d482d553f743d1fe6ac6b219f88f20d59b528d46a61610c5d0ac10e",
+   "size": 157768
+  },
+  {
+   "path": "lib/libgssapi_krb5.so.2",
+   "sha256": "850b2e9351a5aaffb92292c5b3e3d85ca21735d486714843d8b2870e9631e8bc",
+   "size": 338680
+  },
+  {
+   "path": "lib/libhogweed.so.6",
+   "sha256": "480675ed8d58f9266ced954eb746c74a6c4ae3479bf5dccbcbc56ff0c814b9e4",
+   "size": 292856
+  },
+  {
+   "path": "lib/libidn2.so.0",
+   "sha256": "864f32ec2dc74d90c51d389a02b30003465b84e2090bf940039c0cd4b41b8f63",
+   "size": 198776
+  },
+  {
+   "path": "lib/libiperf.so.0",
+   "sha256": "a828a65ae522ec001a430e5c580c6514e2bfd8bc2da1150dcb0688325854fde6",
+   "size": 196776
+  },
+  {
+   "path": "lib/libjansson.so.4",
+   "sha256": "122182d4815ee2941f7eeaf64826be4195f0eadc0c30f17e0db7a71d33c14dcd",
+   "size": 59784
+  },
+  {
+   "path": "lib/libjpeg.so.62",
+   "sha256": "dad87949ccad2be7e40a02986306087fdcfb35ccaadd59aea923a3f96d290eec",
+   "size": 600128
+  },
+  {
+   "path": "lib/libk5crypto.so.3",
+   "sha256": "6c7fa0480ed36f756eb63f83baef482bb2a01a5157f32d92be84832a63b926e6",
+   "size": 183048
+  },
+  {
+   "path": "lib/libkeyutils.so.1",
+   "sha256": "3b2f8f3f07a1f8083f1084c6d61f242071fb6e6938a318dbf968b345507c7b71",
+   "size": 22448
+  },
+  {
+   "path": "lib/libkrb5.so.3",
+   "sha256": "47b51d738881cbab3825dfcf8eb69fc64922a60d67609bb55b3f46e69276d572",
+   "size": 888080
+  },
+  {
+   "path": "lib/libkrb5support.so.0",
+   "sha256": "2feeee09768665c44514696ef3b919426fc6f4726f8868e3d9a8885b7137215d",
+   "size": 52224
+  },
+  {
+   "path": "lib/liblber-2.5.so.0",
+   "sha256": "64f183c14330855843841747ff1975ed87e767de2e2f1b1cc4d7abd2302cb7a9",
+   "size": 63832
+  },
+  {
+   "path": "lib/libldap-2.5.so.0",
+   "sha256": "062bb940f27b45cdcac5d3d66a727f441755b17f59842641ceaebaf990e1634d",
+   "size": 380432
+  },
+  {
+   "path": "lib/liblz4.so.1",
+   "sha256": "0f0ce52208a22570370eb2e96d250b3c088cb024f15cb7c48565e749eeab7cd5",
+   "size": 149952
+  },
+  {
+   "path": "lib/liblzma.so.5",
+   "sha256": "5de60ec1bf90cd3d699188eb9ebb333c22b531394e0b030b55048edbd729ed17",
+   "size": 190456
+  },
+  {
+   "path": "lib/libmagic.so.1",
+   "sha256": "37be0b00312b58d26e3dd458793ea57105750d860cb10ed676e84ff6006579f3",
+   "size": 174344
+  },
+  {
+   "path": "lib/libncurses.so.6",
+   "sha256": "872882586e51e043615f9ff875e3548af96a2c163564051f42d00e49a1d3c56c",
+   "size": 165808
+  },
+  {
+   "path": "lib/libncursesw.so.6",
+   "sha256": "b54b9b10f288d9d4cd72e955012a0b06464f08aa44b4acb7499e3c473939e99f",
+   "size": 231344
+  },
+  {
+   "path": "lib/libnettle.so.8",
+   "sha256": "63f8ec7a41906ad65a800d27294cdbb34bf6c709252a575ed513a3c048d71019",
+   "size": 317544
+  },
+  {
+   "path": "lib/libnghttp2.so.14",
+   "sha256": "13a70f96a181a2b8d793f2561cb7857137f194130104ff39a1ff6b90eef280d3",
+   "size": 190928
+  },
+  {
+   "path": "lib/libntfs-3g.so.89",
+   "sha256": "742650d387f821c028593fbef12873fb85146e8780002f8546adc44b8143ef5a",
+   "size": 346568
+  },
+  {
+   "path": "lib/libp11-kit.so.0",
+   "sha256": "a0a560ae54a793a11ab78d6ce12b902537932b2d7aab2352250391a035977ef1",
+   "size": 1261376
+  },
+  {
+   "path": "lib/libpcap.so.0.8",
+   "sha256": "f1c043b14d03af07777e35dfa37d3b4a8835d17a4fcee5d78dc5d887f98c4840",
+   "size": 306584
+  },
+  {
+   "path": "lib/libpcre2-8.so.0",
+   "sha256": "092bc945140e65c691c7c717d71083111f46813f31a76dd848bf82e91450778b",
+   "size": 629384
+  },
+  {
+   "path": "lib/libpsl.so.5",
+   "sha256": "20f0bf67e12445271935d9c05d9a9d8fd567046132c6873388eb1c0a8681c28e",
+   "size": 75616
+  },
+  {
+   "path": "lib/librtmp.so.1",
+   "sha256": "60631c5df675831d9e9338e5cf859f3df713f8b04571aaff1ca65c9287832cb8",
+   "size": 122280
+  },
+  {
+   "path": "lib/libsasl2.so.2",
+   "sha256": "9fac7590786af72cfa96d85dc42aa389baa4f2dbc0a3ef01588bdf6d57c8bb85",
+   "size": 113392
+  },
+  {
+   "path": "lib/libsctp.so.1",
+   "sha256": "4181678cb9e11d235d6819aff93f38b01a4339d1e817bf8a77e9647e3ba0c61d",
+   "size": 18352
+  },
+  {
+   "path": "lib/libselinux.so.1",
+   "sha256": "0207e4908ea384e186c75925b0e56996a3eccecd48c99252aeb757d0d3451c93",
+   "size": 174312
+  },
+  {
+   "path": "lib/libsqlite3.so.0",
+   "sha256": "2e6eef9a727f081f0d453b4e5e6cbd8b9ef8b6f86cbf7681cbad444d3b0b55c8",
+   "size": 1437848
+  },
+  {
+   "path": "lib/libssh2.so.1",
+   "sha256": "e481655791a9b75f4d5957e40101d7d0b5d9c13a18d1ca233731d03365ad0aec",
+   "size": 260552
+  },
+  {
+   "path": "lib/libssl.so.3",
+   "sha256": "cab3f5b0a1febd4a80db5319f3bca4a9378c797dc6e5dc8bce36a575eaa77e78",
+   "size": 688160
+  },
+  {
+   "path": "lib/libsystemd.so.0",
+   "sha256": "1875dcc77e67b512719857c8aa0671a888064587a4d0818d3d1ace93ab0349d6",
+   "size": 844736
+  },
+  {
+   "path": "lib/libtasn1.so.6",
+   "sha256": "139e933ac55f26bb80520fc63893ff2a528055fdf8058d8341bbd9d7bd762a5e",
+   "size": 83968
+  },
+  {
+   "path": "lib/libtinfo.so.6",
+   "sha256": "5c19747909b3815b996ac20b94bccb1faf1c6ff1ad240b05792ee4feab733a88",
+   "size": 204088
+  },
+  {
+   "path": "lib/libtsk.so.19",
+   "sha256": "6bc12ae6ffb7d1b5abfa987dd113d911c42dcf83a3da04818e2c9bf9c21ffd2a",
+   "size": 1058128
+  },
+  {
+   "path": "lib/libunistring.so.2",
+   "sha256": "bc5951aa3d6eaba20ff9688efa3420dc95785aae3709ec48ff6df46d6f409ee5",
+   "size": 1792040
+  },
+  {
+   "path": "lib/libvhdi.so.1",
+   "sha256": "34977b63aaca7f4109910a899ce073a15aebde4e18543d595defdcf0a5676b51",
+   "size": 1100472
+  },
+  {
+   "path": "lib/libvmdk.so.1",
+   "sha256": "82e79f44e6d86e141ce0255042bb30a68872a96323689975c4f8288be5eb3d8d",
+   "size": 1195032
+  },
+  {
+   "path": "lib/libyara.so.9",
+   "sha256": "418eb2cbd6d07d703c009c37001919d3a7e3e1bf7f310b9dedd8bfdf703963a9",
+   "size": 422800
+  },
+  {
+   "path": "lib/libz.so.1",
+   "sha256": "ace5150912a174a4db94f1f8a92e201ded2cce24b50d535ef4617cb569efbb93",
+   "size": 121280
+  },
+  {
+   "path": "lib/libzstd.so.1",
+   "sha256": "6bb594bb2b2e9f765ab1ba5b759dbd8192d050d507618fcb35b8e8a00fba60e5",
+   "size": 763816
+  },
+  {
+   "path": "licenses/FUENTES.txt",
+   "sha256": "922b3b08502b76ded2e2639508ed6827e86abbc20877aff478396f215e9778ae",
+   "size": 18949
+  },
+  {
+   "path": "licenses/base-files.copyright",
+   "sha256": "fd7e4aae7e7b05f217bcf2d02322825c360e66c52c4c2f1b28d784d6297a1c23",
+   "size": 1208
+  },
+  {
+   "path": "licenses/common-licenses/Apache-2.0",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "size": 11358
+  },
+  {
+   "path": "licenses/common-licenses/Artistic",
+   "sha256": "b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88",
+   "size": 6111
+  },
+  {
+   "path": "licenses/common-licenses/BSD",
+   "sha256": "5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008",
+   "size": 1499
+  },
+  {
+   "path": "licenses/common-licenses/CC0-1.0",
+   "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+   "size": 7048
+  },
+  {
+   "path": "licenses/common-licenses/GFDL-1.2",
+   "sha256": "d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439",
+   "size": 20432
+  },
+  {
+   "path": "licenses/common-licenses/GFDL-1.3",
+   "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+   "size": 22955
+  },
+  {
+   "path": "licenses/common-licenses/GPL-1",
+   "sha256": "d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912",
+   "size": 12632
+  },
+  {
+   "path": "licenses/common-licenses/GPL-2",
+   "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+   "size": 18092
+  },
+  {
+   "path": "licenses/common-licenses/GPL-3",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+   "size": 35149
+  },
+  {
+   "path": "licenses/common-licenses/LGPL-2",
+   "sha256": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366",
+   "size": 25381
+  },
+  {
+   "path": "licenses/common-licenses/LGPL-2.1",
+   "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+   "size": 26530
+  },
+  {
+   "path": "licenses/common-licenses/LGPL-3",
+   "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+   "size": 7652
+  },
+  {
+   "path": "licenses/common-licenses/MPL-1.1",
+   "sha256": "f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469",
+   "size": 25755
+  },
+  {
+   "path": "licenses/common-licenses/MPL-2.0",
+   "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+   "size": 16726
+  },
+  {
+   "path": "licenses/ewf-tools.copyright",
+   "sha256": "71c75cedfc3873688523c7bbbba288c14350d2ff2dc6b3527e346ea12f0f21b6",
+   "size": 9067
+  },
+  {
+   "path": "licenses/gddrescue.copyright",
+   "sha256": "ff903af46ffec7c13b7b3235be8497d723078b9c1086e8c2160fe6f6ac93d7ed",
+   "size": 1271
+  },
+  {
+   "path": "licenses/iperf3.copyright",
+   "sha256": "741a4513e37c4f8f4c22157ac475424b37faa7adf781f58e1da62e57e7abb700",
+   "size": 14393
+  },
+  {
+   "path": "licenses/libafflib0v5.copyright",
+   "sha256": "03d41fac229bdd17dbea23b4ecbe5373761d3e131ec1f7490efcaca65229a501",
+   "size": 26791
+  },
+  {
+   "path": "licenses/libbfio1.copyright",
+   "sha256": "a9beb3a15d17c2e01e2920ca5c3d60d31d1936dad7a33a84eb8ef00cc5e452d2",
+   "size": 1889
+  },
+  {
+   "path": "licenses/libbrotli1.copyright",
+   "sha256": "24a64e5bb83d0960d1835696a1e23c0896ad6055b0ca47c66ab0eb9a766324b1",
+   "size": 1354
+  },
+  {
+   "path": "licenses/libbz2-1.0.copyright",
+   "sha256": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+   "size": 2228
+  },
+  {
+   "path": "licenses/libcap2.copyright",
+   "sha256": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+   "size": 4631
+  },
+  {
+   "path": "licenses/libcom-err2.copyright",
+   "sha256": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+   "size": 15209
+  },
+  {
+   "path": "licenses/libcurl4.copyright",
+   "sha256": "a7c131b21e6e73b3b085a7d9f1637b68f5f92b832cc6f462e0c978fbe7841ccb",
+   "size": 21749
+  },
+  {
+   "path": "licenses/libdbus-1-3.copyright",
+   "sha256": "4cfc9f33368f3b95429992704c96fa598818ec796046426a9979ce4d9b8b1900",
+   "size": 22102
+  },
+  {
+   "path": "licenses/libewf2.copyright",
+   "sha256": "71c75cedfc3873688523c7bbbba288c14350d2ff2dc6b3527e346ea12f0f21b6",
+   "size": 9067
+  },
+  {
+   "path": "licenses/libexpat1.copyright",
+   "sha256": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+   "size": 1756
+  },
+  {
+   "path": "licenses/libext2fs2.copyright",
+   "sha256": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+   "size": 15209
+  },
+  {
+   "path": "licenses/libffi8.copyright",
+   "sha256": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087",
+   "size": 10165
+  },
+  {
+   "path": "licenses/libgcrypt20.copyright",
+   "sha256": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d",
+   "size": 24896
+  },
+  {
+   "path": "licenses/libgmp10.copyright",
+   "sha256": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+   "size": 4153
+  },
+  {
+   "path": "licenses/libgnutls30.copyright",
+   "sha256": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337",
+   "size": 51588
+  },
+  {
+   "path": "licenses/libgpg-error0.copyright",
+   "sha256": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f",
+   "size": 4903
+  },
+  {
+   "path": "licenses/libgssapi-krb5-2.copyright",
+   "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+   "size": 63047
+  },
+  {
+   "path": "licenses/libhogweed6.copyright",
+   "sha256": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+   "size": 24923
+  },
+  {
+   "path": "licenses/libidn2-0.copyright",
+   "sha256": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+   "size": 5348
+  },
+  {
+   "path": "licenses/libiperf0.copyright",
+   "sha256": "741a4513e37c4f8f4c22157ac475424b37faa7adf781f58e1da62e57e7abb700",
+   "size": 14393
+  },
+  {
+   "path": "licenses/libjansson4.copyright",
+   "sha256": "29347e2528ab31d20e8582b09aa89cd878d306c59a273541141c9aede1903cb8",
+   "size": 1805
+  },
+  {
+   "path": "licenses/libjpeg62-turbo.copyright",
+   "sha256": "3821184e23385bf2cdc01f56bd999b34036fc3aa03d5135d41680374eb81bf8a",
+   "size": 38846
+  },
+  {
+   "path": "licenses/libk5crypto3.copyright",
+   "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+   "size": 63047
+  },
+  {
+   "path": "licenses/libkeyutils1.copyright",
+   "sha256": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+   "size": 2104
+  },
+  {
+   "path": "licenses/libkrb5-3.copyright",
+   "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+   "size": 63047
+  },
+  {
+   "path": "licenses/libkrb5support0.copyright",
+   "sha256": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+   "size": 63047
+  },
+  {
+   "path": "licenses/libldap-2.5-0.copyright",
+   "sha256": "b4081907f0d9a4110736fa6540dc8ca9d7d60a20878b5d78f84916cc04907bdc",
+   "size": 62837
+  },
+  {
+   "path": "licenses/liblz4-1.copyright",
+   "sha256": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+   "size": 3275
+  },
+  {
+   "path": "licenses/liblzma5.copyright",
+   "sha256": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+   "size": 15465
+  },
+  {
+   "path": "licenses/libmagic1.copyright",
+   "sha256": "96c8c6ab85931f81120eb40d42f3c40c76ee328d024cfc7ae31acaa99971d54c",
+   "size": 6668
+  },
+  {
+   "path": "licenses/libncurses6.copyright",
+   "sha256": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+   "size": 4670
+  },
+  {
+   "path": "licenses/libncursesw6.copyright",
+   "sha256": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+   "size": 4670
+  },
+  {
+   "path": "licenses/libnettle8.copyright",
+   "sha256": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+   "size": 24923
+  },
+  {
+   "path": "licenses/libnghttp2-14.copyright",
+   "sha256": "a34ae32a5eba61e535835a8de7c398f47e420247d339bc400a3b9c618ba29a3d",
+   "size": 6535
+  },
+  {
+   "path": "licenses/libntfs-3g89.copyright",
+   "sha256": "4b0b34de1a0d48d80152bbd862ee9c764f9657e7b4ab409bed0c58b59fa8ce3f",
+   "size": 2109
+  },
+  {
+   "path": "licenses/libp11-kit0.copyright",
+   "sha256": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58",
+   "size": 8646
+  },
+  {
+   "path": "licenses/libpcap0.8.copyright",
+   "sha256": "6b0e609cf98f7abd39d3b81100fdb2bed24dcaee6656b500fcecb392db70dc60",
+   "size": 4480
+  },
+  {
+   "path": "licenses/libpcre2-8-0.copyright",
+   "sha256": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+   "size": 6626
+  },
+  {
+   "path": "licenses/libpsl5.copyright",
+   "sha256": "bbafb0cf52d34465fc69f5ffd22d724224f6a2f28402c88b045c69d88af06aaf",
+   "size": 3310
+  },
+  {
+   "path": "licenses/librtmp1.copyright",
+   "sha256": "4302abcc1ea1b6cbe8d19c79b892acf78878030220210707c19006828866207c",
+   "size": 2726
+  },
+  {
+   "path": "licenses/libsasl2-2.copyright",
+   "sha256": "5e77ddcac7fb682d696bc4b034dc2869e5a9011e8c2ed3c570ab8db0f4506931",
+   "size": 32354
+  },
+  {
+   "path": "licenses/libsctp1.copyright",
+   "sha256": "56602fb202cdb4591763363d17a41014a282f9911a15cd656105ef3919ec0cd9",
+   "size": 3791
+  },
+  {
+   "path": "licenses/libselinux1.copyright",
+   "sha256": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b",
+   "size": 3131
+  },
+  {
+   "path": "licenses/libsqlite3-0.copyright",
+   "sha256": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+   "size": 1833
+  },
+  {
+   "path": "licenses/libssh2-1.copyright",
+   "sha256": "98978241c573785aa7c8504e399bb66cfb3c40c1f20507a0d3c7580bfbf9d8d4",
+   "size": 2099
+  },
+  {
+   "path": "licenses/libssl3.copyright",
+   "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+   "size": 2543
+  },
+  {
+   "path": "licenses/libsystemd0.copyright",
+   "sha256": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+   "size": 12776
+  },
+  {
+   "path": "licenses/libtasn1-6.copyright",
+   "sha256": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+   "size": 3451
+  },
+  {
+   "path": "licenses/libtinfo6.copyright",
+   "sha256": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+   "size": 4670
+  },
+  {
+   "path": "licenses/libtsk19.copyright",
+   "sha256": "1d2f43a5438d4a37d27c536dc18e3f574166d960d0d11b4e66314041b99589e4",
+   "size": 63485
+  },
+  {
+   "path": "licenses/libunistring2.copyright",
+   "sha256": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57",
+   "size": 6068
+  },
+  {
+   "path": "licenses/libvhdi1.copyright",
+   "sha256": "aa7a06791db5cfe71f28a52d9441f87a3254541366df2aaf21a0661eb0db926e",
+   "size": 8481
+  },
+  {
+   "path": "licenses/libvmdk1.copyright",
+   "sha256": "cfd6bda1bcfd0fe5470b929feb0bdae34345fe01c48f08c9df564d1cfccbca1b",
+   "size": 8837
+  },
+  {
+   "path": "licenses/libyara9.copyright",
+   "sha256": "a764412752fca685b5057b88ef2a9c0b4e55627955ab4f8edfb9f278796f6062",
+   "size": 2537
+  },
+  {
+   "path": "licenses/libzstd1.copyright",
+   "sha256": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+   "size": 5389
+  },
+  {
+   "path": "licenses/lshw.copyright",
+   "sha256": "e95f7392573e7974c3e96d03807993ee9f6c2a2c87829e8021aaf934b5226cb5",
+   "size": 1020
+  },
+  {
+   "path": "licenses/mtr-tiny.copyright",
+   "sha256": "c59d7d95c211c38d7f5a796d3630cb6f1ba82538c36989952cae35fded164f41",
+   "size": 1713
+  },
+  {
+   "path": "licenses/nvme-cli.copyright",
+   "sha256": "5a5ec2ab13399fc43ba3be1e40798c83fa6e76e7a722e62472d058a39e232a44",
+   "size": 284
+  },
+  {
+   "path": "licenses/python3-binwalk.copyright",
+   "sha256": "8d20ae1dfaaad34127cfd2a02069a08a1e8027ed815943fa6315a2a7a983bc2a",
+   "size": 1761
+  },
+  {
+   "path": "licenses/python3-pefile.copyright",
+   "sha256": "cabe2cd6c09c2f32633f11b2e561b15542df469ea917f06d00717855de3d4607",
+   "size": 2638
+  },
+  {
+   "path": "licenses/rizin.copyright",
+   "sha256": "7e4a16f66982095f73d64a18ed79308df659d746ac9b4bd116008b7670a01007",
+   "size": 318
+  },
+  {
+   "path": "licenses/sleuthkit.copyright",
+   "sha256": "1d2f43a5438d4a37d27c536dc18e3f574166d960d0d11b4e66314041b99589e4",
+   "size": 63485
+  },
+  {
+   "path": "licenses/smartmontools.copyright",
+   "sha256": "0721c2aa8dba086f73ea02a2b337309463cdf3aab5b0e993816a60e6c8dfbd64",
+   "size": 5953
+  },
+  {
+   "path": "licenses/tcpdump.copyright",
+   "sha256": "3e640f444358d031690de4c8fb040fb866386460dd9c51f3ffb875bbfb2342e2",
+   "size": 6257
+  },
+  {
+   "path": "licenses/testdisk.copyright",
+   "sha256": "c03eb13d7b314528fef71c64f3ba41d54094564076b4b68e3e1a9d7a3da086c6",
+   "size": 1121
+  },
+  {
+   "path": "licenses/volatility3.copyright",
+   "sha256": "6e905a859f6d5ebf23d4b7cdfb8ac425c4ec5dd02b3b274901a967f3e452eb37",
+   "size": 3910
+  },
+  {
+   "path": "licenses/yara.copyright",
+   "sha256": "a764412752fca685b5057b88ef2a9c0b4e55627955ab4f8edfb9f278796f6062",
+   "size": 2537
+  },
+  {
+   "path": "licenses/zlib1g.copyright",
+   "sha256": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+   "size": 2927
+  },
+  {
+   "path": "perl/mactime",
+   "sha256": "fcde284e08b16f06b0c1fffb5f3c5222cc79567445e06ce049534892dc4c95aa",
+   "size": 27268
+  },
+  {
+   "path": "python/binwalk/__init__.py",
+   "sha256": "25d2181ab17173d67fadc1d95a073eb315c28fcef281bf17de4cc0415881e53b",
+   "size": 516
+  },
+  {
+   "path": "python/binwalk/__main__.py",
+   "sha256": "44838596001d7e5b386dacc3793f9a969ac07dad602d5a0d3faca5458f3f92d1",
+   "size": 2339
+  },
+  {
+   "path": "python/binwalk/config/extract.conf",
+   "sha256": "b89ef4931abb8b311539b575299ce7dfeb9ef1f269e50bcc39176f2ff609f569",
+   "size": 4294
+  },
+  {
+   "path": "python/binwalk/core/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "python/binwalk/core/common.py",
+   "sha256": "425fc7648a76908fb9658a02f26904c796efa1c2f181b4b0a5aa79b8097ae3e2",
+   "size": 16569
+  },
+  {
+   "path": "python/binwalk/core/compat.py",
+   "sha256": "4d231a90673517173a879174b4c9f0557cb4b9b26b071a217990ddda3305c981",
+   "size": 213
+  },
+  {
+   "path": "python/binwalk/core/display.py",
+   "sha256": "5a11e83b3a4b7e4763fdc6774bcdd8e58d0866ae17a84df2ee9866aad6b805f4",
+   "size": 9082
+  },
+  {
+   "path": "python/binwalk/core/exceptions.py",
+   "sha256": "b5d63e4d781d1e0f41e43146428fd8a1e916da57c95b1308681b65cacc53e77e",
+   "size": 520
+  },
+  {
+   "path": "python/binwalk/core/idb.py",
+   "sha256": "252eaa16f5b3378f54c7f82027944d3c3097d02a32e202ff3f6994f9ea65382c",
+   "size": 4363
+  },
+  {
+   "path": "python/binwalk/core/magic.py",
+   "sha256": "bee5220dd4ae5d725d7d917af872d69f509042a2fa03dfa8a493add2e8002c03",
+   "size": 39922
+  },
+  {
+   "path": "python/binwalk/core/module.py",
+   "sha256": "8532d6de455ef5299db32ef637f30bbbadbef5027323c0a1d9f867a054352702",
+   "size": 34913
+  },
+  {
+   "path": "python/binwalk/core/plugin.py",
+   "sha256": "21b6dbaeab53f0cbd80220925504757bcad945124380c635634d1c08946c5302",
+   "size": 10248
+  },
+  {
+   "path": "python/binwalk/core/settings.py",
+   "sha256": "3f3bfec259d8d808061c7e3f01681eb5a947928275da110e70a1432af8da832f",
+   "size": 7355
+  },
+  {
+   "path": "python/binwalk/core/statuserver.py",
+   "sha256": "37b333dd341b555bd9860899f1d1857fe217549a2e004eb1569da92791744eb4",
+   "size": 2504
+  },
+  {
+   "path": "python/binwalk/core/version.py",
+   "sha256": "5017c25516239dd2c1e368653f7fd72d891d0f200d9df91c5bd0b3ddf21ed66c",
+   "size": 111
+  },
+  {
+   "path": "python/binwalk/magic/animation",
+   "sha256": "9135ab920143b95695953a7046d818405ffb39e90aa46fee991d148730c6a5e2",
+   "size": 850
+  },
+  {
+   "path": "python/binwalk/magic/archives",
+   "sha256": "ab6c2a7bd9bbe68d8729d4a728405581af49c6f2555fd87a24952952314f27f8",
+   "size": 16144
+  },
+  {
+   "path": "python/binwalk/magic/audio",
+   "sha256": "b1eafc26a3796aabe47d92eef9583410be57e988e592ff8298d57f1f05840376",
+   "size": 2420
+  },
+  {
+   "path": "python/binwalk/magic/binarch",
+   "sha256": "df01d97c8113b553c60bc46dbbbb215c294663fbeb3ce7287565c99ff0897a66",
+   "size": 4034
+  },
+  {
+   "path": "python/binwalk/magic/bincast",
+   "sha256": "779350c9ae205b762ecbd8110d6a0f22f5ff865c49c24c004372922d96170e07",
+   "size": 176
+  },
+  {
+   "path": "python/binwalk/magic/binwalk",
+   "sha256": "779350c9ae205b762ecbd8110d6a0f22f5ff865c49c24c004372922d96170e07",
+   "size": 176
+  },
+  {
+   "path": "python/binwalk/magic/bootloaders",
+   "sha256": "46e00790fa4335f309f05ae5a15ab838f190f5bca030a90117e74f0007ca2807",
+   "size": 386
+  },
+  {
+   "path": "python/binwalk/magic/code",
+   "sha256": "779350c9ae205b762ecbd8110d6a0f22f5ff865c49c24c004372922d96170e07",
+   "size": 176
+  },
+  {
+   "path": "python/binwalk/magic/compressed",
+   "sha256": "5444d57ce10d0c73cd0fe3f6647362f91a80bd72e3b605c85048e5b62e50cfb0",
+   "size": 9505
+  },
+  {
+   "path": "python/binwalk/magic/console",
+   "sha256": "53215db54c143b0976d541c23d701e0268852e0a21a91974ff91dbc32928ae47",
+   "size": 5368
+  },
+  {
+   "path": "python/binwalk/magic/crypto",
+   "sha256": "f458d4e94fe83f668c87ae52ee36cef4525139461dedaf4a7f9d4dc62f25e954",
+   "size": 12700
+  },
+  {
+   "path": "python/binwalk/magic/ebml",
+   "sha256": "6213d22ff1cf7b2e4ccc73ec30828a02c0613750d4c5591593ebeba56162f98a",
+   "size": 395
+  },
+  {
+   "path": "python/binwalk/magic/ecos",
+   "sha256": "44ab0ee26682f832cd54763f357dd84c54ebdbbcfafafe674d0fa7b0482ec859",
+   "size": 2584
+  },
+  {
+   "path": "python/binwalk/magic/efi",
+   "sha256": "1b4bcce9eb1a2846427d30381e0f19aaac654363e8aef8a53b00b0037b74093e",
+   "size": 4488
+  },
+  {
+   "path": "python/binwalk/magic/encoding",
+   "sha256": "35007c470e77cc66ed9b44d412cc44ca922f6bfef5261349b836a56e4587ec9e",
+   "size": 237
+  },
+  {
+   "path": "python/binwalk/magic/executables",
+   "sha256": "9387a684fa88630872ef563c17d716e927de22354e94d22bba47cee4a9e6ee6f",
+   "size": 27371
+  },
+  {
+   "path": "python/binwalk/magic/filesystems",
+   "sha256": "a9ed653fa9293ba39ac0e9499f67d167521c57baa71e7a1c62ea5bb68d79be92",
+   "size": 32862
+  },
+  {
+   "path": "python/binwalk/magic/firmware",
+   "sha256": "cd2a7906f4bd2d5d468a874d104c92f6d323a3e9338e1f45f4b7e6a5eb1b3cdb",
+   "size": 56371
+  },
+  {
+   "path": "python/binwalk/magic/hashing",
+   "sha256": "47080ddd79383c0a8e76584a59618a5da09cef8138110394934f9bebe0374ae4",
+   "size": 512
+  },
+  {
+   "path": "python/binwalk/magic/images",
+   "sha256": "896c437cdeb26137d0e0f672eef08d85cc7c52ee1886e1948cb254bc20209cd6",
+   "size": 11544
+  },
+  {
+   "path": "python/binwalk/magic/linux",
+   "sha256": "136e47400a6a43b01ecc011eb68b167506ec7897ca2c20fbf6be71c5d17d91b2",
+   "size": 3086
+  },
+  {
+   "path": "python/binwalk/magic/lzma",
+   "sha256": "7c325e437bd0cd8c9c23b20fdd355348e41301f3d4d788bed88a76f8c2740958",
+   "size": 29931
+  },
+  {
+   "path": "python/binwalk/magic/misc",
+   "sha256": "7de3021f53a19619468074029ac3c277b98f51a94f2ade1871db12ad1c8181eb",
+   "size": 3813
+  },
+  {
+   "path": "python/binwalk/magic/network",
+   "sha256": "2edd8813cee1e8d7572df50ad16ddb60c1c2f1f5575ad8a1605662a413482bc5",
+   "size": 9015
+  },
+  {
+   "path": "python/binwalk/magic/phones",
+   "sha256": "96f731d742ff54d5a2ff984f20f3d2247fc5b5108a4c0583d42af39dd3c54d04",
+   "size": 1000
+  },
+  {
+   "path": "python/binwalk/magic/sql",
+   "sha256": "fd37acf0600feee9a5e3c4f5a3930c7e15cf6a6936643c5bbf4982d920717051",
+   "size": 2397
+  },
+  {
+   "path": "python/binwalk/magic/vxworks",
+   "sha256": "cd6720f0bc7475474eaac6d07ddb8f349aedd7fa37253b58f1e248f13ded4ed3",
+   "size": 10526
+  },
+  {
+   "path": "python/binwalk/modules/__init__.py",
+   "sha256": "8eca51ec8047c2cd84ef3bca642f7a04a4e81164e99f6f37829964369874027b",
+   "size": 542
+  },
+  {
+   "path": "python/binwalk/modules/compression.py",
+   "sha256": "71dd2d6905cc9ad4655d00b0aed45da395a7ab84b5f4afcda1abdf19ee08d036",
+   "size": 9887
+  },
+  {
+   "path": "python/binwalk/modules/disasm.py",
+   "sha256": "5e744dcb49b9a8ff714cb9160ecd54f9faeeac53b5a980a289ee423ff302eec7",
+   "size": 7635
+  },
+  {
+   "path": "python/binwalk/modules/entropy.py",
+   "sha256": "d037be0d0ae687bedbae0e9aa8ed3a6585bdf0832883759acfa5d2f4952ed8f3",
+   "size": 11971
+  },
+  {
+   "path": "python/binwalk/modules/extractor.py",
+   "sha256": "b434745285289d90c7d88de110a3cd46dc14b3e2cf67aecc84f8d33b7c28cd26",
+   "size": 43104
+  },
+  {
+   "path": "python/binwalk/modules/general.py",
+   "sha256": "cd7452a822abed2ee4302f2ab9ad487a2320a33ffbb80fd0650f86c45cef8771",
+   "size": 8155
+  },
+  {
+   "path": "python/binwalk/modules/hexdiff.py",
+   "sha256": "a125a85c250d9a44b5ce1b801ea8e00f731f6c23d1a3c1ae5390aa07a090d2e9",
+   "size": 8179
+  },
+  {
+   "path": "python/binwalk/modules/signature.py",
+   "sha256": "e3576ec78a916801e9a75e63653af6c6cd453ce0218f4e334bcbc84382f0ab2c",
+   "size": 7796
+  },
+  {
+   "path": "python/binwalk/plugins/arcadyan.py",
+   "sha256": "424cab4b547cdd9b952f01a0f39c36459d351120ae484751d70a44386d1a884a",
+   "size": 2702
+  },
+  {
+   "path": "python/binwalk/plugins/cpio.py",
+   "sha256": "fcd16fcbdea250dd11240f75413d9e069a437df8a34a926db49931686ebda417",
+   "size": 6035
+  },
+  {
+   "path": "python/binwalk/plugins/dlromfsextract.py",
+   "sha256": "87cc08d9512ebc76017083a61befb9e5c29c8f4db61fcd493b8f69cd0b1bf542",
+   "size": 6784
+  },
+  {
+   "path": "python/binwalk/plugins/gzipextract.py",
+   "sha256": "54be13c16192770e6d53c9613463bad6889101afb35cc930be46f7bd8eb5e832",
+   "size": 1470
+  },
+  {
+   "path": "python/binwalk/plugins/gzipvalid.py",
+   "sha256": "b96266b546078ff5693c918c332febebace9d5aa3cf696835cc5d48fc404c703",
+   "size": 1834
+  },
+  {
+   "path": "python/binwalk/plugins/hilink.py",
+   "sha256": "5b4797565942b30eaa84e110e3e449ccac83806905f7d624af67390a7e83939b",
+   "size": 3566
+  },
+  {
+   "path": "python/binwalk/plugins/jffs2valid.py",
+   "sha256": "7b27176975cefcc45008c45e31ba81c580801999867be5b32d29ec207f814493",
+   "size": 1784
+  },
+  {
+   "path": "python/binwalk/plugins/lzmaextract.py",
+   "sha256": "f792d54bb7b99fbed94d113b87e2673c73cf1f7f95dd36fc27e7b404ccdc0c3f",
+   "size": 1964
+  },
+  {
+   "path": "python/binwalk/plugins/lzmavalid.py",
+   "sha256": "138854942973e2ea1a7cb649cba7d00f5e3151e58a66ee8076db096d9d6bccc8",
+   "size": 2518
+  },
+  {
+   "path": "python/binwalk/plugins/os9_68kvalid.py",
+   "sha256": "d7f9a26957966fd9be22525eb8e0ef4beaa6d39e63dca4b5e290ed040791d11b",
+   "size": 753
+  },
+  {
+   "path": "python/binwalk/plugins/pgp.py",
+   "sha256": "d98607a062dbd33c4e51340f71fa5de3b4617bc144c6c6f7402a3daa83049be4",
+   "size": 14388
+  },
+  {
+   "path": "python/binwalk/plugins/tar.py",
+   "sha256": "ffff46a34ce362f37f151e46d4cf4e397980be8534b22be314a98720581867de",
+   "size": 2285
+  },
+  {
+   "path": "python/binwalk/plugins/ubivalid.py",
+   "sha256": "23e34a5ca1b223978582155b1f49678bd194bd23f61f0c3b07070e90b6668f8b",
+   "size": 2146
+  },
+  {
+   "path": "python/binwalk/plugins/unjffs2.py",
+   "sha256": "1f44d93e84d1915d7d8ac44e60dcdc81e4d7c361dad8e7a1578bea817305755e",
+   "size": 268
+  },
+  {
+   "path": "python/binwalk/plugins/unpfs.py",
+   "sha256": "9de077a5b225780c330e1fbd48d33506eb2e6cef09cfded149643afbce5e3ddb",
+   "size": 4404
+  },
+  {
+   "path": "python/binwalk/plugins/wincedecompr.py",
+   "sha256": "452576de57421a7dc10b43abc801f2f3fffeb74ba1a403e8939e1bf2f9b63cb3",
+   "size": 28111
+  },
+  {
+   "path": "python/binwalk/plugins/winceextract.py",
+   "sha256": "f3ecf85e5084e6f7d0c1db9c044e0fc5aea91317dd06e60ac94026fc3218d69e",
+   "size": 3027
+  },
+  {
+   "path": "python/binwalk/plugins/winceextractor.py",
+   "sha256": "026891e983bab018dd571c67dd857acce7713ff721ee03dd223bbe3fe5108ad6",
+   "size": 29056
+  },
+  {
+   "path": "python/binwalk/plugins/ziphelper.py",
+   "sha256": "3b4371b62ea52634236f94bba6f4d4ea6b7fc4aca210da25eaea147c1d5ca7c1",
+   "size": 800
+  },
+  {
+   "path": "python/binwalk/plugins/zlibextract.py",
+   "sha256": "c853ce1cfe2d8674be0904bd86767b7cc0c6ea027c9dd0e6a4b57ea2d14242f7",
+   "size": 1211
+  },
+  {
+   "path": "python/binwalk/plugins/zlibvalid.py",
+   "sha256": "e999b238994d345b4f2900ef1d1221fa11082435e43a8040f993dc02dff16276",
+   "size": 1521
+  },
+  {
+   "path": "python/miia-run-binwalk",
+   "sha256": "8860b36fd3487e61bfabf16f1dc6c1b7591edeb12e4e8f01a61060b0fb5a72a0",
+   "size": 324
+  },
+  {
+   "path": "python/miia-run-vol",
+   "sha256": "d7f5d2cca0458052f57deca53b5a44c96cc5c8415d58f918d678fca033c7da5f",
+   "size": 323
+  },
+  {
+   "path": "python/ordlookup/__init__.py",
+   "sha256": "fe7e3869702abb571846d74bc34ea4966e8f75a6603530fe3f9e03c982d736a7",
+   "size": 786
+  },
+  {
+   "path": "python/ordlookup/oleaut32.py",
+   "sha256": "d3199a7ea2f1ef42a93cb8b20acc752de67789671cb4248584e2b43f441e5aaf",
+   "size": 11759
+  },
+  {
+   "path": "python/ordlookup/ws2_32.py",
+   "sha256": "0879ce2fee63d738838f61332e69a149d463c177649c78935295d7f335604810",
+   "size": 6003
+  },
+  {
+   "path": "python/ordlookup/wsock32.py",
+   "sha256": "f029bc58669eae582a7087c630fd8be8f9f5aa2df6f7cecaa13f8f1e1199ed17",
+   "size": 2034
+  },
+  {
+   "path": "python/pefile.py",
+   "sha256": "0d0eb68f0f169182613dc64b3ab50b20855508c1c1d2faafe8fccf23edb6a345",
+   "size": 301767
+  },
+  {
+   "path": "python/peutils.py",
+   "sha256": "09c314f4b955575d7c0cd3d86bd555ffadbd931112b1e2a922c6eac5f5fb4d54",
+   "size": 18367
+  },
+  {
+   "path": "python/volatility3/__init__.py",
+   "sha256": "4f3bf7073e83cca5379bf4a84e75c173cc3d0eb340a432e065da31a8f62019ce",
+   "size": 2845
+  },
+  {
+   "path": "python/volatility3/cli/__init__.py",
+   "sha256": "96593fddeedd95a3b7987a6f6b907c857234cc9dd1c86f2a03bb55855fe7c2fb",
+   "size": 37307
+  },
+  {
+   "path": "python/volatility3/cli/text_filter.py",
+   "sha256": "72b5e31bf2eb29925315d9e0c9574ecb10a1503ce3df1ba0d10873df540a12ca",
+   "size": 3227
+  },
+  {
+   "path": "python/volatility3/cli/text_renderer.py",
+   "sha256": "ecd25a28b00429e6d9be1a90d8e879d171b70fd4550dc6840ec106c6f7b50311",
+   "size": 26864
+  },
+  {
+   "path": "python/volatility3/cli/volargparse.py",
+   "sha256": "199fc73141d46625142a8f4d257f13c5b9c692fcc949cee439f6c9f25fc502e7",
+   "size": 4974
+  },
+  {
+   "path": "python/volatility3/cli/volshell/__init__.py",
+   "sha256": "be5ef3619c32d8f51b8c1f49c108c42b5c237ee8fba5f0275e21124b2fbe3013",
+   "size": 14220
+  },
+  {
+   "path": "python/volatility3/cli/volshell/generic.py",
+   "sha256": "c4fcbcb6b1875d809da6e37bbe584b5639d4337c0a867ce3f0e56d966951c1f6",
+   "size": 38459
+  },
+  {
+   "path": "python/volatility3/cli/volshell/linux.py",
+   "sha256": "343126e4db1347be9fe5c9b703b7bd1889a93910ed70e1a0efcb8826032e3ccd",
+   "size": 6148
+  },
+  {
+   "path": "python/volatility3/cli/volshell/mac.py",
+   "sha256": "d79a7cc49eac2b9d3294a7108a9017b40c8945144ecd82985fce4e57351cf59b",
+   "size": 3494
+  },
+  {
+   "path": "python/volatility3/cli/volshell/windows.py",
+   "sha256": "adfb08b286e11fead1e0478ea12394eb652a805837e911370e786278c0fb29d7",
+   "size": 5293
+  },
+  {
+   "path": "python/volatility3/framework/__init__.py",
+   "sha256": "a1c1e0846c1442f0552bd2b08d51b8d5c9a37b146f4734426b7c4b1d9029c106",
+   "size": 8244
+  },
+  {
+   "path": "python/volatility3/framework/automagic/__init__.py",
+   "sha256": "b8f7119283003c503e4814311257996bef3268575369f822d655e6da54026b81",
+   "size": 6104
+  },
+  {
+   "path": "python/volatility3/framework/automagic/construct_layers.py",
+   "sha256": "186fc01b3d592701f09711da214b99df86724cb5bff2e5022d632506c54450d6",
+   "size": 3816
+  },
+  {
+   "path": "python/volatility3/framework/automagic/linux.py",
+   "sha256": "24587ac72671256c3b224207f140143e401879d728fa92949eac784a1e1ae256",
+   "size": 17379
+  },
+  {
+   "path": "python/volatility3/framework/automagic/mac.py",
+   "sha256": "477fd031151b6774ffd4624549c726b8fc1ac73aec61c580056d6d360b738060",
+   "size": 9415
+  },
+  {
+   "path": "python/volatility3/framework/automagic/module.py",
+   "sha256": "f0f23b0818dd58cd6b248a90f3d25bb663fef70383589479a71d11e5a0baba1b",
+   "size": 2638
+  },
+  {
+   "path": "python/volatility3/framework/automagic/pdbscan.py",
+   "sha256": "818b77891ec48670d87cdbe651adbbcd503c246899030c5d203dcf421d7560dd",
+   "size": 23302
+  },
+  {
+   "path": "python/volatility3/framework/automagic/stacker.py",
+   "sha256": "4426bc2788414910949bd3fcbee176d96c2ac68e2cd9865b7a444821446a67f9",
+   "size": 14237
+  },
+  {
+   "path": "python/volatility3/framework/automagic/symbol_cache.py",
+   "sha256": "26cb4dccc0eedbfe7a692c4f7eb97d56baf40de64f490c99fd3f782b0f53cb8c",
+   "size": 22610
+  },
+  {
+   "path": "python/volatility3/framework/automagic/symbol_finder.py",
+   "sha256": "4b620cee645f4b2f2accef34785590aa89d234d91ef4dd63460b7d678a7f78d7",
+   "size": 8070
+  },
+  {
+   "path": "python/volatility3/framework/automagic/windows.py",
+   "sha256": "f67fe8fbfdd0a62a365fa58ad117877ab051eba30fb393b13a4c74ac063b9f8b",
+   "size": 21630
+  },
+  {
+   "path": "python/volatility3/framework/configuration/__init__.py",
+   "sha256": "961443689e43ecd546f8a963a89916b301939bbc908ac6116a6dfa8e681c5ec5",
+   "size": 265
+  },
+  {
+   "path": "python/volatility3/framework/configuration/requirements.py",
+   "sha256": "f5257a84d8a6e7b71db2d6660dcb26d2bb587a149ed71dd8e21e44f7493cb73d",
+   "size": 28577
+  },
+  {
+   "path": "python/volatility3/framework/constants/__init__.py",
+   "sha256": "a5ffe000c7bf846070ee84f7636bc946cf8297c397b52942b31ff1721dca76b9",
+   "size": 5437
+  },
+  {
+   "path": "python/volatility3/framework/constants/_version.py",
+   "sha256": "40c9f1a723f46179daec4205e8583a4e0fe6008146d9b0e95753df18b4c119f9",
+   "size": 460
+  },
+  {
+   "path": "python/volatility3/framework/constants/architectures.py",
+   "sha256": "d2bbe705b8cb41fd8c131bd67e2fe0f1bc1a1ac26d1e691291bd5b3f7ab0f7a4",
+   "size": 663
+  },
+  {
+   "path": "python/volatility3/framework/constants/linux/__init__.py",
+   "sha256": "4f801ec3a68a851a308a8d0cd98529087f08138baccc3e1f5238e250cc395d66",
+   "size": 13344
+  },
+  {
+   "path": "python/volatility3/framework/constants/windows/__init__.py",
+   "sha256": "a982c8c71085f918cb5c0be12b4c5fe34cab551d96d2f08cb284929b5781e9d9",
+   "size": 1537
+  },
+  {
+   "path": "python/volatility3/framework/contexts/__init__.py",
+   "sha256": "ba73acc0390554f26ae932f84595af92d89a4e02184ab22309e9ba05b4e2eeb9",
+   "size": 18543
+  },
+  {
+   "path": "python/volatility3/framework/deprecation.py",
+   "sha256": "6834f1495683c392bf5942b77df74e9c8dd8f21f979925d0a3b7dc102e9a5a98",
+   "size": 6698
+  },
+  {
+   "path": "python/volatility3/framework/exceptions.py",
+   "sha256": "206b3719186105725562355117cf4b30052b01ae46db3e72f8955fa74da27288",
+   "size": 5699
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/__init__.py",
+   "sha256": "77c7ba2db4a3ea463406118398e0351481cdddec648def8e48df86bcdbeb4bd8",
+   "size": 942
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/automagic.py",
+   "sha256": "73a240c680ebc12e92c6ca76d68ce95295a94c2729e38431ec41105cbd280a37",
+   "size": 6785
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/configuration.py",
+   "sha256": "d392170e1ebabe8c44a840196bd4354bc9ea3527e5911920d560eb378c8f854c",
+   "size": 32057
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/context.py",
+   "sha256": "745140c2df11a166b1eae0e9bec4b108ccd06809249a6aeed98e5d7ee5cba6ec",
+   "size": 13695
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/layers.py",
+   "sha256": "5515d539fe1dfb78723a82d2f18762bf455dd29cb246c2642460e1eae8853b6a",
+   "size": 29078
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/objects.py",
+   "sha256": "800ab0ff6f16c35538faf689db3262a4ae6683183d02376ed767c8240570cdd6",
+   "size": 14403
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/plugins.py",
+   "sha256": "ad4ba64495fed12e8fd9dd54766107eaca55f7ffbe9d1900eb54ac641fe55af2",
+   "size": 6827
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/renderers.py",
+   "sha256": "377bfac72b92b7285659b8d7a1a4ddf20e153686f92d6082be8862ff2d3b9052",
+   "size": 10160
+  },
+  {
+   "path": "python/volatility3/framework/interfaces/symbols.py",
+   "sha256": "7c6e144d3e4f1bdbc86c464babfd33fb988c1f26e94ff7cbc409ba9de4cf7110",
+   "size": 14848
+  },
+  {
+   "path": "python/volatility3/framework/layers/__init__.py",
+   "sha256": "44046ac1fe6673112cd7fb7ff09ab9165b2fd790af54b140b90d86fb70539f7c",
+   "size": 187
+  },
+  {
+   "path": "python/volatility3/framework/layers/avml.py",
+   "sha256": "46079b8924f8df2a9b2d2a835d5f51349fdeaf23dae126e7eef95e6e4ac45c62",
+   "size": 8674
+  },
+  {
+   "path": "python/volatility3/framework/layers/cloudstorage.py",
+   "sha256": "50a030149384bb0be22d2ca6d2899bae75dadfa9acd8e8717c949355ff026df3",
+   "size": 1559
+  },
+  {
+   "path": "python/volatility3/framework/layers/codecs/__init__.py",
+   "sha256": "39f6c9cce92e5ddbd65e564b0ed00e04c83191a333467cec08a639e8576b7110",
+   "size": 253
+  },
+  {
+   "path": "python/volatility3/framework/layers/crash.py",
+   "sha256": "9639b6fad700f9a3e3824cb4408b9bd8431642867e55eb0dc91cd34c45677893",
+   "size": 11605
+  },
+  {
+   "path": "python/volatility3/framework/layers/elf.py",
+   "sha256": "bf44818e1f69501a8f183d456c61580a871bf7ee5990b0e2b1b78900e569704f",
+   "size": 4944
+  },
+  {
+   "path": "python/volatility3/framework/layers/intel.py",
+   "sha256": "01ea3e198f9c4226cb8c06280facbf9b8cc0990863301f82f991e5609908f716",
+   "size": 25394
+  },
+  {
+   "path": "python/volatility3/framework/layers/leechcore.py",
+   "sha256": "b0006a679f0c0fe0d4ff21918efb39d38c7bb2955d0aecfda8d7ec368744b5a5",
+   "size": 6105
+  },
+  {
+   "path": "python/volatility3/framework/layers/lime.py",
+   "sha256": "ef3483de0db9708812af16e8fb4b4e49f6c73626b926799e4735eb8a8426d5b8",
+   "size": 3855
+  },
+  {
+   "path": "python/volatility3/framework/layers/linear.py",
+   "sha256": "775e20b830f1600f1af27b2fc7a2ac811e37e864ca60d237e57966ca99cd2116",
+   "size": 4021
+  },
+  {
+   "path": "python/volatility3/framework/layers/msf.py",
+   "sha256": "f44b9005aa8aced6359a0c1b9fd70d99596f2c104ee8dda57a888280ade3fa2c",
+   "size": 10494
+  },
+  {
+   "path": "python/volatility3/framework/layers/physical.py",
+   "sha256": "49065728f89b0187ebfe02af8f10283e9702e5b88e5910ab35b516e2169d9828",
+   "size": 8187
+  },
+  {
+   "path": "python/volatility3/framework/layers/qemu.py",
+   "sha256": "d3ec0c2a4e8f14d555506520526bc01531cc050e0ff0604863fe99756b92b94b",
+   "size": 22107
+  },
+  {
+   "path": "python/volatility3/framework/layers/registry.py",
+   "sha256": "faa15b5006b9359e85773358503de745f6f164019c318eb973ace88d41be6784",
+   "size": 14370
+  },
+  {
+   "path": "python/volatility3/framework/layers/resources.py",
+   "sha256": "0ab77c812bce7c1da1741d4600883bfac223ab42dc4f74911d2e7ffc6de60392",
+   "size": 13406
+  },
+  {
+   "path": "python/volatility3/framework/layers/scanners/__init__.py",
+   "sha256": "c9ef412950973004146850acb415786a120d444bd0075ebb2e6ec3eb13d195ed",
+   "size": 5185
+  },
+  {
+   "path": "python/volatility3/framework/layers/scanners/multiregexp.py",
+   "sha256": "c44694e3ae6f30e144e7eaf0b2375d8c922894bfa8f776944a70ba7a53d565fc",
+   "size": 1226
+  },
+  {
+   "path": "python/volatility3/framework/layers/segmented.py",
+   "sha256": "bcf3bf0a0ef6b1e292ddc1b450333438dad40ada2cd106ca01791f22aa1a4099",
+   "size": 7193
+  },
+  {
+   "path": "python/volatility3/framework/layers/vmware.py",
+   "sha256": "dd8cac6d261451fde8bf820260a48ee2735496d300f137097d87a4a4ba14dea2",
+   "size": 10460
+  },
+  {
+   "path": "python/volatility3/framework/layers/xen.py",
+   "sha256": "d6c6d58f38e24cce9eca34d39c34501a59e1c9e565d56a58feb5ec966c58b85c",
+   "size": 6687
+  },
+  {
+   "path": "python/volatility3/framework/objects/__init__.py",
+   "sha256": "d6034b87bf6d715b90a7f2c0b2d329147bc33cc5ddfacdc71232e1d65d22f400",
+   "size": 38988
+  },
+  {
+   "path": "python/volatility3/framework/objects/templates.py",
+   "sha256": "23d7476152f50403c28ce97e929e979571192d435620ab4786e7323cdab9d117",
+   "size": 5388
+  },
+  {
+   "path": "python/volatility3/framework/objects/utility.py",
+   "sha256": "d9d54977c471380c01b23f049f29926d42aaa3a9017461780aebe8ffc956f6f1",
+   "size": 11568
+  },
+  {
+   "path": "python/volatility3/framework/plugins/__init__.py",
+   "sha256": "85f6b193fc002bf7fc4bdbd0730571424344462babe2ab2b3a61caaf0399860a",
+   "size": 2526
+  },
+  {
+   "path": "python/volatility3/framework/plugins/banners.py",
+   "sha256": "99daeb79908c4e36b700d04bb998824cf892ecad0ad3fcd83a062d29b8ed7622",
+   "size": 3638
+  },
+  {
+   "path": "python/volatility3/framework/plugins/configwriter.py",
+   "sha256": "3d5ffb2b8fd1f151c504d5f3e364159a4a68e9da6fb62f75a5d65800ce0e35ac",
+   "size": 2143
+  },
+  {
+   "path": "python/volatility3/framework/plugins/frameworkinfo.py",
+   "sha256": "38f75866aa620dd745f6ed8b68fd736e9543549cc90f48f69e7541460ff48833",
+   "size": 1447
+  },
+  {
+   "path": "python/volatility3/framework/plugins/isfinfo.py",
+   "sha256": "925531c0459d3f02e5e71cae6801de98d467e2c990935afbe78477b94e945356",
+   "size": 8194
+  },
+  {
+   "path": "python/volatility3/framework/plugins/layerwriter.py",
+   "sha256": "1bfa6f935292958ea53d4c1459fd144e3f1fafd15eced25536a8d901dea4e828",
+   "size": 5642
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/__init__.py",
+   "sha256": "69cc5d45f71f0113e3be366a89aef2a6a62677acb6d669e9f387d39525d4a704",
+   "size": 316
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/bash.py",
+   "sha256": "162cac7fe833a6e7a494bc9237812d416f2c904ab9e2a18cc495e6c3b0d52d55",
+   "size": 5654
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/boottime.py",
+   "sha256": "28e59cea60b43facd9e617b7a5986d069ad5f578fb1931a12c35ccd6b98f527c",
+   "size": 3524
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/capabilities.py",
+   "sha256": "e989f879847b36adcb47931b713e3f471fc80687feb08e4fa8952949f52abd78",
+   "size": 7074
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/check_afinfo.py",
+   "sha256": "b7526352388b7d8bd4ffdc0ef6c9b26412c321e1362744255203d9caf6c7a8be",
+   "size": 693
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/check_creds.py",
+   "sha256": "657bc6a4e4744a17d8dd3341b818ad70c86efbec57f4b0ede2c2e3b47359875e",
+   "size": 685
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/check_idt.py",
+   "sha256": "842ac9d5a15fc2cfd6ae595e696bb54643ee15988654939dfebd8a373ce70798",
+   "size": 654
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/check_modules.py",
+   "sha256": "b12b0392061b3ecff6f8383a90492c0e58a73bfde1a10a07dc688ad73b7f0cd3",
+   "size": 684
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/check_syscall.py",
+   "sha256": "666f87ef383f82e5d622d5184872132e83449479f1aa194a73fd38eaef3ecafe",
+   "size": 669
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/ebpf.py",
+   "sha256": "9439a7f780f80c9e4d2f4f0e77fbd099cb6facf5c510c10806ed7b3e2324e223",
+   "size": 2611
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/elfs.py",
+   "sha256": "1686657c63fd123d1e8cf7b2eb43140ad913df1fd37d29bce3e13081c91b733c",
+   "size": 7366
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/envars.py",
+   "sha256": "b5c0775595d48b31b4a61830d0fee90503f5141b9de85a85c23b787679afe47b",
+   "size": 5422
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/graphics/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/graphics/fbdev.py",
+   "sha256": "d72feab1205e74599299e546ebda41c41d02be2aaadc740e86d4b88b18348fc7",
+   "size": 12960
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/hidden_modules.py",
+   "sha256": "646fe98d5cd261256fefb679ccbf13cfd5feaeedbd0d724257023953b67ea2d8",
+   "size": 684
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/iomem.py",
+   "sha256": "35a256f21097099afa80455dec6f4647f63e0d6268e5b7057fb75062c91f481c",
+   "size": 6654
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/ip.py",
+   "sha256": "5f195d9518adf6a7e4fe9d253079bb172576500f2a9fb72ad238dbe0cb8ea219",
+   "size": 7568
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/kallsyms.py",
+   "sha256": "eb0dfe9103298456f2656937f42385cc3bfed7ac7002fb73ce9dcc68242f7ef4",
+   "size": 5815
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/keyboard_notifiers.py",
+   "sha256": "8eae22994c931aac7914f3240a99e82751f7358f12beb35855e21568e485c00e",
+   "size": 695
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/kmsg.py",
+   "sha256": "43a896267329871a66afc022325ab6f2249eb44063a7fbfb24efcb63c33cfef0",
+   "size": 22177
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/kthreads.py",
+   "sha256": "4e68d38e737a28d3e9c77e679e48066a45092479a34dfe0ea6599d8997919526",
+   "size": 5042
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/library_list.py",
+   "sha256": "da1027f74b9434e9b7b1791e26be3b8c76038f0c3920dd252012924f58aa6984",
+   "size": 5605
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/lsmod.py",
+   "sha256": "818704ef5ebce73ca256e606d4586136fb0e9ed99e5d0156ef3509636d26fc70",
+   "size": 2728
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/lsof.py",
+   "sha256": "8d621a63e30db00b3dc9a645f280aa9058bdcf0d637dea72c28f6e38ca45347d",
+   "size": 8856
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malfind.py",
+   "sha256": "cdb4d73a20f319ecab9eac5c53748d3054cbb39ec6b3b1b987790ab5612ffa5b",
+   "size": 678
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/__init__.py",
+   "sha256": "024f5d7b6da384ca2033a793126ad97b50820c5be6331f2ac78036d14fe927c0",
+   "size": 324
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/check_afinfo.py",
+   "sha256": "c4d6c8f59f372718970f7a7557c2fb0f12362d6de42e37009d54474d2099a4b5",
+   "size": 7214
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/check_creds.py",
+   "sha256": "2974d0d3f6f7428f2fc4f6629081bcd751cf7fe1858f4cfd57ce141bcd3a4bfa",
+   "size": 2403
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/check_idt.py",
+   "sha256": "24d65c33e466b6d17f87d84ffd3a974bd206e44f66977fa09504c035a4b76322",
+   "size": 5743
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/check_modules.py",
+   "sha256": "d6dfa3a4cf67fad7d3cdfd87c9ab4ab8a6aa2f223b792d832087cbbca7eb5db3",
+   "size": 3365
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/check_syscall.py",
+   "sha256": "d17186cbe10277479cf186de3a20e279f766b80ca155c54f1f7ab59cd4b22f8d",
+   "size": 7404
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/hidden_modules.py",
+   "sha256": "70b6a6b7b8bbc077fb3d395ba66b0beb77b5abbf0177434a39552c60f50ed857",
+   "size": 8399
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/keyboard_notifiers.py",
+   "sha256": "b549249af5433d61ca887c62698b47c33be34ae65898a8da26997f41a17d9ff4",
+   "size": 3765
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/malfind.py",
+   "sha256": "3c248ee367cd24e75d459b92106df82991f599e8b30a3a87ea62c2245c3bc1ef",
+   "size": 9646
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/modxview.py",
+   "sha256": "009e2a4e30ae0cfec8d08082f59fe74fcede9cb71fef1c28382b3ff45bcb7dfa",
+   "size": 7119
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/netfilter.py",
+   "sha256": "76d504eb2c63f9624f2d9e6f19e8b66b15a73df1eb76e8c2218428ed22a07851",
+   "size": 32079
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/process_spoofing.py",
+   "sha256": "dcd10f5f9baf2ff8dbe322bdf5b06dc320ac3da83bc9720d75c2999b530cb5d8",
+   "size": 10097
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/malware/tty_check.py",
+   "sha256": "1fdcfd55f7e29b8589b013354eb37b80e0502d87d97efa0e2f231c36b09252f4",
+   "size": 4442
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/module_extract.py",
+   "sha256": "028282e397a47d632755a9fe072a1109110ca6a45a4df5ac2a885c3e2c048b9a",
+   "size": 3257
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/modxview.py",
+   "sha256": "19271c99eefd680c05d50f447a27b7926bdcd6165f1c16fd8758187f3f25ec71",
+   "size": 725
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/mountinfo.py",
+   "sha256": "117671948a6786993383d1ab0048e8b7c12fc7f7e9be07552ce3172483962a37",
+   "size": 11008
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/netfilter.py",
+   "sha256": "16d47b594ef9c55252f48bcae75b2d2ba4749890bb40bbc712c8e3dbeb323b96",
+   "size": 642
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/pagecache.py",
+   "sha256": "436779f2deba87c155e4f824593209bafb24c72b04ba3b4d787ba0960d9bba74",
+   "size": 34101
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/pidhashtable.py",
+   "sha256": "05bede6c3d9aaf46831af3e43b8a26965c61f0192106eb95cb72ce9116197a81",
+   "size": 8698
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/proc.py",
+   "sha256": "b20dceba0f719b6b9720b78d140e727e9b3b5a5b0ecb4d16e01149a935459cf8",
+   "size": 10605
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/psaux.py",
+   "sha256": "214e265b5af92e208b59faa24da6bfb31a099ebb6f33493b55f3ce4c0c19cdb1",
+   "size": 4218
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/pscallstack.py",
+   "sha256": "49e404e9164c0c763d63ff2f02b8bdb1d2a68904cbdd996f03c42fd4ae09ee90",
+   "size": 7364
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/pslist.py",
+   "sha256": "e1ac96b662564255ca82d1f784e24473aba2d69d66d0b09a252771af9c0c929c",
+   "size": 11923
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/psscan.py",
+   "sha256": "70b5fe46b408093045f71f4898d9ec393461a482698b960cd51f32eb22b33197",
+   "size": 6623
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/pstree.py",
+   "sha256": "5d55d0470055e1caa36dfa4b0cfb29cff12e4c608b26843c3d3beea8ed02262e",
+   "size": 5866
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/ptrace.py",
+   "sha256": "5358f6ca21a8c7418382652928d5a66cdfe50d9225dfa5484062deed1ee013eb",
+   "size": 3282
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/sockscan.py",
+   "sha256": "37f104c34e2187297bff1103f3bb3d5aa0d99c8b909556385a33ddb8a2e4cd3a",
+   "size": 19684
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/sockstat.py",
+   "sha256": "06b9367b2fce749c0072d3f4e7d803f81a5f0db3931317b3b7cb25c97e994344",
+   "size": 25461
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/tracing/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/tracing/ftrace.py",
+   "sha256": "49f6c42bf0f796855598d542a47f5a5f89f94b462cd8fd86123739f5face90f3",
+   "size": 10410
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/tracing/perf_events.py",
+   "sha256": "30e8344c7c2307d36dbd40de0ad40f1a6850db6b73ae7c312cd6829403f85d8d",
+   "size": 5128
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/tracing/tracepoints.py",
+   "sha256": "7c454349c5c0a7dbc935a4f50eb5b50d988f0085811ea9bc1ad0413edf4dc6c2",
+   "size": 11151
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/tty_check.py",
+   "sha256": "8de4bee4d2bd6737f80b78724e36c0de1c352eb97e73dd29a6d39f2674da7496",
+   "size": 659
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/vmaregexscan.py",
+   "sha256": "78fef84ede8081bf966566f57a584b892dd2651e66c5185c9c117de999978bf3",
+   "size": 5026
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/vmayarascan.py",
+   "sha256": "33a49ab3e25e97567566cbb5873f2efe267c5bac2f69b9c1319278cc3149b0e3",
+   "size": 5430
+  },
+  {
+   "path": "python/volatility3/framework/plugins/linux/vmcoreinfo.py",
+   "sha256": "2366d7833d322a90699b8b591a50f80db98e9fd8ba770bbdfa12f04af68a427b",
+   "size": 1833
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/__init__.py",
+   "sha256": "b00300e5f698d7f97ecb05fc3f15836bf2740fa1d6f8d1e31d8820c825fed667",
+   "size": 314
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/bash.py",
+   "sha256": "084bdce23ad3d8dd04fbf5db45648d41aea127b137e7a899c46c0389b49b0a72",
+   "size": 5780
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/check_syscall.py",
+   "sha256": "a21e9a6d1ed58e0a2408936ca8e4aa146235bdea1810e5bb8e36fb69f93cc326",
+   "size": 2874
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/check_sysctl.py",
+   "sha256": "19aa68f1b41e9c64474d1f14684aed38140adaa23f85cb83c9448210055cb46a",
+   "size": 5539
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/check_trap_table.py",
+   "sha256": "a71691298329b5ceae27875405ab0e8039d3b74befae47cc448002066cab269e",
+   "size": 2898
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/dmesg.py",
+   "sha256": "39a1af5b4db5349ad8a08181539cdd6d29f963f4a9bfc396005ef4ce91d48b91",
+   "size": 3085
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/ifconfig.py",
+   "sha256": "458e63ffcf5ed213d47b41fbee3ca38a28c3a1a8bcca38d20440d9408efbcb09",
+   "size": 2234
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/kauth_listeners.py",
+   "sha256": "bc9f117499d2a07859d14f7af5685798ab285d3b4f6851e34b5b9a7512389d56",
+   "size": 2982
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/kauth_scopes.py",
+   "sha256": "cd7e380043a8cb9bee2bcc438398901409e87ef9b421abc8847c9c3044aec9b6",
+   "size": 3406
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/kevents.py",
+   "sha256": "7cefd9130dbbf44351558ae7b4ba3d8f2344385ca6188b27d1de043ab88d43af",
+   "size": 6571
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/list_files.py",
+   "sha256": "aa71579295371b6210cfb2dbbbe9be67f8fa66ee881c9533ab5e03e0ff571d10",
+   "size": 6705
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/lsmod.py",
+   "sha256": "8fd1d38be2ba2509b1472c252073b4c8c8a3aa145739eedf1ce8f304f0830f82",
+   "size": 2976
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/lsof.py",
+   "sha256": "cf76e076e02ee49b40e4cc588d15c323044b5a4228b627ea2f0be0e7c0b27cfd",
+   "size": 2304
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/malfind.py",
+   "sha256": "05c7f53027ec072b1718b49be568001c68007fadc182b39fb99d7fc9e91c1f2f",
+   "size": 3698
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/mount.py",
+   "sha256": "2b6d6e3e75e12ff3fcbe3d597c6de9b7450e3690739d38e642c4e909a2481ecd",
+   "size": 2494
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/netstat.py",
+   "sha256": "b08e2e9ea5300c2c71b8bace37f3499a978f3ad1ebce364d80a622849e95afa5",
+   "size": 5602
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/proc_maps.py",
+   "sha256": "3fe7361dffe3d2b5f309af8bff5ee01c7ccac0c4f254ad36e62425fbb8025bf7",
+   "size": 9227
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/psaux.py",
+   "sha256": "cf45e52b52faeaa15ee4504bf3ed6cda88d554516ef7615271e3f898c74cc3be",
+   "size": 3996
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/pslist.py",
+   "sha256": "64773fc9c9be1266915a4ae629b7f830279a052490cc4f0cc308406f3719bdad",
+   "size": 12317
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/pstree.py",
+   "sha256": "a7879be3bd039b763d60d5b4c21f6659c6931ace14c8ffd73e654a2bc0df45d4",
+   "size": 2865
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/socket_filters.py",
+   "sha256": "d8e28b1db176ea384ec47ca8d2237a62a057a1f4f92ac4eddd62e3fb16e099b3",
+   "size": 3852
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/timers.py",
+   "sha256": "cc243bacd49c93371d14113437314dbe473d0f7a59d1d368fc45466fde41772c",
+   "size": 3888
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/trustedbsd.py",
+   "sha256": "4c120088faa0b44c6c2a1c595a828a8839497284406065fb0d1af502bd062e98",
+   "size": 3756
+  },
+  {
+   "path": "python/volatility3/framework/plugins/mac/vfsevents.py",
+   "sha256": "a5748a02710d175a785ddeba14ae3664819a13dc611f3c9839abcb40f2183aa4",
+   "size": 2414
+  },
+  {
+   "path": "python/volatility3/framework/plugins/regexscan.py",
+   "sha256": "9a982932e3bb0aa178406bfb9dc55919a6b580d3f8002c51d9f2b52dcd075c2e",
+   "size": 3622
+  },
+  {
+   "path": "python/volatility3/framework/plugins/renderers/__init__.py",
+   "sha256": "35567ecf22fd1f5ac1268945b09235697b27f6d41f4078f6b9b8d58c1cbd355b",
+   "size": 319
+  },
+  {
+   "path": "python/volatility3/framework/plugins/renderers/parquet_renderer.py",
+   "sha256": "865c202cf9902a0c505a9bf563d50c0dc179580424c74adc0af4787d865441c4",
+   "size": 7649
+  },
+  {
+   "path": "python/volatility3/framework/plugins/timeliner.py",
+   "sha256": "5254db968e03577ed0382c1ab5800c599215623995c04d16ae06a357466f4bcb",
+   "size": 12930
+  },
+  {
+   "path": "python/volatility3/framework/plugins/vmscan.py",
+   "sha256": "46dcb282cf2f368b523dbdb5f18e0a4c22f581cd79c1f322e7074cb950c60a47",
+   "size": 8687
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/__init__.py",
+   "sha256": "a59b80304c668414cbfa32697ac6a592a58af2c7183a44ac2da3a595b2b07f0b",
+   "size": 318
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/amcache.py",
+   "sha256": "e8239f6aa66b64d7d5341509793c0d3dacf74f0f200f0d03d973397580b2f855",
+   "size": 677
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/bigpools.py",
+   "sha256": "61d41060ce643e72f2f38adaa98cdf4893d18e539b3a029b415cc144bf6e57f5",
+   "size": 6362
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/cachedump.py",
+   "sha256": "31f704e7e5d473ac1282269e1202051c3f387ec8f9c252ae12eecd0a47431261",
+   "size": 652
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/callbacks.py",
+   "sha256": "df51e41bda733a309b1e788d2e111bec9e6e1763ed6cbd59eab16997fbd4d934",
+   "size": 27173
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/cmdline.py",
+   "sha256": "1cdc3a173bdf8e654c24a81d3e55e2eaf58d8c8377c3cf91a3fce418d1e53e86",
+   "size": 4018
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/cmdscan.py",
+   "sha256": "bef07d9a39cebcd01530832168a3c834f8272757bf724ef49af6ffa3bebd14d8",
+   "size": 15170
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/consoles.py",
+   "sha256": "8e185d7274213b3fe8c1a5a2ce0b7060935cf9d07f6d1e8d39ff6af6a62e9d4b",
+   "size": 42573
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/crashinfo.py",
+   "sha256": "caf9489c30d7fd75fb706303457a727760915de3db7c0e85805662c1905eacb7",
+   "size": 4114
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/debugregisters.py",
+   "sha256": "91d843d894baa6488311ef4a02c7e70bf037dfb24c57e2e7b577cfff91a36321",
+   "size": 7440
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/deskscan.py",
+   "sha256": "594b94f6c3d7467249ef0b5ac58b5b7fbdb49ac3fb42d41b9b1629d6bb1f4dd5",
+   "size": 3061
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/desktops.py",
+   "sha256": "0c8cf2eb09475063534049cffbacebc7df6e0ee0bda2821e5ea2a59e7b8bb0c0",
+   "size": 3392
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/devicetree.py",
+   "sha256": "feecc3208a8498e59cb9711f3ee53d8b7f28c97cfac300bb6780dd64ab7d2f12",
+   "size": 7842
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/direct_system_calls.py",
+   "sha256": "e7f8e43c2e51f5631a9b6895371f187ec2714418e04d676ca15b7d0b74065251",
+   "size": 2462
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/dlllist.py",
+   "sha256": "83fe771b10beda84bfad277983fde2eb1e9736f522357250cd1033580d748a55",
+   "size": 9749
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/driverirp.py",
+   "sha256": "de9d4d773b8d0055f19858c259ea863b639788add7706b459022ad20824f59cb",
+   "size": 5655
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/drivermodule.py",
+   "sha256": "3bce71f91ec72394657b834d5553201aa105fc16ddc79934279edd91f8acc5d0",
+   "size": 691
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/driverscan.py",
+   "sha256": "e7ac4083870765e9c83039bab8fcab5aecbe526ead58ab1f20b25065908b0175",
+   "size": 5710
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/dumpfiles.py",
+   "sha256": "47c7bb5e35da3cade1017d83caf4ae6d48b191efec49d2183f69ff5aff5170a2",
+   "size": 16325
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/envars.py",
+   "sha256": "08494aa2e2e9bcabea5826ec96013cb4680c9073257c59a66e7413eada230374",
+   "size": 9272
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/etwpatch.py",
+   "sha256": "07cfcb2ebd746187edef3e997a6389a8ba0f0db96a8a580d963a18f3a8da6885",
+   "size": 5199
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/filescan.py",
+   "sha256": "03965c56b48abfbf798ddd3f505a7edc6ba4ba75915ea541e9e9dae4438e2341",
+   "size": 2543
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/getservicesids.py",
+   "sha256": "876ce482adc02e1e375ffb4c81d499aa56b017ac6f23aebd4abf5c7fc9b89cd8",
+   "size": 4351
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/getsids.py",
+   "sha256": "a18cc318357e37994d3229c8b1595048445552a1b5e2937608c02a00754e0d31",
+   "size": 8993
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/handles.py",
+   "sha256": "13e0335729d92279232c5f8fd583cba23464e9495b965951400bdc76bf06146d",
+   "size": 15055
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/hashdump.py",
+   "sha256": "851e001fe79867c6f75f7ac4e6f28ec2d330ae6ae6879b615a1547f7347d8339",
+   "size": 648
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/hollowprocesses.py",
+   "sha256": "0649ee830f518f2d3fc1240e914e23999e785d1cb4bd78f572dfcec92e7571da",
+   "size": 669
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/iat.py",
+   "sha256": "6cfd955e53c1d62466efca4884bde4a05419041084033e7eb68a3846506703e4",
+   "size": 6588
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/indirect_system_calls.py",
+   "sha256": "531c82b0453d5b92930eeb36107825915babe947434731daa3254151bf14aaef",
+   "size": 787
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/info.py",
+   "sha256": "f47b866e86251f9e437dfd7514af932a6d9de5663fab0404d5d2a41abe003964",
+   "size": 10155
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/joblinks.py",
+   "sha256": "d69c01300e65b73c590b82e251ef6e63275aa9cd9d991e58728c2884980bb4ee",
+   "size": 4707
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/kpcrs.py",
+   "sha256": "3182cc8b69d7c2b250caa9a96128a00ece07c9d0bb4cc0f58a429cf8acea6ec0",
+   "size": 3517
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/ldrmodules.py",
+   "sha256": "a53f556cd0cfaa49e1d53a0901ef80bd93fe33c30972b9041bc6fd8185555736",
+   "size": 674
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/lsadump.py",
+   "sha256": "d7edc8db29787e826ace4db5be1d8998378faa67e3bbad9e51dbce7adb03221b",
+   "size": 644
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malfind.py",
+   "sha256": "34ed806681093b874b51fde2c291463cb7e59694fd12082322bc206930a8ec6c",
+   "size": 681
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/__init__.py",
+   "sha256": "a18b2be818beabb7da5e66e1503ef23d9eaacb1d44c4a9f29266e669c075e5c7",
+   "size": 326
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/direct_system_calls.py",
+   "sha256": "0a3f2ab3de3472e21559ca508dc6d7b26b231710c37a7876d2c0f0b171e40b32",
+   "size": 17244
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/drivermodule.py",
+   "sha256": "35627d702a0e79bc38d7157d83e1b6211b5d0c8855efc73d851f924eb74a2198",
+   "size": 4013
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/hollowprocesses.py",
+   "sha256": "8a39c1aa506a200e379b6e21527c695d8ce6821b9feb0cb7c419e3bb2725ca2d",
+   "size": 8041
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/indirect_system_calls.py",
+   "sha256": "e5e7202517469d0f1a275749338a13f034234a58b0d1d64d457f530905ab273d",
+   "size": 4570
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/ldrmodules.py",
+   "sha256": "c641c1a8282a8ef1a749809a025d47939a6f12d67b868270d3c2b70a18cfdf61",
+   "size": 4988
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/malfind.py",
+   "sha256": "f99851b626f1428630ae8795ef5d28d570b755e4af29cb19dbc0556bd44e879a",
+   "size": 11507
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/pebmasquerade.py",
+   "sha256": "172e508e33255d29b0e538d6681e96fc4e8535c4de9ee416fa5a8d4c5241b9b0",
+   "size": 9312
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/processghosting.py",
+   "sha256": "a558ddc3333e23b02990a9ac192a3724d474c0b3b7162c2a2bf16029c6fda1c3",
+   "size": 8482
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/psxview.py",
+   "sha256": "ac78385c351fd548e9e1b4d47a129a061bd9821fbd8f0938049edccc02b69f8c",
+   "size": 8525
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/skeleton_key_check.py",
+   "sha256": "313605767eade3949db2b3125863b59e08feeb919389fe82ee17fe9a5e384d7b",
+   "size": 24281
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/suspicious_threads.py",
+   "sha256": "c8b9fe4be8647ac2098068bca7566137e165f0695f882196158e88a305b7044d",
+   "size": 8172
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/svcdiff.py",
+   "sha256": "198576df9ccbccc44bf596908bd3eaf5fc1509c589c1006b255c9b3dd9398c67",
+   "size": 3509
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/malware/unhooked_system_calls.py",
+   "sha256": "93d88baf14f0dc7e2921d5d3118e6d500071a38e346e6e9c3ba656eb1aefa5d1",
+   "size": 8482
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/mbrscan.py",
+   "sha256": "3bc2aeb0ed65076ef339a16c9b2f0babf444f74a48b6c321ab8403e82132d5e0",
+   "size": 12017
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/memmap.py",
+   "sha256": "e6d9ce27968db0665afe503192749cc3b1855ed79b15e3adffdd837bfe7b3daf",
+   "size": 4463
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/mftscan.py",
+   "sha256": "8e806ad292ccf63c1ccacc625f97ead8a144f295d09e1a0691ec771167d643df",
+   "size": 18994
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/modscan.py",
+   "sha256": "1fb077a9433a29d7800c3d39fd8fe0ee91fc9c08edcf690b588d76331bcb6253",
+   "size": 3098
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/modules.py",
+   "sha256": "cfa030da9457eb9c66d826c329ce4dc359f27760445053f37a43fc681b3817df",
+   "size": 13744
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/mutantscan.py",
+   "sha256": "9ee8ca7493584f4d20dd0ba49e58bc5a4653bd1beb1e81a46357bfaf9c4a1210",
+   "size": 2604
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/netscan.py",
+   "sha256": "5da3c4fb9fed4634adb6d72a686f8b18e5edf974ada25cd3c0c3826a3fd34e45",
+   "size": 22485
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/netstat.py",
+   "sha256": "943d2cc331955df4826aaaa1e41a721f72085d745df44857b37bc0004e09597a",
+   "size": 31670
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/orphan_kernel_threads.py",
+   "sha256": "6b0b7f4e7853db9ff3b56f6257d8cb64f05290c432b74db7908c6f206c807813",
+   "size": 4046
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/pe_symbols.py",
+   "sha256": "1fff3c4c08d957a08aa13a5e102371d1a855e845f9dfcf8e9e3cd3c759d1611a",
+   "size": 38852
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/pedump.py",
+   "sha256": "43f9992b033152fba61964d26822200d53403922fb81b117b8f1ca5e22080420",
+   "size": 9199
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/poolscanner.py",
+   "sha256": "85b7001117f4f9626698ae47f5f921ad4c9643625cb43a7a2a527b5c9469310e",
+   "size": 23185
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/privileges.py",
+   "sha256": "d85628423c1bef699d226e3d8f374fee244344e7a8d8294610207eb15fd061aa",
+   "size": 4700
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/processghosting.py",
+   "sha256": "4937f9bdf4ddd322b1298327fce1dbaab8f0e35c4886cd77eb1ce64b895b2466",
+   "size": 756
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/pslist.py",
+   "sha256": "84b789194eb6ce74b59253273850246fb419764b13a6938bd7c07305f8b5b893",
+   "size": 13810
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/psscan.py",
+   "sha256": "c706c075d6e1943527251f534a34e54af85dbf53062a4c534d4499fa91bf1b1f",
+   "size": 13106
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/pstree.py",
+   "sha256": "93f335a34975d42890ccd4d57bde49a9bc23d7ef83fa44e1c4769976996f54f0",
+   "size": 7023
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/psxview.py",
+   "sha256": "d9ed52180638e938882ede3ce2f4dc819b1d7520a284a9284f12409dfe0059f1",
+   "size": 1349
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/__init__.py",
+   "sha256": "e706bdcd5437dd6797c092f7ac577e06da3e3964f0b2074a02aa8a6a7475a465",
+   "size": 327
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/amcache.py",
+   "sha256": "b29f4cada7cbc0368706192056a01ab683b5a4cd6910cdd529063b77620c1869",
+   "size": 24771
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/cachedump.py",
+   "sha256": "9745fc63d72ca6c30753f866752e6f43305795e1cf1188d2f6170fec6187f792",
+   "size": 6977
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/getcellroutine.py",
+   "sha256": "7ffba7f04b87377accdcf4ec61847138ee8569b40ccbc0faaaf4050f1143cc3e",
+   "size": 3496
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/hashdump.py",
+   "sha256": "526128ae0ac963629e24b3977dbc9da4efe69f09e179ed184dc5b46aa944283c",
+   "size": 16892
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/hivelist.py",
+   "sha256": "7ac59abb9ba5485c257b833f9f3b23725872484e7ede81465028372d5bb20ee8",
+   "size": 13789
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/hivescan.py",
+   "sha256": "0bb0c82a2fbcdebdbc376f311d62bb8dec851e1ac67c5f23e8c293c9688e36eb",
+   "size": 3324
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/lsadump.py",
+   "sha256": "6b65b2e6b90c1f68ec575ef888bf1d026b757b0b24395326ee05e063751c0420",
+   "size": 8759
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/printkey.py",
+   "sha256": "ba227e5bc68b5c9d2cb7d6367387d3e392d855d1620ea0b844821d2b02868815",
+   "size": 12472
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/scheduled_tasks.py",
+   "sha256": "f7c1c49087bafcf8956cf72a053f33091fb79321beb43a30b8ded60296cf3beb",
+   "size": 47127
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/userassist.json",
+   "sha256": "15c6e3850a0c7836bd80c92a9a444eb807318899b10e43cb82d8fff015276dac",
+   "size": 8132
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/registry/userassist.py",
+   "sha256": "13ca145688d366323bc064ff538db058221056d5a8caec3d21ad9acf2de9bf00",
+   "size": 15444
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/scheduled_tasks.py",
+   "sha256": "63ccce15940d92c33427cc1bdee86f994bab99266bc584689543797f77d5a387",
+   "size": 789
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/sessions.py",
+   "sha256": "f962bac09cb4ff760207b1b8f4ded38638385214918e642c872cd020aa1750a6",
+   "size": 4677
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/shimcachemem.py",
+   "sha256": "b3b86fd922609c7dd1828d89bf57a3cc013302a67aaa31c82fdf9c10734413a1",
+   "size": 24016
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/sids_and_privileges.json",
+   "sha256": "e43025ee15445532d0161ea33220a9338a8310a32033e8176f897e8e893f2361",
+   "size": 44437
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/skeleton_key_check.py",
+   "sha256": "4f590824f0c36cb273ec6704efac6e638bd186d4d3b3e66de9ec34dc380e4942",
+   "size": 683
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/ssdt.py",
+   "sha256": "326164e85ef393bff72584168c44f5acd5ddefac2dd5bc02cc62f02b0cfa8cdb",
+   "size": 6042
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/strings.py",
+   "sha256": "3e123a012c89399369c91a62cb92aad37a75a4bf262e0458357f95225f8b2324",
+   "size": 8194
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/suspended_threads.py",
+   "sha256": "5d6fcc5cdc85f10df4157dde900ea64386d763a67aca9a63ad0b850067333c41",
+   "size": 5753
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/suspicious_threads.py",
+   "sha256": "a28b27bbc09f8d130417076d98eb34f95fdcf23591fbefa418a7e8a9782ad7ae",
+   "size": 697
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/svcdiff.py",
+   "sha256": "1a2e1a558ffef1ecd145ecf1ba2211cd819d46c406258b425bb75dc73ad9fc95",
+   "size": 846
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/svclist.py",
+   "sha256": "c827fef706c523395ba50870a6bba949497e1f2c29caeef37168687bf999b647",
+   "size": 4288
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/svcscan.py",
+   "sha256": "d2eece107b7d4c429b3df427bac93faa49f110acbcea707010336d022dff75af",
+   "size": 14967
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/symlinkscan.py",
+   "sha256": "4cda58a55310dfd8fc4e67a7ec5cdadb7fd2ece9848215fddd0623c3598d79f3",
+   "size": 3601
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/thrdscan.py",
+   "sha256": "52cf34155a20be81126972870d0b3514894e51a9985cc77bbc03827fc40c177b",
+   "size": 8654
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/threads.py",
+   "sha256": "c3d4d53cf53de219b3abdaa9d06fa96817d27b90959ab1afed6ac75583f39604",
+   "size": 2902
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/timers.py",
+   "sha256": "e21929730f35b4f35a4bd27bd7493c74bb57d2a4c5fd5bac7d10a077522a6eef",
+   "size": 8234
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/truecrypt.py",
+   "sha256": "44b85d8f84b0e1a77dd5039c6d72479aaa30ef830e514b2bacbc1c224df6d542",
+   "size": 5747
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/unhooked_system_calls.py",
+   "sha256": "26c54edf385b7c27f5dd4d48a82c96a3c6655c50c1ac11f43de40de56c01bc56",
+   "size": 754
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/unloadedmodules.py",
+   "sha256": "054dcadd90a639e8da84d491d33e32df83186cb19e05eca604a507691eab9658",
+   "size": 8051
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/vadinfo.py",
+   "sha256": "89a6a83c9674d768979c67e7813cd6e989842b75b2dbdc2673f2fc702785efd1",
+   "size": 11120
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/vadregexscan.py",
+   "sha256": "2e7a25c4776af86d48e95ccc2b8b2a1dfca3bce203fe8ff8b03eb77a7c51b9bd",
+   "size": 5124
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/vadwalk.py",
+   "sha256": "ac74f3bc6bb51d5990d326f24d7d73b2ed3b62648c1b89a8597460df493e44b6",
+   "size": 3443
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/vadyarascan.py",
+   "sha256": "17729fab97272081ff788ccf35098bd1fe4b1423cc854f46de7c0c78d75870b8",
+   "size": 5755
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/verinfo.py",
+   "sha256": "5dfff31730b4106b5763e997d5377da6893dfd4b4450993d1e767337badb6910",
+   "size": 10680
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/virtmap.py",
+   "sha256": "692a80a016ee7f48eee36fc6a9632b2465dde2fac38e5b33a9a28f65becf4598",
+   "size": 6058
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/windows.py",
+   "sha256": "0a6b565b31b6537a6bd6f8a3e9be37795b8b078e67fb49387980d865b486d39f",
+   "size": 5332
+  },
+  {
+   "path": "python/volatility3/framework/plugins/windows/windowstations.py",
+   "sha256": "7cd17fe8076f5660dde385b0c45ea7d738d99f69daa72eea6c3ce5f697b4a8f9",
+   "size": 9366
+  },
+  {
+   "path": "python/volatility3/framework/plugins/yarascan.py",
+   "sha256": "d36c08f11324e6c404c9aca26d35d1c06d9a43db59592244c730bb4bf1dd38f4",
+   "size": 8502
+  },
+  {
+   "path": "python/volatility3/framework/renderers/__init__.py",
+   "sha256": "ecd1fbedb231ad5ae18819d5eb8c0ee0eae9753f3e81a9c74e785aa3e45d146d",
+   "size": 19706
+  },
+  {
+   "path": "python/volatility3/framework/renderers/conversion.py",
+   "sha256": "0af8425c9da0629cc2545edb5e74bfc32fb7f05536dd37d11444eaaeeec38ea8",
+   "size": 5268
+  },
+  {
+   "path": "python/volatility3/framework/renderers/format_hints.py",
+   "sha256": "d4229d26452008ac7bb686c97f288c2bac3e76d805efaf481f491a7309533a7a",
+   "size": 2771
+  },
+  {
+   "path": "python/volatility3/framework/symbols/__init__.py",
+   "sha256": "7900b5f3174393d5c2a4eba5573b18554bebe34974db7c333716873f8e769ac0",
+   "size": 14011
+  },
+  {
+   "path": "python/volatility3/framework/symbols/generic/__init__.py",
+   "sha256": "7b2814cfb670f2de5dcab226b3067875462e1977a1bba4d2b680964e4f7b0abc",
+   "size": 2447
+  },
+  {
+   "path": "python/volatility3/framework/symbols/generic/qemu.json",
+   "sha256": "f6ae161a49da8a841be9e52f1872799a1573ab11e4e9aebd6495e30153575cd3",
+   "size": 1966
+  },
+  {
+   "path": "python/volatility3/framework/symbols/intermed.py",
+   "sha256": "684c95469ba234b7b05e9361004909123bddd21fc7f009780216775f55e608fc",
+   "size": 35729
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/__init__.py",
+   "sha256": "1a6166af051beb571738f608cebdcea8c9ed9e0817c74c279e8db459315fb54b",
+   "size": 39822
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/bash.py",
+   "sha256": "b4cd5e3490e6c6c2445339ad5cbc2cf4142384ef87d0d6aa95e5a2012e67100b",
+   "size": 509
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/bash32.json",
+   "sha256": "d0b2c3fb3d78f5bcb7ed0037aad0e488dd9d78656bb01570ef2ec809088d0351",
+   "size": 2097
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/bash64.json",
+   "sha256": "0406dce7641ce14912fe74c17c9d4aa08d428addec1f45609dc3135235057d99",
+   "size": 2098
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/elf.json",
+   "sha256": "ff93e5d38a61ffc6b19dabbeca4a4ea99fb499d4f8cf8bc538b797a2da112d08",
+   "size": 23687
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/extensions/__init__.py",
+   "sha256": "5e43dbf482df74ec78c810ece3584323205eeac20d44fede5381f9a12b78e249",
+   "size": 118968
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/extensions/bash.py",
+   "sha256": "5e4a867a152c5a4592d1f4e31dc5ac2befc7093cfb38bff8415d7dbcf78377e0",
+   "size": 1804
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/extensions/elf.py",
+   "sha256": "19bb78588f28d93e06f19388307a7a7d6581cc2e29f6d309461bc9cae9b3e46e",
+   "size": 15094
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/extensions/network.py",
+   "sha256": "896bc9ff51a940816a4df8288cd3fc9f03b53a8ac0e016d82246825be4953436",
+   "size": 23385
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/kallsyms.py",
+   "sha256": "d3ef43c536dd87ad50ef7e0ef8c71d96232d77e266229ddb0f88ce4132837c00",
+   "size": 62485
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/network.py",
+   "sha256": "7c063be3eb7c805d34de2c8ced9ebf14d04f168331cc105abad17476d77ca443",
+   "size": 1479
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/utilities/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/utilities/module_extract.py",
+   "sha256": "7ebecf4e45b20abfc8f1de1de3c2256860bd5ea4e3091582c65a75494156d0d2",
+   "size": 26681
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/utilities/modules.py",
+   "sha256": "a5e33f20ecbfb1403de58e5c8b1c037215758747bc32ef5404235dc809bba1bf",
+   "size": 63032
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/utilities/tainting.py",
+   "sha256": "d916459a35b85e74f8d7784280ddd4782621249bea15c9a7417bb54a0afc4301",
+   "size": 5535
+  },
+  {
+   "path": "python/volatility3/framework/symbols/linux/xen.json",
+   "sha256": "eaffb4d3b9b1b9c941b5b14d645bd13e7d2d2ced2cf783b38dcfb375667324bb",
+   "size": 2127
+  },
+  {
+   "path": "python/volatility3/framework/symbols/mac/__init__.py",
+   "sha256": "f3515f6cf5b80eee3b9f2598478d9ac06dd6bc1496d7a9a7a0690e505ea4219d",
+   "size": 8615
+  },
+  {
+   "path": "python/volatility3/framework/symbols/mac/extensions/__init__.py",
+   "sha256": "76df2be95d5e965fcf0deec407d8731aebb8fd1e693afa29b766cce15a5ee1fc",
+   "size": 18384
+  },
+  {
+   "path": "python/volatility3/framework/symbols/metadata.py",
+   "sha256": "c8b5b400b0586667aa77fda88c8e6675652691777205a79aa5ed4f9bf927f224",
+   "size": 3613
+  },
+  {
+   "path": "python/volatility3/framework/symbols/native.py",
+   "sha256": "6206f253916ffcd716520bac83d02319f7e372950858a21a7927153076cb5843",
+   "size": 5121
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/__init__.py",
+   "sha256": "a652c91b2a6434f770605718b719976816b93f6c2cd8c9f1bea6e29490d2f274",
+   "size": 3627
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-vista-x64.json",
+   "sha256": "97e104dc229d8e711758f297ce7c9ab2ccc13fe8e1ca9be1bb9f6bb1df2b9432",
+   "size": 2007
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-vista-x86.json",
+   "sha256": "15c0fb404b7de02a3b84b42d2723b6175528f764742bcc3f7ded75e376046f1c",
+   "size": 1875
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-win10-x64.json",
+   "sha256": "aaf842ff851946fd0f83f3e281f81cff77b33bfbbc06bf87a12a52ac24de4a09",
+   "size": 2825
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-win10-x86.json",
+   "sha256": "4218883e314d15f2b88aa785c7d40c6befead867b277eb7e8acf691d3f5abdd3",
+   "size": 2574
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-x64.json",
+   "sha256": "8e00646a876a61d32d2e0d00155b69671ecd262ec8d257fbb2ea356e2f68a837",
+   "size": 1562
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/bigpools/bigpools-x86.json",
+   "sha256": "c86db46893358aeaf5762c67b83de016de6534ea031fe76c9d2bf90b8732e3d9",
+   "size": 1431
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/callbacks-x64.json",
+   "sha256": "f246fe8d9b187546fe78f72336a923a710255d712226bcc2f578c45b95c6c618",
+   "size": 10463
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/callbacks-x86.json",
+   "sha256": "712a16677e973918f8101d83c4493fbe63e913e97b6e1960a3d3ed79b48e4a79",
+   "size": 10715
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-17763-3232-x64.json",
+   "sha256": "f9e0ba2d38b616990dab4ba75e658e15c2c008ac683877fdf0df1fe7932bc291",
+   "size": 19986
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-17763-x64.json",
+   "sha256": "e5b0b1a836e9b3c1e3951d5846e54cd7cac1e9f4d1f2ff050a17e907f9cbc1ce",
+   "size": 19987
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-18362-x64.json",
+   "sha256": "8bd2dcf099d78b4c57a2b3c18128c87b9b9c7608bc6f64b08eb82eacc3df2c76",
+   "size": 19640
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-19041-x64.json",
+   "sha256": "dc9546f557c3b544d0bcd71042cfc4d1127a44d309fe83660a58b914cabb61d2",
+   "size": 19639
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-20348-1970-x64.json",
+   "sha256": "e5cf79e05d00f7dd7ac4ede0cc8ec8c62ef487dbb808a04932cfa3fcf619447a",
+   "size": 19889
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-20348-2461-x64.json",
+   "sha256": "4750b0c6c7112e2dea66e53da9984208ad878ecdd6eed84c0dafa3dc8a205d21",
+   "size": 19889
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-20348-x64.json",
+   "sha256": "563b8485300253cc3b226f4e423330a5b571526640c95432500a65447463c5a3",
+   "size": 19889
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-22000-x64.json",
+   "sha256": "34508f45adfaff5ff028c28bfc08d61306653c1ad9b7033a6fb64c0b95194598",
+   "size": 20735
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-22621-3527-x64.json",
+   "sha256": "5c91afc2964829d02bfe31c055fc7aa20db134bfed4269b75d7394459a2db651",
+   "size": 20742
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-22621-x64.json",
+   "sha256": "9ebbf87ff302adf8733b0f2c2208e4d32ec5007456980a8aff1502228fe5c00b",
+   "size": 20741
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/consoles/consoles-win10-25398-x64.json",
+   "sha256": "6aa3015a0c529c391420ebd5638928d4c0866bc4d660ddb7508048968b9439a7",
+   "size": 20753
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/crash.json",
+   "sha256": "b2349cba97f4f1a1bf079407f13269a7ebfd42f226515330b617b88b8da8d368",
+   "size": 9131
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/crash64.json",
+   "sha256": "4ebf6c9942393f7c2676112ffdddbae18334a5ad00c7853b0ccbd56adf8a982b",
+   "size": 8847
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/crash_common.json",
+   "sha256": "b3c098b1083b387daaabc95fa7e39e53d4c19ba40be853a340f88bd73226b944",
+   "size": 2773
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/__init__.py",
+   "sha256": "0dcec42856599feaa0f530948ea381c2c35e452233a3b5b683af95badb8da357",
+   "size": 64114
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/callbacks.py",
+   "sha256": "e070d3371c56a4fb7df16175f71d9b57c68c3e7ea78e428ccad0ce7a9690426d",
+   "size": 2743
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/consoles.py",
+   "sha256": "d32f008ad6ab6790780278e2d4b3c4d300136ba252e0e84e145958aecad26230",
+   "size": 13334
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/crash.py",
+   "sha256": "856decda19df9530adb8c34edccc09a4d8d7b9cb574b23426f302d2892863bf2",
+   "size": 1291
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/gui.py",
+   "sha256": "1c0288cf96f1c2fee86446ca23be56cebb6ccaf1e271fa45f2e03267cd0b4387",
+   "size": 11910
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/kdbg.py",
+   "sha256": "dc496105b9beaba0213d89ad78c2f8b4e55ad978936f91eb2699fb0cd1efbb55",
+   "size": 1251
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/mbr.py",
+   "sha256": "2b8aa9abc918cf882f86b15fe7971f5bb1bf81d778921c34ad5fcf8f616d079f",
+   "size": 2132
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/mft.py",
+   "sha256": "ea89cafc830d51bcd84c69ade42cb052b6c7e51cfe4e554fc21521ee1fb82079",
+   "size": 8710
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/network.py",
+   "sha256": "add531e9d0e0944e03e74b5e9b7f3be50cc7ecd3c1256ccd4d83661874d5772e",
+   "size": 9608
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/pe.py",
+   "sha256": "25888748ab139628d585edb98d8559182a12b5a5b7795b8d10644d4013c7597f",
+   "size": 8307
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/pool.py",
+   "sha256": "cd9846ecdae31e8e5e15f03e9c49fdfb80365c2d62f5ea050203cc9bd0dac4b8",
+   "size": 19433
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/registry.py",
+   "sha256": "0ea8faa0fbd77659c45409423c6678f4163cd5006f0f295c54e8798631e85911",
+   "size": 15327
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/services.py",
+   "sha256": "a6582adbcfa739038355c51dab58f018e302a7270319b4104fa9a85e2376e218",
+   "size": 4727
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/extensions/shimcache.py",
+   "sha256": "181083bb491ab115395e5520b58ee6c33f91d402070fc72bd9f5191111533dc8",
+   "size": 10499
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-10586-x64.json",
+   "sha256": "87280455f20b23334a6b53521056ac3605a54e181882ba7759a7196518f35977",
+   "size": 427113
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-15063-x64.json",
+   "sha256": "d7c5fb21c720f202ae155ec399f95c8c6fed164c04ec9ec1545d82dacf29081f",
+   "size": 427114
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-16299-x64.json",
+   "sha256": "923b68e6e988557d17c63eff25a9ddb33a11fbd7f0221eb5d5eef90044e38ea4",
+   "size": 427114
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-17134-x64.json",
+   "sha256": "2dbfb0f911a02e257fd345976065a82d2407090330269fd323e5b1cd813fcd14",
+   "size": 428043
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-17735-x64.json",
+   "sha256": "74b5ec6112580c1a267c88b1341d6439129d226207813c1ec0ae2e3cb0679676",
+   "size": 428043
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-17763-x64.json",
+   "sha256": "42f3fda32235b61b02b9f21f731dccbc14038be42e36584699e8d9bf1b70d902",
+   "size": 428043
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-18362-x64.json",
+   "sha256": "693235e7a3ebed46186cea2b53411ca3f708a3198d386267c322d9931d02a386",
+   "size": 428044
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-19041-x64.json",
+   "sha256": "db87d5f9b3ed6e00cfecb227658d451b22e690c65bf909b81f3c87ab85db7d58",
+   "size": 428044
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win10-19577-x64.json",
+   "sha256": "068eeb1d0d33214be6b0eec5383aee1f4b3fb2e54b34a82b499ae0818db13fed",
+   "size": 428044
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win7sp0-x64.json",
+   "sha256": "f5e9690ee9d1ab54a7b30710601bfb68630840818d345ba07aa893f4d3972735",
+   "size": 424612
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win7sp1-x64.json",
+   "sha256": "c6ef7781901d59f9c3cfeca6cc95617959b7271fb22bb77d4cec705483caf64b",
+   "size": 424539
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/gui/gui-win8-x64.json",
+   "sha256": "eb22c82c9dfa40d7e573cc8b1d3944436bea60c01bc4f7e896e5496d0441bb24",
+   "size": 426103
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/kdbg.json",
+   "sha256": "9232ae2afb1dfc95825fff9c7dee6ca23d3ca793ceb4f7a41c1eae4b273902fd",
+   "size": 34527
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/kerb_ecrypt.json",
+   "sha256": "08accc7d92e785a5ef3d48b0035882903c2c9e54bae8f0e07e09ed22e01e7872",
+   "size": 2054
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/mbr.json",
+   "sha256": "03cb08a71d6d1453cdd060862309f2d08281634161874d80083a74c4a0a77459",
+   "size": 7452
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/mft.json",
+   "sha256": "12b8ede2f1c5c43ba2af1f7c550153bd3afd8bac90d36014c05155c51534da36",
+   "size": 14676
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-vista-sp12-x64.json",
+   "sha256": "e74f540a9df2f24917ca666e0a398a210ff12b1ba66ad016e52af646d012a9a9",
+   "size": 13878
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-vista-x64.json",
+   "sha256": "300d8d03db2c6e422ec2d49115c6ea4d1e3ef0dd21ecad97b18c2cb62a94f11b",
+   "size": 13878
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-vista-x86.json",
+   "sha256": "54c23c206d2cf8dd551a2f552715917df03431d5f6be8f131aa6fd7addceaf54",
+   "size": 13871
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-10240-x86.json",
+   "sha256": "fdc692553db42a805b251f021c039dea1f46b6340eaa347ddfd4316027e77441",
+   "size": 18938
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-10586-x86.json",
+   "sha256": "c7dab68ed2e66e9236d5523864786787187f599a408fc4d73eee67487a47522b",
+   "size": 18937
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-14393-x86.json",
+   "sha256": "bbb0835d7663085db699e5744128e76e8f2316db9ad922b0dbb7bdb114650a00",
+   "size": 13869
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-15063-x64.json",
+   "sha256": "23008f542015e4e3a2d7428114a2517e3cdadde0ffa56b22019d1eca32a6a4f9",
+   "size": 15056
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-15063-x86.json",
+   "sha256": "dcf5a61c9eb06e80c96605099e1a8cb6862c0a4181e7a2453b04bfe9e47ac78e",
+   "size": 18936
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-16299-x64.json",
+   "sha256": "ff38f9c9e5634246b6ba91c4beee37a00442171bb4a67a03a7db920f7ef94b37",
+   "size": 15583
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-17134-x64.json",
+   "sha256": "9b34bf236f99d9b1d214b828110f3cf681ec965c6d1870aab89ffe8724ca1308",
+   "size": 15583
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-17134-x86.json",
+   "sha256": "54d69b1fb2d03efc8c146680b1945745e139b2052fb6dc77301cc229d8c66ebc",
+   "size": 13869
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-17763-x64.json",
+   "sha256": "4fcf4dd602dac3351fde707951293db88f278c4cb3c0d576ed8da4c0dd90dd0e",
+   "size": 15583
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-18362-x64.json",
+   "sha256": "45377ef57466e0e2793c9e5ce0cabd84ebbe30b9b6142ed61652a942d79cba1a",
+   "size": 15583
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-18363-x64.json",
+   "sha256": "94e33494a78c759f5695b1604e67f6303760b12b0e3181e2374353618238d4d6",
+   "size": 15351
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-19041-x64.json",
+   "sha256": "bffcb47d0591d1f17592f997aa34a1717eac2bfe71fa6253ca334287733b2b79",
+   "size": 15057
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-19041-x86.json",
+   "sha256": "edf5b8777e0e224529c8bbae46db5929d4f754ff3fd3859870dc2e223ba00c30",
+   "size": 9778
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-20348-x64.json",
+   "sha256": "ba65993432fb1c88543acfffb8a5d5be843d4911a3b6e3f79f17a17b38e63946",
+   "size": 15056
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win10-x64.json",
+   "sha256": "6c239adf810b43b53e126a30a931498398b40075f76fe7a2fb12a7d9b2710c4b",
+   "size": 9779
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win7-x64.json",
+   "sha256": "72bf57f96f7e5299728b3a7f109d6b497e027acf461e1c14c1a49c49387b54e2",
+   "size": 18953
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win7-x86.json",
+   "sha256": "1603d998af20b84134f17cbc5d236f2ff021ada15e361fe9d1c1d2308bb031fc",
+   "size": 18934
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win8-x64.json",
+   "sha256": "0c5243afa4b98e766d74d637922cfd039500c5a4557f428d0bdaa86a0dd10061",
+   "size": 18953
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win8-x86.json",
+   "sha256": "87cdacb9f167566abca985fd201ea5622cd86a4147b4956f7f936ba01730ce98",
+   "size": 13871
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win81-19935-x64.json",
+   "sha256": "0afad4fe47b1b09cedf19602645b273a97b68b6c4ebf35257cac9260e758cf53",
+   "size": 18955
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win81-x64.json",
+   "sha256": "110ed8e4bb05c9d0280bf1a6d7a227ddb0656b86dc450cc80429e309571093b7",
+   "size": 18953
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/netscan/netscan-win81-x86.json",
+   "sha256": "7b516694476ff2132096054ff807b912fb682ed83b0c2b14bb3d7e314ee1a692",
+   "size": 13871
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/pdb.json",
+   "sha256": "6358e296ad62191a0382e136ca31f7032bf45a6a06cd27ebcbf90620e0adf451",
+   "size": 40049
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/pdbconv.py",
+   "sha256": "354689f2b889154f1641fa4d0bf92504a9bd83b5b894aa9a0c42241106186fb1",
+   "size": 44436
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/pdbutil.py",
+   "sha256": "b96700858e3a49079b9613b4654af64d6e0d0142dc8c86eab7cc0825e5962740",
+   "size": 22323
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/pe.json",
+   "sha256": "981c17bb586e4b9a4683fac591075e5e4294f5dd0824acc4e90da818a0f86af1",
+   "size": 21124
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/poolheader-x64-win7.json",
+   "sha256": "8a3c2ac05ed690f8b912913c7eee813f3e7f082511b7e44abc7e877e64345e1c",
+   "size": 1579
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/poolheader-x64.json",
+   "sha256": "f5ab8b21cf9c478b9d0f3c4921605041c776b2db93e2c0cd750ea9713562357e",
+   "size": 1697
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/poolheader-x86.json",
+   "sha256": "2385f299dd2c8736da34489f1fec95bd09d2592a0bd8c1e600bd3fa0a9601385",
+   "size": 1696
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/registry.json",
+   "sha256": "46701ac06eaa14a153c29d4d4cfeecaeeaa65b39165c90eab4461ca1b28945f7",
+   "size": 6316
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-vista-x64.json",
+   "sha256": "a5931214d1c53efadaa0709958c8f38e0e9c4024b4b12c04a888c1d424ac83d3",
+   "size": 7681
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-vista-x86.json",
+   "sha256": "8693212d85943179553102b6e73278456911955ea60df9c86e8ccaa3bf949d83",
+   "size": 7589
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-15063-x64.json",
+   "sha256": "201f5641a0d9bcb1705cb8dfb074b353e202e462a7dd079a6416d69a63e8fa25",
+   "size": 7681
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-15063-x86.json",
+   "sha256": "c20270122d552c06fd0546786d46aa535080e5ecb2f64284409c5ff8a03ff4c8",
+   "size": 7435
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-16299-x64.json",
+   "sha256": "cc5abae66536772b7be649a82257ae7c01dced27f2c14e911eba2157cff3655d",
+   "size": 7682
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-16299-x86.json",
+   "sha256": "7208464cc7da18aa6a3a2e4e06d19cbf413ce4599f1ff155ba41dd175e61d07f",
+   "size": 7438
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-17763-x86.json",
+   "sha256": "8ff3a37e43032d91ea17e6d1188b1a8ca240862b593f9215585be168a2dc743e",
+   "size": 7439
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-18362-x64.json",
+   "sha256": "13f5172b3a2b34b8ffc0ac28bda6404e21c138cf5197a47565961e80f45d218b",
+   "size": 7683
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-18362-x86.json",
+   "sha256": "cfd01e967161d959040bb76c4bb917ff537f3f6d59bee767edd6fb4200eabeb9",
+   "size": 7439
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-19041-x64.json",
+   "sha256": "affc489520542f368f7265f0f081f96ea06cafe80fdcf987fdddcab9b0fc75ac",
+   "size": 7679
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-19041-x86.json",
+   "sha256": "18f8f6a9e15789aee2b2223a493a3a359ff9e18444615e0bc3b74b7ddac2b3ef",
+   "size": 7439
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win10-25398-x64.json",
+   "sha256": "e7be41b450f172bc4082d2f7f58e881ad776dbf3ec842af5ba013c20955469b8",
+   "size": 7679
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win8-x64.json",
+   "sha256": "8dfb4e070a4fa72fc314b601759aa0e256f4314736e0545584167fcca40c3010",
+   "size": 7677
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-win8-x86.json",
+   "sha256": "8a65c3622e804a94b06cb836f7170ceb8d1e9d7aeacf1a31e1ca463d0fe83224",
+   "size": 7439
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-xp-2003-x64.json",
+   "sha256": "cb88cf45fc7b6d09c744d19eea8dfc77a78e07f208d46d19e946a4a2bc7650a6",
+   "size": 7334
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/services/services-xp-x86.json",
+   "sha256": "f2b5a552f63813193871ec344ab79e95cf1eb5e4b0c191386734cc36231519a6",
+   "size": 7285
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-2003-x64.json",
+   "sha256": "adbb60490f8cc75d454e7a294ab2718cdafdb46331e9ced1add54e3e9c8e328a",
+   "size": 9739
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-2003-x86.json",
+   "sha256": "d0866e9fdec58d9c8d7cd0b59414e448c8352f843ea9da328775c9a084750680",
+   "size": 9957
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-vista-x64.json",
+   "sha256": "b1521af0b06705c23ffbbc47112cd1e4d728787d0280a034cf932d3ef939b9ee",
+   "size": 9964
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-vista-x86.json",
+   "sha256": "8af230402ef0701d3b6680c01f18243dc58017a29224ff2e4630c88b9906924e",
+   "size": 9960
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win10-x64.json",
+   "sha256": "d24bd939fa47c12da21ba1ddcf212208a180d3f9aab489ee074abdb3c74ce6bc",
+   "size": 11123
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win10-x86.json",
+   "sha256": "637b210ba8912a143f9489e341f479d42ea9ebdbcb8f456ba2f13a4e4ccbbd5c",
+   "size": 11112
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win7-x64.json",
+   "sha256": "c5419ce783c2779f33117a37ef33f69a67d79ae8e812d1281303b3540645c4ed",
+   "size": 10421
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win7-x86.json",
+   "sha256": "84b4b060f29873293429d02aebfe3eaff47c1c31a14170d7221149eb567737d0",
+   "size": 10407
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win8-x64.json",
+   "sha256": "42433dfdaff4cb7963e9166c6952d5bd0feed89ead9a0e6020367540d7315fad",
+   "size": 11808
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-win8-x86.json",
+   "sha256": "ce4312ab5bb1dc53e70ab5d9d243ef2d77f216c9a9d42a8772ab3118c95e7834",
+   "size": 11560
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-xp-sp2-x86.json",
+   "sha256": "155b807ac6b188ca3b2055d5d61eba0771fe31547c03d14856e6123dfe24ea05",
+   "size": 14789
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/shimcache/shimcache-xp-sp3-x86.json",
+   "sha256": "68e7ef06e0eab1a625a66be2b7696b157acc7ebcce6134dd4953e3a5af92652d",
+   "size": 14788
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/unloadedmodules-x64.json",
+   "sha256": "741d9b053d6f7f411439bddc49008f04e0b1a6dbfcc14b29c9fd78e7b2d862ca",
+   "size": 2903
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/unloadedmodules-x86.json",
+   "sha256": "44b7d82c6dc3bcc536cae42dd421315d6c1978ee4e84b717e511df6a6afae437",
+   "size": 2892
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/versions.py",
+   "sha256": "7d1be83acd4b80ad7f79f0eb6d178776dafeecdd80f61d67587865ae932cc349",
+   "size": 9578
+  },
+  {
+   "path": "python/volatility3/framework/symbols/windows/wow64.json",
+   "sha256": "24332ab370887e7534770ad22816098610a521cf105ff7f41462f33685a38a32",
+   "size": 54062
+  },
+  {
+   "path": "python/volatility3/framework/symbols/wrappers.py",
+   "sha256": "2588198840a4d7a19586895757904dd81aafc27696cfeabc28efa3566f677851",
+   "size": 841
+  },
+  {
+   "path": "python/volatility3/framework/versionutils.py",
+   "sha256": "9fa5cf78da2edd67195ed19dafacc89a0c832c0f20299446e8a40e33b63b44f1",
+   "size": 901
+  },
+  {
+   "path": "python/volatility3/plugins/__init__.py",
+   "sha256": "15912d71dac50dc77cae52e2823fe13e99971eebccb4cddae03006b8c4fee449",
+   "size": 758
+  },
+  {
+   "path": "python/volatility3/plugins/linux/__init__.py",
+   "sha256": "aa4b05095f2a15349077b8088437a7248db28383640bae16f651317883dbeebe",
+   "size": 985
+  },
+  {
+   "path": "python/volatility3/plugins/mac/__init__.py",
+   "sha256": "0196f6aaf25858e7c26ead7b3330631a2983c5c67651bde0b453b7f769ab46d6",
+   "size": 983
+  },
+  {
+   "path": "python/volatility3/plugins/windows/__init__.py",
+   "sha256": "6c028a8ec2025054b29961b48a3d54124720c6e4194449ff703b56bb3e31c9c3",
+   "size": 982
+  },
+  {
+   "path": "python/volatility3/plugins/windows/registry/__init__.py",
+   "sha256": "b1773b1bc5dcab01ec23b198c8b6d0304c67330606a01322980119cfb6b1493f",
+   "size": 957
+  },
+  {
+   "path": "python/volatility3/plugins/windows/registry/certificates.py",
+   "sha256": "c7a781d9fe36be0f5874c2eeb30b9272643658260d00f056b433774094b867bd",
+   "size": 5749
+  },
+  {
+   "path": "python/volatility3/plugins/windows/statistics.py",
+   "sha256": "d938781bd353bd72f9550011c70cd159c6522a1d51adf40f5e2f220860d235be",
+   "size": 3795
+  },
+  {
+   "path": "python/volatility3/schemas/__init__.py",
+   "sha256": "8aa438a94638a2cfbae9816472ead14390549df84f1185efe2c1d136aced93af",
+   "size": 5547
+  },
+  {
+   "path": "python/volatility3/schemas/schema-0.1.0.json",
+   "sha256": "1c0e0612bcf64c9cde4d0b4f8ad988f55e3895818f6d3f312c06848bab4074d9",
+   "size": 6220
+  },
+  {
+   "path": "python/volatility3/schemas/schema-2.0.0.json",
+   "sha256": "f575c8ce1d8e7986571ba087239c89df91c487f3e70e31d51c1964ce053ed18c",
+   "size": 6208
+  },
+  {
+   "path": "python/volatility3/schemas/schema-2.1.0.json",
+   "sha256": "1f0c15a20b6ab2c1e623dad7f9286e7b33c19a52c674697bcb4ae303b7c1e715",
+   "size": 6429
+  },
+  {
+   "path": "python/volatility3/schemas/schema-4.0.0.json",
+   "sha256": "ea74ed9174abeb6c7f14d66f01badf3d1b4a483fdcbd10317b5a2a092a16e0e2",
+   "size": 6746
+  },
+  {
+   "path": "python/volatility3/schemas/schema-4.1.0.json",
+   "sha256": "2c11ca962964432c61bdee0fefa71f0e1dbef42a840d8c17531a6d0a0ced1a42",
+   "size": 6914
+  },
+  {
+   "path": "python/volatility3/schemas/schema-6.0.0.json",
+   "sha256": "75509285d74c3840fc12ad781fca9933845b89ccb3dd6520e92e0b57694ff0e4",
+   "size": 9312
+  },
+  {
+   "path": "python/volatility3/schemas/schema-6.1.0.json",
+   "sha256": "210d49ec438ce9d661256f72376c9a17f5ea477c39e44436f230f192fd436c02",
+   "size": 9368
+  },
+  {
+   "path": "python/volatility3/schemas/schema-6.2.0.json",
+   "sha256": "39386442c722598f55213399b1bc603b49c7ecd43ecf58c2f110a97624da5246",
+   "size": 10535
+  },
+  {
+   "path": "python/volatility3/schemas/schema-6.3.0.json",
+   "sha256": "6e5a1b011e5f82824f00e7b2eb312ba41527fe979561e949fc40f539a57675eb",
+   "size": 10740
+  },
+  {
+   "path": "python/volatility3/symbols/__init__.py",
+   "sha256": "62aad197ecee82881a8a92ff3b73dc88e10850959420f3053d501b0331d872ab",
+   "size": 416
+  },
+  {
+   "path": "python/volatility3/symbols/generic/vmcs/haswell-architecture.json",
+   "sha256": "5e0a496ea56b9968f09c432669cc6a2b80e895f79bde1b9ecb1d14c543ded577",
+   "size": 2729
+  },
+  {
+   "path": "python/volatility3/symbols/generic/vmcs/nehalem-architecture.json",
+   "sha256": "aced0933ed33a4f2608805c764902b1bcf6d369244c2d856bafa07c00aa35174",
+   "size": 2729
+  },
+  {
+   "path": "python/volatility3/symbols/generic/vmcs/sandybridge-architecture.json",
+   "sha256": "f7aa42ad22804cf5411d3df0920176416b6c30b393769d968a2b4b02a950d88a",
+   "size": 2729
+  },
+  {
+   "path": "python/volatility3/symbols/generic/vmcs/skylake-architecture.json",
+   "sha256": "a89ba92114c09ad4974e0abdf083037843a3d6a53ed461b0f1c0f454d1127250",
+   "size": 3742
+  },
+  {
+   "path": "python/volatility3/symbols/generic/vmcs/westmere-architecture.json",
+   "sha256": "82527b992e2707a948f45f27016b13d1c0eeb98f3224898a02cfed842eec17d6",
+   "size": 2729
+  },
+  {
+   "path": "share/rizin/arch/platforms/arm-arm1176-bcm2835.sdb",
+   "sha256": "00ce0842843eaa622278cf3fde7ba39b9ba19d86784ad1c01a9d8c94427bf47e",
+   "size": 9701
+  },
+  {
+   "path": "share/rizin/arch/platforms/arm-cortexA72-bcm2711.sdb",
+   "sha256": "671704ebe2da192e2b9fb4907d16a7b8d735f6a8337300acadf8666f5502033e",
+   "size": 11080
+  },
+  {
+   "path": "share/rizin/arch/platforms/arm-cortexA8-omap3430.sdb",
+   "sha256": "79b0d474c30d7ef419e1b215be836a1cd69fd7da3edcb62e99af47edfef462de",
+   "size": 278411
+  },
+  {
+   "path": "share/rizin/arch/platforms/x86-generic-generic.sdb",
+   "sha256": "b8ddbc258f67a6c13f71371996c9695e16d67ba56cbbcae593a6ca2f254abd64",
+   "size": 6057
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATTiny48.sdb",
+   "sha256": "e353dda4aca59c216da108128e9399b54c7b4df0690f6641f20e77dc94d56cd9",
+   "size": 6649
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATTiny88.sdb",
+   "sha256": "1ef68e5415492dfb0b962331a511f46e2331aed2af4f3693845200f07d9e24d9",
+   "size": 6649
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega1280.sdb",
+   "sha256": "eca1ea3e1c14ee7c53d875106d08ec634817a4a053d9d9bf0416d3e4fe3cecbc",
+   "size": 1490
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega1281.sdb",
+   "sha256": "eca1ea3e1c14ee7c53d875106d08ec634817a4a053d9d9bf0416d3e4fe3cecbc",
+   "size": 1490
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega16.sdb",
+   "sha256": "b4a48e30b86bafbfe980c01a9d92b3d225140ec61ee1c5ef0b4ca0e5b97426ce",
+   "size": 11566
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega168.sdb",
+   "sha256": "81d8060e1289f08fbcea653b6f93c7f2196eb270fa700643bbc728214e277dc6",
+   "size": 7317
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega2560.sdb",
+   "sha256": "4948882fb5e7ecb95f1abbb3a1ac17dbbb575898eaf8ba9ca32f45d6a85dda02",
+   "size": 1490
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega2561.sdb",
+   "sha256": "4948882fb5e7ecb95f1abbb3a1ac17dbbb575898eaf8ba9ca32f45d6a85dda02",
+   "size": 1490
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega640.sdb",
+   "sha256": "8b7304678138512c9fb03e92866c2de911d0c931178115b9f60c4cf242ee5a2a",
+   "size": 1490
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega8.sdb",
+   "sha256": "16f981e6480c3d9971c0472ce62abb1f44a07e56b56086bf41f2191bec6c6971",
+   "size": 1486
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATmega88.sdb",
+   "sha256": "21c0c8c454c868c707eae7f60ffdfa862935404e17da3112a7ca466b7a1b2023",
+   "size": 1485
+  },
+  {
+   "path": "share/rizin/asm/cpus/avr-ATxmega128a4u.sdb",
+   "sha256": "7b77f43eaa63ea48c55811c2a04eb515f0bab860ca3c49d3879137558fcc55d3",
+   "size": 56492
+  },
+  {
+   "path": "share/rizin/asm/cpus/c166-c166-generic.sdb",
+   "sha256": "0008fadf5401f4718a2299d7a0c0c6b43f735c1bf51c744f97dd8851763fff05",
+   "size": 32134
+  },
+  {
+   "path": "share/rizin/flag/tags.rz",
+   "sha256": "121b9fcb13a9f1e8ebd5ecc4dcf3fa7a8b6e95de980730a5a7486c2e31729ec2",
+   "size": 1107
+  },
+  {
+   "path": "share/rizin/format/dll/AVICAP.sdb",
+   "sha256": "8fbbabbdbaa10e214310fee822df7628def308c95d3831ca87c21ed1725ed505",
+   "size": 1290
+  },
+  {
+   "path": "share/rizin/format/dll/AVIFILE.sdb",
+   "sha256": "94a007f29f5e96e392c2c0b75c3ed4265baadc8b0b1127343b9403481114677d",
+   "size": 3449
+  },
+  {
+   "path": "share/rizin/format/dll/AWDEVL16.sdb",
+   "sha256": "8ffb2e5abb0534c56efb5b99ad0e54e4cae46b3bccd4eff465349d1a951b144a",
+   "size": 1578
+  },
+  {
+   "path": "share/rizin/format/dll/CARDS.sdb",
+   "sha256": "9f3732d08b353a0aeffa74ab2777ae052922cfaf534712565af27a76de372493",
+   "size": 1206
+  },
+  {
+   "path": "share/rizin/format/dll/CMC.sdb",
+   "sha256": "fe56acb1e4fd1420eeebceb43db8d3813ef48898d4b6f2d72747099463272d40",
+   "size": 1434
+  },
+  {
+   "path": "share/rizin/format/dll/COMM.sdb",
+   "sha256": "4de0e67538202e489f94ef2b1b4379dceab88fb1cd8dce8838a49f533682c6fa",
+   "size": 1611
+  },
+  {
+   "path": "share/rizin/format/dll/COMMCTRL.sdb",
+   "sha256": "352b98cb3be890a7b05003d584a0d57aaaa922d47fac92a7b0a778223a977ee3",
+   "size": 2782
+  },
+  {
+   "path": "share/rizin/format/dll/COMMDLG.sdb",
+   "sha256": "ff75c14e78a9e0c8d1b2aee34147cf97c0edf8357a7f59caa2f6dc0ebd4c0f9c",
+   "size": 1499
+  },
+  {
+   "path": "share/rizin/format/dll/COMPOBJ.sdb",
+   "sha256": "2639418f0089436eeab861119f392ed8301eed585dea1c9522bc9de5f4ca9f6b",
+   "size": 11284
+  },
+  {
+   "path": "share/rizin/format/dll/CSPMAN.sdb",
+   "sha256": "51e7b9055740e7142fd35c555cb2c2d85d8c4b95a8bb7b6bfb4ef15280dc7b43",
+   "size": 2646
+  },
+  {
+   "path": "share/rizin/format/dll/DCIMAN.sdb",
+   "sha256": "eea5e3b332d9c04f1aa1b37544e3f3e8dc9e0e2144efe60190f53c3a70d1b71d",
+   "size": 1975
+  },
+  {
+   "path": "share/rizin/format/dll/DDEML.sdb",
+   "sha256": "5923a2d655f97fa869b15c0e02668497afdd12aa52fcca0aa67a0b1ef2bdf2fa",
+   "size": 2518
+  },
+  {
+   "path": "share/rizin/format/dll/DESKCP16.sdb",
+   "sha256": "712739e57813726a2c834469541b71b1f0a0f09ba3113e40bdf18e464b1f54e6",
+   "size": 1795
+  },
+  {
+   "path": "share/rizin/format/dll/DIBENG.sdb",
+   "sha256": "7434798e9e879752c431107a156677dd05d47c01879bb5a729cf654e9bda12ca",
+   "size": 2830
+  },
+  {
+   "path": "share/rizin/format/dll/DISPDIB.sdb",
+   "sha256": "bb5153a541f4924b29db128b90980c05862b2c0a684daf359d159a319e9a91d0",
+   "size": 1118
+  },
+  {
+   "path": "share/rizin/format/dll/DISPLAY.sdb",
+   "sha256": "9f391e0dfe609aa5b45729be00e59b075aee46188998351a7312f1a9fc86fff3",
+   "size": 2074
+  },
+  {
+   "path": "share/rizin/format/dll/DSKMAINT.sdb",
+   "sha256": "997ad343b0ce496308da48166dcf37152cd8de0e02535a471ce81e8ec1690f1c",
+   "size": 1675
+  },
+  {
+   "path": "share/rizin/format/dll/ENABLE3.sdb",
+   "sha256": "4a74abdd3dcb58ca25a743cafd8fda30164f66ff5bab479de41a5acbf5e824b3",
+   "size": 1321
+  },
+  {
+   "path": "share/rizin/format/dll/FAXCODEC.sdb",
+   "sha256": "ee38a7e920d5479f054de5f489154eb3b36c856c488bd63fc819033d3d18d410",
+   "size": 1270
+  },
+  {
+   "path": "share/rizin/format/dll/GDI.sdb",
+   "sha256": "a043728c3cc823fa745b0d2826a5c20c99efe633c6adaf546be899a0990043f0",
+   "size": 15804
+  },
+  {
+   "path": "share/rizin/format/dll/INET16.sdb",
+   "sha256": "1b2ec36fee53257b657bf72d5b794c30b9c73c71d6095807f3b0397e62eddb2f",
+   "size": 1127
+  },
+  {
+   "path": "share/rizin/format/dll/IOSCLASS.sdb",
+   "sha256": "d84adce992059148706f5878bdc8e43c9576e1cee91a4f1685817e0b54ccb3c3",
+   "size": 1168
+  },
+  {
+   "path": "share/rizin/format/dll/KERNEL.sdb",
+   "sha256": "b5c49f965d8ed823442089cbb2932fb40dad3a45107c1fd27b2425be93d34148",
+   "size": 12037
+  },
+  {
+   "path": "share/rizin/format/dll/KEYBOARD.sdb",
+   "sha256": "dacd937fd4aa808eb2f5ebacc7249859a6d176899637ff0f3084849128652f71",
+   "size": 1966
+  },
+  {
+   "path": "share/rizin/format/dll/LZEXPAND.sdb",
+   "sha256": "7ef86827f5d09a0445a47db826714d8fe74ac09393a80489ca656a240ee36dfd",
+   "size": 1400
+  },
+  {
+   "path": "share/rizin/format/dll/MAINCP16.sdb",
+   "sha256": "cb694a3f7e88cd3888fb91aba06862c4146e105e891f4b1fc58aff845e7051eb",
+   "size": 1149
+  },
+  {
+   "path": "share/rizin/format/dll/MAPI.sdb",
+   "sha256": "9be5db1986a97bff47106351be5bdd3893dd03e16d55a832b80eb77078f35e7c",
+   "size": 9080
+  },
+  {
+   "path": "share/rizin/format/dll/MAPIU.sdb",
+   "sha256": "c90915bf30cb49c414cb69000ca8ab090e3a41d35cbeed06d95710ae536f0716",
+   "size": 2011
+  },
+  {
+   "path": "share/rizin/format/dll/MAPIX.sdb",
+   "sha256": "3b6afc5a9b11ee029b0856019661d2e2b9ffe4bf61463e92949f7596f06832eb",
+   "size": 1524
+  },
+  {
+   "path": "share/rizin/format/dll/MCIAVI.sdb",
+   "sha256": "74d7eb867aa729b3d8d562e0ea28294602cd0432fa4ac75a3bd9115f8162a2e7",
+   "size": 1083
+  },
+  {
+   "path": "share/rizin/format/dll/MCICDA.sdb",
+   "sha256": "74d7eb867aa729b3d8d562e0ea28294602cd0432fa4ac75a3bd9115f8162a2e7",
+   "size": 1083
+  },
+  {
+   "path": "share/rizin/format/dll/MCIMIDI.sdb",
+   "sha256": "a59ed3b0664866ba165ee255a6059309a4967cf319cd2e26c73d136725a31ad6",
+   "size": 1057
+  },
+  {
+   "path": "share/rizin/format/dll/MCIOLE.sdb",
+   "sha256": "1ebb8f0b2c03be959781d72f2b18b41f4c9178887ec287d0b3e9a271c0a8b08c",
+   "size": 1372
+  },
+  {
+   "path": "share/rizin/format/dll/MCIWAVE.sdb",
+   "sha256": "74d7eb867aa729b3d8d562e0ea28294602cd0432fa4ac75a3bd9115f8162a2e7",
+   "size": 1083
+  },
+  {
+   "path": "share/rizin/format/dll/MIDIMAP.sdb",
+   "sha256": "a5f157d8596e74f5040721abbb1a7f4020d6c03260cb8b3b963b2cdf8c5e6254",
+   "size": 1125
+  },
+  {
+   "path": "share/rizin/format/dll/ML3XEC16.sdb",
+   "sha256": "98516c4f5d57d37374301a11c0387489df0462dd888e0e4a2f997d65fdcac333",
+   "size": 1096
+  },
+  {
+   "path": "share/rizin/format/dll/MMCI.sdb",
+   "sha256": "932a0ac6ace1aebbc207749340be9282e13280637f1c9522a2b74b89e752b6fd",
+   "size": 1085
+  },
+  {
+   "path": "share/rizin/format/dll/MMSYSTEM.sdb",
+   "sha256": "c93aff4894bac9e41005b544adbdeb8895a625bb383acd42f142a4b3a8a6087c",
+   "size": 7699
+  },
+  {
+   "path": "share/rizin/format/dll/MODEM.sdb",
+   "sha256": "7da149abe08f109e896596377bdf4d948777445b18455415142698552532d3dd",
+   "size": 1163
+  },
+  {
+   "path": "share/rizin/format/dll/MODEMUI.sdb",
+   "sha256": "6a38c8e6f4d83b9ba8c3c88028f1bd41281948bdd49cb5df6e3765994731456c",
+   "size": 1268
+  },
+  {
+   "path": "share/rizin/format/dll/MOUSE.sdb",
+   "sha256": "cf670e6a8a63cdc268aac1b9117110052e3a47f4402525ed3e1bb1cde36a7453",
+   "size": 1355
+  },
+  {
+   "path": "share/rizin/format/dll/MSACM.sdb",
+   "sha256": "37c5c12d3a35b29108856f831fee7ee2cef6b80169a8caf69b9f0dc4fe2f8b82",
+   "size": 2618
+  },
+  {
+   "path": "share/rizin/format/dll/MSACMMAP.sdb",
+   "sha256": "14a075d2fb0aec5eac5caa6c33b6fcd26ed10aa924f60144e7fe0526ce413020",
+   "size": 1187
+  },
+  {
+   "path": "share/rizin/format/dll/MSDOS.sdb",
+   "sha256": "9374941b6e2842b0141f0e28b403f45fe4882cbf084bb7c144901b5feb073b15",
+   "size": 1336
+  },
+  {
+   "path": "share/rizin/format/dll/MSDOSD.sdb",
+   "sha256": "11b8e150d929132f0a56a747a211edb10deab7e344c95f6cb43b5405cacf8cfb",
+   "size": 1116
+  },
+  {
+   "path": "share/rizin/format/dll/MSJSTICK.sdb",
+   "sha256": "dbc1c434bbb50d00c07df9a8354c9879a79d4f421af57e145019011117fd0f98",
+   "size": 1083
+  },
+  {
+   "path": "share/rizin/format/dll/MSMIXMGR.sdb",
+   "sha256": "ffd4f88954775cf1f3a97e090b17e694f9fa7a1b879c48016e78f1bd99b724b4",
+   "size": 1441
+  },
+  {
+   "path": "share/rizin/format/dll/MSPCIC.sdb",
+   "sha256": "f0037b57fb9e3f516b9757e5ac834edb850c0ca01134124bf2cf45fd57d54490",
+   "size": 1306
+  },
+  {
+   "path": "share/rizin/format/dll/MSPRINT.sdb",
+   "sha256": "7aa4d23b73682e352df292f2a40a63d429d045195b29f91ca0adc3650bfe2b14",
+   "size": 1249
+  },
+  {
+   "path": "share/rizin/format/dll/MSTCP.sdb",
+   "sha256": "c8278db212cbd1359e74cb4273ad1498874a7f9229a11c6b106e673fd6b73a07",
+   "size": 1122
+  },
+  {
+   "path": "share/rizin/format/dll/MSVIDEO.sdb",
+   "sha256": "6ee3b21cdadb7bfcbe9735b1e61f1e80b5f7d8f3c425275daaae73302bbdc1fa",
+   "size": 3783
+  },
+  {
+   "path": "share/rizin/format/dll/NETAPI.sdb",
+   "sha256": "824b9ce5d9dbaf1521d95b5a7e31d7bf88a96d8874d87b608a611003ebbf0dc5",
+   "size": 9237
+  },
+  {
+   "path": "share/rizin/format/dll/NETCPL.sdb",
+   "sha256": "ccdef4aa550985e44858f7e2e566564015003279e2482700af1ea0ae34dbcadd",
+   "size": 1120
+  },
+  {
+   "path": "share/rizin/format/dll/NETDI.sdb",
+   "sha256": "cd42367e2db457349a1b657c074e00f9f41427b494b75cf2054e653c4aba0e1a",
+   "size": 3245
+  },
+  {
+   "path": "share/rizin/format/dll/NETOS.sdb",
+   "sha256": "9824e4e579add9f97debbe96a8ed33354d162aad9c298a3b9f9d5cced08f8f04",
+   "size": 2206
+  },
+  {
+   "path": "share/rizin/format/dll/NETWARE.sdb",
+   "sha256": "944f8ef18f7ab9f3268de4e23cc7021fd2ab134785bc613a7410163476a86f03",
+   "size": 1300
+  },
+  {
+   "path": "share/rizin/format/dll/NW16.sdb",
+   "sha256": "4f33dc56cc44e2ee7d0b185c4a4ec00eaeb02d9930b25b08731a3c4fe69b1646",
+   "size": 1185
+  },
+  {
+   "path": "share/rizin/format/dll/OLE2.sdb",
+   "sha256": "6a7a5c28c0809efa75fe55625619480eebff3d341d233956679fd21bea321455",
+   "size": 11174
+  },
+  {
+   "path": "share/rizin/format/dll/OLE2CONV.sdb",
+   "sha256": "8c46b99b00d23668cd17ecc7e00bb8b8124530c71a451fb5444514f88b345f67",
+   "size": 1327
+  },
+  {
+   "path": "share/rizin/format/dll/OLE2DISP.sdb",
+   "sha256": "f370c775df8f8b59d3246dcbfe0d0b9b71b30382287ad145cb0649b2eeb72710",
+   "size": 6195
+  },
+  {
+   "path": "share/rizin/format/dll/OLE2NLS.sdb",
+   "sha256": "388deff3cbfbf2d7d40706d473fa1d613dcb12f97bc1a2f945017428f990e872",
+   "size": 1485
+  },
+  {
+   "path": "share/rizin/format/dll/OLECLI.sdb",
+   "sha256": "ad6c1d9b55efa922439edaf29c88af1f934f94f0178175e0cbba48ce3e0cd4c5",
+   "size": 7716
+  },
+  {
+   "path": "share/rizin/format/dll/OLESVR.sdb",
+   "sha256": "d984bbbf45781bafbfa83ee88431aee54968fce667221a4edd9c8db08d3e625e",
+   "size": 1905
+  },
+  {
+   "path": "share/rizin/format/dll/PIFMGR.sdb",
+   "sha256": "f6b0e988688b93ceaf8fbc5ecff8cb5b47416711dd096949c472ba9d32cc7de0",
+   "size": 1939
+  },
+  {
+   "path": "share/rizin/format/dll/PKPD.sdb",
+   "sha256": "af02a044a100f1e724ff4d09609831924d4235b07b0aa75cf182785557479e09",
+   "size": 2928
+  },
+  {
+   "path": "share/rizin/format/dll/PMSPL.sdb",
+   "sha256": "3fc087f4ea6216186babaf7aa160790abe1f4f1038eada50ac4ef2382c23624d",
+   "size": 1892
+  },
+  {
+   "path": "share/rizin/format/dll/POWER.sdb",
+   "sha256": "218de14a7f0630a0e913ea5db78c67d9c0d64264904e614e0524ba8e81fc73ca",
+   "size": 1135
+  },
+  {
+   "path": "share/rizin/format/dll/RASAPI16.sdb",
+   "sha256": "b1df7b589ec77644a2d7b03dbcb830d97c8afde471d37cfb63c8e5090ab3e35b",
+   "size": 1350
+  },
+  {
+   "path": "share/rizin/format/dll/RNASETUP.sdb",
+   "sha256": "32eb3f7de3bea5cebb6d0d0d15c14e5c68a689afd21b98750766133f7c61d5c4",
+   "size": 1129
+  },
+  {
+   "path": "share/rizin/format/dll/RSRC16.sdb",
+   "sha256": "7317d8206c3a307074ea996b90d4ecfe4d10c23eebb70c5c38359cc4e15d3431",
+   "size": 1173
+  },
+  {
+   "path": "share/rizin/format/dll/SB16SND.sdb",
+   "sha256": "7030ee465462ca63f63768ff7f0c5c53793c99b02de1a174cc305e9cf8d0b3ae",
+   "size": 1318
+  },
+  {
+   "path": "share/rizin/format/dll/SBFM.sdb",
+   "sha256": "4b538b8af81d1d82ccff8a4b231ca8e7e75a500a542a39382d4cdefd15a1e800",
+   "size": 1116
+  },
+  {
+   "path": "share/rizin/format/dll/SETUP4.sdb",
+   "sha256": "4f0ac55735248d6aef0f3e4bb317a021ca0ee288073aa51fb6e3a8384ec8d294",
+   "size": 1191
+  },
+  {
+   "path": "share/rizin/format/dll/SETUPX.sdb",
+   "sha256": "80e59bc016307ded0faae9f42153a8434ecff9bed8d12e4a2fa09693356dc2ed",
+   "size": 9605
+  },
+  {
+   "path": "share/rizin/format/dll/SHELL.sdb",
+   "sha256": "bee2a537967b0e2f0c353bc5918cb56357279a78077e1d017fe1dadebf57f734",
+   "size": 2304
+  },
+  {
+   "path": "share/rizin/format/dll/SOUND.sdb",
+   "sha256": "ca63e38f62da49dd2f999f6d99a0ec213796a2b6f37c2924f9f4b1a693ec8d8c",
+   "size": 1673
+  },
+  {
+   "path": "share/rizin/format/dll/SPOOLER.sdb",
+   "sha256": "9d22d9f86e692b186308dfa478cf173414cc92cbe2df5b626cf878755910819f",
+   "size": 1089
+  },
+  {
+   "path": "share/rizin/format/dll/STORAGE.sdb",
+   "sha256": "35c83bc5069fc99e3be0ef984ceb03199c213b895d9d62ee04ea1e4d22d6c158",
+   "size": 1424
+  },
+  {
+   "path": "share/rizin/format/dll/SYSCLASS.sdb",
+   "sha256": "b9af38993f22ebf46d32f4eac97149e5f449fd6bab0a2222283136b8c97f1123",
+   "size": 1280
+  },
+  {
+   "path": "share/rizin/format/dll/SYSDETMG.sdb",
+   "sha256": "af307f09aca45954b4717efbe18e612eb78b7a77f69f965be3fc84cc5eded592",
+   "size": 3643
+  },
+  {
+   "path": "share/rizin/format/dll/SYSDM.sdb",
+   "sha256": "c954e5addfe8acbcb6dfa00c57c897d4601c6b67253282cb6ca0b664e10a11d0",
+   "size": 1869
+  },
+  {
+   "path": "share/rizin/format/dll/SYSEDIT.sdb",
+   "sha256": "f9fcbb89b1c5e08aaf2375c1c6fd91518276d68eae36a1f2b3d9e91128f61cc4",
+   "size": 1276
+  },
+  {
+   "path": "share/rizin/format/dll/SYSTEM.sdb",
+   "sha256": "2061ac4bc4fb88bae008182b941705586aaea714914b4ed8b5a5afeb2860ae0e",
+   "size": 1545
+  },
+  {
+   "path": "share/rizin/format/dll/SYSTHUNK.sdb",
+   "sha256": "6ca5e007a5a926159a83cb775b7bb08f5030dbdd948521d8543497ee7ceebf0d",
+   "size": 1190
+  },
+  {
+   "path": "share/rizin/format/dll/TAPI.sdb",
+   "sha256": "40918ad85d8bbed41492acbcad5b765d512158b8524b6f28420160296221c547",
+   "size": 6842
+  },
+  {
+   "path": "share/rizin/format/dll/TAPIADDR.sdb",
+   "sha256": "0da7349b81240b3a1be063dd9c67c88ebe7e45f985fa984d543cf6a3753a9a39",
+   "size": 1445
+  },
+  {
+   "path": "share/rizin/format/dll/TOOLHELP.sdb",
+   "sha256": "4efa5eb358621b3bfe5fe549e86ba499475ebfbdb7b3a4e5c327cf5030e94c38",
+   "size": 2459
+  },
+  {
+   "path": "share/rizin/format/dll/TYPELIB.sdb",
+   "sha256": "f7044aec4ccf073310ff5d124943080433d0bab0393b9b6c2b8c639e698f82d3",
+   "size": 1554
+  },
+  {
+   "path": "share/rizin/format/dll/UMDM16.sdb",
+   "sha256": "ca7c3e8c93dcaa2bdf6bc5f5f962682c3857e0a3ada6cacde3744f9a479617b7",
+   "size": 1444
+  },
+  {
+   "path": "share/rizin/format/dll/USER.sdb",
+   "sha256": "71475208d1a99641639cd39b2960bcacc573b80043ac734f6cf7dbbb2e388ed6",
+   "size": 21132
+  },
+  {
+   "path": "share/rizin/format/dll/VER.sdb",
+   "sha256": "5cb2d8e2fce0a7aac03c1abbfd3614ba471fe86122a02ce7fac1735849e510ca",
+   "size": 1505
+  },
+  {
+   "path": "share/rizin/format/dll/WHLP16T.sdb",
+   "sha256": "9dd8745f42b0c819977444a213a6fdf4ae339ed104acf52198a65d3901b1376e",
+   "size": 1391
+  },
+  {
+   "path": "share/rizin/format/dll/WIN32S16.sdb",
+   "sha256": "4e362e3dc40b323079e238b29550d2052983a16bb91b7f8349b488d7cdda6420",
+   "size": 1146
+  },
+  {
+   "path": "share/rizin/format/dll/WIN87EM.sdb",
+   "sha256": "e12385235f38aff8eba247f6956ede5d37971794186cf0054d887c1250a5cbb2",
+   "size": 1192
+  },
+  {
+   "path": "share/rizin/format/dll/WINASPI.sdb",
+   "sha256": "d3f1217763245dd62c2d14b232559d21ea9fc7c6bdce0cf8c260a582ada5ec08",
+   "size": 1221
+  },
+  {
+   "path": "share/rizin/format/dll/WINNET16.sdb",
+   "sha256": "22b4d08e620697ef3d3ed099c04bcff846e132a19c5c460ef935d3e73ef7f2f3",
+   "size": 1103
+  },
+  {
+   "path": "share/rizin/format/dll/WINOLDAP.sdb",
+   "sha256": "bd211ae0e04d3e9651cc9ba3937246dde3385f200b6734b07e176feab555e4ed",
+   "size": 1090
+  },
+  {
+   "path": "share/rizin/format/dll/WINSOCK.sdb",
+   "sha256": "b57c06de5529642571c27f7fb7081c759c93fbfd442929870b1b764e4420f01a",
+   "size": 2972
+  },
+  {
+   "path": "share/rizin/format/dll/WINSPL16.sdb",
+   "sha256": "2e426947d69a50ccd4b585986d8a888b6b051f252026ff7e7c085d35ad88d56f",
+   "size": 1206
+  },
+  {
+   "path": "share/rizin/format/dll/WPSAPD.sdb",
+   "sha256": "46a7c7b173bb9bdd6c2ec14974f0bc8a1626e7396b893c6ed838473d1f7e7463",
+   "size": 1437
+  },
+  {
+   "path": "share/rizin/format/dll/WPSUNI.sdb",
+   "sha256": "68e98266687975efb8317d915f2cb63fc1dc862fd239db02afab1fde9292fe44",
+   "size": 2572
+  },
+  {
+   "path": "share/rizin/format/dll/WPSUNIRE.sdb",
+   "sha256": "8491c387752d15f9f40514296917d7c71774232ce3e5bb1a9485a0798325db49",
+   "size": 1182
+  },
+  {
+   "path": "share/rizin/format/dll/WSASRV.sdb",
+   "sha256": "b66940df9bd59b05bf12dd07c98efcdd2cdb10bceca5f735ac1b7fff686bf000",
+   "size": 1070
+  },
+  {
+   "path": "share/rizin/format/dll/aclui.sdb",
+   "sha256": "984484ed06a5bf44d4238e3d06016768666928ca6e97f3b92191ccebbff832c2",
+   "size": 1387
+  },
+  {
+   "path": "share/rizin/format/dll/activeds.sdb",
+   "sha256": "7b8207b58c70e4bb1cc895f003f793c9fc4fcdf8adb6c57e90dc570c524ee37e",
+   "size": 2230
+  },
+  {
+   "path": "share/rizin/format/dll/atl.sdb",
+   "sha256": "e0430eeae007c569e798be832b4ea65bb02b75c4bbe994cbc910623f03d8980f",
+   "size": 3429
+  },
+  {
+   "path": "share/rizin/format/dll/borlndmm.sdb",
+   "sha256": "2add5bea3f2598860e61edbebdb629b2cad63f11a8a8069a93491eba134138c2",
+   "size": 1710
+  },
+  {
+   "path": "share/rizin/format/dll/browseui.sdb",
+   "sha256": "2bb4af9bfa098cbd7e2093141812fde72d275998ede5a42d9ca113160a256400",
+   "size": 1144
+  },
+  {
+   "path": "share/rizin/format/dll/cabinet.sdb",
+   "sha256": "5fcf638ec7d7b76b560b7ef9ba64fe2edd71415a8b9b34684195c4adf5659a2c",
+   "size": 2031
+  },
+  {
+   "path": "share/rizin/format/dll/comctl32.sdb",
+   "sha256": "6b20d3b803d02eb611b33a956f9b944a740034980ea14ced4ab6f3465a701739",
+   "size": 5839
+  },
+  {
+   "path": "share/rizin/format/dll/csmfpapi.sdb",
+   "sha256": "26bf3b11a969fdda975327023bba6641bec0396147793a833c6ea6f6643add67",
+   "size": 6849
+  },
+  {
+   "path": "share/rizin/format/dll/csmtpapi.sdb",
+   "sha256": "19856167cbdad3aeedfff5867edcbf24c12df75faeb2e971d65db6eaf4b17430",
+   "size": 3818
+  },
+  {
+   "path": "share/rizin/format/dll/csncdapi.sdb",
+   "sha256": "b76ad4b18cea15a1e59ac538a5c98301136b709400b0dced59a966b80e175b37",
+   "size": 1736
+  },
+  {
+   "path": "share/rizin/format/dll/dsound.sdb",
+   "sha256": "93df75f1366df4f992601f5852e75a32b91b82333582c1349e06e67d02d2a508",
+   "size": 1555
+  },
+  {
+   "path": "share/rizin/format/dll/gsprop32.sdb",
+   "sha256": "311fc3a718f2c177298833fda42eb4113705482269e3fb6c57661f74e00cd439",
+   "size": 16356
+  },
+  {
+   "path": "share/rizin/format/dll/iertutil.sdb",
+   "sha256": "351fe519621005fc8c5fee98004585b40dea291d0d291f9f8a6160d6785dab5f",
+   "size": 2868
+  },
+  {
+   "path": "share/rizin/format/dll/kernel32.sdb",
+   "sha256": "ab95322feeb0d571446b460cdfe8cb83e1db1bda24cdc68fac8698fb5062d425",
+   "size": 54073
+  },
+  {
+   "path": "share/rizin/format/dll/mfc100u.sdb",
+   "sha256": "60f7b33b9c9894e532f5e28e7b36b925fb8d8c14b18176126d6c546fb9838843",
+   "size": 799528
+  },
+  {
+   "path": "share/rizin/format/dll/mfc120.sdb",
+   "sha256": "4808d26550831f86a6f12facb4864e390b91c97effbce2a195659aa35faf0105",
+   "size": 1024
+  },
+  {
+   "path": "share/rizin/format/dll/mfc140u.sdb",
+   "sha256": "5a79f8c4b58e86377b7da838566c5b0093a52f455167d991debd6d7e6095582e",
+   "size": 743758
+  },
+  {
+   "path": "share/rizin/format/dll/mfc30.sdb",
+   "sha256": "68f5676ae7c370ec8a9d9f956eb58ca799440738e2f4bbd7d2e290c17ba6d36d",
+   "size": 91521
+  },
+  {
+   "path": "share/rizin/format/dll/mfc40.sdb",
+   "sha256": "0e5a6755e6a2c29e4a06480f22ddddb06037bb6d3a4bcc938aa2b28c000f0c52",
+   "size": 292349
+  },
+  {
+   "path": "share/rizin/format/dll/mfc42.sdb",
+   "sha256": "68ea9921d6d6d138ab0c5a336befaf7a951ee7e3da8821d6478802a1005e16c6",
+   "size": 342853
+  },
+  {
+   "path": "share/rizin/format/dll/mfc42u.sdb",
+   "sha256": "5081cf4567567c237b1f4cb0b6835cb080605ad43217281c0d3c7142acbd9546",
+   "size": 341555
+  },
+  {
+   "path": "share/rizin/format/dll/mfc71.sdb",
+   "sha256": "138a9be86214635ed1f91c4a80431849afcb3575c230fe0c1020386e6cffaa7d",
+   "size": 338562
+  },
+  {
+   "path": "share/rizin/format/dll/mfc71u.sdb",
+   "sha256": "9b715c9169f76a151c6c2e5108f373041b53f185a7a14cd95d4f3546ae6d11c2",
+   "size": 338593
+  },
+  {
+   "path": "share/rizin/format/dll/mfc90u.sdb",
+   "sha256": "24043ebad90372741df96522242200fd07dc688061f43de66e3299662bd15cde",
+   "size": 363392
+  },
+  {
+   "path": "share/rizin/format/dll/msi.sdb",
+   "sha256": "165a2279a9347be4b6587fbcd7b724486daceaa68a3e82adb575b51f6ff35016",
+   "size": 14373
+  },
+  {
+   "path": "share/rizin/format/dll/mstlsapi.sdb",
+   "sha256": "eccb0d3f06157cc03b1f6360b3505b8f3f6d9172555366e65a60aa4fc62548fa",
+   "size": 5655
+  },
+  {
+   "path": "share/rizin/format/dll/msvbvm50.sdb",
+   "sha256": "8cde237f3e5b29e06bcd9878ce8bf59762d4ef439acb8f6c2580edf5ae252338",
+   "size": 24140
+  },
+  {
+   "path": "share/rizin/format/dll/msvbvm60.sdb",
+   "sha256": "d840e808cd25e8ef64e6216a541390124d83813c309ac9673954c0a1e2e914fe",
+   "size": 25317
+  },
+  {
+   "path": "share/rizin/format/dll/odbc32.sdb",
+   "sha256": "7bcae04bff598f92f70efce03f5a95404567fd87bcd856e0f58ddcce8b52470d",
+   "size": 7908
+  },
+  {
+   "path": "share/rizin/format/dll/oleaut32.sdb",
+   "sha256": "ef3445294b6a191d63eaa7283517cb3f70fd300101bd3e8a678093ac45620503",
+   "size": 16351
+  },
+  {
+   "path": "share/rizin/format/dll/olecli32.sdb",
+   "sha256": "2e536c07a70af603edcf968ef6fad1bc501d7ca61479f4162aaa919949b029fc",
+   "size": 7716
+  },
+  {
+   "path": "share/rizin/format/dll/oledlg.sdb",
+   "sha256": "3150e08df21e3aed212d0aae98fbaa7a9b64fe46fb0ef858c76b57cb1761f66c",
+   "size": 1954
+  },
+  {
+   "path": "share/rizin/format/dll/olepro32.sdb",
+   "sha256": "44430b733a6ff8ab551a522e0b9b3926aa96dcd894e0e68c685219c950962824",
+   "size": 1510
+  },
+  {
+   "path": "share/rizin/format/dll/olesvr32.sdb",
+   "sha256": "731acd1dd9511d106f4dadd577e5dcb17e4956cb964df0063f1bed829543c1fe",
+   "size": 1905
+  },
+  {
+   "path": "share/rizin/format/dll/shdocvw.sdb",
+   "sha256": "fbb99157e8c4912f49c7bbad8dde9cb8cffc1504064ed87f4a442a7ae724e0fb",
+   "size": 2027
+  },
+  {
+   "path": "share/rizin/format/dll/shell32.sdb",
+   "sha256": "68f2267eb80b219ace216502f741930b01e47ea8f114868e2b395d31f4cea434",
+   "size": 23851
+  },
+  {
+   "path": "share/rizin/format/dll/shlwapi.sdb",
+   "sha256": "6cb3288365262534201fa4c06f61fa6a2a0705f65084134921deaf391fac1ec0",
+   "size": 16110
+  },
+  {
+   "path": "share/rizin/format/dll/spr32d70.sdb",
+   "sha256": "c9ca4c6cbf158a2ffde7cf6c2ca84875bcccb41f472a827d16325c4b48a3f40b",
+   "size": 26779
+  },
+  {
+   "path": "share/rizin/format/dll/urlmon.sdb",
+   "sha256": "4cff2339523132db0553282149f71b9e5049883ab2425a196ad84c5e91bd79c7",
+   "size": 7109
+  },
+  {
+   "path": "share/rizin/format/dll/uxtheme.sdb",
+   "sha256": "971eb582aaed853b14ad2303f4bf5f12499e401bee4a7eee33f1c6e614baf2e3",
+   "size": 4705
+  },
+  {
+   "path": "share/rizin/format/dll/vb40032.sdb",
+   "sha256": "d3e53e0a88662a9c291d84ec3ae5a68e95fe52d53383d1d7db8e9c14f73b2553",
+   "size": 9399
+  },
+  {
+   "path": "share/rizin/format/dll/vssapi.sdb",
+   "sha256": "32a5d7a28929e68ea000a59e18c72db83a5c31bc137eed6462acd8f1160f80c7",
+   "size": 6925
+  },
+  {
+   "path": "share/rizin/format/dll/winmm.sdb",
+   "sha256": "503e28425aca1635eb494090b2e7d7b6a3e7d882943325a7734cb573b3344ee9",
+   "size": 8571
+  },
+  {
+   "path": "share/rizin/format/dll/wldap32.sdb",
+   "sha256": "93eee4bf3161c5a44671ed5bf6aeae2681932adbb96746be805fb844b6f2037e",
+   "size": 11005
+  },
+  {
+   "path": "share/rizin/format/dll/ws2_32.sdb",
+   "sha256": "3e1ca24e7fb2d695bdb59b17251e1712f125290258cefcd65d3852a313b97dd7",
+   "size": 7796
+  },
+  {
+   "path": "share/rizin/format/dll/wsnmp32.sdb",
+   "sha256": "6098675fe19d416bdc1917e31e7c50ae77b2c002c5838db540f621ff85e33404",
+   "size": 2988
+  },
+  {
+   "path": "share/rizin/format/dll/wsock32.sdb",
+   "sha256": "c67c069111cad5687c405fcc573ac18e67b0cb8d5782f1dee14f6275a35334bb",
+   "size": 3790
+  },
+  {
+   "path": "share/rizin/format/elf32",
+   "sha256": "80a065a05638276ac3f86c775dc5451c4a4369cdf12ccae9174bbfeedd6ceab1",
+   "size": 559
+  },
+  {
+   "path": "share/rizin/format/elf64",
+   "sha256": "08da97a51bca15be02a741c92c23479f47fa4b101d6a02fc348bb38fffb8b534",
+   "size": 559
+  },
+  {
+   "path": "share/rizin/format/elf_enums",
+   "sha256": "e8ea75b38ec80022594fdf310a15818420cf56ccc89b0431e076b87785f551c6",
+   "size": 4595
+  },
+  {
+   "path": "share/rizin/format/mz",
+   "sha256": "f1d780aaac6d8172f76e181223323ee42c74cd69f4f0aca7c5d8016903cc9596",
+   "size": 207
+  },
+  {
+   "path": "share/rizin/format/pe32",
+   "sha256": "cb7f764acf3f339d6186b3f038969f407235d346b3ee0ee0f9dcbe7e134a1ef2",
+   "size": 1070
+  },
+  {
+   "path": "share/rizin/format/zip",
+   "sha256": "00cf4accc78544f41870fc0e1ab33af8e24bf040eefb8e29b25cb3d74743131a",
+   "size": 769
+  },
+  {
+   "path": "share/rizin/gittip",
+   "sha256": "a86596c25e91579d082230d73aadf2b31728b6d473b0c7de631d2d5f6ca663c8",
+   "size": 40
+  },
+  {
+   "path": "share/rizin/hud/main",
+   "sha256": "feb5375d63cfe72baf6992067bb263d06a8d88fdbb6075d4604c195d634b5c2f",
+   "size": 1293
+  },
+  {
+   "path": "share/rizin/magic/apple",
+   "sha256": "f04bc4729617c10c5960de227c86c9f7d008f604500bf15dd34274ad8177612e",
+   "size": 13422
+  },
+  {
+   "path": "share/rizin/magic/archive",
+   "sha256": "141c23c7de2e65da157a71de34f0175909e2019fb17d421960f6fd2836a548bd",
+   "size": 8534
+  },
+  {
+   "path": "share/rizin/magic/cafebabe",
+   "sha256": "0180092a13712545cee6dd05476902979b70e421e9b02c993f2aec1c92f1a57b",
+   "size": 1292
+  },
+  {
+   "path": "share/rizin/magic/code",
+   "sha256": "6bb43708e545d48dd4662990a79629050aa8e0d8c7781d0d9181e38402ac53e2",
+   "size": 194
+  },
+  {
+   "path": "share/rizin/magic/compressed",
+   "sha256": "6c3101c41ec4ece419b81ae822aa9e87a2dc372883488b9ee4b867e53d0435d1",
+   "size": 5095
+  },
+  {
+   "path": "share/rizin/magic/database",
+   "sha256": "f27b21556e239b122afbdb53777359f3e34be6df4eb88320e8437c960452e6ea",
+   "size": 7401
+  },
+  {
+   "path": "share/rizin/magic/elf",
+   "sha256": "99658ee0515c20fdac2b6fda60cad6f1ac761e43693f3b6b81a39ca70f0ccc8b",
+   "size": 9112
+  },
+  {
+   "path": "share/rizin/magic/filesystems",
+   "sha256": "8f3dce83a47ea83888b997693dd50447d4cdd3f7ce392852537eafc491eeefa8",
+   "size": 59949
+  },
+  {
+   "path": "share/rizin/magic/firmware",
+   "sha256": "54c29cef6ffdcddbb1ff2e16c29f4366d0aad5193df62cc9cb389f58396711ff",
+   "size": 34
+  },
+  {
+   "path": "share/rizin/magic/flash",
+   "sha256": "8c29e5895f1e0655484ecb362d6ed43193dca367c66861313baf27dbf66f9093",
+   "size": 648
+  },
+  {
+   "path": "share/rizin/magic/freebsd",
+   "sha256": "384b77a7d72405e2069d916abe11c9de1dc7031e798757d3acc6b6805169801a",
+   "size": 4905
+  },
+  {
+   "path": "share/rizin/magic/gimp",
+   "sha256": "93fae03f60c9e8a22800ff93d87aa4145ac0dd0cebd5c8e61038271ff0689052",
+   "size": 1506
+  },
+  {
+   "path": "share/rizin/magic/gpg",
+   "sha256": "95dc1c12a703ed1d2553dc5739310dc65dafb7f3b164014a04b74098f3a5e928",
+   "size": 715
+  },
+  {
+   "path": "share/rizin/magic/html",
+   "sha256": "2114f6fea025f2451fa62470a467be7f1d020977490410c5a37dc8bb0d0ad51f",
+   "size": 68
+  },
+  {
+   "path": "share/rizin/magic/images",
+   "sha256": "7e68014029fd46b999b8152110bcb38ff50b3de596dce5307372b7679d20e0fc",
+   "size": 6385
+  },
+  {
+   "path": "share/rizin/magic/java",
+   "sha256": "f50b620d553a656b0d0efcbc511f34f26ec841fe33b116dc685295525efe1159",
+   "size": 1804
+  },
+  {
+   "path": "share/rizin/magic/jpeg",
+   "sha256": "a1fa9c292b65d2db4d12f7e085d4a66030f012bdbfdb6b86edc3aa0fdc18c785",
+   "size": 6053
+  },
+  {
+   "path": "share/rizin/magic/linux",
+   "sha256": "bc4104b4ce82a45865aebf05a14fd29f6de09438a2550827fea97a4a9e13d819",
+   "size": 7924
+  },
+  {
+   "path": "share/rizin/magic/mach",
+   "sha256": "8f0dee24b68c2e6ab53c72158cd2f05ddd06bd30bc830ea1c291ec144d3dac6e",
+   "size": 835
+  },
+  {
+   "path": "share/rizin/magic/mail.news",
+   "sha256": "de7322619556e0cf178697d6f0f6497dcfd21560a929ece41f97ae62363eed65",
+   "size": 1758
+  },
+  {
+   "path": "share/rizin/magic/microsoft",
+   "sha256": "3c5cb782cd5ffc7644f4a447206fe24200e9223f0215438f0f1754692c191601",
+   "size": 24414
+  },
+  {
+   "path": "share/rizin/magic/mime",
+   "sha256": "7214acf11cbd256e2945aa4a255a0f6f7491ab4e76e2df6ccba4f6b1eb70689e",
+   "size": 272
+  },
+  {
+   "path": "share/rizin/magic/netbsd",
+   "sha256": "f1df3fe596187ec425e570128d3348c9574003a183db9a7152569371c77e72fb",
+   "size": 8930
+  },
+  {
+   "path": "share/rizin/magic/network",
+   "sha256": "9dbf0acf6182b1c5bdc2fbde7a7f31bf98eb4f315b7905318c3625b17ff2b0db",
+   "size": 109
+  },
+  {
+   "path": "share/rizin/magic/openbsd",
+   "sha256": "737a9d193472059e13733958707ebb1fa18448a9944c586fefd5c550161c5f08",
+   "size": 8731
+  },
+  {
+   "path": "share/rizin/magic/pdf",
+   "sha256": "6bf8524c12f6652ededa52b5adae13b02f7a5c055b09ce85ec0da7ac0d308bd6",
+   "size": 513
+  },
+  {
+   "path": "share/rizin/magic/perl",
+   "sha256": "9ca0f5ed1536b27f0ac4d56cc4bb3ba9148e879e4a3d7c864b8cba95e5cdffab",
+   "size": 1951
+  },
+  {
+   "path": "share/rizin/magic/python",
+   "sha256": "60f169e8abaa8493972a435d0dc42159561c5673dc4f0df0d990c0e751ee2eaa",
+   "size": 835
+  },
+  {
+   "path": "share/rizin/magic/riff",
+   "sha256": "5156630053f0ba99e0c78a8f090965a9de4f8df1230babcf3b6c74b7d1562f17",
+   "size": 8608
+  },
+  {
+   "path": "share/rizin/magic/sniffer",
+   "sha256": "df8213ee155870e02bcc07fbfed9a364a7083be2d7f9c805fba3babf7e5fb41b",
+   "size": 7607
+  },
+  {
+   "path": "share/rizin/magic/sql",
+   "sha256": "f26227ce3bc88bda68252630f8f7dcc22c62239f7eb7da1d523ea780f11d7e2b",
+   "size": 1423
+  },
+  {
+   "path": "share/rizin/magic/ssh",
+   "sha256": "44f09aa8db3184272ec7d76f47e3919cd6b2bc1d752346eda8bd202cefc39eeb",
+   "size": 402
+  },
+  {
+   "path": "share/rizin/magic/uuencode",
+   "sha256": "a4aae8ed48df14ba0a89a07c2669e9a2479748f126c391d31ba258cb60a9b281",
+   "size": 1331
+  },
+  {
+   "path": "share/rizin/magic/video",
+   "sha256": "8d0e328992ca15cd86bb7a50f0531fc02f8c63e7ddf34c895b2389adfef76328",
+   "size": 344
+  },
+  {
+   "path": "share/rizin/magic/vim",
+   "sha256": "051851c8a80d31f83cf1009a4dbef409fe398cab813cbb87b8675975ed47244a",
+   "size": 298
+  },
+  {
+   "path": "share/rizin/magic/vorbis",
+   "sha256": "9d32a896a2fd2040bd3dda6661a635e65b8e9b9dc75de8715042fa8b6f67f5d6",
+   "size": 4913
+  },
+  {
+   "path": "share/rizin/magic/zfs",
+   "sha256": "88ded22d5508f5d9713fd5c9bb00df258f9c9bfa1f9d7a6d79d1aa3f426d9753",
+   "size": 2423
+  },
+  {
+   "path": "share/rizin/opcodes/6502.sdb",
+   "sha256": "34ab8dd5b188376bd3568c0ea428f9d8c08813b77f63c0102347b82f6c5dc3aa",
+   "size": 3925
+  },
+  {
+   "path": "share/rizin/opcodes/8051.sdb",
+   "sha256": "0bd7ab9c80d31b60177efebad4af41227c4a39fc182877aca81f5d7889ace86c",
+   "size": 3071
+  },
+  {
+   "path": "share/rizin/opcodes/LH5801.sdb",
+   "sha256": "43b3184645a9f227c1462ad11d9c50782fed26bdac8ddc2f768df51357daf3a3",
+   "size": 3845
+  },
+  {
+   "path": "share/rizin/opcodes/arc.sdb",
+   "sha256": "f84d34a778a72a7a995596bf5e4478024d1ebf0cbeda6bd8586b244accdd5ea8",
+   "size": 6412
+  },
+  {
+   "path": "share/rizin/opcodes/arm.sdb",
+   "sha256": "9d6777032c0b4d2b5429db3d6e45bdf83e3559934c6cdebd51455da420dcd01a",
+   "size": 10650
+  },
+  {
+   "path": "share/rizin/opcodes/avr.sdb",
+   "sha256": "ed6742b6ae47d0cf6851a69f0ead47e07da53e40a5194f34600bb76d6f00c466",
+   "size": 6720
+  },
+  {
+   "path": "share/rizin/opcodes/c166.sdb",
+   "sha256": "c1101d21dc80a85b1949ae5932fa3af7bbe1579286709e13e3fd647ce8b200e0",
+   "size": 2858
+  },
+  {
+   "path": "share/rizin/opcodes/dalvik.sdb",
+   "sha256": "1d2e75ddae7c507433ee5f21af4cca6015488d7a7acdf8d9f22bd09227e8844b",
+   "size": 16200
+  },
+  {
+   "path": "share/rizin/opcodes/i4004.sdb",
+   "sha256": "2374b06a4f1653912f2f757658dabe32f0a5373592f24ec9caf0733b24ec2044",
+   "size": 3251
+  },
+  {
+   "path": "share/rizin/opcodes/i8080.sdb",
+   "sha256": "a7864167e8bf8243a1f3d8eb734d51beddafa213e2d8a7bf37fefcb40e3643bf",
+   "size": 3782
+  },
+  {
+   "path": "share/rizin/opcodes/java.sdb",
+   "sha256": "b50cde317b8c610788da4f47911678590791c0efffad4aea4c4714a188b87d7e",
+   "size": 13121
+  },
+  {
+   "path": "share/rizin/opcodes/lm32.sdb",
+   "sha256": "5326798c68ba646d9274cc72ac41b649f9ded8d532c24caa3d6dd44f3dc2d00f",
+   "size": 5080
+  },
+  {
+   "path": "share/rizin/opcodes/m68k.sdb",
+   "sha256": "0c52d350ce242a36757c131fa794775ed657b50740273a3949a390ce5da1ca0d",
+   "size": 10830
+  },
+  {
+   "path": "share/rizin/opcodes/malbolge.sdb",
+   "sha256": "0f909068f6601ba7761cdcce5633db44c3eab642f95a50edfc83a640a0a7b3a4",
+   "size": 1410
+  },
+  {
+   "path": "share/rizin/opcodes/mips.sdb",
+   "sha256": "8c66987c30334c2f8c412e7309b8424d09e71afc4a6a7d6e19f3b594551aa282",
+   "size": 16815
+  },
+  {
+   "path": "share/rizin/opcodes/msp430.sdb",
+   "sha256": "288dec1f2541a9fce0420928f71cfd58603a9135b0eb36e20d7efb340d807ce7",
+   "size": 3941
+  },
+  {
+   "path": "share/rizin/opcodes/pic18c.sdb",
+   "sha256": "b9de91fe9c982972314a1f1910840d93c67cc25736033547e6f875d7474b74aa",
+   "size": 4533
+  },
+  {
+   "path": "share/rizin/opcodes/ppc.sdb",
+   "sha256": "959e01ce1e6c4e7f7ff6767f5f5eb99b335d2b71c621f79ebf0f77972e8a4f8f",
+   "size": 83075
+  },
+  {
+   "path": "share/rizin/opcodes/propeller.sdb",
+   "sha256": "bfe0b3457f072ea8de6cfee28df57102d7a0e3fcfbd44c4d1577f1e553536b83",
+   "size": 6297
+  },
+  {
+   "path": "share/rizin/opcodes/riscv.sdb",
+   "sha256": "d30917630d3441d79a365ffefce8d3434c84358243446b4032d0e76ffa82344a",
+   "size": 15792
+  },
+  {
+   "path": "share/rizin/opcodes/rl78.sdb",
+   "sha256": "e38feb73f422032a1ef381973c6a9ea184baab9a213e320655d689171bd9441b",
+   "size": 4998
+  },
+  {
+   "path": "share/rizin/opcodes/rx.sdb",
+   "sha256": "bc7d63a58a198dbcb105f3ba37d55b77986ab5b0850f5d383463041ecf35fa50",
+   "size": 8878
+  },
+  {
+   "path": "share/rizin/opcodes/sh.sdb",
+   "sha256": "56a29b97d0c019beaf7bcd406a55ae08e35fabbe3bf15ecdb6f6fbd730da4bf3",
+   "size": 7230
+  },
+  {
+   "path": "share/rizin/opcodes/sparc.sdb",
+   "sha256": "61f103e831a1128e224269b87202290725055ed3a0761a263a028ced577ff3f2",
+   "size": 9600
+  },
+  {
+   "path": "share/rizin/opcodes/sysz.sdb",
+   "sha256": "e5aff3d723821ef549ffa1c0017e3e3a430321acf3f36abf40196a93d92b5476",
+   "size": 55845
+  },
+  {
+   "path": "share/rizin/opcodes/tms320.sdb",
+   "sha256": "9bbf944828f98d918ba9a7ee2557ccdba7f6df8d3f7babb1e16edcb08763ba9a",
+   "size": 2501
+  },
+  {
+   "path": "share/rizin/opcodes/tricore.sdb",
+   "sha256": "f926ba2398dc7a934dc4232d8de9b1ad7f6b3067f938cf747b03e8da47921d83",
+   "size": 5362
+  },
+  {
+   "path": "share/rizin/opcodes/v810.sdb",
+   "sha256": "a2d95c10c2c1b318d08a73cb8375f3ec9aa5c6b38db24024203ab41602db9b5d",
+   "size": 4725
+  },
+  {
+   "path": "share/rizin/opcodes/v850.sdb",
+   "sha256": "3e3ac144ae5fea0b3e9a5b4aba8e237f46ef39d7b9d5f6b6f08ea753c95e61c6",
+   "size": 7186
+  },
+  {
+   "path": "share/rizin/opcodes/x86.sdb",
+   "sha256": "2eb3842b1abd79f209bc6bf0bdee0668ba108412f94220a916ae4900fc2c3c30",
+   "size": 100726
+  },
+  {
+   "path": "share/rizin/opcodes/xtensa.sdb",
+   "sha256": "1337f762e31e3f78c33ac69fef9deefe36b58c3457100fb975e30c5c1d902a31",
+   "size": 12994
+  },
+  {
+   "path": "share/rizin/opcodes/z80.sdb",
+   "sha256": "97ea88e8977222acd8af593a8381d01d2c45539bde875160dd451ff39bae3f49",
+   "size": 5278
+  },
+  {
+   "path": "share/rizin/reg/avr-ATmega8-8.sdb",
+   "sha256": "1fdc14f9300b01b7623008dac029303335732bf14586e3dad672b10d8e787476",
+   "size": 9946
+  },
+  {
+   "path": "share/rizin/syscall/darwin-arm-32.sdb",
+   "sha256": "9ea5cb98329ad629d8f4c339624ff7a65837781375a72451435591c1b9ceb8c3",
+   "size": 31925
+  },
+  {
+   "path": "share/rizin/syscall/darwin-arm-64.sdb",
+   "sha256": "374c91f2aa2cc7ecfeab3fab33a0a1be35f4ffc752a69891e6b26647e41f2498",
+   "size": 31925
+  },
+  {
+   "path": "share/rizin/syscall/darwin-x86-32.sdb",
+   "sha256": "78b780fa40ad7c3234ebd4e675d88fc8accd9efd7d78eead79ff2cc96d7c007b",
+   "size": 39705
+  },
+  {
+   "path": "share/rizin/syscall/darwin-x86-64.sdb",
+   "sha256": "82e7834aaa139a96fb49f6569f082d25c46bcb39ce872b7b9dcef52682865034",
+   "size": 44423
+  },
+  {
+   "path": "share/rizin/syscall/dos-x86-16.sdb",
+   "sha256": "381622aba67c1ad52b92dff4a7c2f29a2658e532f8c4b148d14ea6c2aa9f8f08",
+   "size": 10870
+  },
+  {
+   "path": "share/rizin/syscall/freebsd-x86-32.sdb",
+   "sha256": "18f60786f874e9363536d9d3c6b4676d464d2c578e2c3a082784ebe0c17fcd69",
+   "size": 6447
+  },
+  {
+   "path": "share/rizin/syscall/ios-arm-32.sdb",
+   "sha256": "9ea5cb98329ad629d8f4c339624ff7a65837781375a72451435591c1b9ceb8c3",
+   "size": 31925
+  },
+  {
+   "path": "share/rizin/syscall/ios-arm-64.sdb",
+   "sha256": "374c91f2aa2cc7ecfeab3fab33a0a1be35f4ffc752a69891e6b26647e41f2498",
+   "size": 31925
+  },
+  {
+   "path": "share/rizin/syscall/ios-x86-32.sdb",
+   "sha256": "a55d4bc55a63a671394ff131b3ed3e0b080cb0678b3aa78d8de41ad09b314c81",
+   "size": 26040
+  },
+  {
+   "path": "share/rizin/syscall/linux-arm-32.sdb",
+   "sha256": "cd1cff5eb64dad9b28c674d49dd95cd8c533066d7b403f9f4ab51cbd294ad342",
+   "size": 4696
+  },
+  {
+   "path": "share/rizin/syscall/linux-arm-64.sdb",
+   "sha256": "d74a19419dedd7689f3420b169971a2fbfb6ba13d1bd4c277b32abefcf409c02",
+   "size": 23677
+  },
+  {
+   "path": "share/rizin/syscall/linux-mips-32.sdb",
+   "sha256": "0418c90db3207a00273d0307dcad40f79e63e05726e34df562d024ef61b4f59e",
+   "size": 4707
+  },
+  {
+   "path": "share/rizin/syscall/linux-sparc-32.sdb",
+   "sha256": "6044666d902576a749c1a67ab7461ca575dc5c29d9e334faada12ed198eb6eab",
+   "size": 3474
+  },
+  {
+   "path": "share/rizin/syscall/linux-x86-32.sdb",
+   "sha256": "b4ec62bcb764a1e1cb0e2a601d86ccbf4e4a5a0c5468cba5efc74411416ce854",
+   "size": 35402
+  },
+  {
+   "path": "share/rizin/syscall/linux-x86-64.sdb",
+   "sha256": "f762441510e7f867fa5d73bea29673b309953e1d995a50320dd5065292780eba",
+   "size": 30276
+  },
+  {
+   "path": "share/rizin/syscall/netbsd-x86-32.sdb",
+   "sha256": "f6f719866af42f02f8299464a12a4b0fbf5e432013dd5a34268eb4825af2e28f",
+   "size": 1865
+  },
+  {
+   "path": "share/rizin/syscall/openbsd-x86-32.sdb",
+   "sha256": "ecb7e3a027f470616ebf2bc37de76aba0830c9a83be3b1042bcaa5bfcd08cdfb",
+   "size": 15315
+  },
+  {
+   "path": "share/rizin/syscall/openbsd-x86-64.sdb",
+   "sha256": "ecb7e3a027f470616ebf2bc37de76aba0830c9a83be3b1042bcaa5bfcd08cdfb",
+   "size": 15315
+  },
+  {
+   "path": "share/rizin/syscall/s110-arm-16.sdb",
+   "sha256": "276dbe8f008ae195862fc18df3c0e622d8606e68d02abd2f6442b5e4e6c91568",
+   "size": 15233
+  },
+  {
+   "path": "share/rizin/syscall/windows-x86-32.sdb",
+   "sha256": "fa94f52952012472aaef3de3f5e0f2f5e2d3237f15793e6794d4f93eb264c208",
+   "size": 137644
+  },
+  {
+   "path": "share/rizin/syscall/windows-x86-64.sdb",
+   "sha256": "fa94f52952012472aaef3de3f5e0f2f5e2d3237f15793e6794d4f93eb264c208",
+   "size": 137644
+  },
+  {
+   "path": "share/rizin/types/cc-arm-16.sdb",
+   "sha256": "ccfd69132d9fa29ba3e514d9fca434f121a7787023cfb1cc8faa44b9ff8126c1",
+   "size": 1569
+  },
+  {
+   "path": "share/rizin/types/cc-arm-32.sdb",
+   "sha256": "9ec744b0b12097ff9436c8cbda02433646e9c7682dcc91fd5482cda4f16f4695",
+   "size": 1860
+  },
+  {
+   "path": "share/rizin/types/cc-arm-64.sdb",
+   "sha256": "2fdedc78fab47071ec51a3813a6ffe10abefbb340f54fa04983257a6f7259198",
+   "size": 2018
+  },
+  {
+   "path": "share/rizin/types/cc-avr-8.sdb",
+   "sha256": "4b0de056a05e175c65d4bb4a4862f496a526a585c5f14f32b730a0c8f1faca89",
+   "size": 1448
+  },
+  {
+   "path": "share/rizin/types/cc-hexagon-32.sdb",
+   "sha256": "7a200cd9d766f8e3ed5fb5f2b0f38161e047a7730a1d5ba862b6a01860e65f56",
+   "size": 2160
+  },
+  {
+   "path": "share/rizin/types/cc-m68k-32.sdb",
+   "sha256": "939c0635b9d3f6bddcd7bc42a3577beae98548dad20f28901b2b186005e9e14e",
+   "size": 1204
+  },
+  {
+   "path": "share/rizin/types/cc-mips-32.sdb",
+   "sha256": "67c099b7cc3607d18a30f625a7260c480f3d30c0d552d4b9b5f18eba36351d1e",
+   "size": 2167
+  },
+  {
+   "path": "share/rizin/types/cc-mips-64.sdb",
+   "sha256": "67c099b7cc3607d18a30f625a7260c480f3d30c0d552d4b9b5f18eba36351d1e",
+   "size": 2167
+  },
+  {
+   "path": "share/rizin/types/cc-ppc-32.sdb",
+   "sha256": "a0dd985d81880fbea43373d86b4e0818b3c94b18c2725d73557c0c1a71149e6c",
+   "size": 1519
+  },
+  {
+   "path": "share/rizin/types/cc-ppc-64.sdb",
+   "sha256": "c4db6c0fe326866ec01d2e0ec34a3aa54e109a1a83ec5a1302d286c4cf7d6462",
+   "size": 1519
+  },
+  {
+   "path": "share/rizin/types/cc-riscv-64.sdb",
+   "sha256": "4115ebce048f46203913f71fa22a455fa593c8452bc73c358125e8a3579e7054",
+   "size": 1437
+  },
+  {
+   "path": "share/rizin/types/cc-sparc-32.sdb",
+   "sha256": "3ba9947d5cc76517e5f662c1d3a64382d10e5ff934078d68a89070b44a46ba24",
+   "size": 1427
+  },
+  {
+   "path": "share/rizin/types/cc-spc700-16.sdb",
+   "sha256": "2dfaa6d85027b28f40d3c38cc08e4b9ce741bb12d1845c95da007dc209a7f5fd",
+   "size": 1279
+  },
+  {
+   "path": "share/rizin/types/cc-sysz-64.sdb",
+   "sha256": "8cfee245326c6ed5abb51d99decde3117a61c7469a3de78c7bd705e9620739b9",
+   "size": 1341
+  },
+  {
+   "path": "share/rizin/types/cc-tms320-32.sdb",
+   "sha256": "7ee5dedb2527d53ca1dfe7ad1fe71df0e7a6fb55afdc735cae01d0d5e0e7fa92",
+   "size": 1420
+  },
+  {
+   "path": "share/rizin/types/cc-tricore-32.sdb",
+   "sha256": "cef6f86e7bebd466aec1ec8129f168f749af30d5593078c16f4e2e238b7af940",
+   "size": 1619
+  },
+  {
+   "path": "share/rizin/types/cc-x86-16.sdb",
+   "sha256": "b5ab770c9ea53b874a8f42a2436c8711fcf606b176412f3366013a91eac7dbb4",
+   "size": 2383
+  },
+  {
+   "path": "share/rizin/types/cc-x86-32.sdb",
+   "sha256": "5d7ec5078a2ca9692b02dbf92327e61588221e437c57c39aa6e979defbaa3dbd",
+   "size": 2734
+  },
+  {
+   "path": "share/rizin/types/cc-x86-64.sdb",
+   "sha256": "0ed9e0db6afa6d6b5701092a48ac746ddc5add3ff1b25616fd1fd7eccd545cbc",
+   "size": 2859
+  },
+  {
+   "path": "share/rizin/types/cc-xtensa-32.sdb",
+   "sha256": "13f9aeaab421d3e36886df389d696f3bfa1e333e079e6bd65509e001e05e6e26",
+   "size": 1427
+  },
+  {
+   "path": "share/rizin/types/functions-android.sdb",
+   "sha256": "3a6a14c827a3a48702452c237c9aa5bb44774c3d316f23834486a9d3ebda478a",
+   "size": 2688
+  },
+  {
+   "path": "share/rizin/types/functions-libc.sdb",
+   "sha256": "4dbfda17a784982542fcf6f77bfddd0c5bdf52ca76a0d79e92096f15d83e0727",
+   "size": 102784
+  },
+  {
+   "path": "share/rizin/types/functions-linux.sdb",
+   "sha256": "e3101baaf60d1eceee94fdc08d5c889fa371468354a50f2a0111d2ed36f7cc08",
+   "size": 8826
+  },
+  {
+   "path": "share/rizin/types/functions-macos.sdb",
+   "sha256": "8da545f258463cdd4cd71c5f65c5465cead9e8ec5e9b1935c74a38b83d5db588",
+   "size": 9717
+  },
+  {
+   "path": "share/rizin/types/functions-windows.sdb",
+   "sha256": "9d02b5a5249a22ca084584680c56d1aeec4812b79a3e819d7ce284391654afb3",
+   "size": 1998943
+  },
+  {
+   "path": "share/rizin/types/spec.sdb",
+   "sha256": "faa13b03db892183503c22671e0017e5e7beb60131f88f2997cfd23e795536b2",
+   "size": 1646
+  },
+  {
+   "path": "share/rizin/types/types-16.sdb",
+   "sha256": "ef5e69bf9b9fd3c404d86b3afd78bd73c826df977250d70b47b8923f5e67e7a3",
+   "size": 4018
+  },
+  {
+   "path": "share/rizin/types/types-32.sdb",
+   "sha256": "d9714aa9e8f33cf64c77d6ef69e9fb8ae6ce6c340fe779e45d93d4bc3680e7b6",
+   "size": 4018
+  },
+  {
+   "path": "share/rizin/types/types-64.sdb",
+   "sha256": "0508ed9afb41e948a360b897617604d9844517d3ae2321b0b0152bd579bb41cb",
+   "size": 4018
+  },
+  {
+   "path": "share/rizin/types/types-android.sdb",
+   "sha256": "1c60d250bba46f30e2df9c93e371c48b4909c4c9f411862eef58656043ad1e4f",
+   "size": 2153
+  },
+  {
+   "path": "share/rizin/types/types-arm-ios-16.sdb",
+   "sha256": "7ec1d4a139ebe7f621bb5abe4ec692a71d5700a634570f4bd9775ca3ebf3e769",
+   "size": 2767
+  },
+  {
+   "path": "share/rizin/types/types-arm-ios-32.sdb",
+   "sha256": "d547f109253d322c09669cbe70d8c434d1c02d53b39651348daec7ad54b71162",
+   "size": 3550
+  },
+  {
+   "path": "share/rizin/types/types-arm-ios-64.sdb",
+   "sha256": "298364f0934ced0c942f30c5fa4fea51b0ca6b66616e055769d69d96c72b63d9",
+   "size": 3550
+  },
+  {
+   "path": "share/rizin/types/types-atomic.sdb",
+   "sha256": "98f521ebbb8cac7aa6be67224d2026f14551fcdbdb00715b8432a2276a6bb471",
+   "size": 13923
+  },
+  {
+   "path": "share/rizin/types/types-libc.sdb",
+   "sha256": "e88cfcd67facd1b16cd44f9ad3ce51d1470809bd6d1972cd09367d1bd88de0ff",
+   "size": 5859
+  },
+  {
+   "path": "share/rizin/types/types-linux.sdb",
+   "sha256": "eaa0992f529d41d5de6cc1c981758b453338b1986e9f0381beda46856e1074d8",
+   "size": 4247
+  },
+  {
+   "path": "share/rizin/types/types-macos.sdb",
+   "sha256": "b4e03663ed86529527300ef10acffee9420a52d1588e85486da085ba71482804",
+   "size": 4542
+  },
+  {
+   "path": "share/rizin/types/types-windows.sdb",
+   "sha256": "5fb16afd35c101ffeb44ea3d1c031add451e18c4b9f7d9824a293358d5167e38",
+   "size": 119983
+  },
+  {
+   "path": "share/rizin/types/types-x86-macos-64.sdb",
+   "sha256": "7ec1d4a139ebe7f621bb5abe4ec692a71d5700a634570f4bd9775ca3ebf3e769",
+   "size": 2767
+  },
+  {
+   "path": "share/rizin/types/types-x86-windows-32.sdb",
+   "sha256": "7f46e040246bf8e3f799675dbafaaf430c144f7f1304b4228038533d310c5e56",
+   "size": 266424
+  },
+  {
+   "path": "share/rizin/types/types-x86-windows-64.sdb",
+   "sha256": "c75d8fe096b5124c7cd52028b39dc777d53ab095e76502eb0f89f367b64dacb1",
+   "size": 243309
+  }
+ ]
+}

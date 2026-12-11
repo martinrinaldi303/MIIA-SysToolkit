@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "security.yara_scan",
+  "intents": [
+    "security.yara_scan"
+  ],
+  "summary": {
+    "es": "Buscar malware u otros patrones con reglas YARA propias en una carpeta (solo lectura).",
+    "en": "Search a folder for malware or other patterns with your own YARA rules (read-only)."
+  },
+  "domain": "security",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "rules",
+      "type": "path",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Carpeta con las reglas .yar o .yara, p. ej. /media/kali/reglas"
+    },
+    {
+      "name": "target",
+      "type": "path",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Carpeta a revisar, p. ej. /mnt/windows/Users"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "yara",
+      "find"
+    ]
+  },
+  "timeout_seconds": 7200,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--rules",
+    "{rules}",
+    "--target",
+    "{target}"
+  ],
+  "docs": "yara -r -N -w -a 60 --skip-larger=512MB con los .yar/.yara de la carpeta (hasta 200, sin subcarpetas). MIIA no trae reglas: el usuario usa las suyas (de su equipo de seguridad o de proyectos públicos). Sin root: lo que el usuario del live no puede leer se cuenta y se informa. Una coincidencia es un indicio, no una prueba. YARA: el de la unidad (ADR 0023)."
+}

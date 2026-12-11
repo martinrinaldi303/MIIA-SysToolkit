@@ -100,6 +100,10 @@ class Session:
         is_dir = getattr(self.probe, "is_dir", None)
         return is_dir(path) if is_dir is not None else True
 
+    def _file_exists(self, path: str) -> bool:
+        is_file = getattr(self.probe, "is_file", None)
+        return is_file(path) if is_file is not None else True
+
     # --- ciclo de vida y memoria -----------------------------------------------------
     def start(self, host_id: str, miia_version: str) -> None:
         """Registra el entorno, las herramientas disponibles y abre la sesión en la base."""
@@ -170,7 +174,8 @@ class Session:
                 values, missing = validate_args(tool.parameters, raw,
                                                 block_device_exists=self._block_device_exists,
                                                 excluded=self.config.excluded,
-                                                dir_exists=self._dir_exists)
+                                                dir_exists=self._dir_exists,
+                                                file_exists=self._file_exists)
             except ArgumentError as exc:
                 # Se descarta el valor inválido y se vuelve a preguntar.
                 error = "; ".join(exc.errors)

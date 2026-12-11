@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "min_glibc": "2.36",
+  "packages": [
+    {
+      "id": "gddrescue",
+      "version": "1.27-1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "url": "https://deb.debian.org/debian/pool/main/d/ddrescue/gddrescue_1.27-1_amd64.deb",
+      "source": "ddrescue 1.27-1 (Debian 12)",
+      "license": "licenses/gddrescue.copyright"
+    }
+  ],
+  "programs": [
+    {
+      "name": "ddrescue",
+      "kind": "elf",
+      "entry": "bin/ddrescue",
+      "needs": [],
+      "package": "gddrescue"
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/ddrescue",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 123456
+    },
+    {
+      "path": "licenses/gddrescue.copyright",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "size": 1200
+    }
+  ]
+}

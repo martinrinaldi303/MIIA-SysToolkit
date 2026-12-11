@@ -66,7 +66,9 @@ class Registry:
         if tool.manifest["entrypoint"]["interpreter"] == "bash" and not context["capabilities"]["binaries"].get("bash"):
             return Availability("missing_deps", ("bash",), "falta el intérprete bash")
         binaries = context["capabilities"]["binaries"]
-        missing = tuple(b for b in tool.manifest["dependencies"]["binaries"] if not binaries.get(b))
+        portable = set(context["capabilities"].get("portable", ()))  # ADR 0023
+        missing = tuple(b for b in tool.manifest["dependencies"]["binaries"]
+                        if not binaries.get(b) and b not in portable)
         if missing:
             return Availability("missing_deps", missing, "faltan dependencias: " + ", ".join(missing))
         return Availability("available")

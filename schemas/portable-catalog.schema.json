@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catálogo de programas portables de la unidad (ADR 0023)",
+  "description": "Archivos en MIIA/portable/linux-x86_64/ con su hash, los paquetes oficiales de donde salieron y qué programas forman. Lo arma deploy/stage_portable.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "platform", "min_glibc", "packages", "programs", "files"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "platform": {"const": "linux-x86_64"},
+    "min_glibc": {"type": "string", "pattern": "^2\\.[0-9]{1,3}$"},
+    "packages": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "url", "sha256", "license"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.+-]{0,60}$"},
+          "version": {"type": "string", "pattern": "^[A-Za-z0-9.+~:_-]{1,60}$"},
+          "url": {"type": "string", "pattern": "^https://(deb\\.debian\\.org|github\\.com|files\\.pythonhosted\\.org)/[A-Za-z0-9._~/%+-]{1,300}$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "source": {"type": "string", "maxLength": 200},
+          "license": {"type": "string", "pattern": "^licenses/[A-Za-z0-9._+-]{1,100}$"}
+        }
+      }
+    },
+    "programs": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "entry", "package"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,40}$"},
+          "kind": {"enum": ["elf", "python", "perl"]},
+          "entry": {"type": "string", "pattern": "^(bin|python|perl)/[A-Za-z0-9._+-]{1,80}$"},
+          "needs": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {"type": "string", "pattern": "^(lib|python|perl|share)/([A-Za-z0-9._+-]{1,120}/){0,8}([A-Za-z0-9._+-]{1,120})?$"}
+          },
+          "package": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.+-]{0,60}$"},
+          "prefix_env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,30}$", "description": "Variable que el lanzador fija con la carpeta de la copia, para programas que buscan sus datos ahí (Rizin: RZ_PREFIX)."}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 8192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "size"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^(bin|lib|python|perl|share|licenses)/([A-Za-z0-9._+-]{1,120}/){0,8}[A-Za-z0-9._+-]{1,120}$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

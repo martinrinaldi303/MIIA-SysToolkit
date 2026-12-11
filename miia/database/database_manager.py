@@ -336,10 +336,10 @@ class Store:
             return []
         rows = conn.execute(
             "SELECT s.id, s.started_at, s.status, e.os_name, e.adapter, "
-            "(SELECT count(*) FROM executions x WHERE x.session_id = s.id) "
+            "(SELECT count(*) FROM executions x WHERE x.session_id = s.id), e.host_id "
             "FROM sessions s JOIN environments e ON e.id = s.environment_id "
             "ORDER BY s.started_at DESC, s.rowid DESC LIMIT ?", (int(limit),)).fetchall()
-        keys = ("id", "started_at", "status", "os_name", "adapter", "executions")
+        keys = ("id", "started_at", "status", "os_name", "adapter", "executions", "host_id")
         return [dict(zip(keys, row)) for row in rows]
 
     def delete_session(self, session_id: str) -> bool:

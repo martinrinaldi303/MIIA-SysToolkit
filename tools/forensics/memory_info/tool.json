@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "forensics.memory_info",
+  "intents": [
+    "forensics.memory_info"
+  ],
+  "summary": {
+    "es": "Analizar un volcado de memoria RAM con Volatility 3: sistema, núcleo y procesos, sin Internet.",
+    "en": "Analyze a RAM memory dump with Volatility 3: system, kernel and processes, offline."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "dump",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Volcado de memoria, p. ej. /media/kali/Evidencias/memoria.raw"
+    },
+    {
+      "name": "symbols",
+      "type": "path",
+      "required": false,
+      "ask_if": {},
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "description": "Carpeta con símbolos de Volatility (windows.zip o ISF de Linux). Enter: ninguna."
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "vol",
+      "timeout"
+    ]
+  },
+  "timeout_seconds": 5700,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--dump",
+    "{dump}",
+    "--symbols",
+    "{symbols}"
+  ],
+  "docs": "vol --offline: banners.Banners (núcleos de Linux y macOS), windows.info y, si se reconoce, windows.pslist. Sin Internet, Windows necesita el paquete de símbolos de Volatility (windows.zip) y Linux la tabla ISF de ese núcleo exacto: sin ellos solo se identifica el núcleo de Linux. Sin root. Volatility 3 (Python) con pefile: los de la unidad (ADR 0023)."
+}

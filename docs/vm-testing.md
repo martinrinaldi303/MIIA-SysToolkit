@@ -69,7 +69,7 @@ Get-Process VirtualBox, VBoxSVC -ErrorAction SilentlyContinue | Stop-Process -Fo
 
 Una vez encendida, se la puede manejar desde un `VBoxManage` sin elevar: teclado, capturas, apagado.
 
-El 2026-12-10 arrancó desde un `VBoxManage` sin elevar, con `VBoxSVC` sin elevar, y abrió el disco crudo (`\\.\PhysicalDrive1`) sin error. No se sabe qué cambió. Si vuelve a cerrarse enseguida, usar el procedimiento de arriba.
+El 2026-12-10 arrancó desde un `VBoxManage` sin elevar, con `VBoxSVC` sin elevar, y abrió el disco crudo (`\\.\PhysicalDrive1`) sin error. No se sabe qué cambió. Si vuelve a cerrarse enseguida, usar el procedimiento de arriba. El 2026-12-11, después de actualizar Ventoy, sin elevar dio `VERR_ACCESS_DENIED` sobre `usb-raw.vmdk`, y con el procedimiento de arriba arrancó.
 
 **No usar `controlvm reset` en esta VM.** El 2026-12-10, al reiniciarla, el proceso de VirtualBox se cayó (violación de acceso en `VBoxVMM.DLL`, mientras la BIOS virtual leía el disco). Quedó en *aborted* sin daño y volvió a arrancar. Para reiniciarla: `poweroff` y después `startvm`.
 
@@ -81,6 +81,11 @@ Orden de la lista: archlinux, clonezilla, Fedora, gparted, HBCD, kali, linuxmint
 
 - **Arch**: copia la imagen a RAM (unos 40 s) y queda en `root@archiso ~ #`.
 - **Kali**: llega al escritorio XFCE, con un ícono "Ventoy" que no monta nada. Se abre una terminal con Ctrl+Alt+T.
+- **Mint 22.3**: llega al escritorio Cinnamon en unos 2 minutos. Terminal con Ctrl+Alt+T. El ícono "MIIA SysToolkit" está en el menú (tecla Super y escribir `miia`).
+- **Clonezilla**: idioma, teclado y `Enter_shell`. Sin `miia`, porque `ventoy.json` no lo incluye. La partición es `/dev/dm-1`: `sudo mount -o uid=$(id -u),gid=$(id -g) /dev/dm-1 /mnt/v`. La red se levanta con `sudo dhclient <placa>`.
+- **GParted**: "Don't touch keymap", idioma 33 y modo 2 (consola de root). La red ya está.
+- **Fedora 45**: con Ventoy 1.1.17 **no arrancaba**: quedaba en la pantalla de carga, con Esc se veía dracut esperando `/dev/ventoy`, y a los 4-5 minutos caía en emergencia. Con Ventoy 1.1.19 (USB actualizado el 2026-12-11) llega a GNOME en unos 2 minutos. Esc o Tab+Enter cierran la bienvenida; la terminal se abre con la tecla Super y escribiendo `terminal`. `liveuser` no puede montar con `udisksctl --no-user-interaction`.
+- **Probar un cambio en la partición de Ventoy sin escribir el USB** (por ejemplo, otro `miia_injection.tar.gz`): se arranca Arch (root), se monta el dm `VentoyPart`, se copia el archivo y se reinicia **desde adentro** con `reboot`. El disco diferencial del modo inmutable sobrevive a un reinicio del sistema invitado, pero no a apagar la VM. El 2026-12-11, `reboot` y `systemctl reboot` desde el invitado no hicieron caer VirtualBox, a diferencia de `controlvm reset`.
 
 Después, en la VM:
 
@@ -138,7 +143,7 @@ En el menú: F5 (*Tools*) → *Check plugin json configuration (ventoy.json)* �
 
 ### Pendiente
 
-Fedora, Clonezilla y Mint vía Ventoy; hardware real (SMART, sensores); y una prueba que escriba de verdad en la unidad (sin inmutable), con aprobación del usuario.
+Fedora 45 vía Ventoy: con Ventoy 1.1.17 no arranca (ver la sección 5). También falta el hardware real (SMART, sensores, NVMe) y una prueba que escriba de verdad en la unidad (sin el modo inmutable), con aprobación del usuario.
 
 ## 4. Las herramientas en varias ISO (2026-12-10)
 
@@ -173,6 +178,29 @@ Por ISO:
 - **Hiren's (Windows PE):** pide 4 GB de RAM. Se abre `cmd` con Win+R. No trae `curl` ni `where`:
   - para ver si existe un programa: `for %c in (python.exe curl.exe) do @echo %c = [%~$PATH:c]`;
   - para subir un archivo, PowerShell con `Invoke-WebRequest -Method Put`.
+
+## 5. Programas portables y herramientas nuevas vía Ventoy (2026-12-10)
+
+Prueba de los 18 programas portables (ADR 0023) y las 14 herramientas nuevas, con el USB real en `miia-ventoy` (modo inmutable). El runtime y los programas llegan por HTTP, así que no hace falta escribir en `D:`. En el host:
+
+1. Armar la carpeta de programas: `python deploy/stage_portable.py --files <carpeta con los .deb y los archivos de GitHub> --dest <carpeta vacía>`. Las descargas se verifican con `deploy/resolve_portable.py` (ver el ADR 0023).
+2. Empaquetarla como `www/portable.tar.gz`, con `portable/linux-x86_64/` en la raíz del tar, y el repo como `www/miia-repo.tar.gz` (`mkrepo.py`).
+3. `server.py` sirve `portable.sh`, `portable_run.py` y los dos tar.
+
+En la VM (también en las distros sin `curl`):
+
+```sh
+python3 -c "import urllib.request as u; print(u.urlopen('http://10.0.2.2:8765/portable.sh').read().decode())" | bash -s <nombre>
+```
+
+`portable.sh` arma en RAM un disco `scsi_debug` (ext4, FAT y ext4 con archivos), un destino loop, reglas YARA (una con `:` en el nombre), un firmware falso, un volcado con el banner de Linux y, si la distro trae GDB, un core de `sleep`. Después corre `portable_run.py`, que hace dos cosas:
+
+- **A.** Copia y verifica los 18 programas aunque la distro los tenga, y arranca cada uno.
+- **B.** Corre las herramientas por el camino de MIIA: `RuntimeGuard` copia solo los programas que faltan, y el ejecutor eleva con `sudo -n`.
+
+También imprime el id anónimo del equipo, para comparar entre distros. Las líneas `ESPERADO:` marcan las negativas que tienen que salir. El log llega como `results/port-<nombre>.log`, con un resumen de marcas al final.
+
+El aviso `mount: /mnt/tl: wrong fs type` de Clonezilla y GParted es del armado de la prueba, no de MIIA: la línea de tiempo corre igual, pero con una sola entrada (`lost+found`), porque no se pudieron copiar los archivos de prueba.
 
 ## Scripts
 
@@ -658,4 +686,232 @@ main > "$LOG" 2>&1
 echo "FIN $NAME" >> "$LOG"
 put "$LOG" "$NAME.log"
 echo "Listo: resultados enviados ($NAME.log)"
+```
+
+### `www/portable.sh` (dentro de la VM, programas portables)
+
+```bash
+#!/usr/bin/env bash
+# Prueba de los programas portables (ADR 0023) y las 14 herramientas nuevas en una ISO.
+# Discos de prueba en RAM (scsi_debug y un loop): no se toca ningún disco real.
+# Uso:  curl -fsS http://10.0.2.2:8765/portable.sh | bash -s <nombre>
+H=http://10.0.2.2:8765
+NAME=${1:-iso}
+LOG=/tmp/port-$NAME.log
+exec 3>&1 4>&2 >"$LOG" 2>&1
+S=""
+if [ "$(id -u)" -ne 0 ]; then
+    if sudo -n true 2>/dev/null; then S="sudo -n"; else echo "SIN ROOT: sudo pide contraseña"; fi
+fi
+cd /tmp || exit 1
+fetch() { if command -v curl >/dev/null 2>&1; then curl -fsS "$1" -o "$2"; else
+    python3 -c 'import sys, urllib.request; open(sys.argv[2], "wb").write(urllib.request.urlopen(sys.argv[1]).read())' "$1" "$2"; fi; }
+upload() { if command -v curl >/dev/null 2>&1; then curl -fsS -T "$1" "$2" >/dev/null; else
+    python3 -c 'import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[2], data=open(sys.argv[1], "rb").read(), method="PUT"))' "$1" "$2"; fi; }
+t0=$(date +%s)
+rm -rf /tmp/mi; mkdir -p /tmp/mi/runtime
+fetch "$H/miia-repo.tar.gz" /tmp/mi/repo.tar.gz && tar -C /tmp/mi/runtime -xzf /tmp/mi/repo.tar.gz
+fetch "$H/portable.tar.gz" /tmp/mi/portable.tar.gz && tar -C /tmp/mi -xzf /tmp/mi/portable.tar.gz
+fetch "$H/portable_run.py" /tmp/mi/portable_run.py
+rm -f /tmp/mi/*.tar.gz
+echo "== descarga y extracción: $(( $(date +%s) - t0 )) s; $(du -sh /tmp/mi/portable | cut -f1) de programas"
+echo "== sistema =="; uname -r; grep PRETTY /etc/os-release; id; python3 --version
+command -v ldd >/dev/null && ldd --version 2>&1 | head -n 1
+
+echo "== disco de prueba (scsi_debug) y destino (loop en RAM) =="
+D=""
+if $S modprobe scsi_debug dev_size_mb=200 2>/dev/null; then
+    sleep 3
+    D="$(lsblk -dnpo NAME,MODEL | awk '$2=="scsi_debug"{print $1; exit}')"
+fi
+if [ -n "$D" ]; then
+    if command -v sfdisk >/dev/null 2>&1; then
+        printf 'label: gpt\nsize=48M, type=L\nsize=48M, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7\nsize=64M, type=L\n' | $S sfdisk -q "$D"
+    else
+        $S parted -s "$D" mklabel gpt mkpart a ext4 1MiB 49MiB mkpart b fat32 49MiB 97MiB mkpart c ext4 97MiB 161MiB
+    fi
+    $S partx -u "$D" 2>/dev/null; sleep 2
+    $S mkfs.ext4 -q -F "${D}1"; $S mkfs.vfat -n PRUEBA "${D}2" >/dev/null; $S mkfs.ext4 -q -F -L tl "${D}3"
+    $S mkdir -p /mnt/tl; $S mount "${D}3" /mnt/tl
+    printf 'hola\n' | $S tee /mnt/tl/nuevo.txt >/dev/null; $S mkdir -p /mnt/tl/docs; $S cp /etc/os-release /mnt/tl/docs/
+    $S umount /mnt/tl
+    $S udevadm settle 2>/dev/null; lsblk -o NAME,SIZE,FSTYPE "$D"
+else
+    echo "SIN scsi_debug: se saltean las herramientas de discos"
+fi
+$S truncate -s 400M /tmp/destino.img; LOOP="$($S losetup -f --show /tmp/destino.img)"
+$S mkfs.ext4 -q -F -L destino "$LOOP"; $S mkdir -p /mnt/destino; $S mount "$LOOP" /mnt/destino
+$S mkdir -p /mnt/destino/reglas /mnt/destino/objetivo /mnt/destino/photorec
+printf 'rule MiiaPrueba { strings: $a = "MIIA-PRUEBA-YARA" condition: $a }\n' | $S tee /mnt/destino/reglas/prueba.yar >/dev/null
+printf 'rule Otra { condition: false }\n' | $S tee "/mnt/destino/reglas/con:dos.yar" >/dev/null
+printf 'texto con MIIA-PRUEBA-YARA adentro\n' | $S tee /mnt/destino/objetivo/sospechoso.txt >/dev/null
+printf 'nada\n' | $S tee /mnt/destino/objetivo/limpio.txt >/dev/null
+$S cp /bin/ls /mnt/destino/objetivo/ls; $S cp "$(command -v sleep)" /mnt/destino/objetivo/sleep
+{ gzip -c /etc/os-release; cat /bin/ls; head -c 65536 /dev/urandom; } | $S tee /mnt/destino/fw.bin >/dev/null
+{ head -c 16777216 /dev/zero; printf 'Linux version 6.1.0-miia (prueba@miia) (gcc (Debian 12.2.0-14) 12.2.0) #1 SMP PREEMPT_DYNAMIC Debian 6.1.0\n'; head -c 4194304 /dev/zero; } | $S tee /mnt/destino/mem.raw >/dev/null
+if command -v gcore >/dev/null 2>&1; then
+    sleep 600 & SP=$!
+    $S gcore -o /mnt/destino/core "$SP" >/dev/null 2>&1; kill "$SP" 2>/dev/null
+fi
+$S chmod -R a+rX /mnt/destino
+ls -la /mnt/destino /mnt/destino/reglas
+IF="$(ip -o route show default 2>/dev/null | awk '{print $5; exit}')"
+echo "interfaz: ${IF:-?}"
+
+python3 -I /tmp/mi/portable_run.py /tmp/mi/runtime "${D:--}" "${IF:-lo}" 2>&1 || true
+echo; echo "== lo que escribieron las herramientas =="; ls -la /mnt/destino /mnt/destino/photorec 2>/dev/null | head -40
+
+$S umount /mnt/destino; $S losetup -d "$LOOP"; $S rm -f /tmp/destino.img
+[ -z "$D" ] || $S modprobe -r scsi_debug 2>/dev/null
+echo "FIN ($(( $(date +%s) - t0 )) s)"
+exec 1>&3 2>&4
+{ echo; echo "== Resumen de marcas =="; grep -nE '\[ATENCIÓN\]|\[AVISO\]| MAL |estado=(error|missing|insuff|unsupp|invalid)|Traceback' "$LOG"; } > "$LOG.resumen"
+cat "$LOG.resumen" >> "$LOG"
+upload "$LOG" "$H/results/port-$NAME.log" && echo "Listo: port-$NAME.log enviado" || echo "no se pudo subir: está en $LOG"
+```
+
+### `www/portable_run.py` (dentro de la VM, lo baja `portable.sh`)
+
+```python
+"""Prueba de los programas portables y las herramientas nuevas (ADR 0023) dentro de una ISO.
+
+python3 -I portable_run.py <runtime> <disco_prueba|-> <interfaz>
+Corre como el usuario del live: las herramientas de root se elevan con sudo -n como en MIIA.
+"""
+import hashlib
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+RT = Path(sys.argv[1])
+DISK = sys.argv[2] if sys.argv[2] != "-" else None
+IFACE = sys.argv[3]
+sys.path.insert(0, str(RT))
+
+from miia.__main__ import _portable_pack  # noqa: E402
+from miia.core import integrity, portable  # noqa: E402
+from miia.core.context_detector import detect, host_fingerprint  # noqa: E402
+from miia.core.executor import Interpreters, execute  # noqa: E402
+from miia.core.probe import Probe  # noqa: E402
+from miia.core.tool_registry import load_registry  # noqa: E402
+
+probe = Probe("/")
+reg = load_registry()
+det = detect(probe, reg.required_binaries(), bundle=str(RT))
+ctx = det.context
+pack = _portable_pack(ctx, probe)
+print("python", sys.version.split()[0], "| glibc", portable.glibc_version(), "| adaptador", ctx["adapter"],
+      "|", ctx["os"]["name"])
+print("id del equipo (huella anónima):", host_fingerprint(probe), "| placas:",
+      " ".join(sorted(n for n in os.listdir("/sys/class/net") if n != "lo" and not os.path.exists(f"/sys/devices/virtual/net/{n}"))))
+print("la distro no tiene y usa los de la unidad:", ", ".join(ctx["capabilities"]["portable"]) or "ninguno")
+missing = sorted(n for n, p in ctx["capabilities"]["binaries"].items() if not p and n not in ctx["capabilities"]["portable"])
+print("faltan igual:", ", ".join(missing) or "nada")
+
+print("\n================ A. Cada programa de la unidad, forzado (aunque la distro lo tenga) ================")
+catalog = portable.load_catalog()
+root = portable.pack_root(RT.parent)
+VERSION = {"ddrescue": ["--version"], "ewfacquire": ["-V"], "ewfverify": ["-V"], "ewfinfo": ["-V"],
+           "smartctl": ["--version"], "photorec": ["/version"], "fls": ["-V"], "mactime": ["-V"],
+           "mtr": ["--version"], "mtr-packet": ["--version"], "iperf3": ["--version"], "yara": ["--version"],
+           "lshw": ["-short", "-quiet"], "tcpdump": ["--version"], "nvme": ["version"], "rizin": ["-v"],
+           "binwalk": ["--help"], "vol": ["--help"]}
+forced = portable.Pack(catalog, root, frozenset(catalog.programs), probe.which)
+with tempfile.TemporaryDirectory() as tmp:
+    t0 = time.monotonic()
+    forced.stage(sorted(catalog.programs), Path(tmp) / "portable")
+    print(f"copia verificada de los {len(catalog.programs)} programas a RAM: {time.monotonic() - t0:.1f} s")
+    bad = 0
+    for name in sorted(catalog.programs):
+        launcher = Path(tmp) / "portable" / "path" / name
+        try:
+            p = subprocess.run([str(launcher)] + VERSION.get(name, ["--version"]), capture_output=True,
+                               stdin=subprocess.DEVNULL, timeout=60)
+            out = (p.stdout + p.stderr).decode("utf-8", "replace").strip()
+            broken = any(s in out for s in ("error while loading shared libraries", "GLIBC_", "GLIBCXX_",
+                                             "No such file", "not found", "Traceback", "ModuleNotFoundError"))
+            # lshw -version y mtr-packet no imprimen nada: alcanza con que arranquen sin error de carga.
+            ok = not broken and (bool(out) or p.returncode == 0)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            out, ok = str(exc), False
+        bad += not ok
+        print(f"  {'OK ' if ok else 'MAL'} {name:11} {out.splitlines()[0][:90] if out else '(sin salida)'}")
+        if not ok:
+            print("      " + out[:400].replace("\n", "\n      "))
+    print(f"programas que no arrancan: {bad}")
+
+print("\n================ B. Herramientas por el camino de MIIA (RuntimeGuard + ejecutor) ================")
+files = {}
+for path in RT.rglob("*"):
+    if path.is_file() and "__pycache__" not in path.parts:
+        files[path.relative_to(RT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+guard = integrity.RuntimeGuard(RT, files, RT.parent, pack)
+interp = Interpreters(bash=probe.which("bash"), sudo=probe.which("sudo"))
+sudo_ok = os.getuid() == 0 or (interp.sudo and subprocess.run([interp.sudo, "-n", "true"]).returncode == 0)
+
+
+def run(tid, values, show=3500):
+    tool = reg.tools[tid]
+    av = reg.availability(tool, ctx)
+    print(f"\n######## {tid} {values}  [{av.status}{' ' + ' '.join(av.missing) if av.missing else ''}]")
+    if av.status != "available":
+        return None
+    elevate = tool.manifest["privilege"] == "root" and os.getuid() != 0
+    if elevate and not sudo_ok:
+        print("  (salteada: sin sudo -n)")
+        return None
+    t0 = time.monotonic()
+    res = execute(tool, values, plan_id="prueba", step=1, elevate=elevate, interpreters=interp,
+                  default_max_bytes=65536, guard=guard)
+    print(f"  estado={res['status']} código={res['exit_code']} {time.monotonic() - t0:.1f} s")
+    if res["stdout"].strip():
+        print("  " + res["stdout"][:show].rstrip().replace("\n", "\n  "))
+    if res["stderr"].strip():
+        print("  stderr: " + res["stderr"][:800].rstrip().replace("\n", "\n  "))
+    return res
+
+
+run("hardware.inventory", {}, show=1500)
+run("networking.link_settings", {"interface": IFACE})
+run("networking.route_trace", {"target": "10.0.2.2"})
+server = threading.Thread(target=run, args=("networking.throughput", {"mode": "servidor", "seconds": "10"}))
+server.start()
+time.sleep(4)
+run("networking.throughput", {"mode": "cliente", "host": "127.0.0.1", "seconds": "5"})
+server.join(timeout=120)
+if os.path.isdir("/mnt/destino"):
+    pinger = subprocess.Popen(["ping", "-c", "25", "-i", "0.4", "10.0.2.2"], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL)
+    run("networking.packet_capture", {"interface": IFACE, "seconds": "10", "destination": "/mnt/destino"})
+    pinger.wait()
+    run("security.yara_scan", {"rules": "/mnt/destino/reglas", "target": "/mnt/destino/objetivo"})
+    run("forensics.binary_info", {"file": "/mnt/destino/objetivo/ls"}, show=2500)
+    run("forensics.firmware_scan", {"file": "/mnt/destino/fw.bin"})
+    run("forensics.memory_info", {"dump": "/mnt/destino/mem.raw"})
+    core = sorted(Path("/mnt/destino").glob("core.*"))
+    if core:
+        run("forensics.core_backtrace", {"program": "/mnt/destino/objetivo/sleep", "core": str(core[0])})
+    else:
+        print("\n######## forensics.core_backtrace: sin gdb/gcore en esta distro, no hay core de prueba")
+if DISK:
+    p2, p3 = DISK + "2", DISK + "3"
+    run("recovery.rescue_image", {"device": p2, "destination": "/mnt/destino", "name": "rescate"})
+    run("recovery.rescue_image", {"device": p2, "destination": "/mnt/destino", "name": "rescate"}, show=600)
+    run("recovery.rescue_image", {"device": p3, "destination": "/mnt/destino", "name": "rescate"}, show=600)
+    print("ESPERADO: la 2.ª continúa; la 3.ª se niega (otro disco)")
+    run("forensics.ewf_image", {"device": p2, "destination": "/mnt/destino", "name": "caso01"})
+    run("forensics.ewf_verify", {"image": "/mnt/destino/caso01.E01"})
+    run("storage.nvme_health", {"device": DISK})
+    print("ESPERADO: código 2, no es NVMe")
+    run("storage.smart_health", {"device": DISK}, show=800)
+    run("forensics.timeline", {"device": p3, "days": "30"}, show=1200)
+    run("recovery.deleted_files", {"device": p2, "destination": "/mnt/destino/photorec", "area": "libre"}, show=1200)
+nvme = sorted(p for p in os.listdir("/sys/class/block") if p.startswith("nvme") and "p" not in p[5:])
+if nvme:
+    run("storage.nvme_health", {"device": "/dev/" + nvme[0]})
+print("\nFIN driver")
 ```

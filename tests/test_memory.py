@@ -310,5 +310,30 @@ class MemoryTui(unittest.TestCase):
             self.assertIn("subcomando desconocido", text)
 
 
+    def test_persistence_shows_the_host_id_and_marks_other_hosts(self):
+        # docs/prueba-pc-real.md: con esto se ve si dos distros reconocen el mismo equipo.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            first = build_session(base / "1", ScriptedUI(confirms=[False]))
+            first.store = dbm.open_store(base / "data")
+            first.start("host-a", "0.test")
+            first.close()
+            out: list[str] = []
+            answers = iter(["/persistencia", "/salir", "n"])
+            term = Terminal(read=lambda prompt: next(answers), write=out.append)
+            session = build_session(base / "2", TerminalUI(term, None))
+            session.store = dbm.open_store(base / "data")
+            session.start("host-b", "0.test")
+            try:
+                App(session, term, base / "data").run()
+            finally:
+                session.close()
+            text = "\n".join(out)
+            self.assertIn("equipo (huella anónima): host-b", text)
+            lines = [line for line in out if line.lstrip().startswith("sesión")]
+            self.assertTrue(any("(esta)" in line and "otro equipo" not in line for line in lines), lines)
+            self.assertTrue(any("otro equipo" in line for line in lines), lines)
+
+
 if __name__ == "__main__":
     unittest.main()

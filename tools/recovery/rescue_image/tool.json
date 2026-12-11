@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "recovery.rescue_image",
+  "intents": [
+    "recovery.rescue_image"
+  ],
+  "summary": {
+    "es": "Rescatar un disco que falla: copiarlo a una imagen en otro disco con GNU ddrescue, primero lo que se lee fácil.",
+    "en": "Rescue a failing disk: copy it to an image on another disk with GNU ddrescue, easy areas first."
+  },
+  "domain": "recovery",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "device",
+      "type": "block_device",
+      "required": true,
+      "suggest": "disk",
+      "description": "Disco o partición que falla, p. ej. /dev/sdb"
+    },
+    {
+      "name": "destination",
+      "type": "path",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "other_disk_than": "device",
+      "mount_mode": "escritura",
+      "description": "Carpeta en OTRO disco donde guardar la imagen, p. ej. /media/kali/Rescate"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9_-]{1,40}$",
+      "description": "Nombre sin extensión, p. ej. rescate_disco1 (con el mismo nombre se continúa un rescate cortado)"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "ddrescue",
+      "lsblk",
+      "findmnt",
+      "df"
+    ]
+  },
+  "timeout_seconds": 43200,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--device",
+    "{device}",
+    "--destination",
+    "{destination}",
+    "--name",
+    "{name}"
+  ],
+  "docs": "GNU ddrescue en dos pasadas: -n (lo que se lee sin errores, así lo sano queda a salvo aunque el disco muera) y -r3 (hasta 3 reintentos en las zonas malas). Escribe <nombre>.img, <nombre>.map (permite continuar) y <nombre>.origen (tamaño, modelo, serie e identificadores del disco): con el mismo nombre se continúa un rescate cortado, solo si es el mismo disco. Rechaza un origen en uso (montado, swap, device-mapper), un destino en el mismo disco o en RAM, sin espacio, o FAT32 si pasa de 4 GB. Las zonas ilegibles quedan en cero en la imagen. ddrescue: Arch, Clonezilla y GParted; en las demás, el de la unidad (ADR 0023)."
+}

@@ -258,6 +258,7 @@ def detect(probe: Probe, required_binaries: set[str] | frozenset[str] = frozense
             "package_manager": _package_manager(probe),
             "python_version": platform.python_version(),
             "network_online": None,  # el MVP no genera tráfico para averiguarlo
+            "portable": [],  # lo completa __main__ con lo que trae la unidad (ADR 0023)
         },
         "limitations": adapter.limitations(),
     }

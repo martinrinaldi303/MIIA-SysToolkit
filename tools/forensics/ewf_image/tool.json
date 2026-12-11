@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "forensics.ewf_image",
+  "intents": [
+    "forensics.ewf_image"
+  ],
+  "summary": {
+    "es": "Imagen forense en formato EnCase (E01) en otro disco, comprimida, con MD5 y SHA-256 y verificada al final.",
+    "en": "Forensic image in EnCase format (E01) on another disk, compressed, with MD5 and SHA-256, verified at the end."
+  },
+  "domain": "forensics",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "device",
+      "type": "block_device",
+      "required": true,
+      "suggest": "disk",
+      "description": "Disco o partición de la evidencia, p. ej. /dev/sdb"
+    },
+    {
+      "name": "destination",
+      "type": "path",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "other_disk_than": "device",
+      "mount_mode": "escritura",
+      "description": "Carpeta en OTRO disco donde guardar la imagen, p. ej. /media/kali/Evidencias"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9_-]{1,40}$",
+      "description": "Nombre de la imagen y del caso, p. ej. caso01_disco1"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "ewfacquire",
+      "ewfverify",
+      "lsblk",
+      "findmnt",
+      "df"
+    ]
+  },
+  "timeout_seconds": 43200,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--device",
+    "{device}",
+    "--destination",
+    "{destination}",
+    "--name",
+    "{name}"
+  ],
+  "docs": "ewfacquire -u (libewf, ewf-tools) en formato encase6, compresión deflate rápida, partes de 1,4 GiB (entran en FAT32). Calcula MD5 y SHA-256: EnCase 6 guarda dentro de la imagen solo el MD5, y el SHA-256 queda en la salida y en <nombre>.ewfacquire.log, junto con los sectores ilegibles. Después ewfverify relee todo, compara el MD5 guardado y vuelve a calcular el SHA-256. Rechaza un origen en uso, un destino en el mismo disco o en RAM y un nombre que ya existe. Reemplaza a Guymager (gráfico): el E01 lo abren Autopsy, FTK y X-Ways. ewf-tools: el de la unidad (ADR 0023)."
+}

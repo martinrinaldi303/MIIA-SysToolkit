@@ -25,11 +25,12 @@ class RealRegistry(unittest.TestCase):
         # Alarma: agregar o subir de riesgo una herramienta R2+ obliga a revisarla y anotarla acá.
         reg = load_registry()
         by_risk = {r: sorted(t.id for t in reg.tools.values() if t.risk == r) for r in ("R2", "R3", "R4")}
-        self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.wifi_scan",
-                                         "storage.surface_scan"])
-        self.assertEqual(by_risk["R3"], ["forensics.disk_image", "networking.ip_config", "recovery.backup_files",
-                                         "recovery.deleted_files", "storage.fs_repair", "storage.mount",
-                                         "storage.unmount", "system.desktop_install"])
+        self.assertEqual(by_risk["R2"], ["networking.lan_scan", "networking.latency", "networking.route_trace",
+                                         "networking.throughput", "networking.wifi_scan", "storage.surface_scan"])
+        self.assertEqual(by_risk["R3"], ["forensics.disk_image", "forensics.ewf_image", "networking.ip_config",
+                                         "networking.packet_capture", "recovery.backup_files",
+                                         "recovery.deleted_files", "recovery.rescue_image", "storage.fs_repair",
+                                         "storage.mount", "storage.unmount", "system.desktop_install"])
         self.assertEqual(by_risk["R4"], ["recovery.grub_repair"])
         for tool in reg.tools.values():
             if tool.risk in ("R3", "R4"):

@@ -367,11 +367,14 @@ class App:
         ctx = self.s.context
         for ev in ctx["boot"]["evidence"]:
             self.t.write(f"  evidencia: {ev}")
-        missing = sorted(n for n, p in ctx["capabilities"]["binaries"].items() if not p)
+        portable = set(ctx["capabilities"].get("portable", ()))
+        missing = sorted(n for n, p in ctx["capabilities"]["binaries"].items() if not p and n not in portable)
         self.t.write(f"  gestor de paquetes: {ctx['capabilities']['package_manager'] or 'no detectado'}")
         self.t.write(f"  python: {ctx['capabilities']['python_version']}")
         self.t.write(f"  uid: {ctx['privileges']['uid']} · sudo sin contraseña: {ctx['privileges']['sudo_noninteractive']}")
         self.t.write(f"  binarios ausentes: {', '.join(missing) or 'ninguno'}")
+        if portable:
+            self.t.write(f"  los trae la unidad (la distro no): {', '.join(sorted(portable))}")
 
     def persistence(self) -> None:
         store = self.s.store
@@ -384,11 +387,17 @@ class App:
         counts = store.counts()
         if counts:
             self.t.write("  registros: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        # La huella anónima del equipo: con ella se ve si dos distros reconocen el mismo
+        # equipo (docs/prueba-pc-real.md).
+        host = getattr(self.s, "host_id", None)
+        if host:
+            self.t.write(f"  equipo (huella anónima): {sanitize_text(host)}")
         for row in store.recent_sessions(5):
             mark = " (esta)" if row["id"] == self.s.session_id else ""
             where = sanitize_text(row["os_name"] or row["adapter"])
+            other = " · otro equipo" if host and row.get("host_id") not in (None, host) else ""
             self.t.write(f"  sesión {row['id']}{mark}: {row['started_at']} · {where}"
-                         f" · {row['status']} · {row['executions']} pasos")
+                         f" · {row['status']} · {row['executions']} pasos{other}")
 
     def history(self) -> None:
         if not self.s.entries:

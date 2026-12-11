@@ -252,6 +252,104 @@
       "announce": "Voy a hacer un chequeo general de solo lectura: discos, temperaturas, memoria, espacio, servicios, red y errores.",
       "tools": ["system.health_check"],
       "keywords": ["chequeo general", "chequeo completo", "chequea todo", "chequear todo", "revision general", "revision completa", "revisa todo", "revisar todo", "revisame todo", "diagnostico general", "estado general", "como esta equipo", "como esta compu", "checkup", "check up", "full check", "full checkup", "general check", "system health", "overall health"]
+    },
+    {
+      "id": "recovery.rescue_image",
+      "summary": { "es": "Rescatar un disco que falla a una imagen con ddrescue.", "en": "Rescue a failing disk to an image with ddrescue." },
+      "announce": "Voy a copiar el disco a una imagen en otro disco con GNU ddrescue: primero lo sano, después las zonas con errores.",
+      "tools": ["recovery.rescue_image"],
+      "keywords": ["rescat*", "rescat* disco", "disco danado", "disco que falla", "clonar disco danado", "ddrescue", "rescue", "failing disk", "rescue disk"]
+    },
+    {
+      "id": "forensics.ewf_image",
+      "summary": { "es": "Imagen forense en formato E01 (EnCase).", "en": "Forensic image in E01 (EnCase) format." },
+      "announce": "Voy a hacer una imagen forense E01 en otro disco con ewfacquire y a verificarla al final.",
+      "tools": ["forensics.ewf_image"],
+      "keywords": ["e01", "imagen e01", "formato e01", "ewf", "encase", "guymager", "ewfacquire", "e01 image", "expert witness"]
+    },
+    {
+      "id": "forensics.ewf_verify",
+      "summary": { "es": "Verificar una imagen forense E01.", "en": "Verify an E01 forensic image." },
+      "announce": "Voy a leer los datos de la imagen E01 y a recalcular sus hashes.",
+      "tools": ["forensics.ewf_verify"],
+      "keywords": ["verifica* e01", "verifica* imagen", "comproba* e01", "ewfverify", "ewfinfo", "verify e01", "verify image", "check e01"]
+    },
+    {
+      "id": "storage.nvme_health",
+      "summary": { "es": "Salud y desgaste de un disco NVMe.", "en": "NVMe drive health and wear." },
+      "announce": "Voy a leer el registro de salud del disco NVMe, sin escribir nada.",
+      "tools": ["storage.nvme_health"],
+      "keywords": ["nvme", "salud nvme", "desgaste ssd", "vida util ssd", "ssd gastado", "nvme health", "ssd wear"]
+    },
+    {
+      "id": "hardware.inventory",
+      "summary": { "es": "Inventario detallado del hardware (lshw).", "en": "Detailed hardware inventory (lshw)." },
+      "announce": "Voy a armar el inventario del hardware con lshw, sin números de serie.",
+      "tools": ["hardware.inventory"],
+      "keywords": ["lshw", "inventario", "inventario hardware", "memoria instalada", "ranuras memoria", "slots memoria", "placa madre", "motherboard", "hardware inventory", "ram slots"]
+    },
+    {
+      "id": "network.route_trace",
+      "summary": { "es": "Ruta hasta un destino, salto por salto (mtr).", "en": "Route to a destination, hop by hop (mtr)." },
+      "announce": "Voy a trazar la ruta con mtr: diez sondas por salto, con pérdida y latencia.",
+      "tools": ["networking.route_trace"],
+      "keywords": ["mtr", "traceroute", "tracert", "ruta red", "saltos", "por donde sale", "trace route", "route trace", "hops"]
+    },
+    {
+      "id": "network.throughput",
+      "summary": { "es": "Velocidad real de la red entre dos equipos (iperf3).", "en": "Real network throughput between two machines (iperf3)." },
+      "announce": "Voy a medir la velocidad de la red con iperf3.",
+      "tools": ["networking.throughput"],
+      "keywords": ["iperf", "iperf3", "velocidad red", "velocidad entre", "ancho banda", "throughput", "bandwidth", "network speed", "speed test"]
+    },
+    {
+      "id": "network.link_settings",
+      "summary": { "es": "Velocidad y estado del enlace por cable (ethtool).", "en": "Wired link speed and status (ethtool)." },
+      "announce": "Voy a revisar con ethtool la velocidad negociada, el duplex y los errores de la placa.",
+      "tools": ["networking.link_settings"],
+      "keywords": ["ethtool", "velocidad enlace", "enlace", "negocia", "duplex", "cable red", "link speed", "link status"]
+    },
+    {
+      "id": "network.packet_capture",
+      "summary": { "es": "Capturar el tráfico de red a un archivo pcap.", "en": "Capture network traffic to a pcap file." },
+      "announce": "Voy a capturar el tráfico con tcpdump en un archivo .pcap y a resumirlo.",
+      "tools": ["networking.packet_capture"],
+      "keywords": ["captura* trafico", "captura* paquetes", "tcpdump", "wireshark", "pcap", "sniff*", "packet capture", "capture traffic"]
+    },
+    {
+      "id": "security.yara_scan",
+      "summary": { "es": "Buscar malware con reglas YARA.", "en": "Scan for malware with YARA rules." },
+      "announce": "Voy a revisar la carpeta con tus reglas YARA, sin modificar nada.",
+      "tools": ["security.yara_scan"],
+      "keywords": ["yara", "reglas yara", "busca* malware", "malware", "virus", "escane* malware", "yara rules", "malware scan"]
+    },
+    {
+      "id": "forensics.binary_info",
+      "summary": { "es": "Ingeniería inversa básica de un ejecutable (Rizin).", "en": "Basic reverse engineering of an executable (Rizin)." },
+      "announce": "Voy a leer la estructura del ejecutable con Rizin, sin ejecutarlo.",
+      "tools": ["forensics.binary_info"],
+      "keywords": ["ingenieria inversa", "analiza* ejecutable", "analiza* binario", "ejecutable sospechoso", "rizin", "radare", "ghidra", "cutter", "reverse engineering", "analyze binary", "binary analysis"]
+    },
+    {
+      "id": "forensics.firmware_scan",
+      "summary": { "es": "Analizar una imagen de firmware (binwalk).", "en": "Analyze a firmware image (binwalk)." },
+      "announce": "Voy a buscar con binwalk qué contiene el firmware, sin extraer nada.",
+      "tools": ["forensics.firmware_scan"],
+      "keywords": ["firmware", "binwalk", "analiza* firmware", "imagen firmware", "firmware router", "firmware analysis", "router firmware", "firmware image"]
+    },
+    {
+      "id": "forensics.memory_info",
+      "summary": { "es": "Analizar un volcado de memoria RAM (Volatility 3).", "en": "Analyze a RAM memory dump (Volatility 3)." },
+      "announce": "Voy a analizar el volcado de memoria con Volatility 3, sin Internet.",
+      "tools": ["forensics.memory_info"],
+      "keywords": ["volatility", "volcado memoria", "dump memoria", "analisis memoria", "memoria volcada", "memory dump", "memory forensics", "ram dump"]
+    },
+    {
+      "id": "forensics.core_backtrace",
+      "summary": { "es": "Por qué se cayó un programa (volcado core con GDB).", "en": "Why a program crashed (core dump with GDB)." },
+      "announce": "Voy a leer el volcado core con GDB, sin ejecutar el programa.",
+      "tools": ["forensics.core_backtrace"],
+      "keywords": ["gdb", "core dump", "volcado core", "backtrace", "se cayo programa", "programa se cayo", "crash", "segfault"]
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "networking.packet_capture",
+  "intents": [
+    "network.packet_capture"
+  ],
+  "summary": {
+    "es": "Capturar el tráfico de una placa a un archivo .pcap en otro disco (para Wireshark) y resumir protocolos y conversaciones.",
+    "en": "Capture an interface's traffic to a .pcap file on another disk (for Wireshark) and summarize protocols and conversations."
+  },
+  "domain": "networking",
+  "risk": "R3",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "interface",
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9_.:@][A-Za-z0-9_.:@-]{0,14}$",
+      "suggest": "interface",
+      "description": "Interfaz, p. ej. eth0 o enp3s0"
+    },
+    {
+      "name": "seconds",
+      "type": "integer",
+      "required": false,
+      "minimum": 10,
+      "maximum": 600,
+      "default": 60,
+      "ask_if": {},
+      "description": "Segundos de captura (10 a 600)."
+    },
+    {
+      "name": "destination",
+      "type": "path",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "escritura",
+      "description": "Carpeta en un disco montado donde guardar la captura, p. ej. /media/kali/Capturas"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "tcpdump",
+      "timeout",
+      "findmnt"
+    ]
+  },
+  "timeout_seconds": 700,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--interface",
+    "{interface}",
+    "--seconds",
+    "{seconds}",
+    "--destination",
+    "{destination}"
+  ],
+  "docs": "tcpdump -w captura-<interfaz>-<fecha>.pcap (paquetes completos, tope de 2 millones) durante los segundos pedidos; nunca escribe sobre un archivo existente. El resumen lo arma tcpdump como nobody (-Z) leyendo el archivo por la entrada estándar: los paquetes ajenos no se interpretan como root. Reemplaza a Wireshark (gráfico). La captura tiene datos privados de la red: R3. tcpdump: Arch, Clonezilla, Kali y Mint; en las demás, el de la unidad (ADR 0023)."
+}

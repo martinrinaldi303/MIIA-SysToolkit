@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "networking.link_settings",
+  "intents": [
+    "network.link_settings"
+  ],
+  "summary": {
+    "es": "Estado del enlace por cable con ethtool: velocidad negociada, duplex, controlador y contadores de error.",
+    "en": "Wired link status with ethtool: negotiated speed, duplex, driver and error counters."
+  },
+  "domain": "networking",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "interface",
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9_.:@][A-Za-z0-9_.:@-]{0,14}$",
+      "suggest": "interface",
+      "description": "Interfaz, p. ej. eth0 o enp3s0"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "ethtool"
+    ]
+  },
+  "timeout_seconds": 30,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536
+  },
+  "argv": [
+    "--interface",
+    "{interface}"
+  ],
+  "docs": "ethtool, ethtool -i y ethtool -S. ATENCIÓN sin enlace; AVISO si la placa admite 1 Gb/s y negoció menos (cable dañado o de 4 hilos), con half duplex o con contadores de error distintos de cero. Las placas Wi-Fi casi no informan nada. ethtool: en todas las ISO verificadas."
+}

@@ -2,6 +2,35 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-11: Fedora 45 vía Ventoy y unidad actualizada
+
+- **Ventoy 1.1.19 en el USB.** Con Ventoy 1.1.17, Fedora 45 no arrancaba (ver la matriz). Martín actualizó el USB con Ventoy2Disk ("Update"). Antes, el zip oficial se verificó contra el SHA-256 publicado en el release.
+  - La partición de datos quedó intacta: las ISO, `ventoy.json` y `MIIA/` siguen ahí.
+  - Desde esta versión, la partición aparece como `/dev/mapper/VentoyPart` en Arch y Fedora; con la 1.1.17 se llamaba `sda1`. MIIA la detecta igual, porque lee los dm de `/sys`.
+  - Para arrancar la VM otra vez hizo falta `VBoxSVC` elevado (procedimiento de `vm-testing.md`).
+- **Fedora 45 arranca vía Ventoy 1.1.19**, pero no aparecía `miia`. La causa es que `distro/rhel7/hook.sh` de LiveInjection copia su hook a `/lib/dracut/hooks/pre-pivot`, una ruta fija. Ventoy trata a Fedora como `rhel7`, y dracut 111 guarda los hooks en `/var/lib/dracut/hooks`. LiveInjection v1.2 es la última versión y no lo corrige.
+  - `deploy/build_injection.py` lo parchea (segundo cambio, anotado en el NOTICE): la carpeta se elige como en `distro/dracut/hook.sh` del mismo release. Tests en `tests/test_build_injection.py`.
+  - Se probó en la VM sin escribir en el USB. Desde Arch (root) se cambió el paquete en la partición de Ventoy, que va al disco diferencial del modo inmutable, y se reinició **desde adentro** del sistema invitado. Así el diferencial no se descarta; al apagar la VM sí se descarta.
+  - En Fedora aparecen `miia` y el ícono "MIIA SysToolkit" en GNOME. MIIA arranca desde el ícono: adaptador `dracut_live`, firma verificada, base conectada y memoria persistente. Fedora 45 trae OpenSSL 4.0.3, así que la IA usa el OpenSSL 3 de la unidad.
+- **Persistencia mal detectada en Fedora 45.** dracut 111 crea `/run/overlayfs` como enlace a `/run/initramfs/overlay/overlayfs`, aunque el overlay esté en RAM. El adaptador tomaba cualquier enlace como persistencia. Ahora solo lo toma si el destino no está en `tmpfs` o `ramfs` (`adapters/base.fstype_at`), con tests.
+- **`sudo` en Fedora 45.**
+  - `liveuser` no tiene contraseña (`passwd -S`: NP) y PAM la acepta vacía (`nullok`). `sudoers` no tiene `NOPASSWD`. Entonces `sudo` autoriza sin preguntar, pero esa autorización vale solo para la terminal donde se dio.
+  - El ejecutor de MIIA lanza las herramientas en una sesión nueva, sin terminal, y ahí `sudo -n` falla con "a password is required". Por eso, en la prueba de los programas portables en Fedora 45, todas las herramientas de root dieron error.
+  - Los 18 programas arrancan (glibc 2.44, Python 3.15), y las herramientas sin root dieron lo esperado, incluida la pila de un core con GDB.
+  - En la VM se probó que, con un grupo de procesos propio en la misma sesión (`process_group=0`), `sudo -n` anda: uid 0, sin colgarse.
+- **Unidad actualizada (con aprobación de Martín, VM apagada):**
+  - `ventoy/miia_injection.tar.gz` con el parche de `rhel7`; el anterior quedó como `miia_injection.tar.gz.anterior`. Se armó a partir del paquete anterior, que salió del release oficial v1.2: mismas entradas, mismo lanzador y NOTICE nuevo.
+  - `MIIA/runtime` firmado: 162 archivos, la misma huella, firma verificada en `D:`.
+  - `MIIA/portable/linux-x86_64`: los 985 archivos del catálogo, verificados en `D:`. Se habían colado 352 `.pyc` de pruebas en el host y se sacaron.
+- **Pendiente para la próxima jornada (pedido de Martín):**
+  1. `sudo` en Fedora:
+     - el ejecutor usa grupo propio sin sesión nueva cuando eleva;
+     - `session._ensure_sudo` vuelve a probar `sudo -n true` antes de cada paso con root (la autorización vence y la detección del arranque puede quedar vieja) y, si falla, corre `sudo -v`, que en Fedora live autoriza sin preguntar;
+     - "a password is required" pasa a `insufficient_privilege`;
+     - después, repetir la prueba de los programas portables en Fedora 45.
+  2. Rearmar la inyección desde el release oficial con `build_injection.py` y comparar el SHA-256 con el de la unidad.
+  3. Probar Fedora 45 en la PC real: según el issue de Ventoy, con Secure Boot puede fallar.
+
 ## 2026-12-10: primera prueba en un equipo real (sin VM)
 
 Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Según el usuario, "anda de 10". Lo que se ve en las fotos de la pantalla:
@@ -18,6 +47,43 @@ Martín arrancó Kali desde el USB Ventoy en su PC y usó MIIA directamente. Seg
 - En la lista de procesos aparecen **dos `llama-server`** a la vez (9,5 GB y 4,8 GB de RSS) y dos `qterminal`. Martín confirmó que eran dos MIIA abiertas en dos terminales, cada una con su IA: no es un servidor huérfano. Conviene que MIIA avise cuando ya hay otro `llama-server` de MIIA corriendo, porque dos modelos juntos pueden agotar la RAM.
 - "gracias" se interpretó como pedido ("no encontré una tarea que coincida"). Se podría responder a saludos y agradecimientos sin buscar una tarea.
 - Falta anotar los tiempos de arranque de la IA y de `/explicar` en este equipo, y probar la revisión de un disco de Windows.
+
+### Programas portables, 14 herramientas nuevas y pruebas vía Ventoy (2026-12-10)
+
+- **Pedido de Martín:** completar el catálogo con las herramientas de GitHub que se habían mencionado y las de ingeniería inversa, antes de la Fase 7. Eligió paquetes oficiales verificados y reemplazar los programas gráficos pesados por equivalentes de consola.
+- **Programas portables (ADR 0023).** La unidad lleva 18 programas en `MIIA/portable/linux-x86_64/` (122 MB, 985 archivos): ddrescue, ewfacquire, ewfverify, ewfinfo, smartctl, PhotoRec, `fls`, `mactime`, mtr, `mtr-packet`, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk y Volatility 3.
+  - Origen: 72 paquetes de Debian 12 (binwalk y pefile, de Debian 13), con la cadena verificada: firma de `InRelease` con las claves que publica ftp-master, hash de `Packages.xz` y hash de cada `.deb`. nvme-cli, Rizin y Volatility 3 vienen de sus releases oficiales en GitHub, con hash.
+  - `deploy/resolve_portable.py` arma la lista de paquetes con sus dependencias. `deploy/stage_portable.py` arma la carpeta, las licencias (`licenses/FUENTES.txt`) y `config/portable.catalog.json`, que va dentro del runtime firmado.
+  - Al correr una herramienta, MIIA copia a la carpeta privada en RAM solo los programas que esa herramienta declara y la distro no tiene, con el hash verificado, y los agrega al **final** del `PATH`: si la distro trae el suyo, se usa ese. Hace falta glibc 2.36 o posterior.
+  - Quedaron afuera:
+    - Ghidra y Cutter: los cubre Rizin.
+    - Guymager: lo cubre ewf-tools.
+    - Wireshark: lo cubre tcpdump, y el pcap se abre en otra PC.
+    - Plaso: lo cubre la línea de tiempo con Sleuth Kit.
+    - Lynis: audita el sistema que está corriendo, que es el live.
+    - GDB: pide `libpython3.11`; se usa el de la distro.
+    - Memtest86+: ya está en el menú de arranque de Arch, GParted y Clonezilla.
+- **14 herramientas nuevas (50 en total, con 50 intenciones):**
+  - rescate con ddrescue, imagen E01 y su verificación;
+  - salud NVMe e inventario de hardware;
+  - ruta con mtr, velocidad con iperf3, ajustes del enlace con ethtool y captura de paquetes;
+  - YARA, información de un binario con Rizin, firmware con binwalk, volcado de memoria con Volatility y pila de un core con GDB.
+
+  Hay 28 frases nuevas en `eval/intents.eval.json`, y todas aciertan con reglas.
+- **Parámetros de archivo:** `path_kind: "file"` en el manifiesto. Si el usuario da una carpeta o un archivo que no existe, MIIA lo dice antes de ejecutar.
+- **`/persistencia`** muestra el id anónimo del equipo y marca las sesiones de otro equipo. Sirve para la prueba en la PC real (`docs/prueba-pc-real.md`).
+- **Pruebas vía Ventoy en `miia-ventoy`** (resultados en la matriz): Ubuntu 26.10, Clonezilla, Mint 22.3 (con el ícono del menú), Arch, Kali y GParted. Fedora 45 no arranca vía Ventoy 1.1.17, por una falla del hook de dracut que Ventoy corrigió en la 1.1.18.
+- **Corregido a partir de la prueba en Ubuntu:**
+  - La captura mostraba "10.0.2 > 10.0.2": a las direcciones ICMP, que no tienen puerto, se les cortaba el último número.
+  - Rizin informaba PIE "no" en un binario PIE: la clave es `pie`, no `pic`.
+  - La bajada de iperf3 no conectaba: el servidor atendía una sola prueba y ahora espera las dos.
+  - El rescate con ddrescue decía "0 MB de 50 MB" con todo leído: `common.sh` deja `IFS` sin el espacio, y el mapa separa con espacios.
+  - La imagen E01 siempre avisaba "hubo sectores ilegibles", porque el log trae los hashes. Ahora avisa solo si el log anota errores de lectura (sin probar con un disco con errores).
+  - El manifiesto de la imagen E01 decía que el SHA-256 queda guardado adentro, pero EnCase 6 guarda solo el MD5.
+- **Pendiente:**
+  - copiar a `D:\MIIA` el runtime y los programas (requiere aprobación);
+  - Fedora con Ventoy 1.1.18 o posterior;
+  - la prueba en la PC real.
 
 ### OpenSSL 3 de respaldo para la IA y cierre de las fases 5 y 6 (2026-12-10)
 

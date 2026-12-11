@@ -181,8 +181,8 @@ Hecho:
 
 **Quedó sin hacer:**
 
-- Fedora, Mint y Clonezilla vía Ventoy.
-- El ícono del menú.
+- Fedora vía Ventoy: con Ventoy 1.1.17 no arrancaba. Con Ventoy 1.1.19 y el parche de `rhel7` de la inyección arranca, con `miia` y el ícono (2026-12-11); falta que las herramientas de root anden (`sudo` por terminal, ver la bitácora). Mint, Clonezilla y el ícono del menú (en Mint) quedaron probados el 2026-12-10, después del cierre.
+- Clonezilla sin entrada en `ventoy.json` (no tiene `miia`; se monta `/dev/dm-1` a mano).
 - Una ISO que entre solo por comodín o solo por carpeta.
 - La persistencia opcional (M3).
 - Una prueba que escriba de verdad en la unidad (todas usaron el disco inmutable).
@@ -202,6 +202,8 @@ Un instalador que deja un USB con Ventoy listo para usar MIIA con las ISO que el
 **Salida:** con un pen nuevo con Ventoy, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
 
 ## Fase 7: Seguridad y pruebas
+
+Antes de empezarla, Martín pidió completar el catálogo (2026-12-10): 14 herramientas nuevas (50 en total) y programas portables en la unidad, desde paquetes oficiales verificados (ADR 0023). Probados vía Ventoy en VM en Ubuntu 26.10, Clonezilla, Mint 22.3, Arch, Kali y GParted. Copiados a `D:\MIIA` el 2026-12-11.
 
 Tests de inyección (argumentos, salida maliciosa que intenta un prompt-injection, nombres de archivo hostiles), permisos, timeouts, operaciones R4 bloqueadas, cortes de la unidad durante escrituras, cifrado de la base (ver ADR 0009) y una revisión de seguridad del executor, la política y la memoria.
 

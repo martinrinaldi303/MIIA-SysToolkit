@@ -10,6 +10,8 @@ informe explique por qué se detectó lo que se detectó.
 
 from __future__ import annotations
 
+import posixpath
+
 from dataclasses import dataclass
 
 from miia.core.probe import Probe
@@ -56,6 +58,28 @@ def mount_options(probe: Probe, mount_point: str, fstype: str | None = None) -> 
             key, _, value = opt.partition("=")
             found[key] = value
     return found
+
+
+RAM_FS = frozenset({"tmpfs", "ramfs"})
+
+
+def fstype_at(probe: Probe, path: str) -> str | None:
+    """Tipo del sistema de archivos que contiene `path`, según /proc/mounts.
+
+    Gana el punto de montaje más largo que cubre la ruta; entre montajes apilados en el
+    mismo punto, el último (el que está encima). No sigue enlaces: `path` se toma como texto.
+    """
+    path = posixpath.normpath(path)
+    best, fstype = -1, None
+    for line in (probe.read_text("/proc/mounts") or "").splitlines():
+        fields = line.split()
+        if len(fields) < 3:
+            continue
+        mp = fields[1].replace("\\040", " ")
+        if path == mp or path.startswith(mp.rstrip("/") + "/"):
+            if len(mp) >= best:
+                best, fstype = len(mp), fields[2]
+    return fstype
 
 
 def cmdline_value(info: BootInfo, key: str) -> str | None:

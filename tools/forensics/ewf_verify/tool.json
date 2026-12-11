@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "forensics.ewf_verify",
+  "intents": [
+    "forensics.ewf_verify"
+  ],
+  "summary": {
+    "es": "Verificar una imagen forense E01: muestra sus datos y recalcula los hashes guardados.",
+    "en": "Verify an E01 forensic image: show its metadata and recompute the stored hashes."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "image",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Primera parte de la imagen, p. ej. /media/kali/Evidencias/caso01.E01"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "ewfinfo",
+      "ewfverify"
+    ]
+  },
+  "timeout_seconds": 43200,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--image",
+    "{image}"
+  ],
+  "docs": "ewfinfo y ewfverify -d sha256 (libewf). Las partes .E02, .E03… tienen que estar en la misma carpeta. Solo lectura y sin root: un archivo que el usuario del live no puede leer se informa."
+}

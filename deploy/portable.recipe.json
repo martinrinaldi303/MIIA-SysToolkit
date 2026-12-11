@@ -1,0 +1,863 @@
+{
+ "_doc": "Receta de los programas portables (ADR 0023). Las fuentes .deb salen de deploy/resolve_portable.py con los índices firmados de Debian; las de GitHub, con el SHA-256 que publica el release. La arma deploy/stage_portable.py.",
+ "min_glibc": "2.36",
+ "sources": [
+  {
+   "id": "base-files",
+   "kind": "deb",
+   "version": "12.4+deb12u15",
+   "url": "https://deb.debian.org/debian/pool/main/b/base-files/base-files_12.4+deb12u15_amd64.deb",
+   "sha256": "3eb1ea6d85488f488cc2a163b98ad640ef88cee4c79287cf14e361aaf6206f47",
+   "size": 70936,
+   "source": "base-files 12.4+deb12u15 (Debian bookworm)"
+  },
+  {
+   "id": "ewf-tools",
+   "kind": "deb",
+   "version": "20140813-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libe/libewf/ewf-tools_20140813-1+b1_amd64.deb",
+   "sha256": "b8c105832dec2250b27ac8e2dcc454e71ec3c9a3471e49f7b6d82d3181bafccd",
+   "size": 754268,
+   "source": "libewf 20140813-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "gddrescue",
+   "kind": "deb",
+   "version": "1.27-1",
+   "url": "https://deb.debian.org/debian/pool/main/g/gddrescue/gddrescue_1.27-1_amd64.deb",
+   "sha256": "51553df49794ffde6eaa5901712a916ecf0c2821cd3e2885f88c3c1d1634971d",
+   "size": 139908,
+   "source": "gddrescue 1.27-1 (Debian bookworm)"
+  },
+  {
+   "id": "iperf3",
+   "kind": "deb",
+   "version": "3.12-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/i/iperf3/iperf3_3.12-1+deb12u1_amd64.deb",
+   "sha256": "57c4b2a0f90640f5d2158da84eb6c4e1a7c467e605e8b9e7123289cd54ab0603",
+   "size": 33904,
+   "source": "iperf3 3.12-1+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libafflib0v5",
+   "kind": "deb",
+   "version": "3.7.20-1",
+   "url": "https://deb.debian.org/debian/pool/main/a/afflib/libafflib0v5_3.7.20-1_amd64.deb",
+   "sha256": "3df54ac0d5b8a096325cdd24098daf26bb3efac14f10c9e704cb5351e151e51d",
+   "size": 236036,
+   "source": "afflib 3.7.20-1 (Debian bookworm)"
+  },
+  {
+   "id": "libbfio1",
+   "kind": "deb",
+   "version": "20170123-6",
+   "url": "https://deb.debian.org/debian/pool/main/libb/libbfio/libbfio1_20170123-6_amd64.deb",
+   "sha256": "6bd91f93374d560f9f5f62c9c1ba938e6a9d69e82dcacd546aa68ef7ab79bfa7",
+   "size": 308452,
+   "source": "libbfio 20170123-6 (Debian bookworm)"
+  },
+  {
+   "id": "libbrotli1",
+   "kind": "deb",
+   "version": "1.0.9-2+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/b/brotli/libbrotli1_1.0.9-2+deb12u1_amd64.deb",
+   "sha256": "e27b3d655fa6fadd7a56f706687e94573c0af68b7d6df394a32a381a3a6c6d8b",
+   "size": 274704,
+   "source": "brotli 1.0.9-2+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libbz2-1.0",
+   "kind": "deb",
+   "version": "1.0.8-5+b1",
+   "url": "https://deb.debian.org/debian/pool/main/b/bzip2/libbz2-1.0_1.0.8-5+b1_amd64.deb",
+   "sha256": "54149da3f44b22d523b26b692033b84503d822cc5122fed606ea69cc83ca5aeb",
+   "size": 47348,
+   "source": "bzip2 1.0.8-5+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libcap-ng0",
+   "kind": "deb",
+   "version": "0.8.3-1+b3",
+   "url": "https://deb.debian.org/debian/pool/main/libc/libcap-ng/libcap-ng0_0.8.3-1+b3_amd64.deb",
+   "sha256": "b4b54769c77e4a71c8b33aee4d600ba28a9994a1c6f60d55d4ebe7fc44882e07",
+   "size": 17068,
+   "source": "libcap-ng 0.8.3-1+b3 (Debian bookworm)"
+  },
+  {
+   "id": "libcap2",
+   "kind": "deb",
+   "version": "1:2.66-4+deb12u3+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libc/libcap2/libcap2_2.66-4+deb12u3+b1_amd64.deb",
+   "sha256": "8d684c673e7483802a5c447834b0df6fce006eb3a7109e1be412f5ad425bb24f",
+   "size": 27708,
+   "source": "libcap2 1:2.66-4+deb12u3+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libcom-err2",
+   "kind": "deb",
+   "version": "1.47.0-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/e/e2fsprogs/libcom-err2_1.47.0-2+b2_amd64.deb",
+   "sha256": "a2bac7015e78fbc0c504df3e441f3a22292f1d2d77f9ccda760057f3690e22f2",
+   "size": 20044,
+   "source": "e2fsprogs 1.47.0-2+b2 (Debian bookworm)"
+  },
+  {
+   "id": "libcurl4",
+   "kind": "deb",
+   "version": "7.88.1-10+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/c/curl/libcurl4_7.88.1-10+deb12u5_amd64.deb",
+   "sha256": "619b592d51c0e75be0b153dbb671e732739d306bf22f42f8e1bc103235299f0d",
+   "size": 390208,
+   "source": "curl 7.88.1-10+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libdb5.3",
+   "kind": "deb",
+   "version": "5.3.28+dfsg2-1",
+   "url": "https://deb.debian.org/debian/pool/main/d/db5.3/libdb5.3_5.3.28+dfsg2-1_amd64.deb",
+   "sha256": "7dc5127b8dd0da80e992ba594954c005ae4359d839a24eb65d0d8129b5235c84",
+   "size": 697412,
+   "source": "db5.3 5.3.28+dfsg2-1 (Debian bookworm)"
+  },
+  {
+   "id": "libdbus-1-3",
+   "kind": "deb",
+   "version": "1.14.10-1~deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/d/dbus/libdbus-1-3_1.14.10-1~deb12u2_amd64.deb",
+   "sha256": "fd8cd60e45f18165be06ca87f76a43b4ac54bb24689ef987029698604f1aada3",
+   "size": 201880,
+   "source": "dbus 1.14.10-1~deb12u2 (Debian bookworm-security)"
+  },
+  {
+   "id": "libewf2",
+   "kind": "deb",
+   "version": "20140813-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libe/libewf/libewf2_20140813-1+b1_amd64.deb",
+   "sha256": "a1af1004bd01c7d084e7288739d1d3aa093f3c4aea8001994f9023750329adad",
+   "size": 563308,
+   "source": "libewf 20140813-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libexpat1",
+   "kind": "deb",
+   "version": "2.5.0-1+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/e/expat/libexpat1_2.5.0-1+deb12u5_amd64.deb",
+   "sha256": "cae5ded666d8573dd33060bc66fbac21eea8b101a6b56e2af8bd590fcfa65d79",
+   "size": 107940,
+   "source": "expat 2.5.0-1+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libext2fs2",
+   "kind": "deb",
+   "version": "1.47.0-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/e/e2fsprogs/libext2fs2_1.47.0-2+b2_amd64.deb",
+   "sha256": "dff731f2318df99da4b8bf5f330f415f95b94c609bac29e7b2edba0a38f22a98",
+   "size": 204900,
+   "source": "e2fsprogs 1.47.0-2+b2 (Debian bookworm)"
+  },
+  {
+   "id": "libffi8",
+   "kind": "deb",
+   "version": "3.4.4-1",
+   "url": "https://deb.debian.org/debian/pool/main/libf/libffi/libffi8_3.4.4-1_amd64.deb",
+   "sha256": "6d9f6c25c30efccce6d4bceaa48ea86c329a3432abb360a141f76ac223a4c34a",
+   "size": 22856,
+   "source": "libffi 3.4.4-1 (Debian bookworm)"
+  },
+  {
+   "id": "libfuse2",
+   "kind": "deb",
+   "version": "2.9.9-6+b1",
+   "url": "https://deb.debian.org/debian/pool/main/f/fuse/libfuse2_2.9.9-6+b1_amd64.deb",
+   "sha256": "df32b8f65d819f854e096896890d6ad632b6e520977bb120bb3143b4c66e2fcd",
+   "size": 118668,
+   "source": "fuse 2.9.9-6+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libgcrypt20",
+   "kind": "deb",
+   "version": "1.10.1-3+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libg/libgcrypt20/libgcrypt20_1.10.1-3+deb12u1_amd64.deb",
+   "sha256": "e7a56552139c693904a6f9712234c05fe918353273a7cbdb5e62f423ad71bb97",
+   "size": 696204,
+   "source": "libgcrypt20 1.10.1-3+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libgmp10",
+   "kind": "deb",
+   "version": "2:6.2.1+dfsg1-1.1",
+   "url": "https://deb.debian.org/debian/pool/main/g/gmp/libgmp10_6.2.1+dfsg1-1.1_amd64.deb",
+   "sha256": "187aedef2ed763f425c1e523753b9719677633c7eede660401739e9c893482bd",
+   "size": 562588,
+   "source": "gmp 2:6.2.1+dfsg1-1.1 (Debian bookworm)"
+  },
+  {
+   "id": "libgnutls30",
+   "kind": "deb",
+   "version": "3.7.9-2+deb12u7",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/g/gnutls28/libgnutls30_3.7.9-2+deb12u7_amd64.deb",
+   "sha256": "30abec8c824feb1d2d7e9000a34083cccd19d139625e1b21547e3ac53b922f8e",
+   "size": 1409084,
+   "source": "gnutls28 3.7.9-2+deb12u7 (Debian bookworm-security)"
+  },
+  {
+   "id": "libgpg-error0",
+   "kind": "deb",
+   "version": "1.46-1",
+   "url": "https://deb.debian.org/debian/pool/main/libg/libgpg-error/libgpg-error0_1.46-1_amd64.deb",
+   "sha256": "89944ee11d7370ce6ef46fc52f094c4a6512eff8943ec4c6ebefeae6360ceada",
+   "size": 76888,
+   "source": "libgpg-error 1.46-1 (Debian bookworm)"
+  },
+  {
+   "id": "libgssapi-krb5-2",
+   "kind": "deb",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "d8b87aea91b956b416c01a28c44ff6228315ae3b73de40acddac3dc5043607d2",
+   "size": 135168,
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libhogweed6",
+   "kind": "deb",
+   "version": "3.8.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/n/nettle/libhogweed6_3.8.1-2_amd64.deb",
+   "sha256": "ed8185c28b2cb519744a5a462dcd720d3b332c9b88a1d0002eac06dc8550cb94",
+   "size": 327524,
+   "source": "nettle 3.8.1-2 (Debian bookworm)"
+  },
+  {
+   "id": "libidn2-0",
+   "kind": "deb",
+   "version": "2.3.3-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/libi/libidn2/libidn2-0_2.3.3-1+b1_amd64.deb",
+   "sha256": "d50716d5824083d667427817d506b45d3f59dc77e1ca52de000f3f62d4918afa",
+   "size": 123636,
+   "source": "libidn2 2.3.3-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libiperf0",
+   "kind": "deb",
+   "version": "3.12-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/i/iperf3/libiperf0_3.12-1+deb12u1_amd64.deb",
+   "sha256": "b80c90bf86a921a9eb951f90cb4de52815d2f726fe147bf28c5fb8ff1b41de15",
+   "size": 91156,
+   "source": "iperf3 3.12-1+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libjansson4",
+   "kind": "deb",
+   "version": "2.14-2",
+   "url": "https://deb.debian.org/debian/pool/main/j/jansson/libjansson4_2.14-2_amd64.deb",
+   "sha256": "3fc9742f9f1a37bcb9931df6074b4d1483419ef832ad5349f47323e75fc27864",
+   "size": 40788,
+   "source": "jansson 2.14-2 (Debian bookworm)"
+  },
+  {
+   "id": "libjpeg62-turbo",
+   "kind": "deb",
+   "version": "1:2.1.5-2",
+   "url": "https://deb.debian.org/debian/pool/main/libj/libjpeg-turbo/libjpeg62-turbo_2.1.5-2_amd64.deb",
+   "sha256": "95ec30140789a342add8f8371ed018924de51b539056522b66f207b25cba9cad",
+   "size": 166332,
+   "source": "libjpeg-turbo 1:2.1.5-2 (Debian bookworm)"
+  },
+  {
+   "id": "libk5crypto3",
+   "kind": "deb",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libk5crypto3_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "7b6e47d15c5c9cdcd456137533d8308aeba608a54cec73b28bd59bfc4b54cf06",
+   "size": 79712,
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libkeyutils1",
+   "kind": "deb",
+   "version": "1.6.3-2",
+   "url": "https://deb.debian.org/debian/pool/main/k/keyutils/libkeyutils1_1.6.3-2_amd64.deb",
+   "sha256": "cfac89e6a7a54ff3c6a4f843310e25efeddaa771baeae470bd98bd588c373563",
+   "size": 8808,
+   "source": "keyutils 1.6.3-2 (Debian bookworm)"
+  },
+  {
+   "id": "libkrb5-3",
+   "kind": "deb",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libkrb5-3_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "c90801be09701af221b54dd502a59cb378b7284ff31e480738baca317d2f7653",
+   "size": 332280,
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libkrb5support0",
+   "kind": "deb",
+   "version": "1.20.1-2+deb12u5",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/k/krb5/libkrb5support0_1.20.1-2+deb12u5_amd64.deb",
+   "sha256": "8b9c05f2d8d461a10d657b118f572af5bf8fd6c8f93dcef81e852c5ab0f428ab",
+   "size": 33212,
+   "source": "krb5 1.20.1-2+deb12u5 (Debian bookworm-security)"
+  },
+  {
+   "id": "libldap-2.5-0",
+   "kind": "deb",
+   "version": "2.5.13+dfsg-5",
+   "url": "https://deb.debian.org/debian/pool/main/o/openldap/libldap-2.5-0_2.5.13+dfsg-5_amd64.deb",
+   "sha256": "4b6c30f6554149c594628d945edc6003f0eea8d0cc1341638c0e71375db147ed",
+   "size": 183248,
+   "source": "openldap 2.5.13+dfsg-5 (Debian bookworm)"
+  },
+  {
+   "id": "liblz4-1",
+   "kind": "deb",
+   "version": "1.9.4-1",
+   "url": "https://deb.debian.org/debian/pool/main/l/lz4/liblz4-1_1.9.4-1_amd64.deb",
+   "sha256": "64cde86cef1deaf828bd60297839b59710b5cd8dc50efd4f12643caaee9389d3",
+   "size": 62884,
+   "source": "lz4 1.9.4-1 (Debian bookworm)"
+  },
+  {
+   "id": "liblzma5",
+   "kind": "deb",
+   "version": "5.4.1-1+deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/x/xz-utils/liblzma5_5.4.1-1+deb12u2_amd64.deb",
+   "sha256": "3d8c29c8c21ec6007635e1b2591edf98b771c9572a085968f47452b33040f384",
+   "size": 205796,
+   "source": "xz-utils 5.4.1-1+deb12u2 (Debian bookworm-security)"
+  },
+  {
+   "id": "libmagic-mgc",
+   "kind": "deb",
+   "version": "1:5.44-3",
+   "url": "https://deb.debian.org/debian/pool/main/f/file/libmagic-mgc_5.44-3_amd64.deb",
+   "sha256": "bad01673ba5dfb9b5db4f3ae6a71f18d492cb6801eab45ad3c7d483c0a1f6ad2",
+   "size": 304888,
+   "source": "file 1:5.44-3 (Debian bookworm)"
+  },
+  {
+   "id": "libmagic1",
+   "kind": "deb",
+   "version": "1:5.44-3",
+   "url": "https://deb.debian.org/debian/pool/main/f/file/libmagic1_5.44-3_amd64.deb",
+   "sha256": "a241c2adc7438a7e217f32544028489981768a349d3e48673392703255c7b88e",
+   "size": 103752,
+   "source": "file 1:5.44-3 (Debian bookworm)"
+  },
+  {
+   "id": "libncurses6",
+   "kind": "deb",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libncurses6_6.4-4_amd64.deb",
+   "sha256": "72300f09f02669c06c99b641ea795d52300ec7eb65eaccddf7bc3b72934f0ef5",
+   "size": 103136,
+   "source": "ncurses 6.4-4 (Debian bookworm)"
+  },
+  {
+   "id": "libncursesw6",
+   "kind": "deb",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libncursesw6_6.4-4_amd64.deb",
+   "sha256": "98fa7a53dc565a38b65fb70422ad08001bf5361d8fbc74255280c329996a6bec",
+   "size": 133824,
+   "source": "ncurses 6.4-4 (Debian bookworm)"
+  },
+  {
+   "id": "libnettle8",
+   "kind": "deb",
+   "version": "3.8.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/n/nettle/libnettle8_3.8.1-2_amd64.deb",
+   "sha256": "45922e6e289ffd92f0f92d2bb9159e84236ff202d552a461bf10e5335b3f0261",
+   "size": 287764,
+   "source": "nettle 3.8.1-2 (Debian bookworm)"
+  },
+  {
+   "id": "libnghttp2-14",
+   "kind": "deb",
+   "version": "1.52.0-1+deb12u3",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/n/nghttp2/libnghttp2-14_1.52.0-1+deb12u3_amd64.deb",
+   "sha256": "5a5736cee57e51c1baed869979e6ecdbc6495e939e33203d6cfe3b6e5a149e3f",
+   "size": 72404,
+   "source": "nghttp2 1.52.0-1+deb12u3 (Debian bookworm-security)"
+  },
+  {
+   "id": "libntfs-3g89",
+   "kind": "deb",
+   "version": "1:2022.10.3-1+deb12u4",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/n/ntfs-3g/libntfs-3g89_2022.10.3-1+deb12u4_amd64.deb",
+   "sha256": "7b86205c767409736ca8dfd5c3b726128f4827a05b2f6b2a55715fbdb7f238e4",
+   "size": 165728,
+   "source": "ntfs-3g 1:2022.10.3-1+deb12u4 (Debian bookworm-security)"
+  },
+  {
+   "id": "libp11-kit0",
+   "kind": "deb",
+   "version": "0.24.1-2",
+   "url": "https://deb.debian.org/debian/pool/main/p/p11-kit/libp11-kit0_0.24.1-2_amd64.deb",
+   "sha256": "251330faddbf013f060fcdb41f4b0c037c8a6e89ba7c09b04bfcc4e3f0807b22",
+   "size": 345080,
+   "source": "p11-kit 0.24.1-2 (Debian bookworm)"
+  },
+  {
+   "id": "libpcap0.8",
+   "kind": "deb",
+   "version": "1.10.3-1",
+   "url": "https://deb.debian.org/debian/pool/main/libp/libpcap/libpcap0.8_1.10.3-1_amd64.deb",
+   "sha256": "856014904c4d7ec9a9ba864c546d91c059b9bf00c7c89eda6fd0a16045f8faac",
+   "size": 156700,
+   "source": "libpcap 1.10.3-1 (Debian bookworm)"
+  },
+  {
+   "id": "libpcre2-8-0",
+   "kind": "deb",
+   "version": "10.42-1+deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/p/pcre2/libpcre2-8-0_10.42-1+deb12u2_amd64.deb",
+   "sha256": "d2f7edfcc7689b9e0761c2742cc824ac86a20768bc5e8057818dc6875291fe76",
+   "size": 261628,
+   "source": "pcre2 10.42-1+deb12u2 (Debian bookworm-security)"
+  },
+  {
+   "id": "libpsl5",
+   "kind": "deb",
+   "version": "0.21.2-1",
+   "url": "https://deb.debian.org/debian/pool/main/libp/libpsl/libpsl5_0.21.2-1_amd64.deb",
+   "sha256": "4f0d35610204e4e754b057748719744114621f2f6f4202d846c314860a981afb",
+   "size": 58684,
+   "source": "libpsl 0.21.2-1 (Debian bookworm)"
+  },
+  {
+   "id": "librtmp1",
+   "kind": "deb",
+   "version": "2.4+20151223.gitfa8646d.1-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2+b2_amd64.deb",
+   "sha256": "e1f69020dc2c466e421ec6a58406b643be8b5c382abf0f8989011c1d3df91c87",
+   "size": 60824,
+   "source": "rtmpdump 2.4+20151223.gitfa8646d.1-2+b2 (Debian bookworm)"
+  },
+  {
+   "id": "libsasl2-2",
+   "kind": "deb",
+   "version": "2.1.28+dfsg-10+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg-10+deb12u1_amd64.deb",
+   "sha256": "d6f20408e2be92ebd9f5e3b1c1935b075efb3f03abb5f48f7b991a0ad3e2d6a5",
+   "size": 59908,
+   "source": "cyrus-sasl2 2.1.28+dfsg-10+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libsasl2-modules-db",
+   "kind": "deb",
+   "version": "2.1.28+dfsg-10+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_amd64.deb",
+   "sha256": "6c86ca8fe9a7d652e618874b8753b4b6ec6b42ed7649b3f388e38d0a99047ba5",
+   "size": 20524,
+   "source": "cyrus-sasl2 2.1.28+dfsg-10+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libsctp1",
+   "kind": "deb",
+   "version": "1.0.19+dfsg-2",
+   "url": "https://deb.debian.org/debian/pool/main/l/lksctp-tools/libsctp1_1.0.19+dfsg-2_amd64.deb",
+   "sha256": "e42749da6321b526dc617480d573732180c183a84a3393e5c398eb34f0ed0ff5",
+   "size": 29720,
+   "source": "lksctp-tools 1.0.19+dfsg-2 (Debian bookworm)"
+  },
+  {
+   "id": "libselinux1",
+   "kind": "deb",
+   "version": "3.4-1+b6",
+   "url": "https://deb.debian.org/debian/pool/main/libs/libselinux/libselinux1_3.4-1+b6_amd64.deb",
+   "sha256": "2b07f5287b9105f40158b56e4d70cc1652dac56a408f3507b4ab3d061eed425f",
+   "size": 73720,
+   "source": "libselinux 3.4-1+b6 (Debian bookworm)"
+  },
+  {
+   "id": "libsqlite3-0",
+   "kind": "deb",
+   "version": "3.40.1-2+deb12u2",
+   "url": "https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.40.1-2+deb12u2_amd64.deb",
+   "sha256": "a8d78b40e9b4e422224aeebfe0e4dfc243f6acf3532490b0c05480d4283d41e2",
+   "size": 838808,
+   "source": "sqlite3 3.40.1-2+deb12u2 (Debian bookworm)"
+  },
+  {
+   "id": "libssh2-1",
+   "kind": "deb",
+   "version": "1.10.0-3+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libs/libssh2/libssh2-1_1.10.0-3+deb12u1_amd64.deb",
+   "sha256": "fff72a194e493f88e100a2567e22472bb4ab828d429c2956965c6f2f134f1b3a",
+   "size": 175976,
+   "source": "libssh2 1.10.0-3+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libssl3",
+   "kind": "deb",
+   "version": "3.0.22-1~deb12u2",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_amd64.deb",
+   "sha256": "cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd",
+   "size": 2039888,
+   "source": "openssl 3.0.22-1~deb12u2 (Debian bookworm-security)"
+  },
+  {
+   "id": "libsystemd0",
+   "kind": "deb",
+   "version": "252.38-1~deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/s/systemd/libsystemd0_252.38-1~deb12u1_amd64.deb",
+   "sha256": "a77825fd9043c5e01c65aea2f7893b30749f98501da681f861517ab255ad80e2",
+   "size": 332596,
+   "source": "systemd 252.38-1~deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libtasn1-6",
+   "kind": "deb",
+   "version": "4.19.0-2+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libt/libtasn1-6/libtasn1-6_4.19.0-2+deb12u1_amd64.deb",
+   "sha256": "2c27c613b69be248d09432839ea3d3382f6ee27fabaa65987aa2d884cd00afda",
+   "size": 48596,
+   "source": "libtasn1-6 4.19.0-2+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "libtinfo6",
+   "kind": "deb",
+   "version": "6.4-4",
+   "url": "https://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb",
+   "sha256": "072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51",
+   "size": 331352,
+   "source": "ncurses 6.4-4 (Debian bookworm)"
+  },
+  {
+   "id": "libtsk19",
+   "kind": "deb",
+   "version": "4.11.1+dfsg-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/sleuthkit/libtsk19_4.11.1+dfsg-1+b1_amd64.deb",
+   "sha256": "77b0ee34b3983c55fd5d9e7518f6d81bd45b8110998be115803fb492108868a7",
+   "size": 397828,
+   "source": "sleuthkit 4.11.1+dfsg-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "libunistring2",
+   "kind": "deb",
+   "version": "1.0-2",
+   "url": "https://deb.debian.org/debian/pool/main/libu/libunistring/libunistring2_1.0-2_amd64.deb",
+   "sha256": "d466bbfe011d764d793c1d9d777cad9c7cf65b938e11598f27408171ad95a951",
+   "size": 436708,
+   "source": "libunistring 1.0-2 (Debian bookworm)"
+  },
+  {
+   "id": "libuuid1",
+   "kind": "deb",
+   "version": "2.38.1-5+deb12u4",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/u/util-linux/libuuid1_2.38.1-5+deb12u4_amd64.deb",
+   "sha256": "315500f13c5e74bffd953a7aa4ee5a524dfc3e01f385556953f68eac2f5d13eb",
+   "size": 29056,
+   "source": "util-linux 2.38.1-5+deb12u4 (Debian bookworm-security)"
+  },
+  {
+   "id": "libvhdi1",
+   "kind": "deb",
+   "version": "20210425-1+b2",
+   "url": "https://deb.debian.org/debian/pool/main/libv/libvhdi/libvhdi1_20210425-1+b2_amd64.deb",
+   "sha256": "93bdc1dd9caec4ac315e9f6123d7ae8cb95261161fdbaf03d9ee8056fb577833",
+   "size": 385636,
+   "source": "libvhdi 20210425-1+b2 (Debian bookworm)"
+  },
+  {
+   "id": "libvmdk1",
+   "kind": "deb",
+   "version": "20200926-2+b2",
+   "url": "https://deb.debian.org/debian/pool/main/libv/libvmdk/libvmdk1_20200926-2+b2_amd64.deb",
+   "sha256": "6a11416b4338e68f4b897d2ead7edaf79470c3ce4911c157028fa3fd803c97c2",
+   "size": 410276,
+   "source": "libvmdk 20200926-2+b2 (Debian bookworm)"
+  },
+  {
+   "id": "libyara9",
+   "kind": "deb",
+   "version": "4.2.3-4",
+   "url": "https://deb.debian.org/debian/pool/main/y/yara/libyara9_4.2.3-4_amd64.deb",
+   "sha256": "04e705e25aa4d42b2298b6509adb29bd2671e5195ca192243c349106de89401b",
+   "size": 156496,
+   "source": "yara 4.2.3-4 (Debian bookworm)"
+  },
+  {
+   "id": "libzstd1",
+   "kind": "deb",
+   "version": "1.5.4+dfsg2-5+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb",
+   "sha256": "67dc1ee693e5c22b1a2be2bb70d8244b040836ce3f5dd79e006f7806bc3d9f1c",
+   "size": 290236,
+   "source": "libzstd 1.5.4+dfsg2-5+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "lshw",
+   "kind": "deb",
+   "version": "02.19.git.2021.06.19.996aaad9c7-2+b1",
+   "url": "https://deb.debian.org/debian/pool/main/l/lshw/lshw_02.19.git.2021.06.19.996aaad9c7-2+b1_amd64.deb",
+   "sha256": "6e2481ebc0a740e7cf1f25d39b8e44a97d10fed33b3eeb271a7a57af594669d7",
+   "size": 300212,
+   "source": "lshw 02.19.git.2021.06.19.996aaad9c7-2+b1 (Debian bookworm)"
+  },
+  {
+   "id": "mtr-tiny",
+   "kind": "deb",
+   "version": "0.95-1",
+   "url": "https://deb.debian.org/debian/pool/main/m/mtr/mtr-tiny_0.95-1_amd64.deb",
+   "sha256": "3f14c574dead81a4d24c4cd8237f7abde55729365b9be392b304d616cfdc5101",
+   "size": 71756,
+   "source": "mtr 0.95-1 (Debian bookworm)"
+  },
+  {
+   "id": "python3-binwalk",
+   "kind": "deb",
+   "version": "2.4.3+dfsg1-2+deb13u1",
+   "url": "https://deb.debian.org/debian/pool/main/b/binwalk/python3-binwalk_2.4.3+dfsg1-2+deb13u1_all.deb",
+   "sha256": "b857724e8b9eab3859aca97605961633d9a051cc8e207bd230be2beb92f652c3",
+   "size": 122744,
+   "source": "binwalk 2.4.3+dfsg1-2+deb13u1 (Debian trixie)"
+  },
+  {
+   "id": "python3-pefile",
+   "kind": "deb",
+   "version": "2024.8.26-2.1",
+   "url": "https://deb.debian.org/debian/pool/main/p/python-pefile/python3-pefile_2024.8.26-2.1_all.deb",
+   "sha256": "2100cbd75b5dfd8a8ed5a8fe6ee7adf174e78b34004dcbb5885661834d2f972e",
+   "size": 67016,
+   "source": "python-pefile 2024.8.26-2.1 (Debian trixie)"
+  },
+  {
+   "id": "sleuthkit",
+   "kind": "deb",
+   "version": "4.11.1+dfsg-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/sleuthkit/sleuthkit_4.11.1+dfsg-1+b1_amd64.deb",
+   "sha256": "1f1e770774d2deba4cec557b35fbecc789d28ef48b2e80f7a071314d93d71d17",
+   "size": 349412,
+   "source": "sleuthkit 4.11.1+dfsg-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "smartmontools",
+   "kind": "deb",
+   "version": "7.3-1+b1",
+   "url": "https://deb.debian.org/debian/pool/main/s/smartmontools/smartmontools_7.3-1+b1_amd64.deb",
+   "sha256": "724cd3dd49dec76f6fb0297252aeb860db54716d131387493180209f54d68d51",
+   "size": 592772,
+   "source": "smartmontools 7.3-1+b1 (Debian bookworm)"
+  },
+  {
+   "id": "tcpdump",
+   "kind": "deb",
+   "version": "4.99.3-1",
+   "url": "https://deb.debian.org/debian/pool/main/t/tcpdump/tcpdump_4.99.3-1_amd64.deb",
+   "sha256": "43cedfb738376d263f3f9a29b7d9b2d70c1c12e14e76a20ce7aa0a867b39dfa8",
+   "size": 466880,
+   "source": "tcpdump 4.99.3-1 (Debian bookworm)"
+  },
+  {
+   "id": "testdisk",
+   "kind": "deb",
+   "version": "7.1-5+nmu1",
+   "url": "https://deb.debian.org/debian/pool/main/t/testdisk/testdisk_7.1-5+nmu1_amd64.deb",
+   "sha256": "38ad1c0ce8087688e0d8e34d55e58de55ced2402ef6467af661427f4c9f6a949",
+   "size": 414868,
+   "source": "testdisk 7.1-5+nmu1 (Debian bookworm)"
+  },
+  {
+   "id": "yara",
+   "kind": "deb",
+   "version": "4.2.3-4",
+   "url": "https://deb.debian.org/debian/pool/main/y/yara/yara_4.2.3-4_amd64.deb",
+   "sha256": "426cd24540e4117964b31ae9391886da306abc27c9e0b57f7388fa8907be85ad",
+   "size": 23560,
+   "source": "yara 4.2.3-4 (Debian bookworm)"
+  },
+  {
+   "id": "zlib1g",
+   "kind": "deb",
+   "version": "1:1.2.13.dfsg-1+deb12u1",
+   "url": "https://deb.debian.org/debian-security/pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1+deb12u1_amd64.deb",
+   "sha256": "ad9f1ea0537a32c9eaecc619563a9db596a5dee33afce8393b1083f22d301e1d",
+   "size": 86880,
+   "source": "zlib 1:1.2.13.dfsg-1+deb12u1 (Debian bookworm-security)"
+  },
+  {
+   "id": "nvme-cli",
+   "kind": "file",
+   "version": "3.3",
+   "url": "https://github.com/linux-nvme/nvme-cli/releases/download/v3.3/nvme-cli-v3.3-x86_64",
+   "sha256": "c2790a0ec9526f99f1192269ecf812e6cd55835c0817769eb87159d2a1c5d043",
+   "size": 3704888,
+   "source": "https://github.com/linux-nvme/nvme-cli/archive/refs/tags/v3.3.tar.gz (binario estático oficial del release)",
+   "license": {
+    "note": "nvme-cli 3.3, binario estático oficial publicado en https://github.com/linux-nvme/nvme-cli/releases/tag/v3.3\nLicencia: GNU GPL versión 2 (texto completo en common-licenses/GPL-2).\nEl binario es estático: las licencias de lo que incluye están en el código fuente de esa versión."
+   }
+  },
+  {
+   "id": "rizin",
+   "kind": "tar.xz",
+   "version": "0.9.1",
+   "url": "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-v0.9.1-static-x86_64.tar.xz",
+   "sha256": "9102249a9f0b6319c5334a2e5cf8d9cc3f2035e1d3def027c41f6a90f647e8cf",
+   "size": 137626404,
+   "source": "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-src-v0.9.1.tar.xz (binario estático oficial del release)",
+   "license": {
+    "note": "Rizin 0.9.1, binario estático oficial publicado en https://github.com/rizinorg/rizin/releases/tag/v0.9.1\nLicencia: GNU LGPL versión 3 (texto completo en common-licenses/LGPL-3, que remite a common-licenses/GPL-3).\nEl binario es estático: las licencias de lo que incluye están en el código fuente de esa versión."
+   }
+  },
+  {
+   "id": "volatility3",
+   "kind": "wheel",
+   "version": "2.28.2",
+   "url": "https://github.com/volatilityfoundation/volatility3/releases/download/v2.28.2/volatility3-2.28.2-py3-none-any.whl",
+   "sha256": "0461d6dd71b9ddbaf70c96e079c06efdf174ac65383b3dcf10dd165181fbd3c3",
+   "size": 1424884,
+   "source": "https://github.com/volatilityfoundation/volatility3/archive/refs/tags/v2.28.2.tar.gz",
+   "license": {
+    "file": "volatility3-2.28.2.dist-info/LICENSE.txt"
+   }
+  }
+ ],
+ "programs": [
+  {
+   "name": "ddrescue",
+   "kind": "elf",
+   "from": "gddrescue",
+   "path": "usr/bin/ddrescue"
+  },
+  {
+   "name": "ewfacquire",
+   "kind": "elf",
+   "from": "ewf-tools",
+   "path": "usr/bin/ewfacquire"
+  },
+  {
+   "name": "ewfverify",
+   "kind": "elf",
+   "from": "ewf-tools",
+   "path": "usr/bin/ewfverify"
+  },
+  {
+   "name": "ewfinfo",
+   "kind": "elf",
+   "from": "ewf-tools",
+   "path": "usr/bin/ewfinfo"
+  },
+  {
+   "name": "smartctl",
+   "kind": "elf",
+   "from": "smartmontools",
+   "path": "usr/sbin/smartctl"
+  },
+  {
+   "name": "photorec",
+   "kind": "elf",
+   "from": "testdisk",
+   "path": "usr/bin/photorec"
+  },
+  {
+   "name": "fls",
+   "kind": "elf",
+   "from": "sleuthkit",
+   "path": "usr/bin/fls"
+  },
+  {
+   "name": "mactime",
+   "kind": "perl",
+   "from": "sleuthkit",
+   "path": "usr/bin/mactime"
+  },
+  {
+   "name": "mtr",
+   "kind": "elf",
+   "from": "mtr-tiny",
+   "path": "usr/bin/mtr"
+  },
+  {
+   "name": "mtr-packet",
+   "kind": "elf",
+   "from": "mtr-tiny",
+   "path": "usr/bin/mtr-packet"
+  },
+  {
+   "name": "iperf3",
+   "kind": "elf",
+   "from": "iperf3",
+   "path": "usr/bin/iperf3"
+  },
+  {
+   "name": "yara",
+   "kind": "elf",
+   "from": "yara",
+   "path": "usr/bin/yara"
+  },
+  {
+   "name": "lshw",
+   "kind": "elf",
+   "from": "lshw",
+   "path": "usr/bin/lshw"
+  },
+  {
+   "name": "tcpdump",
+   "kind": "elf",
+   "from": "tcpdump",
+   "path": "usr/bin/tcpdump"
+  },
+  {
+   "name": "nvme",
+   "kind": "elf",
+   "from": "nvme-cli",
+   "path": "nvme-cli-v3.3-x86_64"
+  },
+  {
+   "name": "rizin",
+   "kind": "elf",
+   "from": "rizin",
+   "path": "bin/rizin",
+   "data": [
+    {
+     "from": "rizin",
+     "path": "share/rizin/",
+     "exclude": [
+      "share/rizin/sigdb/",
+      "share/rizin/fortunes/",
+      "share/rizin/cons/"
+     ]
+    }
+   ],
+   "prefix_env": "RZ_PREFIX"
+  },
+  {
+   "name": "binwalk",
+   "kind": "python",
+   "from": "python3-binwalk",
+   "main": "binwalk.__main__:main",
+   "python": [
+    {
+     "from": "python3-binwalk",
+     "path": "usr/lib/python3/dist-packages/binwalk/"
+    }
+   ]
+  },
+  {
+   "name": "vol",
+   "kind": "python",
+   "from": "volatility3",
+   "main": "volatility3.cli:main",
+   "python": [
+    {
+     "from": "volatility3",
+     "path": "volatility3/"
+    },
+    {
+     "from": "python3-pefile",
+     "path": "usr/lib/python3/dist-packages/pefile.py"
+    },
+    {
+     "from": "python3-pefile",
+     "path": "usr/lib/python3/dist-packages/peutils.py"
+    },
+    {
+     "from": "python3-pefile",
+     "path": "usr/lib/python3/dist-packages/ordlookup/"
+    }
+   ]
+  }
+ ]
+}

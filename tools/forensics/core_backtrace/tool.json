@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "forensics.core_backtrace",
+  "intents": [
+    "forensics.core_backtrace"
+  ],
+  "summary": {
+    "es": "Por qué se cayó un programa: pila de llamadas, hilos y bibliotecas de un volcado core con GDB, sin ejecutarlo.",
+    "en": "Why a program crashed: call stack, threads and libraries from a core dump with GDB, without running it."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "program",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Ejecutable que se cayó, p. ej. /mnt/linux/usr/bin/programa"
+    },
+    {
+      "name": "core",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Volcado core, p. ej. /mnt/linux/var/lib/systemd/coredump/core.programa"
+    },
+    {
+      "name": "sysroot",
+      "type": "path",
+      "required": false,
+      "ask_if": {},
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "description": "Raíz montada del sistema donde se cayó, p. ej. /mnt/linux (Enter: ninguna)"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "gdb",
+      "timeout"
+    ]
+  },
+  "timeout_seconds": 360,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--program",
+    "{program}",
+    "--core",
+    "{core}",
+    "--sysroot",
+    "{sysroot}"
+  ],
+  "docs": "gdb -nx -nh -batch con auto-load off (sin scripts que un disco ajeno puede poner junto a sus bibliotecas) y debuginfod off (sin red): bt 40, info threads e info sharedlibrary. No ejecuta el programa. Sin root. GDB no va en la unidad (el paquete de Debian depende de libpython3.11): anda solo si la distro lo trae (ADR 0023). Los core de systemd suelen estar comprimidos (.zst): hay que descomprimirlos antes."
+}

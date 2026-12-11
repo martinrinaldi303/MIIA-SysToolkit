@@ -131,6 +131,28 @@ class PathTests(unittest.TestCase):
         self.assertIsNone(out)
         self.assertIn("excluida", errors[0])
 
+    def test_file_paths_need_a_file_and_say_so_when_given_a_folder(self):
+        # ADR 0023: reglas, ejecutables y volcados. La lista ofrece carpetas montadas: elegir una
+        # sola tiene que explicar qué falta, no decir que "no existe".
+        p = {"name": "p", "type": "path", "path_kind": "file", "required": True, "allowed_roots": ["/media"]}
+        files, dirs = {"/media/u/regla.yar"}, {"/media/u"}
+
+        def run(value):
+            errors = []
+            out = validate_value(p, value, block_device_exists=lambda d: True, excluded=EXCLUDED, errors=errors,
+                                 dir_exists=lambda d: posix(d) in dirs, file_exists=lambda f: posix(f) in files)
+            return out, errors
+
+        def posix(path):  # en el host Windows, realpath agrega la unidad (C:/media/u)
+            return path.split(":", 1)[-1]
+        self.assertEqual(posix(run("/media/u/regla.yar")[0]), "/media/u/regla.yar")
+        out, errors = run("/media/u")
+        self.assertIsNone(out)
+        self.assertIn("es una carpeta", errors[0])
+        out, errors = run("/media/u/otra.yar")
+        self.assertIsNone(out)
+        self.assertIn("no existe el archivo", errors[0])
+
     @unittest.skipUnless(hasattr(os, "symlink") and os.name == "posix", "symlinks POSIX")
     def test_symlink_escape_rejected(self):
         link = os.path.join(self.root, "escape")

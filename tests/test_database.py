@@ -97,6 +97,7 @@ class Opening(Base):
         rows = {r["id"]: r for r in store2.recent_sessions()}
         self.assertEqual(rows["kali0001"]["status"], "closed")
         self.assertEqual(rows["arch0001"]["os_name"], "Arch Linux")
+        self.assertEqual(rows["arch0001"]["host_id"], rows["kali0001"]["host_id"])  # mismo equipo
         self.assertEqual(store2.counts()["environments"], 2)
 
     def test_same_distro_on_same_host_reuses_environment(self):

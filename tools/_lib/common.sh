@@ -10,6 +10,17 @@ set -euo pipefail
 IFS=$'\n\t'
 shopt -s nullglob
 
+# Programas portables de la unidad (ADR 0023). RuntimeGuard copia los que esta herramienta
+# necesita y la distro no tiene a MIIA/portable/path, junto a esta copia del runtime. Se busca
+# por la ruta del script porque sudo limpia el entorno, y va al final del PATH: si la distro
+# tiene el programa, gana el suyo.
+_miia_portable="$(dirname "$0")/../../../../portable/path"
+if [ -d "$_miia_portable" ]; then
+    PATH="$PATH:$(cd "$_miia_portable" && pwd)"
+    export PATH
+fi
+unset _miia_portable
+
 miia_die() {  # miia_die <código> <mensaje>
     printf '[MIIA] %s\n' "$2" >&2
     exit "$1"

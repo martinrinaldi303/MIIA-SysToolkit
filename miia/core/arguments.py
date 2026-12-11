@@ -74,7 +74,8 @@ def _check_text(name: str, value: str, errors: list[str]) -> bool:
 
 def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[str], bool],
                    excluded: tuple[str, ...], errors: list[str],
-                   dir_exists: Callable[[str], bool] | None = None) -> str | None:
+                   dir_exists: Callable[[str], bool] | None = None,
+                   file_exists: Callable[[str], bool] | None = None) -> str | None:
     """Devuelve el valor normalizado como string (listo para argv) o None si es inválido."""
     name, ptype = param["name"], param["type"]
 
@@ -145,6 +146,16 @@ def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[s
         result = str(real).replace("\\", "/") if os.name == "nt" else str(real)
         # La sesión la verifica antes de ejecutar: una carpeta que no existe se vuelve a
         # preguntar con la lista, en vez de que la herramienta falle (2026-12-10).
+        if param.get("path_kind") == "file":
+            # Un archivo (ADR 0023: reglas, binarios, volcados): la lista ofrece las carpetas
+            # montadas, y elegir una sola no alcanza.
+            if file_exists is not None and not file_exists(result):
+                if dir_exists is not None and dir_exists(result):
+                    errors.append(f"{name}: {result} es una carpeta: escribí la ruta completa del archivo")
+                else:
+                    errors.append(f"{name}: no existe el archivo {result} (¿falta montar el disco?)")
+                return None
+            return result
         if dir_exists is not None and not dir_exists(result):
             errors.append(f"{name}: no existe la carpeta {result} (¿falta montar el disco?)")
             return None
@@ -212,7 +223,8 @@ def condition_met(cond: dict[str, list[str]], values: dict[str, str]) -> bool:
 def validate_args(parameters: list[dict], raw_args: dict, *,
                   block_device_exists: Callable[[str], bool],
                   excluded: tuple[str, ...],
-                  dir_exists: Callable[[str], bool] | None = None) -> tuple[dict[str, str], list[str]]:
+                  dir_exists: Callable[[str], bool] | None = None,
+                  file_exists: Callable[[str], bool] | None = None) -> tuple[dict[str, str], list[str]]:
     """Valida un conjunto de argumentos contra los parámetros de una herramienta.
 
     Devuelve (valores_normalizados, parámetros_requeridos_faltantes).
@@ -228,7 +240,8 @@ def validate_args(parameters: list[dict], raw_args: dict, *,
     for p in parameters:
         if p["name"] in raw_args:
             v = validate_value(p, raw_args[p["name"]], block_device_exists=block_device_exists,
-                               excluded=excluded, errors=errors, dir_exists=dir_exists)
+                               excluded=excluded, errors=errors, dir_exists=dir_exists,
+                               file_exists=file_exists)
             if v is not None:
                 values[p["name"]] = v
         elif "default" in p:

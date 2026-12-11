@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "forensics.binary_info",
+  "intents": [
+    "forensics.binary_info"
+  ],
+  "summary": {
+    "es": "Ingeniería inversa básica de un ejecutable con Rizin: formato, protecciones, bibliotecas, secciones e importaciones.",
+    "en": "Basic reverse engineering of an executable with Rizin: format, protections, libraries, sections and imports."
+  },
+  "domain": "forensics",
+  "risk": "R1",
+  "privilege": "user",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "file",
+      "type": "path",
+      "path_kind": "file",
+      "required": true,
+      "allowed_roots": [
+        "/mnt",
+        "/media",
+        "/run/media"
+      ],
+      "mount_mode": "lectura",
+      "description": "Ejecutable o biblioteca, p. ej. /mnt/windows/Users/Ana/Downloads/factura.exe"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "rizin",
+      "timeout"
+    ]
+  },
+  "timeout_seconds": 600,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--file",
+    "{file}"
+  ],
+  "docs": "rizin -N -q con comandos i (iI, ie, il, iS, ii): lee las estructuras del archivo (ELF, PE, Mach-O y otros), no analiza el código ni lo ejecuta. Muestra NX, canario, PIE, RELRO y si está sin símbolos. Sin root. Reemplaza el análisis estático inicial de Ghidra y Cutter (gráficos y pesados). Rizin: el binario estático oficial de la unidad, con sus datos sin las firmas sigdb (ADR 0023)."
+}

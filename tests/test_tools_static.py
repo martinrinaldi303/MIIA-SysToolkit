@@ -98,6 +98,34 @@ class ToolScripts(unittest.TestCase):
         grub = self.read("recovery/grub_repair/run.sh")
         self.assertIn('$2 == "/boot"', grub)                 # /boot en otra partición
 
+    def test_portable_program_tools_keep_their_safeguards(self):
+        # ADR 0023, herramientas del 2026-12-10.
+        for tool in ("recovery/rescue_image/run.sh", "forensics/ewf_image/run.sh"):
+            text = self.read(tool)
+            self.assertIn('if why="$(miia_device_busy "$device")"; then', text, tool)
+            self.assertIn('miia_require_other_disk "$device" "$dest"', text, tool)
+        rescue = self.read("recovery/rescue_image/run.sh")
+        self.assertIn('[ "$(cat -- "$origin")" = "$identity" ]', rescue)    # continuar solo el mismo disco
+        self.assertIn("while IFS=$' \\t' read -r pos sz st _", rescue)      # common.sh deja IFS sin espacio
+        self.assertIn("[[ \"$sz\" =~ ^0x[0-9A-Fa-f]{1,16}$ ]]", rescue)   # el mapa no se evalúa sin validar
+        capture = self.read("networking/packet_capture/run.sh")
+        self.assertIn("tcpdump -n -q -t -Z nobody -r -", capture)         # el resumen no parsea como root
+        self.assertIn("[ ! -e \"$file\" ]", capture)
+        binwalk = "\n".join(l for l in self.read("forensics/firmware_scan/run.sh").splitlines()
+                            if not l.lstrip().startswith("#"))
+        self.assertIsNone(re.search(r"binwalk\b[^\n]*\s(-e|--extract|-M|--matryoshka)\b", binwalk))
+        gdb = self.read("forensics/core_backtrace/run.sh")
+        for flag in ("-nx -nh -batch", "set auto-load off", "set debuginfod enabled off"):
+            self.assertIn(flag, gdb)
+        self.assertIn("rizin -N -q", self.read("forensics/binary_info/run.sh"))
+        yara = self.read("security/yara_scan/run.sh")
+        self.assertIn("yara -r -N -w", yara)
+        self.assertIn("*:*)", yara)                                       # "a:b.yar" sería un espacio de nombres
+        self.assertIn("--offline", self.read("forensics/memory_info/run.sh"))
+        for tid in ("forensics.binary_info", "forensics.firmware_scan", "forensics.memory_info",
+                    "forensics.core_backtrace", "security.yara_scan", "forensics.ewf_verify"):
+            self.assertEqual(self.registry.tools[tid].manifest["privilege"], "user", tid)
+
     def test_busybox_systems_are_handled(self):
         # Puppy (VM, 2026-12-10): ip de BusyBox sin -j/-br, y sin ss.
         self.assertIn("ip -j link show >/dev/null", self.read("networking/interface_diagnostic/run.sh"))

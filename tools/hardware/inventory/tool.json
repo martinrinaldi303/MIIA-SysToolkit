@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "hardware.inventory",
+  "intents": [
+    "hardware.inventory"
+  ],
+  "summary": {
+    "es": "Inventario detallado del hardware con lshw: placa, CPU, memoria por ranura, discos y placas, sin números de serie.",
+    "en": "Detailed hardware inventory with lshw: board, CPU, memory per slot, disks and cards, without serial numbers."
+  },
+  "domain": "hardware",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [],
+  "dependencies": {
+    "binaries": [
+      "lshw"
+    ]
+  },
+  "timeout_seconds": 120,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536
+  },
+  "argv": [],
+  "docs": "lshw -short -sanitize (sin números de serie ni MAC, para poder compartirlo) y la memoria por ranura. Root para leer DMI. lshw: Clonezilla, GParted, Mint y Ubuntu; en las demás, el de la unidad (ADR 0023)."
+}

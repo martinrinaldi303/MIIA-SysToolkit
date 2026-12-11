@@ -215,10 +215,27 @@ class DracutLive(unittest.TestCase):
         self.assertEqual(ctx["adapter"], "dracut_live")
         self.assertIs(ctx["boot"]["persistence"], False)
 
+    RUN = "tmpfs /run tmpfs rw,nosuid,nodev,mode=755 0 0\n"
+
     def test_persistent_overlay_is_a_link(self):
         ctx = self.boot("root=live:CDLABEL=F44 rd.live.image rd.overlay=LABEL=Ventoy:/persist",
-                        self.TMPFS_ROOT, link="/run/initramfs/overlayfs/persist")
+                        self.RUN + "/dev/sdb1 /run/initramfs/overlayfs exfat rw 0 0\n" + self.TMPFS_ROOT,
+                        link="/run/initramfs/overlayfs/persist")
         self.assertIs(ctx["boot"]["persistence"], True)
+        self.assertTrue(any("en exfat: capa de escritura persistente" in e for e in ctx["boot"]["evidence"]))
+
+    def test_fedora45_link_into_tmpfs_is_ram(self):
+        # Fedora 45 vía Ventoy 1.1.19 (VM, 2026-12-11): enlace también sin rd.overlay, dentro de /run.
+        mounts = (self.RUN + self.TMPFS_ROOT +
+                  "/dev/ventoy /run/initramfs/live iso9660 ro,relatime 0 0\n")
+        ctx = self.boot("root=live:CDLABEL=Fedora-WS-Live-45 rd.live.image rd.live.check", mounts,
+                        link="/run/initramfs/overlay/overlayfs")
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertTrue(any("en tmpfs (RAM): sin persistencia" in e for e in ctx["boot"]["evidence"]))
+
+    def test_link_with_unknown_filesystem_is_null(self):
+        ctx = self.boot("root=live:CDLABEL=F45 rd.live.image", "", link="/run/initramfs/overlay/overlayfs")
+        self.assertIsNone(ctx["boot"]["persistence"])
 
     def test_requested_but_fell_back_to_ram(self):
         ctx = self.boot("root=live:CDLABEL=F44 rd.overlay=LABEL=nope", self.TMPFS_ROOT)

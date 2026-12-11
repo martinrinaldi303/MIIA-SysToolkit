@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "storage.nvme_health",
+  "intents": [
+    "storage.nvme_health"
+  ],
+  "summary": {
+    "es": "Salud de un disco NVMe: desgaste, reserva de celdas, errores y advertencias del propio disco (solo lectura).",
+    "en": "NVMe drive health: wear, spare cells, errors and the drive's own warnings (read-only)."
+  },
+  "domain": "storage",
+  "risk": "R1",
+  "privilege": "root",
+  "entrypoint": {
+    "interpreter": "bash",
+    "script": "run.sh"
+  },
+  "parameters": [
+    {
+      "name": "device",
+      "type": "block_device",
+      "required": true,
+      "suggest": "disk",
+      "description": "Disco NVMe, p. ej. /dev/nvme0n1"
+    }
+  ],
+  "dependencies": {
+    "binaries": [
+      "nvme"
+    ]
+  },
+  "timeout_seconds": 60,
+  "output": {
+    "format": "text",
+    "max_bytes": 65536,
+    "sensitive": true
+  },
+  "argv": [
+    "--device",
+    "{device}"
+  ],
+  "docs": "nvme id-ctrl y nvme smart-log (nvme-cli). Interpreta critical_warning, available_spare contra su umbral, percentage_used (AVISO desde 80 %, ATENCIÓN desde 100 %), media_errors y num_err_log_entries (AVISO: muchos discos anotan ahí errores sin importancia). Solo lectura: no lanza autotests. nvme-cli: Arch y Clonezilla; en las demás, el binario estático oficial de la unidad (ADR 0023)."
+}
