@@ -23,16 +23,30 @@ _CAN = ("que podes hacer", "que sabes hacer", "que haces", "para que servis", "q
 # "¿Cómo salgo?" (Martín, 2026-12-10: que diga también /apagar y /reiniciar). Solo si todas las
 # palabras son de esta lista: "cómo cierro el puerto 22" sigue siendo un pedido.
 _EXIT_ACTIONS = {"salgo", "salir", "sale", "salis", "cierro", "cerrar", "cierra", "termino", "terminar",
-                 "apago", "apagar", "apaga", "reinicio", "reiniciar", "reinicia", "exit", "quit", "leave",
-                 "shut", "shutdown", "reboot", "restart"}
+                 "apago", "apagar", "apaga", "reinicio", "reiniciar", "reinicia", "reseteo", "resetear",
+                 "resetea", "exit", "quit", "leave", "shut", "shutdown", "reboot", "restart", "reset"}
 _EXIT_ASK = {"como", "hago", "hacer", "puedo", "quiero", "necesito", "donde", "comando", "how", "where",
              "want"}
 _EXIT_WORDS = _EXIT_ACTIONS | _EXIT_ASK | {
-    "se", "para", "que", "tengo", "hay", "de", "del", "el", "la", "lo", "esto", "aca", "ahora", "miia",
+    "se", "para", "que", "cual", "es", "uso", "usar", "linux", "tengo", "hay", "de", "del", "el", "la", "lo", "esto", "aca", "ahora", "miia",
     "programa", "compu", "computadora", "pc", "equipo", "maquina", "notebook", "sistema", "sesion", "y",
     "o", "esta", "boton", "do", "i", "to", "can", "the", "this", "out", "of", "get", "down", "computer",
     "program", "app", "is"}
 MAX_EXIT_WORDS = 10
+
+# Orden de apagar o reiniciar el equipo dicha con otras palabras (Martín, 2026-12-12: «resetear la
+# compu»). Solo si TODAS las palabras son de estas listas: «reiniciá la red», «no apagues la compu»
+# y «resetear la compu de fábrica» no entran. Igual que /apagar, la TUI pide confirmación.
+_POWER_ACTIONS = {
+    "apagar": {"apagar", "apaga", "apagame", "apagala", "apagalo", "poweroff", "shutdown"},
+    "reiniciar": {"reiniciar", "reinicia", "reiniciame", "reiniciala", "reinicialo", "resetear", "resetea",
+                  "reseteame", "reseteala", "resetealo", "reset", "reboot", "restart"}}
+_MACHINE = {"compu", "computadora", "computador", "pc", "equipo", "maquina", "notebook", "laptop", "ordenador",
+            "sistema", "computer", "machine", "system"}
+_ARTICLES = {"el", "la", "los", "este", "esta", "mi", "the", "this", "my"}
+_POLITE = {"ahora", "ya", "por", "favor", "porfa", "che", "miia", "please", "now"}
+# La pregunta con una palabra de más o mal escrita: «que comando de lixuz uso para resetear la compu».
+_HOW = {"como", "comando", "how"}
 
 _CANNOT = ("que no podes hacer", "que no haces", "que no sabes hacer", "cuales son tus limites",
            "tus limites", "limitaciones", "que no puedo pedirte", "what can t you do")
@@ -58,6 +72,26 @@ def _phrase(tokens: list[str]) -> str:
     return " ".join(tokens)
 
 
+def _power_on_machine(tokens: list[str]) -> bool:
+    """¿La acción recae sobre el equipo? «resetear la compu» sí; «apagar el wifi de la compu» no."""
+    actions = set().union(*_POWER_ACTIONS.values()) | {"apago", "reinicio", "reseteo"}
+    for i, token in enumerate(tokens):
+        if token in actions:
+            rest = [t for t in tokens[i + 1:] if t not in _ARTICLES]
+            if rest and rest[0] in _MACHINE:
+                return True
+    return False
+
+
+def power_request(text: str) -> str | None:
+    """«reiniciá la compu» → reiniciar; «apagar el equipo» → apagar; None si no es exactamente eso."""
+    words = set(normalize(text))
+    asked = [action for action, forms in _POWER_ACTIONS.items() if words & forms]
+    if len(asked) != 1 or ("miia" in words and not words & _MACHINE):    # «reiniciar miia» es el programa
+        return None
+    return asked[0] if words <= _POWER_ACTIONS[asked[0]] | _MACHINE | _ARTICLES | _POLITE else None
+
+
 def classify(text: str) -> str | None:
     """greeting | thanks | bye | exit_help | capabilities | limits | None (no es charla)."""
     tokens = normalize(text)
@@ -71,6 +105,10 @@ def classify(text: str) -> str | None:
     words = set(tokens)
     if len(tokens) <= MAX_EXIT_WORDS and words <= _EXIT_WORDS and words & _EXIT_ACTIONS and words & _EXIT_ASK:
         return "exit_help"
+    if len(tokens) <= MAX_EXIT_WORDS and words & _HOW and _power_on_machine(tokens):
+        unknown = words - _EXIT_WORDS - _MACHINE - _ARTICLES
+        if len(unknown) <= 1 and all(len(w) > 3 for w in unknown):    # «no», «sin» cambian el sentido
+            return "exit_help"
     if len(tokens) > MAX_WORDS:
         return None
     if words <= _THANKS and words & {"gracias", "thanks", "thank", "genial", "perfecto", "joya", "barbaro",

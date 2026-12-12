@@ -108,6 +108,8 @@ def assemble(root: Path, secret: bytes, python_zip: Path, injection: bytes, bin_
     (root / "installer").mkdir()
     for src in sorted([*(REPO / "installer").glob("*.py"), REPO / "installer" / "ventanas.ps1"]):
         (root / "installer" / src.name).write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
+    for name in ("miia.ico", "miia.png"):       # binarios: tal cual
+        (root / "installer" / name).write_bytes((REPO / "installer" / name).read_bytes())
     (root / "deploy").mkdir()
     (root / "deploy" / "ventoy_config.py").write_bytes(
         (REPO / "deploy" / "ventoy_config.py").read_bytes().replace(b"\r\n", b"\n"))

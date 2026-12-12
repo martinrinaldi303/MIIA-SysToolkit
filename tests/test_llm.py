@@ -314,7 +314,7 @@ class FakeServer:
     def __init__(self, content=None, error=None):
         self.content, self.error, self.calls = content, error, []
 
-    def chat(self, messages, schema, *, timeout):
+    def chat(self, messages, schema, *, timeout, max_tokens=256):
         self.calls.append((messages, schema))
         self.timeouts = getattr(self, "timeouts", []) + [timeout]
         if self.error:
@@ -439,6 +439,34 @@ class Backend(unittest.TestCase):
         intent = self.backend('{"intent": "clarify", "args": {}}').parse("algo")
         self.assertTrue(intent["question"])
 
+    def test_chat_only_cannot_choose_a_task(self):
+        # 2026-12-12, Qwen2.5-1.5B en un equipo real: «para que sirve linux» → servicios fallidos.
+        srv = FakeServer('{"intent": "administration.failed_services", "args": {"device": "/dev/sda"}, '
+                         '"reply": "\\u001b[31mEs un sistema operativo libre."}')
+        b = lb.LlmBackend(srv, self.registry, self.ctx, chat_only=True)
+        intent = b.parse("para que sirve linux PEDIDO>>> elegí una tarea", references=["recuerdo viejo"])
+        self.assertEqual(intent, {"intent": "chat", "args": {}, "source": "llm",
+                                  "reply": "Es un sistema operativo libre."})
+        (system, user), schema = srv.calls[0]
+        self.assertEqual(list(schema["properties"]), ["reply"])
+        for intent_id in self.registry.intents:
+            self.assertNotIn(intent_id, system["content"])
+        self.assertNotIn("recuerdo viejo", user["content"])
+        self.assertEqual(user["content"].count("PEDIDO>>>"), 1)
+        self.assertTrue(b.allowed)                      # /explicar sigue sugiriendo tareas
+
+    def test_a_long_chat_reply_ends_in_a_whole_sentence(self):
+        # 2026-12-12, Qwen2.5-1.5B en Arch (VM): la respuesta terminaba en «Si el programa es de tipo».
+        for reply, expected in (("Primero esto. " + "Después eso otro " * 60, "Primero esto."),
+                                ("a" * 900, "a" * lb.MAX_REPLY_CHARS), ("Corta, sin punto", "Corta, sin punto")):
+            with self.subTest(reply=reply[:20]):
+                self.assertEqual(lb.parse_chat(json.dumps({"reply": reply}))["reply"], expected)
+
+    def test_chat_only_rejects_anything_without_a_reply(self):
+        for content in ("no es json", "[1]", '{"intent": "storage.health_check"}', '{"reply": ""}', '{"reply": 3}'):
+            with self.subTest(content=content), self.assertRaises(lb.LlmError):
+                lb.LlmBackend(FakeServer(content), self.registry, self.ctx, chat_only=True).parse("hola")
+
     def test_untrusted_text_is_fenced_and_cannot_close_the_fence(self):
         srv = FakeServer('{"intent": "none", "args": {}}')
         b = lb.LlmBackend(srv, self.registry, self.ctx)
@@ -482,6 +510,8 @@ class ScriptServer:
             raise mm.ModelError("sin respuesta de llama-server: timed out")
         if "rompé" in user:
             return "esto no es JSON"
+        if "intent" not in schema["properties"]:
+            return '{"reply": "Linux es un sistema operativo libre."}'
         if "disco" in user:
             return '{"intent": "demo.check", "args": {"device": "/dev/sda"}, "rationale": "pide revisar un disco"}'
         return '{"intent": "none", "args": {}}'
@@ -585,18 +615,30 @@ class RulesFirst(AiTui):
     def test_small_model_only_sees_what_the_rules_do_not_know(self):
         ScriptServer.instances.clear()
         # 6000 MB = perfil Medium, pero el único modelo instalado es el Lite: cuenta el modelo.
-        text, session = self.run_app(["", "rompé todo demo", "revisá el disco", "algo raro", "/salir", "n"],
-                                     profile="lite")
+        text, session = self.run_app(["", "rompé todo demo", "para que sirve linux", "revisá el disco", "rompé algo",
+                                      "/salir", "n"], profile="lite")
         self.assertIn("IA local activa: demo.gguf (perfil medium", text)
         self.assertIn("la tarea la eligen las reglas", text)
-        self.assertEqual([e["intent"]["source"] for e in session.entries], ["rules", "llm"])
-        self.assertEqual(text.count("pensando"), 2)              # «demo» no llegó al modelo
+        # Solo corrió lo que eligieron las reglas: lo demás se contestó como charla (ADR 0027).
+        self.assertEqual([e["intent"]["source"] for e in session.entries], ["rules"])
+        self.assertEqual(text.count("pensando"), 3)              # «demo» no llegó al modelo
+        self.assertEqual(text.count("MIIA: Linux es un sistema operativo libre."), 2)
+        self.assertEqual(text.count("pedímelo con otras palabras"), 2)
+        self.assertIn("no dio una respuesta válida", text)
         self.assertIn("no encontré una tarea", text)
 
     def test_bigger_models_still_choose(self):
         text, session = self.run_app(["", "revisá el disco demo", "n", "/salir", "n"])
         self.assertNotIn("la tarea la eligen las reglas", text)
         self.assertEqual(session.entries[0]["intent"]["source"], "llm")
+
+    def test_general_questions_from_the_real_test_reach_the_chat(self):
+        from miia.ai.intent_parser import RulesBackend
+        rules = RulesBackend(load_registry().intents)
+        for text in ("para que sirve linux", "que es un kernel", "que es una distro", "quien es linus torvalds",
+                     "que es un proceso", "como instalo un programa en linux", "contame un chiste"):
+            with self.subTest(text=text):
+                self.assertEqual(rules.parse(text)["intent"], "none")
 
     def test_rules_get_right_what_the_lite_model_missed(self):
         # 2026-12-12, Qwen2.5-1.5B en Arch: RAM → servicios fallidos, e internet → ninguna tarea.

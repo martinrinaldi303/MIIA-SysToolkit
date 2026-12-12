@@ -17,6 +17,7 @@ import sys
 import threading
 from pathlib import Path
 
+ICON = Path(__file__).with_name("miia.png")      # deploy/make_icon.py
 NO_WINDOW = 3       # instalar.sh sigue en modo texto con este código
 WAITING = "Esperando el permiso de administrador"
 DENIED = ("Preparar un disco necesita permisos de administrador. No se tocó nada.\n\nAbrí de nuevo el instalador y "
@@ -84,7 +85,14 @@ def run(root: Path, simulate: bool = False) -> int:
 
 def build():
     """La clase de la ventana. Adentro de una función para que el módulo se importe sin GTK."""
-    from gi.repository import Gdk, GLib, Gtk, Pango
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
+
+    def picture(size: int):
+        """El ícono de MIIA, o None: sin él, la ventana se abre igual."""
+        try:
+            return GdkPixbuf.Pixbuf.new_from_file_at_size(str(ICON), size, size)
+        except GLib.Error:
+            return None
 
     class Ui:
         def __init__(self, waiting: str):
@@ -98,6 +106,9 @@ def build():
             self.win = Gtk.Window(title="MIIA SysToolkit")
             self.win.set_default_size(880, 600)
             self.win.set_position(Gtk.WindowPosition.CENTER)
+            icons = [p for p in map(picture, (16, 32, 48, 128)) if p]
+            if icons:
+                self.win.set_icon_list(icons)    # en Wayland el escritorio no lo usa
             self.win.connect("delete-event", self.on_delete)
             outer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             self.side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -255,7 +266,12 @@ def build():
         def steps(self, names: list[str], current: int) -> None:
             for child in self.side.get_children():
                 child.destroy()
-            logo = Gtk.Label(label="MIIA\nSysToolkit", xalign=0, margin_start=20, margin_top=24, margin_bottom=24)
+            icon = picture(48)
+            if icon:
+                self.side.pack_start(Gtk.Image(pixbuf=icon, halign=Gtk.Align.START, margin_start=20, margin_top=24),
+                                     False, False, 0)
+            logo = Gtk.Label(label="MIIA\nSysToolkit", xalign=0, margin_start=20, margin_top=0 if icon else 24,
+                             margin_bottom=24)
             logo.get_style_context().add_class("logo")
             self.side.pack_start(logo, False, False, 0)
             for i, name in enumerate(names):

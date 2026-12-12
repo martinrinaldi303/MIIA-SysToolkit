@@ -129,10 +129,25 @@ class SmallTalk(unittest.TestCase):
                  "¿cómo salgo?": "exit_help", "como hago para salir de miia": "exit_help",
                  "¿cómo apago la compu?": "exit_help", "quiero reiniciar el equipo": "exit_help",
                  "how do I exit": "exit_help", "cómo cierro el puerto 22": None,
-                 "cómo reinicio el servicio de red": None, "salir": None}
+                 "cómo reinicio el servicio de red": None, "salir": None,
+                 # Martín, 2026-12-12, en su PC (con el error de tipeo incluido).
+                 "que comando de lixuz uso para resetear la compu": "exit_help",
+                 "que comando de linux uso para apagar la pc": "exit_help", "¿cómo reseteo la compu?": "exit_help",
+                 "como apago el wifi de la compu": None, "como hago para no apagar la compu": None,
+                 "cada vez que quiero apagar la compu se cuelga": None, "resetear la compu": None}
         for text, kind in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(smalltalk.classify(text), kind)
+
+    def test_power_request_only_when_that_is_all_the_text_says(self):
+        cases = {"resetear la compu": "reiniciar", "resetear": "reiniciar", "reiniciá el equipo por favor": "reiniciar",
+                 "apagá la compu": "apagar", "miia, apagar la pc ahora": "apagar", "reboot the computer": "reiniciar",
+                 "no apagar la compu": None, "reiniciá la red": None, "reiniciar miia": None,
+                 "resetear la compu de fábrica": None, "resetear la contraseña": None, "la compu se reinicia sola": None,
+                 "apagar y reiniciar la compu": None, "¿cómo reinicio la compu?": None, "la compu": None, "": None}
+        for text, action in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(smalltalk.power_request(text), action)
 
     def test_exit_help_names_every_way_out(self):
         text = smalltalk.reply("exit_help", "")

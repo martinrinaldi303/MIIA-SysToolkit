@@ -186,6 +186,18 @@ class AppFlow(unittest.TestCase):
         self.assertIsNone(app.handoff)
         self.assertIn("¿Reiniciar el equipo?", "\n".join(out))
 
+    def test_restarting_the_computer_in_other_words_also_asks(self):
+        # Martín, 2026-12-12: «resetear la compu». Enter = no; después «s» lo hace.
+        app, out = self.app(["resetear la compu", "reiniciá el equipo"], answers=["", "s"])
+        app.s.probe = FakeProbe(which=["systemctl"])
+        app.s.context["privileges"]["uid"] = 0
+        self.assertEqual(app.run(), 0)
+        text = "\n".join(out)
+        self.assertEqual(text.count("¿Reiniciar el equipo?"), 2)
+        self.assertIn("no hago nada", text)
+        self.assertEqual(app.handoff.argv, ["/usr/bin/systemctl", "reboot"])
+        self.assertEqual(app.s.entries, [])    # ninguna herramienta en el medio
+
     def test_declined_or_untrusted_runtime_keeps_miia_open(self):
         app, out = self.app(answers=["n"])
         app.s.probe = FakeProbe(which=["startx", "startxfce4"])

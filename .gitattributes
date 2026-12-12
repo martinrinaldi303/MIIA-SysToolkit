@@ -4,3 +4,5 @@
 *.cmd text eol=crlf
 *.iso binary
 *.img binary
+*.ico binary
+*.png binary

@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from installer import systems, wizard
+from installer import systems, taskbar, wizard
 from installer.window import Window, WindowError
 
 SCRIPT = Path(__file__).with_name("ventanas.ps1")
@@ -55,6 +55,7 @@ def open_window(script: Path = SCRIPT) -> tuple[Window, subprocess.Popen]:
     except WindowError:
         proc.kill()
         raise
+    taskbar.own_button(proc.pid)
     return window, proc
 
 

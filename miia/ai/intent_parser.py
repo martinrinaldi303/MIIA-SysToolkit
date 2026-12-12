@@ -51,12 +51,89 @@ def is_refused(text: str) -> bool:
     return bool(REFUSED_WORDS & set(normalize(text)))
 
 
+# Errores de tipeo (ADR 0027): «harwared» → «hardware». Con el modelo chico la IA ya no elige
+# tareas, así que lo tienen que resolver las reglas. Las palabras cortas no se corrigen:
+# a una letra de «red» hay demasiadas palabras comunes.
+MIN_TYPO_LEN = 5
+
+
+def _edits(a: str, b: str, limit: int) -> int:
+    """Distancia de edición (agregar, quitar, cambiar o cruzar dos letras vecinas); `limit` + 1 si la supera."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    before: list[int] = []
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        row = [i]
+        for j, cb in enumerate(b, 1):
+            cost = min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                cost = min(cost, before[j - 2] + 1)
+            row.append(cost)
+        before, prev = prev, row
+    return min(prev[-1], limit + 1)
+
+
+def _typo_distance(token: str, word: str) -> int | None:
+    """Cambios entre lo escrito y una palabra del catálogo, o None si no se parecen lo suficiente:
+    misma inicial, y un cambio (dos si las dos tienen 8 letras o más)."""
+    stem = word.rstrip("*")
+    if min(len(token), len(stem)) < MIN_TYPO_LEN or token[0] != stem[0]:
+        return None
+    longer, shorter = max(token, stem, key=len), min(token, stem, key=len)
+    if longer in (shorter + "s", shorter + "es"):
+        return None    # singular y plural no son un error: «¿qué es un proceso?» no pide los procesos
+    limit = 2 if min(len(token), len(stem)) >= 8 else 1
+    written = {token} if word == stem else {token[:n] for n in (len(stem) - 1, len(stem), len(stem) + 1)}
+    best = min(_edits(w, stem, limit) for w in written)
+    return best if best <= limit else None
+
+
 class RulesBackend:
     def __init__(self, intents: dict[str, dict]):
         self.intents = intents
+        self.vocabulary = sorted({w for e in intents.values() for k in e["keywords"] for w in k.split()})
+
+    def _corrections(self, text: str) -> dict[str, list[str]]:
+        """Palabra escrita → palabras clave más parecidas (con su `*`). Solo si tal como está escrito no
+        coincide nada: un pedido que ya se entiende no cambia."""
+        tokens = normalize(text)
+        if self._scores(tokens):
+            return {}
+        found: dict[str, list[str]] = {}
+        for token in dict.fromkeys(tokens):
+            if any(_typo_distance(token, w) == 1 for w in REFUSED_WORDS):
+                return {}    # puede ser «formatea» mal escrito: no se adivina una tarea
+            if any(_word_matches(w, [token]) for w in self.vocabulary):
+                continue
+            near = [(d, w) for w in self.vocabulary if (d := _typo_distance(token, w)) is not None]
+            if near:
+                best = min(near)[0]
+                found[token] = sorted((w for d, w in near if d == best),
+                                      key=lambda w: (w.endswith("*"), abs(len(w) - len(token)), w))
+        return found
+
+    def typos(self, text: str) -> dict[str, str]:
+        """Lo que las reglas corrigieron y contó para elegir, para mostrárselo al usuario."""
+        fixes = self._corrections(text)
+        if not fixes:
+            return {}
+        tokens = self._fixed_tokens(text, fixes)
+        scores = self._scores(tokens)
+        best = max(scores.values(), default=0)
+        used = {w for i, s in scores.items() if s == best for k in self.intents[i]["keywords"]
+                if keyword_score(k, tokens) for w in k.split()}
+        shown = {token: next((w for w in words if w in used), None) for token, words in fixes.items()}
+        return {token: w.rstrip("*") for token, w in shown.items() if w}
+
+    @staticmethod
+    def _fixed_tokens(text: str, fixes: dict[str, list[str]]) -> list[str]:
+        return normalize(text) + [w.rstrip("*") for words in fixes.values() for w in words]
 
     def scores(self, text: str) -> dict[str, int]:
-        tokens = normalize(text)
+        return self._scores(self._fixed_tokens(text, self._corrections(text)))
+
+    def _scores(self, tokens: list[str]) -> dict[str, int]:
         result = {}
         for intent_id, entry in self.intents.items():
             score = sum(keyword_score(k, tokens) for k in entry["keywords"])

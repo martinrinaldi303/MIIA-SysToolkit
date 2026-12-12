@@ -37,6 +37,37 @@ class RulesTests(unittest.TestCase):
                 validate(intent, SCHEMA)
                 self.assertEqual(intent["intent"], expected, self.rules.scores(text))
 
+    def test_typos_are_understood_and_reported(self):
+        # «que harwared tiene esta compu»: Martín, 2026-12-12, en su PC (lo resolvió la IA).
+        cases = {
+            "que harwared tiene esta compu": ("system.hardware_report", {"harwared": "hardware"}),
+            "revisa el disko": ("storage.overview", {"disko": "disco"}),
+            "no tengo interent": ("network.interface_diagnostic", {"interent": "internet"}),
+            "temperatuta del procesador": ("hardware.temperature", {"temperatuta": "temperatura"}),
+            "firewal activo": ("security.firewall_status", {"firewal": "firewall"}),
+        }
+        for text, (intent, fixes) in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(self.rules.parse(text)["intent"], intent)
+                self.assertEqual(self.rules.typos(text), fixes)
+
+    def test_typos_never_change_what_was_already_understood(self):
+        for text in PHRASES:
+            with self.subTest(text=text):
+                self.assertEqual(self.rules.typos(text), {})
+        self.assertEqual(self.rules.typos("revisá el disco y el harwared"), {})
+
+    def test_a_misspelled_format_or_delete_is_not_turned_into_a_task(self):
+        for text in ("formatae el pendrve", "borrra el almasenamiento", "fromatea las particones"):
+            with self.subTest(text=text):
+                self.assertEqual(self.rules.parse(text)["intent"], "none")
+
+    def test_plurals_and_short_words_are_not_typos(self):
+        for text in ("que es un proceso", "la rde", "que es linus"):
+            with self.subTest(text=text):
+                self.assertEqual(self.rules.parse(text)["intent"], "none")
+                self.assertEqual(self.rules.typos(text), {})
+
     def test_device_extracted(self):
         intent = self.rules.parse("revisá el estado SMART del disco /dev/nvme0n1")
         self.assertEqual(intent["args"], {"device": "/dev/nvme0n1"})

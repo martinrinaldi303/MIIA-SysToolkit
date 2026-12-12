@@ -449,6 +449,11 @@ class App:
         if kind is not None:
             self.say(smalltalk.reply(kind, self.capabilities()))
             return
+        # «resetear la compu» es /reiniciar dicho con otras palabras: también pide confirmación.
+        action = smalltalk.power_request(text)
+        if action is not None:
+            self.power(action)
+            return
         # Formatear o borrar: MIIA no lo hace, con o sin IA (el modelo lo mandaba a una
         # herramienta de solo lectura y las reglas al resumen de discos).
         if is_refused(text):
@@ -459,6 +464,9 @@ class App:
             self.s.audit.record("chat", source=intent["source"])
             self.say(intent["reply"])
             self.t.write("      (respuesta de la IA: puede equivocarse; no ejecuta nada)")
+            if self.ai.rules_first:
+                self.t.write("      Si querías que revise algo del equipo, pedímelo con otras palabras "
+                             "o mirá /intenciones.")
             return
         if intent["intent"] == "none":
             self.t.write("MIIA: no encontré una tarea que coincida. Probá /intenciones o /experto.")
@@ -474,12 +482,20 @@ class App:
 
     def interpret(self, text: str) -> dict:
         """Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
-        Con un modelo chico es al revés: la IA solo ve lo que las reglas no reconocen (ADR 0025)."""
+        Con un modelo chico la tarea la eligen siempre las reglas (ADR 0025): la IA solo ve lo que
+        no reconocen, y lo único que puede hacer es conversar (ADR 0027)."""
         if self.ai.rules_first:
-            intent = self.rules.parse(text)
+            intent = self.by_rules(text)
             if intent["intent"] != "none":
                 return intent
-        return self.ai.parse(text) or self.rules.parse(text)
+        return self.ai.parse(text) or self.by_rules(text)
+
+    def by_rules(self, text: str) -> dict:
+        intent = self.rules.parse(text)
+        if intent["intent"] != "none":
+            for typed, meant in self.rules.typos(text).items():
+                self.t.write(f"MIIA: entendí «{meant}» donde escribiste «{typed}».")
+        return intent
 
     def hint_explain(self) -> None:
         if self.ai.active and explainable(self.s.entries[-1] if self.s.entries else None):

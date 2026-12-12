@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import struct
 import subprocess
 import sys
 import time
@@ -11,7 +12,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from installer import Cancelled, InstallerError, flow, gtk_ui, setup_drive, ventoy, window, windows_ui, wizard
+from deploy import make_icon
+from installer import (Cancelled, InstallerError, flow, gtk_ui, setup_drive, taskbar, ventoy, window, windows_ui,
+                       wizard)
 from installer.disks import Partition
 from installer.flow import ERASE, KEEP, KEEP_AND_UPDATE
 from miia.ai.model_manager import load_catalog
@@ -440,6 +443,23 @@ class WindowsWindow(unittest.TestCase):
                      "Set-Content", "Invoke-WebRequest", "Add-Type -TypeDefinition", "DllImport"):
             self.assertNotIn(word.lower(), text.lower())
 
+    def test_the_window_has_its_own_icon(self):
+        # Martín, 2026-12-12: que en la ventana y en la barra no se vea el de PowerShell.
+        self.assertIn("miia.ico", self.SCRIPT.read_text(encoding="ascii"))
+        if sys.platform != "win32":
+            return
+        opened = []
+        with mock.patch.object(windows_ui.subprocess, "Popen", return_value=mock.Mock(pid=4321)), \
+                mock.patch.object(windows_ui, "Window", side_effect=lambda *pipes: opened.extend(pipes) or mock.Mock()), \
+                mock.patch.object(windows_ui.taskbar, "own_button") as own:
+            windows_ui.open_window()
+        own.assert_called_once_with(4321)
+        for pipe in opened:
+            pipe.close()
+
+    def test_without_a_window_the_taskbar_is_left_alone(self):
+        self.assertFalse(taskbar.own_button(0))       # no hay ventanas de ese proceso, o no es Windows
+
     @unittest.skipUnless(sys.platform == "win32", "necesita Windows PowerShell")
     def test_script_parses(self):
         code = ("$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($env:MIIA_PS1, [ref]$null, "
@@ -458,6 +478,30 @@ class WindowsWindow(unittest.TestCase):
         argv = call.call_args.args[0]
         self.assertEqual(Path(argv[0]).name, "python.exe")      # pythonw no tiene consola
         self.assertEqual(argv[3:], [str(Path("C:/x/instalar.py")), "--pausa", "--simular"])
+
+
+class Icon(unittest.TestCase):
+    def test_the_versioned_icon_has_every_size(self):
+        data = (REPO / "installer" / "miia.ico").read_bytes()
+        kind, count = struct.unpack_from("<HH", data, 2)
+        self.assertEqual((kind, count), (1, len(make_icon.SIZES)))
+        for i, size in enumerate(make_icon.SIZES):
+            width, height, _, _, _, bits, length, offset = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
+            with self.subTest(size=size):
+                self.assertEqual((width, height, bits), (size % 256, size % 256, 32))
+                self.assertLessEqual(offset + length, len(data))
+                image = data[offset:offset + length]
+                # Windows Forms no dibuja los PNG de un .ico: solo el de 256, que usa el Explorador.
+                self.assertEqual(image.startswith(b"\x89PNG"), size == 256)
+                if size < 256:
+                    self.assertEqual(struct.unpack_from("<Iii", image), (40, size, size * 2))
+        png = (REPO / "installer" / "miia.png").read_bytes()
+        self.assertEqual(struct.unpack_from(">II", png, 16), (256, 256))
+
+    def test_the_versioned_icon_is_the_one_the_script_draws(self):
+        data = (REPO / "installer" / "miia.ico").read_bytes()
+        length, offset = struct.unpack_from("<II", data, 6 + 8)      # el primero: 16 px
+        self.assertEqual(data[offset:offset + length], make_icon.bmp(make_icon.render(16)))
 
 
 if __name__ == "__main__":

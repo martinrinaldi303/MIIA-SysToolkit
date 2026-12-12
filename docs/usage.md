@@ -78,6 +78,8 @@ Es opcional: sin binario ni modelo, MIIA usa reglas, igual que el MVP. El banner
 - `/ia iniciar`: verifica los hashes del catálogo, que lee el modelo entero (lento desde USB 2.0), y arranca `llama-server` en 127.0.0.1.
 - `/ia detener`: lo apaga. Al salir de MIIA se detiene siempre.
 
+Con el modelo chico (perfil Lite), la IA no elige tareas: conversa y hace `/explicar`. Las tareas las eligen las reglas, que entienden errores de tipeo y muestran lo que interpretaron (ADR 0025 y 0027).
+
 Si el modelo responde algo inválido, MIIA avisa y usa reglas para ese pedido. Lo que el modelo devuelve pasa por la misma política que las reglas: nunca R4 y con argumentos revalidados.
 
 Para medir un intérprete sin abrir la TUI:

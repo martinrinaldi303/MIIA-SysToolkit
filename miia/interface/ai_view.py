@@ -20,7 +20,8 @@ AI_HELP = """/ia             estado de la IA local (modelo, perfil, motivo si no
 /ia detener     detiene el servidor; MIIA sigue con reglas
 /explicar       la IA explica el resultado de la última operación"""
 
-# Perfiles de modelo que no alcanzan para elegir la tarea entre medio centenar (ADR 0025).
+# Perfiles de modelo que no alcanzan para elegir la tarea entre medio centenar: la eligen
+# siempre las reglas (ADR 0025) y la IA solo conversa y explica (ADR 0027).
 RULES_FIRST = ("lite",)
 
 
@@ -119,7 +120,8 @@ class AiView:
         except (mm.ModelError, OSError) as exc:
             self.t.bad(f"no se pudo iniciar la IA local: {exc}")
             return
-        backend = LlmBackend(server, self.s.registry, self.s.context)
+        backend = LlmBackend(server, self.s.registry, self.s.context,
+                             chat_only=selection.model.profile in RULES_FIRST)
         self.t.write("MIIA: 3/3 preparo el modelo (la primera respuesta es la más lenta)…")
         try:
             backend.warm_up()
@@ -138,8 +140,8 @@ class AiView:
                             device=self._device_text(server))
         self.t.ok(f"IA local activa: {m.name} (perfil {selection.profile.name}, {self._device_text(server)})")
         if self.rules_first:
-            self.t.write("     Es un modelo chico: la tarea la eligen las reglas. La IA contesta lo que las reglas "
-                         "no reconocen, y /explicar.")
+            self.t.write("     Es un modelo chico: la tarea la eligen las reglas. La IA conversa y hace /explicar, "
+                         "pero no elige tareas.")
 
     @staticmethod
     def _device_text(server) -> str:
@@ -233,7 +235,8 @@ class AiView:
         # En equipos lentos el modelo tarda; se avisa para que nadie escriba encima.
         self.t.write("MIIA: pensando…")
         try:
-            intent = self.backend.parse(text, self.references(text))
+            # El modelo chico solo conversa: los recuerdos son de tareas y lo confunden.
+            intent = self.backend.parse(text, None if self.backend.chat_only else self.references(text))
         except LlmError as exc:
             self.s.audit.record("llm_error", error=str(exc)[:300])
             self.t.warn(f"la IA local no dio una respuesta válida ({exc}); uso reglas")

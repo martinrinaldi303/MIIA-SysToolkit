@@ -32,6 +32,60 @@ Martín decidió las opciones recomendadas: Python embebible oficial en Windows,
   - Error encontrado al probar la ventana de Windows: la lista de ISO avisaba un cambio cuando su página ya no existía. Corregido.
   - El estado de una ISO de GParted o Puppy decía «probada» para cualquier versión. Ahora nombra la que se probó.
 
+### Equipo real con el pendrive del instalador (2026-12-12)
+
+Martín arrancó su PC (Ryzen 5 5600GT, 16 GB) con el pendrive de 8 GB: Arch 2026.08.01 vía Ventoy 1.1.19 y la IA Lite en CPU.
+
+- **Primera escritura real en la unidad:** el informe, la auditoría y la base quedaron guardados, y la base pasa `integrity_check`.
+- **Reglas primero (ADR 0025):** la memoria, la red y el estado del disco los resolvieron las reglas, bien. SMART del NVMe, correcto.
+- **Error encontrado:** con lo que las reglas no reconocen, el modelo Lite elegía servicios fallidos en lugar de conversar («para que sirve linux», «que comando uso para resetear la compu»).
+- **Copia forense al mismo disco, rechazada:** el origen era el NVMe y el destino, una de sus particiones, montada en solo lectura.
+- **Opinión de Martín:** anduvo bastante bien; falla cuando le preguntás de Linux.
+
+### El modelo chico solo conversa (2026-12-12, ADR 0027)
+
+Martín aprobó el arreglo de esa falla.
+
+- **Con el Lite, la IA ya no ve la lista de tareas:** solo puede devolver texto. Tampoco recibe los recuerdos, que le repetían la elección equivocada.
+- **Las reglas toleran errores de tipeo** («harwared», «disko», «interent») y MIIA muestra qué entendió. Solo se usa si el pedido no coincide con nada: el set de evaluación sigue en 137 de 138.
+- **«Resetear la compu» o «apagá el equipo»** hacen lo mismo que `/reiniciar` y `/apagar`, con confirmación.
+- **Probado con el modelo real** en una VM con Arch, en tres pasadas: ninguna pregunta terminó en una tarea. De ahí salieron tres cambios: las respuestas largas terminan en una oración completa, las instrucciones dicen que el tema es computación («qué es un paquete» lo contestó como un envío) y ya no nombran Internet.
+- **Primera escritura del asistente de Windows en un disco real:** Martín actualizó el pendrive de 8 GB con el paquete nuevo y sumó la ISO de Rocky 10.2 (boot).
+  - Revisado después en solo lectura: el runtime es igual al del paquete y su firma es válida, el modelo tiene el hash correcto, las dos ISO son iguales a las originales y Ventoy está sano.
+  - La base, la auditoría y el informe de la prueba anterior quedaron sin cambios. El runtime anterior está en `runtime.old`.
+- **Pendiente:** verlo en el equipo real. Una pregunta que nombra algo del catálogo («¿qué es una partición?») sigue ejecutando la revisión. `--eval-intents llm` cuenta una respuesta `chat` como error cuando se esperaba `none`: hay que corregirlo antes de medir el Lite.
+
+### Ícono propio en el instalador (2026-12-12)
+
+Martín pidió que en la ventana y en la barra de tareas no se vea el ícono de PowerShell.
+
+- **El ícono** es una «M» hecha como una red, con el nodo del medio encendido. Lo dibuja `deploy/make_icon.py` (solo stdlib): `installer/miia.ico`, de 16 a 256 píxeles, y `installer/miia.png`. También aparece en el panel lateral.
+- **En la barra de Windows no alcanza con el ícono de la ventana:** el botón seguía mostrando el de PowerShell. `installer/taskbar.py` le da identidad propia (`System.AppUserModel.ID`). Lo hace el motor, porque `ventanas.ps1` solo puede dibujar.
+- **Visto** en Windows 11, abierto desde el paquete, y en Mint 22.3 (VM), los dos en simulación. Sin probar en Wayland (Fedora, Ubuntu): ahí el escritorio no suele tomar el ícono de la ventana, y se vería solo en el panel lateral.
+- **No se puede:** ponerle ícono a `Instalar-MIIA.cmd` en el Explorador. Windows no lo permite en los `.cmd`.
+
+### Equipo real con el pendrive de 128 GB y el modelo Advanced (2026-12-12)
+
+Martín probó en su PC: Arch con kernel 7.3.6 vía Ventoy, Qwen3-8B en CPU y el runtime de hoy. Revisado con sus fotos y la auditoría del pendrive. Su opinión: en general, bien.
+
+- **Anduvo:** «para que sirve linux» se contestó como charla; «que comando uso para reiniciar la compu» explicó cómo salir; «harwaware» dio el informe del equipo; SMART, discos, espacio, chequeo general y firewall, bien. Montó tres particiones del NVMe en solo lectura, incluida la de Windows. La IA tardó 277 s en quedar lista (184 de verificar el modelo).
+- **No se probó** el modelo Lite solo conversando (ADR 0027): en este pendrive MIIA eligió el Advanced. Falta, en el Kingston.
+- **Fallas para corregir:**
+  1. «Que podes hacer para ver si tengo virus» muestra la presentación de MIIA: alcanza con que la frase contenga «qué podés hacer».
+  2. La búsqueda de malware pide una carpeta con reglas YARA, pero la unidad no trae ninguna ni MIIA explica de dónde sacarlas. Sin reglas no sirve para buscar virus.
+  3. `/explicar` después de un error contesta «todavía no hay un resultado para explicar».
+  4. `/explicar` dijo que el firewall está «en estado ok», cuando no hay reglas y todo está permitido.
+  5. El modelo pasó `device: disco` y se mostró un error antes de la lista: `grounded` acepta la palabra porque está en el pedido.
+  6. «Que equipo tiene este dispositivo» y «me das los comandos» terminaron en «no encontré una tarea», también con el Advanced.
+  7. Los discos se muestran en JSON crudo.
+  8. «El sistema tiene malware» ofreció experiencias anteriores que no tenían relación.
+- **Pendiente:** probar las 50 herramientas una por una.
+
+### Próximos pasos (2026-12-12)
+
+- Corregir las fallas de la prueba en el equipo real y ver el modelo Lite en el Kingston.
+- Después, una página web sencilla para descargar el instalador desde GitHub. Antes de publicar falta revisar licencias, hacer público el repo y crear el primer release. La lista está en `roadmap.md`, Fase 6.
+
 ## 2026-12-11: Fedora 45 vía Ventoy y unidad actualizada
 
 - **Ventoy 1.1.19 en el USB.** Con Ventoy 1.1.17, Fedora 45 no arrancaba (ver la matriz). Martín actualizó el USB con Ventoy2Disk ("Update"). Antes, el zip oficial se verificó contra el SHA-256 publicado en el release.

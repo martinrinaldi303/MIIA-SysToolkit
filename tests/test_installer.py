@@ -510,8 +510,11 @@ class Release(unittest.TestCase):
         self.assertEqual(hashes[0], hashes[1])
         self.assertEqual(integrity.check(root / "MIIA/runtime", required=True).status, "ok")
         for rel in ("Instalar-MIIA.cmd", "instalar.sh", "instalar.py", "python/python.exe", "installer/flow.py",
-                    "installer/gtk_ui.py", "installer/ventanas.ps1", "deploy/ventoy_config.py", "LICENSE", "LEEME.txt", package.INJECTION):
+                    "installer/gtk_ui.py", "installer/ventanas.ps1",
+                    "installer/miia.ico", "installer/miia.png", "deploy/ventoy_config.py", "LICENSE", "LEEME.txt", package.INJECTION):
             self.assertIn(rel, pkg.files)
+        for name in ("miia.ico", "miia.png"):      # un cambio de fin de línea los rompería
+            self.assertEqual((root / "installer" / name).read_bytes(), (REPO / "installer" / name).read_bytes())
         self.assertFalse([p for p in pkg.files if p.endswith((".key", ".pyc")) or "CLAUDE" in p])
         readme = (root / "LEEME.txt").read_text(encoding="utf-8-sig")
         self.assertIn(pkg.fingerprint, readme)

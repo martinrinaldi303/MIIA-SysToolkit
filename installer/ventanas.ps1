@@ -46,6 +46,17 @@ $form.StartPosition = 'CenterScreen'
 $form.ClientSize = New-Object System.Drawing.Size (Px 860), (Px 580)
 $form.MinimumSize = New-Object System.Drawing.Size (Px 760), (Px 520)
 $form.KeyPreview = $true
+# El icono de MIIA, en la barra de titulo y en la de tareas (deploy/make_icon.py). Sin el
+# archivo, la ventana se abre igual.
+$logo = $null
+try {
+    $icon = New-Object System.Drawing.Icon (Join-Path $PSScriptRoot 'miia.ico')
+    $form.Icon = $icon
+    $logo = New-Object System.Windows.Forms.PictureBox
+    $logo.Image = (New-Object System.Drawing.Icon $icon, (Px 48), (Px 48)).ToBitmap()
+    $logo.SizeMode = 'Zoom'; $logo.Size = New-Object System.Drawing.Size (Px 48), (Px 48)
+    $logo.Location = New-Object System.Drawing.Point (Px 22), (Px 26)
+} catch { $logo = $null }
 
 $side = New-Object System.Windows.Forms.Panel
 $side.Dock = 'Left'; $side.Width = Px 190; $side.BackColor = $navy
@@ -142,10 +153,11 @@ function Add-Text([string]$text, $font, $color, [double]$after) {
 function Show-Steps($p) {
     $side.Controls.Clear()
     $y = Px 26
-    $logo = New-Object System.Windows.Forms.Label
-    $logo.Text = "MIIA`r`nSysToolkit"; $logo.Font = $big; $logo.ForeColor = $white; $logo.AutoSize = $true
-    $logo.Location = New-Object System.Drawing.Point (Px 20), $y
-    $side.Controls.Add($logo)
+    if ($logo) { $side.Controls.Add($logo); $y += Px 58 }
+    $name = New-Object System.Windows.Forms.Label
+    $name.Text = "MIIA`r`nSysToolkit"; $name.Font = $big; $name.ForeColor = $white; $name.AutoSize = $true
+    $name.Location = New-Object System.Drawing.Point (Px 20), $y
+    $side.Controls.Add($name)
     $y += Px 92
     for ($i = 0; $i -lt $p.steps.Count; $i++) {
         $l = New-Object System.Windows.Forms.Label
