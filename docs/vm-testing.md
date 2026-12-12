@@ -213,6 +213,19 @@ Comprueba que un pendrive recién instalado arranque en BIOS y en UEFI, sin escr
 
 Sin `--nat-localhostreachable1 on`, la VM no llega al servidor del host. Un script corto se puede mandar con `keyboardputstring`, en base64 y en renglones de 180 caracteres, comparando el SHA-256 al final.
 
+### El asistente en Linux, con un disco virtual vacío (2026-12-12)
+
+No necesita administrador ni discos reales.
+
+1. VM nueva con la ISO de un escritorio (Mint, Fedora), `--usb-xhci on`, `--mouse usbtablet` y `--nat-localhostreachable1 on`.
+2. Un VDI vacío de 8 GB en un controlador USB: `storagectl <vm> --name USB --add usb --controller USB` y `storageattach --storagectl USB`. La distro lo ve como un disco USB (`TRAN usb`).
+3. Servir el zip del paquete con `python -I -m http.server --bind 127.0.0.1`, bajarlo en la VM, descomprimirlo y abrir `instalar.sh` con doble clic.
+4. Al terminar, montar la unidad en solo lectura y comparar los archivos con los del paquete.
+
+Ventoy tarda unos minutos: el USB emulado es lento y escribe de a 512 bytes. Para arrancar desde la unidad creada, pasar el VDI al controlador SATA, porque el BIOS de VirtualBox no arranca desde USB.
+
+Las ventanas de Windows se recorren sin escribir nada con `python\pythonw.exe -I -B instalar.py --ventanas --simular`.
+
 ## Scripts
 
 ### `server.py` (host)

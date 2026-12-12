@@ -24,6 +24,13 @@ Martín decidió las opciones recomendadas: Python embebible oficial en Windows,
   - **Probado en Arch desde el pendrive actualizado** (VM con 4 núcleos, sin AVX): la IA queda activa en 213 s y `/explicar` contesta. El modelo Lite elige mal la tarea en pedidos simples: ante «cuanta memoria ram libre tiene este equipo?» revisó los servicios fallidos, y antes, con «no tengo internet», no eligió ninguna. Falta medirlo con el set de evaluación; las reglas aciertan 137 de 138.
   - **Con el modelo Lite, ahora deciden primero las reglas** (ADR 0025, decisión de Martín): la IA contesta solo lo que no reconocen, y `/explicar`. Con Medium y Advanced no cambia nada. Solo tests: falta verlo en una distro.
 - **Actualización sobre una unidad ya instalada:** Martín corrió el instalador de nuevo en el mismo pendrive, con la opción que no borra. Quedó el runtime nuevo (el anterior, en `runtime.old`), y el modelo y la ISO, iguales.
+- **Asistente con ventanas** (pedido de Martín, ADR 0026): se elige el disco, la IA, la carpeta y las ISO con clics, sin escribir nada.
+  - Los pasos de la instalación se separaron de las preguntas (`flow.Engine`). `wizard.py` arma las páginas, y las dibujan `ventanas.ps1` (Windows Forms) y `gtk_ui.py` (GTK 3).
+  - Borrar ya no pide escribir el nombre del disco: hay que tildar una casilla que lo nombra para habilitar el botón.
+  - **Primera instalación desde Linux**, en una VM con un disco USB virtual vacío de 8 GB: Mint 22.3 (doble clic en `instalar.sh`, «Run») y Fedora 44 (Wayland, con `pkexec`). Se probaron los cuatro caminos: disco vacío, actualizar MIIA, empezar de cero y actualizar también Ventoy. En todos, los 1180 archivos quedaron iguales a los del paquete, y las ISO copiadas, también. La unidad resultante arranca en BIOS y en UEFI.
+  - Mientras trabaja, el instalador evita que el equipo se suspenda (`systemd-inhibit` en Linux, `SetThreadExecutionState` en Windows). Salió de ver a Fedora apagar la pantalla en plena copia.
+  - Error encontrado al probar la ventana de Windows: la lista de ISO avisaba un cambio cuando su página ya no existía. Corregido.
+  - El estado de una ISO de GParted o Puppy decía «probada» para cualquier versión. Ahora nombra la que se probó.
 
 ## 2026-12-11: Fedora 45 vía Ventoy y unidad actualizada
 

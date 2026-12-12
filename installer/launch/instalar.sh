@@ -1,9 +1,8 @@
 #!/bin/sh
-# Instalador de MIIA SysToolkit en Linux (ADR 0024).  Uso: sudo sh instalar.sh
-#
-# POSIX sh: busca un Python 3.12 o superior y, si no sos root, se vuelve a abrir con sudo.
-# `--listar` y `--simular` no necesitan root.
-
+# Instalador de MIIA SysToolkit en Linux (ADR 0024 y 0026). Usa el python3 de la distro.
+#   sh instalar.sh                 con ventanas si hay escritorio; si no, en la terminal
+#   sudo sh instalar.sh --texto    siempre en la terminal
+#   sh instalar.sh --simular       las mismas preguntas, sin escribir nada
 set -eu
 
 case "$0" in
@@ -30,9 +29,26 @@ if [ -z "$py" ]; then
 fi
 
 needs_root=1
+windows=1
+simulate=""
 for arg in "$@"; do
-    case "$arg" in --listar|--simular|-h|--help) needs_root=0 ;; esac
+    case "$arg" in
+        --texto) windows=0 ;;
+        --simular) needs_root=0; simulate="--simular" ;;
+        --listar|-h|--help) needs_root=0; windows=0 ;;
+    esac
 done
+
+# Las ventanas corren como el usuario y piden permiso ellas mismas. El codigo 3 quiere decir
+# que no hay escritorio o falta GTK: se sigue en la terminal.
+if [ "$windows" -eq 1 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    code=0
+    # shellcheck disable=SC2086
+    "$py" -I -B "$here/instalar.py" --ventanas $simulate || code=$?
+    [ "$code" -eq 3 ] || exit "$code"
+    echo "[MIIA] no se pudieron abrir las ventanas; sigo en la terminal."
+fi
+
 if [ "$needs_root" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
     echo "[MIIA] preparar un disco necesita root; sudo puede pedir tu contrasena."
     exec sudo -- "$py" -I -B "$here/instalar.py" "$@"

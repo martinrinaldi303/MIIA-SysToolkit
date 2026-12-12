@@ -1,6 +1,6 @@
 # ADR 0024: El instalador también instala Ventoy
 
-Estado: **Aceptada** (decisiones de Martín, 2026-12-11). Reemplaza el punto 1 y cierra las "Decisiones abiertas" del [ADR 0018](0018-instalador-de-la-unidad.md). El resto del 0018 sigue vigente.
+Estado: **Aceptada** (decisiones de Martín, 2026-12-11). El [ADR 0026](0026-asistente-con-ventanas.md) cambia los puntos 3 y 6. Reemplaza el punto 1 y cierra las "Decisiones abiertas" del [ADR 0018](0018-instalador-de-la-unidad.md). El resto del 0018 sigue vigente.
 
 ## Contexto
 

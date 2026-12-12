@@ -5,7 +5,7 @@ Prepara un pendrive, un SSD o un disco externo USB con Ventoy y MIIA.
 Después agregás las ISO que quieras y arrancás el equipo desde ahí.
 
 ATENCIÓN: instalar Ventoy BORRA TODO el disco elegido. Solo se ofrecen discos
-USB, nunca uno interno, y antes de borrar hay que escribir el nombre del disco.
+USB, nunca uno interno, y antes de borrar hay que confirmarlo aparte.
 Si el disco ya tiene Ventoy, MIIA se instala o se actualiza sin borrar nada.
 
 Antes de usarlo
@@ -14,12 +14,19 @@ Antes de usarlo
 
 Windows
   Descomprimí el zip completo y hacé doble clic en Instalar-MIIA.cmd.
-  Pide permiso de administrador, porque tiene que escribir en el disco.
+  Pide permiso de administrador, porque tiene que escribir en el disco, y abre
+  un asistente: elegís el disco, la IA y las ISO con clics, sin escribir nada.
   No hace falta instalar Python: viene el oficial en la carpeta python.
 
 Linux (Python 3.12 o superior)
   unzip MIIA-SysToolkit-{version}.zip
-  sudo sh MIIA-SysToolkit-{version}/instalar.sh
+  sh MIIA-SysToolkit-{version}/instalar.sh
+  Con escritorio abre el mismo asistente (hacen falta GTK 3 y python3-gi, que
+  Ubuntu, Mint y Kali ya traen). Sin escritorio pregunta en la terminal.
+
+Sin ventanas, en la terminal
+  Linux:    sudo sh instalar.sh --texto
+  Windows:  python\python.exe -I -B instalar.py     (como administrador)
 
 Para mirar sin tocar nada:
   Linux:    sh instalar.sh --listar      sh instalar.sh --simular

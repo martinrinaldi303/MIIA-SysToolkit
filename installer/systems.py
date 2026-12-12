@@ -20,6 +20,8 @@ from installer.disks import DATA_LABEL, Disk
 from miia.core.probe import SAFE_PATH, Probe
 
 WAIT_S = 90.0
+# Con ventanas, el instalador no tiene consola: sin esto, cada comando abre y cierra una.
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 class System:
@@ -32,6 +34,9 @@ class System:
 
     def list_disks(self) -> list[Disk]:
         raise NotImplementedError
+
+    def keep_awake(self) -> None:
+        """Que el equipo no se suspenda mientras se instala. Termina solo, con el instalador."""
 
     def release_mounts(self, disk: Disk) -> None:
         """Antes de borrar: soltar lo que el escritorio haya montado solo."""
@@ -87,7 +92,7 @@ class System:
             else:
                 return now
             if clock() > limit:
-                raise InstallerError(f"Ventoy terminó, pero al releer el disco {error}. Desenchufalo, volvé a "
+                raise InstallerError(f"Ventoy terminó, pero al releer el disco hay un problema: {error}. Desenchufalo, volvé a "
                                      "enchufarlo y corré de nuevo el instalador.")
             sleep(2)
 
@@ -105,12 +110,17 @@ class Windows(System):
         import ctypes
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
 
+    def keep_awake(self) -> None:
+        import ctypes
+        # ES_CONTINUOUS | ES_SYSTEM_REQUIRED: vale mientras viva este proceso. La pantalla se puede apagar.
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+
     def _powershell(self, script: str, what: str) -> str:
         root = os.environ.get("SystemRoot", r"C:\Windows")
         exe = os.path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
         try:
             r = self._run([exe, "-NoProfile", "-NonInteractive", "-Command", script], stdin=subprocess.DEVNULL,
-                          capture_output=True, timeout=120, check=False)
+                          capture_output=True, timeout=120, check=False, creationflags=NO_WINDOW)
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise InstallerError(f"no se pudo {what}: {exc}") from exc
         if r.returncode != 0:
@@ -146,7 +156,7 @@ class Windows(System):
             path.write_bytes(script.encode("ascii"))
             try:
                 r = self._run([exe, "/s", str(path)], stdin=subprocess.DEVNULL, capture_output=True, timeout=120,
-                              check=False)
+                              check=False, creationflags=NO_WINDOW)
             except (OSError, subprocess.TimeoutExpired) as exc:
                 raise InstallerError(f"no se pudo correr diskpart: {exc}") from exc
         if r.returncode != 0:
@@ -178,13 +188,25 @@ class Windows(System):
 class Linux(System):
     name = "Linux"
     ventoy_asset = ventoy.LINUX
-    admin_hint = "Corrélo con: sudo sh instalar.sh"
+    admin_hint = "Corrélo con: sh instalar.sh"
 
     def __init__(self, installer_dir: Path, probe: Probe | None = None, run=subprocess.run):
         self.installer_dir = installer_dir
         self.probe = probe or Probe()
         self._run = run
         self._mounted: Path | None = None
+        self._awake = None
+
+    def keep_awake(self) -> None:
+        # `cat` termina cuando se cierra esta punta, aunque el instalador se corte de golpe.
+        if self._awake is None:
+            try:
+                self._awake = subprocess.Popen(
+                    ["systemd-inhibit", "--what=sleep:idle", "--who=MIIA SysToolkit", "--why=Preparando una unidad",
+                     "cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    env={"PATH": SAFE_PATH})
+            except OSError:
+                pass        # sin systemd no se puede pedir
 
     def is_admin(self) -> bool:
         return os.geteuid() == 0

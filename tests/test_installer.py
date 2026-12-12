@@ -263,6 +263,7 @@ class Isos(unittest.TestCase):
         self.assertIn("no se probó", isos.status("archlinux-2027.01.01-x86_64.iso"))
         self.assertIn("no corre", isos.status("HBCD_PE_x64.iso"))
         self.assertIn("a mano", isos.status("gparted-live-1.8.1-3-amd64.iso"))
+        self.assertIn("se probó la 1.8.1-3", isos.status("gparted-live-9.9.9-amd64.iso"))     # no dice que esa se probó
         self.assertIn("administrador", isos.status("tails-amd64-7.11.img"))
         self.assertEqual(isos.status("debian-13.iso"), "sin probar con MIIA")
         self.assertIn("MIIA-ISO", isos.status("MIIA-ISO/debian-13.iso"))
@@ -509,7 +510,7 @@ class Release(unittest.TestCase):
         self.assertEqual(hashes[0], hashes[1])
         self.assertEqual(integrity.check(root / "MIIA/runtime", required=True).status, "ok")
         for rel in ("Instalar-MIIA.cmd", "instalar.sh", "instalar.py", "python/python.exe", "installer/flow.py",
-                    "deploy/ventoy_config.py", "LICENSE", "LEEME.txt", package.INJECTION):
+                    "installer/gtk_ui.py", "installer/ventanas.ps1", "deploy/ventoy_config.py", "LICENSE", "LEEME.txt", package.INJECTION):
             self.assertIn(rel, pkg.files)
         self.assertFalse([p for p in pkg.files if p.endswith((".key", ".pyc")) or "CLAUDE" in p])
         readme = (root / "LEEME.txt").read_text(encoding="utf-8-sig")
@@ -560,7 +561,9 @@ class Launchers(unittest.TestCase):
         data = (self.LAUNCH / "Instalar-MIIA.cmd").read_bytes()
         data.decode("ascii")
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
-        self.assertIn(b'-I -B "%~dp0instalar.py"', data)
+        self.assertIn(b"python\\pythonw.exe", data)          # sin consola negra atras
+        self.assertIn(b"--ventanas", data)
+        self.assertNotIn(b"%*", data)
 
     def test_shell_script(self):
         data = (self.LAUNCH / "instalar.sh").read_bytes()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 from pathlib import Path
 
@@ -15,11 +16,43 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     parser = argparse.ArgumentParser(prog="instalar", description="Prepara un disco USB con Ventoy y MIIA SysToolkit.")
     parser.add_argument("--listar", action="store_true", help="mostrar los discos y salir, sin tocar nada")
     parser.add_argument("--simular", action="store_true", help="hacer las preguntas sin bajar ni escribir nada")
+    parser.add_argument("--ventanas", action="store_true", help="usar el asistente con ventanas (sale con 3 si no hay "
+                        "dónde abrirlas)")
+    parser.add_argument("--texto", action="store_true", help="hacer las preguntas en la terminal (es lo normal sin "
+                        "--ventanas)")
+    parser.add_argument("--motor", action="store_true", help=argparse.SUPPRESS)   # lo usan las ventanas en Linux
+    parser.add_argument("--pausa", action="store_true", help=argparse.SUPPRESS)   # no cerrar la consola al terminar
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     root = root or Path(__file__).resolve().parents[1]
+    if args.ventanas:
+        if sys.platform == "win32":
+            from installer import windows_ui as ui
+        else:
+            from installer import gtk_ui as ui
+        return ui.run(root, args.simular)
+    if args.motor:
+        return engine_main(root, args.simular)
+    code = text_main(root, args)
+    if args.pausa:
+        with contextlib.suppress(EOFError, KeyboardInterrupt):
+            input("\nApretá Enter para cerrar.")
+    return code
+
+
+def engine_main(root: Path, simulate: bool) -> int:
+    """El motor para las ventanas de Linux: habla JSON por la entrada y la salida estándar."""
+    import os
+    from installer import wizard
+    from installer.window import Window
+    out = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)       # un print perdido no puede mezclarse con los mensajes
+    return wizard.session(Window(sys.stdin.buffer, out), systems.current(root), root, simulate)
+
+
+def text_main(root: Path, args) -> int:
     installer = None
     try:
         system = systems.current(root)

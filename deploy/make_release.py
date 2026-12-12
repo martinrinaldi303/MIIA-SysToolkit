@@ -106,7 +106,7 @@ def assemble(root: Path, secret: bytes, python_zip: Path, injection: bytes, bin_
     with zipfile.ZipFile(python_zip) as z:
         z.extractall(root / "python")
     (root / "installer").mkdir()
-    for src in sorted((REPO / "installer").glob("*.py")):
+    for src in sorted([*(REPO / "installer").glob("*.py"), REPO / "installer" / "ventanas.ps1"]):
         (root / "installer" / src.name).write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
     (root / "deploy").mkdir()
     (root / "deploy" / "ventoy_config.py").write_bytes(

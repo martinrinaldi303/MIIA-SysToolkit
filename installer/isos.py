@@ -17,8 +17,10 @@ from installer.download import CHUNK
 
 # (patrón, qué se sabe). Las familias con el comando `miia` salen de ventoy_config.
 OTHERS = (
-    (re.compile(r"^gparted-live-.*\.iso$", re.I), "probada; MIIA se abre a mano (sh MIIA/miia.sh), sin el comando miia"),
-    (re.compile(r"^TrixiePup64-.*\.iso$", re.I), "probada; MIIA se abre a mano (sh MIIA/miia.sh), sin el comando miia"),
+    (re.compile(r"^gparted-live-.*\.iso$", re.I),
+     "MIIA se abre a mano (sh MIIA/miia.sh), sin el comando miia; se probó la 1.8.1-3"),
+    (re.compile(r"^TrixiePup64-.*\.iso$", re.I),
+     "MIIA se abre a mano (sh MIIA/miia.sh), sin el comando miia; se probó la Wayland 2606"),
     (re.compile(r"^tails-.*\.(iso|img)$", re.I), "arranca, pero sin contraseña de administrador Tails no deja llegar a MIIA"),
     (re.compile(r"^Rocky-10.*\.iso$", re.I), "necesita un procesador x86-64-v3; sin probar con MIIA"),
     (re.compile(r"^(HBCD|Win).*\.iso$", re.I), "se puede arrancar desde la unidad, pero MIIA no corre en Windows"),

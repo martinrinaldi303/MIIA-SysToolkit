@@ -188,7 +188,7 @@ Hecho:
 - Una prueba que escriba de verdad en la unidad (todas usaron el disco inmutable).
 - Lo que falta del instalador de la unidad (abajo).
 
-### Instalador de la unidad (ADR 0018 y 0024)
+### Instalador de la unidad (ADR 0018, 0024 y 0026)
 
 Deja un pendrive, un SSD o un disco externo USB listo: instala Ventoy con su herramienta oficial, copia MIIA y el modelo elegido, y el usuario agrega las ISO que quiera. Va acá y no después de la Fase 8, porque es lo que hace usable el proyecto para otros.
 
@@ -198,10 +198,12 @@ Hecho (2026-12-11/12):
 - Windows 11, con el Python embebible: Martín instaló en un pendrive de 8 GB sin usar el repo, con el modelo Lite y una ISO de Arch. El pendrive arranca en BIOS y en UEFI (VM), el comando `miia` aparece y MIIA funciona.
 - Reparación de una unidad a la que se le formateó la partición de arranque, sin perder archivos.
 - Actualización de MIIA sobre una unidad ya instalada, sin borrar nada.
+- Asistente con ventanas en Windows y Linux, sin escribir nada (ADR 0026).
+- Linux, en VM con un disco USB virtual vacío: Mint 22.3 y Fedora 44.
 
 Falta:
 
-1. Probarlo en Linux, en una VM con un disco virtual vacío.
+1. El asistente de Windows en un disco real (hasta ahora, en simulación), y el de Linux en uno físico.
 2. SSD y disco externo, y un disco de más de 2 TB (GPT).
 3. Publicar: huella de la firma en el README y SHA-256 del zip en el release de GitHub.
 

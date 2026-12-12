@@ -29,3 +29,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0023](0023-programas-portables.md) | Programas portables en la unidad (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) desde paquetes oficiales verificados, usados solo si la distro no los trae | Aceptada |
 | [0024](0024-instalador-con-ventoy.md) | El instalador también instala Ventoy (con su herramienta oficial) en un pendrive, SSD o disco externo USB, desde Windows o Linux | Aceptada |
 | [0025](0025-reglas-primero-con-el-modelo-chico.md) | Con el modelo del perfil Lite, la tarea la eligen las reglas y la IA contesta lo que no reconocen; cambia una parte del 0010 | Aceptada |
+| [0026](0026-asistente-con-ventanas.md) | Asistente con ventanas para el instalador (Windows Forms y GTK 3), sin escribir nada; el modo texto queda como alternativa. Cambia los puntos 3 y 6 del 0024 | Aceptada |
