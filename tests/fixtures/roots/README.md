@@ -11,6 +11,19 @@
 - `fedora_vbox_real/`: capturada en Fedora 44 Workstation Live en VirtualBox 7.2.8 (2026-12-09), usuario
   `liveuser` (uid 1000), arrancada directo desde la ISO. Es la primera con `proc/mounts` capturado
   por `--capture-fixture` (antes se agregaba a mano).
+- `ubuntu2610_ventoy_real/` (2026-12-11): Ubuntu 26.10 desktop arrancado **vía Ventoy 1.1.19** desde el
+  USB real (VM `miia-ventoy`), usuario `ubuntu` (uid 1000). El cmdline no trae `boot=casper`; casper se
+  reconoce por la squashfs en `/rofs`.
+- `fedora45_ventoy_real/` (2026-12-11): Fedora Workstation Live 45 vía Ventoy 1.1.19, usuario `liveuser`.
+  `/run/overlayfs` es un enlace a `/run/initramfs/overlay/overlayfs` (dentro del tmpfs de `/run`); la
+  captura copia archivos y no enlaces, así que el test lo simula con el destino que mostró esa sesión.
+- `clonezilla_ventoy_real/` (2026-12-11): Clonezilla live 3.3.3-15 vía Ventoy 1.1.19, consola
+  (`Enter_shell`), usuario `user` (uid 1000).
+- `puppy_ventoy_real/` (2026-12-11): TrixiePup64Wayland 2606 vía Ventoy 1.1.19, consola de root. Incluye
+  `etc/rc.d/PUPSTATE` (`PUPMODE=5`), que la captura copia desde ese día.
+- `tails_ventoy_real/` (2026-12-11): Tails 7.11 (`.img`) vía Ventoy 1.1.19, usuario `amnesia`, sin
+  contraseña de administrador y sin conectar a Tor. El cmdline trae `boot=live` (y los parámetros que
+  agrega Ventoy: `rdinit=/vtoy/vtoy`, `ventoyos=tails`).
 
 ## Sintéticas
 

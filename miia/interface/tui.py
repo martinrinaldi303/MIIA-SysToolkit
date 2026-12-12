@@ -226,7 +226,7 @@ class TerminalUI:
         return answer == expected
 
     def preauthorize_sudo(self):
-        self.term.warn("Este paso necesita root. sudo te va a pedir la contraseña (MIIA no la ve).")
+        self.term.warn("Este paso necesita root. Si sudo pide la contraseña, la recibe sudo: MIIA no la ve.")
         return preauthorize_sudo_interactive(self.sudo_path)
 
     def show_result(self, tool, result):

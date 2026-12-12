@@ -36,6 +36,6 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 | Cifrado de la memoria (LUKS) | Retirado | Equipo real: tardó mucho y quedó a medio crear por un corte de luz | ADR 0017. La memoria queda sin cifrar (limitación documentada). |
 | `ventoy.json` con nombre exacto, comodín y carpeta (`deploy/ventoy_config.py`) | Experimental | Ventoy 1.1.17 lo valida (F5) con el USB real en VM | ADR 0021. Falta arrancar una ISO que entre solo por comodín o solo por carpeta. |
 | OpenSSL 3 de respaldo para `llama-server` (`deploy/stage_compat.py`) | Implementado | Ubuntu 26.10 vía Ventoy (VM) | ADR 0022. Se usa solo si la distro no trae OpenSSL 3. |
-| Instalador de la unidad | Planificado | — | ADR 0018 (propuesta), Fase 6. Falta decidir cómo corre en Windows. |
+| Instalador de la unidad (`installer/`, `deploy/make_release.py`) | Experimental | Windows 11: instalación completa en un pendrive de 8 GB y reparación del arranque de otro, sin perder archivos (2026-12-11/12). El pendrive arranca en BIOS y UEFI (VM) y MIIA funciona | ADR 0024. Sin probar: en Linux, en SSD y discos externos, en discos de más de 2 TB (GPT), y la actualización de MIIA sobre una unidad ya instalada. |
 | HBCD / WinPE | Planificado | Relevado en VM (2026-12-10) | Fase 5; plan en el roadmap. HBCD trae PowerShell 5.1 y no trae Python ni `curl` (ver matriz). Falta probar el Python embebible. |
 | LoRA / aprendizaje | Planificado | — | Fase 8, investigación. |

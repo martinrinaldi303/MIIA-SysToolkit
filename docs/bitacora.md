@@ -2,6 +2,27 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-12: el instalador, probado en un pendrive real
+
+Martín decidió las opciones recomendadas: Python embebible oficial en Windows, solo discos USB, M3 para después y Windows PE después del instalador (ADR 0024).
+
+- **Instalador** (`installer/`): elige el disco, baja y verifica lo que falta, instala Ventoy, copia MIIA y muestra el estado de las ISO.
+  - `disks.py`: solo ofrece discos USB y dice por qué rechaza los demás. Justo antes de borrar, relee los discos.
+  - `ventoy.py`: Ventoy 1.1.19 fijo, con su herramienta oficial. El resultado se confirma leyendo el disco.
+  - `download.py`: solo https, con reanudación y SHA-256.
+  - `package.py`: el paquete tiene un manifiesto firmado que cubre todos los archivos.
+  - `setup_drive.py`: copia con nombre temporal y hash, y el runtime cambia de una vez. No toca la memoria, la configuración ni las ISO.
+- **Paquete** (`deploy/make_release.py`): 77,6 MB, reproducible. No incluye Ventoy ni modelos.
+- **`ventoy.json` con comodines siempre:** también en una unidad sin ISO, así lo que se copie después recibe `miia`.
+- **La `E:` no era otro pendrive.** Windows mostró la partición de arranque del USB de Ventoy como una unidad aparte y se formateó por error (pasó a exFAT, tipo `7`). El USB quedaba en `grub>`.
+  - Se reparó con las funciones del instalador: los 1342 archivos, iguales, y el menú de Ventoy volvió a aparecer en la VM.
+  - De ahí salieron tres cambios: reconocer Ventoy por la disposición de las particiones y no por la etiqueta (si no, se hubiera ofrecido borrar el disco), ofrecer la reparación, y reponer el tipo `EF`, que Ventoy para Windows no repone.
+- **Pendrive de 8 GB, de punta a punta:** Martín lo instaló a mano con `Instalar-MIIA.cmd`. Arranca en BIOS y en UEFI (primera prueba en UEFI) y MIIA funciona. Al conectarlo, ese pendrive apareció una vez como «2307 PRAM», con 0 bytes: es un problema suyo, y el instalador ahora lo explica.
+- **Error encontrado en la IA:** las instrucciones para el modelo crecieron con las 50 intenciones y ya no entraban en el perfil Lite (ni en el Medium, cuando hay recuerdos). `llama-server` respondía 400 y MIIA seguía con reglas.
+  - Contexto a 6144 en Lite y Medium; `/explicar` reserva 2400 tokens (necesitaba unos 1900, más el pedido, y reservaba 1400).
+  - MIIA muestra el motivo que da `llama-server`, y dos tests comprueban que el catálogo entero entre en cada perfil.
+  - Falta probar la IA con esos valores en una distro: en la VM se probó el Lite con 8192.
+
 ## 2026-12-11: Fedora 45 vía Ventoy y unidad actualizada
 
 - **Ventoy 1.1.19 en el USB.** Con Ventoy 1.1.17, Fedora 45 no arrancaba (ver la matriz). Martín actualizó el USB con Ventoy2Disk ("Update"). Antes, el zip oficial se verificó contra el SHA-256 publicado en el release.
@@ -30,6 +51,49 @@ Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo 
      - después, repetir la prueba de los programas portables en Fedora 45.
   2. Rearmar la inyección desde el release oficial con `build_injection.py` y comparar el SHA-256 con el de la unidad.
   3. Probar Fedora 45 en la PC real: según el issue de Ventoy, con Secure Boot puede fallar.
+
+### Segunda parte del 2026-12-11: sudo en Fedora y plan con Martín
+
+Pedido de Martín: arreglar `sudo` en Fedora, rearmar la inyección, cerrar los pendientes de las fases 5 y 6 en `miia-ventoy` (él la levantó como administrador) y, con todo confirmado, armar el **instalador**. La idea es que cualquiera pueda preparar un pendrive, un SSD o un disco externo: el instalador prepara el entorno, instala Ventoy y todo lo de MIIA, y el usuario agrega las ISO que quiera.
+
+- **Hecho: `sudo` en Fedora.**
+  - `core/executor`: cuando eleva, lanza la herramienta con un grupo de procesos propio en la misma sesión (`process_group=0`, función `_popen_kwargs`) y ya no con `start_new_session`. Así `sudo` ve la autorización de la terminal.
+  - Si `sudo -n` sale con "a password is required", el resultado es `insufficient_privilege` (`_status`) y no un `error`.
+  - `core/session._ensure_sudo` vuelve a probar `sudo -n true` antes de cada paso con root y, si falla, corre `sudo -v`. Si no se puede probar (sondeo sin comandos), vale lo detectado.
+  - Tests en `tests/test_executor.py` (`SudoLaunchTests`) y `tests/test_session_tui.py`.
+  - **Probado en la VM:** Fedora 45 vía Ventoy 1.1.19, desde el USB y sin trucos. `miia` está; en una terminal nueva `sudo -n` falla, `sudo -v` autoriza sin pedir contraseña, y con el código nuevo todas las herramientas de root dan lo esperado (`port-fedora45-sudo.log`).
+  - **Falta:** copiar el runtime nuevo a `D:\MIIA`, con la VM apagada, y probar el flujo desde el ícono, con un paso de root en la TUI.
+- **Hecho: inyección rearmada desde el release oficial** (`live-injection-1.2.tar.gz`, 945.460 bytes, SHA-256 verificado). Salió idéntica, byte a byte, a la que está en `D:` (`45afe5c1…1f69`), así que no hubo que escribir nada.
+- **Hecho: captura real de Fedora 45 vía Ventoy** (`fx-fedora45-ventoy.tar.gz` en los resultados de la prueba). Falta pasarla a `tests/fixtures/roots/`.
+- **Sigue, en este orden:**
+  1. Ubuntu 26.10 vía Ventoy: capturar con `captura.sh` (ver `vm-testing.md`) y corregir `CasperAdapter`, que solo busca `boot=casper` y por eso Ubuntu 26.10 entra por el genérico. Fixture real y tests.
+  2. Capturas reales de Clonezilla y Puppy (TrixiePup) vía Ventoy; probar Tails.
+  3. Clonezilla en `ventoy.json` (`deploy/ventoy_config.py`), escribiendo en `D:` con la VM apagada. Probar una ISO que entre solo por comodín y otra solo por carpeta, cambiando `ventoy.json` dentro de la VM (Arch como root y reinicio desde adentro: no toca el USB).
+  4. Persistencia opcional (M3) y Windows PE (pasos 2 a 6): consultar con Martín el alcance antes de empezar, porque son grandes. La "escritura real en la unidad" ya pasó en la PC de Martín: la base de `D:\MIIA\data` tiene sesiones de Kali y Arch de su equipo.
+  5. Instalador (ADR 0018), con lo que pidió Martín. Para probarlo, un disco virtual vacío en una VM; nunca el disco 0 ni el USB `D:`.
+  6. Documentar, correr todos los tests, actualizar `D:` (VM apagada) y commit cuando Martín lo pida.
+
+### Tercera parte del 2026-12-11: casper, Puppy, Tails y `ventoy.json`
+
+Todo en `miia-ventoy` (USB real, modo inmutable), con reinicios desde adentro del sistema invitado.
+
+- **Ubuntu 26.10:** el cmdline es `BOOT_IMAGE=/casper/vmlinuz --- quiet splash`, sin `boot=casper`, y por eso entraba por el genérico. `CasperAdapter` ahora también lo reconoce por la squashfs montada en `/rofs` o por el kernel en `/casper/`. En la VM quedó `casper`, live sí, persistencia no. Al reiniciar, casper espera "Please remove the installation medium, then press ENTER" detrás del logo (Esc lo muestra).
+- **Clonezilla 3.3.3-15:** `debian_live`, como se esperaba.
+- **TrixiePup64 2606:** syslinux muestra varias veces "Fatal! Inconsistent data read from (0xE0)…" al cargar el initrd, pero arranca igual. Entraba por el genérico (live y persistencia `null`).
+  - Adaptador nuevo `puppy`: lee `PUPMODE` de `/etc/rc.d/PUPSTATE`. El significado de cada modo se verificó en el `init` y el `rc.shutdown` de woof-CE. `--capture-fixture` ahora copia `PUPSTATE`.
+  - En la VM: `PUPMODE=5`, live sí, persistencia no. Al apagar, Puppy ofrece guardar la sesión; se eligió "No".
+  - En Puppy no se ofrece instalar entornos gráficos (`desktop_install` no lo incluye).
+- **Tails 7.11 (`.img`):** arranca vía Ventoy. En la bienvenida, Alt+S. No se conectó a Tor, y aun así la red local (`10.0.2.2`) responde.
+  - Adaptador `tails` (restrictivo), live sí, persistencia `null`, sin `sudo`.
+  - No hay `miia` (Tails no está en `ventoy.json`). Sin contraseña de administrador, la partición de datos no se puede montar: `VentoyPart` es `dm-2`, sin enlace en `/dev/mapper`; udisks no conoce `dm-2`, y con `sda1` responde `NotAuthorized`.
+  - No se probó con contraseña de administrador: la tiene que definir Martín.
+- **Fixtures reales nuevos:** `ubuntu2610_ventoy_real`, `clonezilla_ventoy_real`, `puppy_ventoy_real`, `tails_ventoy_real` y `fedora45_ventoy_real`, con tests.
+- **Clonezilla en `ventoy.json`:** `deploy/ventoy_config.py` suma la familia, solo la estable basada en Debian. Se probó dentro de la VM, desde Arch como root, cambiando el diferencial (no el USB):
+  - el chequeo F5 de Ventoy da todo `[OK]`/`[*]`;
+  - Clonezilla, **solo por comodín**: aparecen `miia` y el ícono, y MIIA arranca desde la unidad (`debian_live`, firma verificada, base conectada, 49/50);
+  - Kali movida a `/MIIA-ISO`, **solo por carpeta**: aparece `miia`.
+  - Falta escribir el `ventoy.json` final en `D:`, con la VM apagada y aprobación.
+- **Instalador:** antes de empezar, Martín tiene que decidir cuatro cosas: cómo corre en Windows, qué discos ofrece, M3 y Windows PE.
 
 ## 2026-12-10: primera prueba en un equipo real (sin VM)
 

@@ -1,4 +1,6 @@
 # Los scripts deben tener LF aunque se editen en Windows: con CRLF, bash falla en las ISO.
 * text=auto eol=lf
+# cmd.exe necesita CRLF.
+*.cmd text eol=crlf
 *.iso binary
 *.img binary

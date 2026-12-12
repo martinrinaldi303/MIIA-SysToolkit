@@ -28,12 +28,15 @@ class WildcardTests(unittest.TestCase):
     def test_future_versions_keep_miia(self):
         for name in ("archlinux-2027.01.01-x86_64.iso", "kali-linux-2027.1-live-amd64.iso",
                      "Fedora-Workstation-Live-46-1.2.x86_64.iso", "linuxmint-23.1-cinnamon-64bit.iso",
-                     "ubuntu-27.04-desktop-amd64.iso", "ubuntu-26.04.1-desktop-amd64.iso"):
+                     "ubuntu-27.04-desktop-amd64.iso", "ubuntu-26.04.1-desktop-amd64.iso",
+                     "clonezilla-live-3.3.4-12-amd64.iso"):
             with self.subTest(name=name):
                 self.assertTrue(covered(self.data, name))
 
     def test_untested_isos_get_nothing(self):
-        for name in ON_THE_DRIVE[8:] + ["ubuntu-26.04-live-server-amd64.iso", "tails-amd64-7.11.iso"]:
+        untested = [n for n in ON_THE_DRIVE[8:] if not n.startswith("clonezilla-")]
+        for name in untested + ["ubuntu-26.04-live-server-amd64.iso", "tails-amd64-7.11.iso",
+                                "clonezilla-live-20251124-questing-amd64.iso"]:
             with self.subTest(name=name):
                 self.assertFalse(covered(self.data, name))
 
@@ -41,14 +44,32 @@ class WildcardTests(unittest.TestCase):
         images = [e["image"] for e in self.data["injection"] if "image" in e]
         self.assertEqual(len(images), len(set(images)))
         self.assertIn("/archlinux-****.**.**-x**_**.iso", images)  # las dos Arch, un solo comodín
-        self.assertEqual(sum("*" in i for i in images), 7)
+        self.assertEqual(sum("*" in i for i in images), 8)
+        self.assertIn("/clonezilla-live-*.*.*-**-amd**.iso", images)
+
+    def test_empty_drive_already_covers_the_tested_families(self):
+        data = vc.merge(None, [])
+        for name in vc.TESTED + ("kali-linux-2027.1-live-amd64.iso", "ubuntu-26.04.1-desktop-amd64.iso"):
+            self.assertTrue(covered(data, name), name)
+        self.assertFalse([e for e in data["injection"] if "*" not in e.get("image", "*")])
+
+    def test_write_is_idempotent_and_keeps_the_previous(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertTrue(vc.write(root, vc.plan(root)))
+            self.assertFalse(vc.write(root, vc.plan(root)))
+            self.assertFalse((root / "ventoy/ventoy.json.anterior").exists())
+            (root / vc.TESTED[1]).write_bytes(b"")
+            self.assertTrue(vc.write(root, vc.plan(root)))
+            self.assertTrue((root / "ventoy/ventoy.json.anterior").exists())
+            self.assertTrue((root / "MIIA-ISO").is_dir())
 
     def test_exact_names_come_first_in_case_ventoy_has_no_wildcards(self):
         images = [e["image"] for e in self.data["injection"] if "image" in e]
         exact = [i for i in images if "*" not in i]
         self.assertIn("/archlinux-2026.12.01-x86_64.iso", exact)
         self.assertEqual(images[:len(exact)], exact)
-        self.assertEqual(len(exact), 8)  # las 8 ISO probadas de la lista, ninguna de las otras
+        self.assertEqual(len(exact), 9)  # las 9 ISO probadas de la lista, ninguna de las otras
         parents = [e for e in self.data["injection"] if "parent" in e]
         self.assertEqual(parents, [{"parent": "/MIIA-ISO", "archive": vc.ARCHIVE}])
 

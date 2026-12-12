@@ -21,9 +21,10 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Reemplazada por 0017 |
 | [0016](0016-gpu-vulkan.md) | Asset Vulkan de llama.cpp: GPU si hay libvulkan y una GPU real, si no CPU | Aceptada |
 | [0017](0017-se-retira-la-memoria-cifrada.md) | Se retira la memoria cifrada: tarda mucho en un USB 2.0 y aporta poco | Aceptada |
-| [0018](0018-instalador-de-la-unidad.md) | Instalador que deja un USB con Ventoy listo para MIIA, sin reimplementar Ventoy | Propuesta |
+| [0018](0018-instalador-de-la-unidad.md) | Instalador que deja un USB con Ventoy listo para MIIA, sin reimplementar Ventoy | Aceptada; el punto 1 lo reemplaza el 0024 |
 | [0019](0019-abrir-el-escritorio-al-salir.md) | Salir con o sin barra; tras instalar un escritorio, MIIA se cierra y lo abre (startx o reinicio de la pantalla de inicio) | Aceptada |
 | [0020](0020-montar-y-desmontar.md) | Montar (por defecto en solo lectura, sin reproducir el journal) y desmontar sin forzar; montar en el momento cuando una herramienta pide una carpeta | Aceptada |
 | [0021](0021-inyeccion-por-comodin-y-carpeta.md) | `ventoy.json` con el nombre exacto, un comodín por familia probada y la carpeta `/MIIA-ISO`, para que una ISO nueva no pierda `miia` | Aceptada |
 | [0022](0022-openssl-de-respaldo.md) | OpenSSL 3 de Debian en la unidad para `llama-server`, usado solo si la distro no lo trae (Ubuntu 26.10 tiene OpenSSL 4) | Aceptada |
 | [0023](0023-programas-portables.md) | Programas portables en la unidad (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) desde paquetes oficiales verificados, usados solo si la distro no los trae | Aceptada |
+| [0024](0024-instalador-con-ventoy.md) | El instalador también instala Ventoy (con su herramienta oficial) en un pendrive, SSD o disco externo USB, desde Windows o Linux | Aceptada |

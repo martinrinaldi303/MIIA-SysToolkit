@@ -1,0 +1,15 @@
+tmpfs /initrd/mnt/tmpfs tmpfs rw,relatime,size=4544800k,inode64 0 0
+/dev/loop0 /initrd/pup_ro2 squashfs ro,noatime,errors=continue 0 0
+/dev/loop1 /initrd/pup_k squashfs ro,noatime,errors=continue 0 0
+/dev/loop2 /initrd/pup_f squashfs ro,noatime,errors=continue 0 0
+/dev/loop3 /initrd/pup_z squashfs ro,noatime,errors=continue 0 0
+/dev/loop4 /initrd/pup_b squashfs ro,noatime,errors=continue 0 0
+/dev/loop5 /initrd/pup_a squashfs ro,noatime,errors=continue 0 0
+unionfs / overlay rw,relatime,lowerdir=/pup_a:/pup_b:/pup_ro2:/pup_k:/pup_f:/pup_z,upperdir=/mnt/tmpfs/pup_rw,workdir=/mnt/tmpfs/pup_work,uuid=on,xino=on 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=3528012k,nr_inodes=882003,mode=755,inode64 0 0
+none /proc proc rw,relatime 0 0
+none /dev/pts devpts rw,relatime,gid=2,mode=620,ptmxmode=000 0 0
+none /sys sysfs rw,relatime 0 0
+cgroup2 /sys/fs/cgroup cgroup2 rw,relatime,nsdelegate,memory_recursiveprot 0 0
+shmfs /dev/shm tmpfs rw,relatime,size=1473340k,inode64 0 0
+fusectl /sys/fs/fuse/connections fusectl rw,relatime 0 0

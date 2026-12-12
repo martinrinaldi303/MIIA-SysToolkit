@@ -1,0 +1,44 @@
+MIIA SysToolkit {version}: instalador de la unidad
+=================================================
+
+Prepara un pendrive, un SSD o un disco externo USB con Ventoy y MIIA.
+Después agregás las ISO que quieras y arrancás el equipo desde ahí.
+
+ATENCIÓN: instalar Ventoy BORRA TODO el disco elegido. Solo se ofrecen discos
+USB, nunca uno interno, y antes de borrar hay que escribir el nombre del disco.
+Si el disco ya tiene Ventoy, MIIA se instala o se actualiza sin borrar nada.
+
+Antes de usarlo
+  Compará el SHA-256 del zip con el publicado en la página del release.
+  Huella de la firma: {fingerprint}
+
+Windows
+  Descomprimí el zip completo y hacé doble clic en Instalar-MIIA.cmd.
+  Pide permiso de administrador, porque tiene que escribir en el disco.
+  No hace falta instalar Python: viene el oficial en la carpeta python.
+
+Linux (Python 3.12 o superior)
+  unzip MIIA-SysToolkit-{version}.zip
+  sudo sh MIIA-SysToolkit-{version}/instalar.sh
+
+Para mirar sin tocar nada:
+  Linux:    sh instalar.sh --listar      sh instalar.sh --simular
+  Windows:  python\python.exe -I -B instalar.py --listar
+
+Internet
+  Se baja Ventoy {ventoy} (solo si hay que instalarlo o actualizarlo) y el modelo
+  de IA que elijas. Todo se verifica con su SHA-256. Para instalar sin Internet,
+  dejá esos archivos en una carpeta llamada descargas, junto a este archivo:
+{downloads}
+
+Qué ISO usar
+  Con MIIA se probaron: {tested}.
+  Otras versiones de esas distros también reciben el comando miia.
+  En la distro: abrí una terminal y escribí  miia
+
+Para actualizar, bajá el release nuevo y corré el instalador sobre el mismo disco:
+no borra las ISO, la memoria de MIIA ni tu configuración.
+
+Licencia: GPL v3 (LICENSE). Los programas de terceros tienen sus licencias en
+MIIA/portable/linux-x86_64/licenses y MIIA/bin/linux-x86_64/compat.
+Ventoy no viene en este paquete: se baja de su release oficial.

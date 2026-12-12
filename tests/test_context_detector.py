@@ -127,6 +127,70 @@ class RealFixtures(unittest.TestCase):
         self.assertIsNone(ctx["boot"]["ventoy_mount"])
         validate(ctx, SCHEMA)
 
+    def test_ubuntu2610_via_ventoy(self):
+        # Ubuntu 26.10 vía Ventoy 1.1.19 (VM, 2026-12-11): sin boot=casper, entraba por generic.
+        probe = Probe(ROOTS / "ubuntu2610_ventoy_real", path="", uid=1000, allow_commands=False)
+        ctx = detect(probe, set(), bundle="/tmp/cap/runtime").context
+        self.assertEqual(ctx["adapter"], "casper")
+        self.assertEqual((ctx["os"]["id"], ctx["os"]["version_id"]), ("ubuntu", "26.10"))
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertIn("squashfs montada en /rofs (casper)", ctx["boot"]["evidence"])
+        self.assertEqual(ctx["kernel"]["release"], "7.3.0-9-generic")
+        validate(ctx, SCHEMA)
+
+    def test_fedora45_via_ventoy(self):
+        # Fedora 45 vía Ventoy 1.1.19 (VM, 2026-12-11). El enlace /run/overlayfs no entra en la
+        # captura (copia archivos, no enlaces): el destino es el que mostró la misma sesión.
+        class LinkProbe(Probe):
+            def readlink(self, rel):
+                return "/run/initramfs/overlay/overlayfs" if rel == "/run/overlayfs" else super().readlink(rel)
+        probe = LinkProbe(ROOTS / "fedora45_ventoy_real", path="", uid=1000, allow_commands=False)
+        ctx = detect(probe, set(), bundle="/tmp/cap/runtime").context
+        self.assertEqual(ctx["adapter"], "dracut_live")
+        self.assertEqual((ctx["os"]["id"], ctx["os"]["version_id"]), ("fedora", "45"))
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertTrue(any("en tmpfs (RAM): sin persistencia" in e for e in ctx["boot"]["evidence"]))
+        validate(ctx, SCHEMA)
+
+    def test_clonezilla_via_ventoy(self):
+        # Clonezilla 3.3.3-15 vía Ventoy 1.1.19 (VM, 2026-12-11), usuario `user`.
+        probe = Probe(ROOTS / "clonezilla_ventoy_real", path="", uid=1000, allow_commands=False)
+        ctx = detect(probe, set(), bundle="/tmp/cap/runtime").context
+        self.assertEqual(ctx["adapter"], "debian_live")
+        self.assertEqual(ctx["os"]["id"], "debian")
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIs(ctx["boot"]["persistence"], False)
+        validate(ctx, SCHEMA)
+
+    def test_puppy_via_ventoy(self):
+        # TrixiePup64 2606 vía Ventoy 1.1.19 (VM, 2026-12-11), root. Antes entraba por generic.
+        probe = Probe(ROOTS / "puppy_ventoy_real", path="", uid=0, allow_commands=False)
+        d = detect(probe, set(), bundle="/tmp/cap/runtime")
+        ctx = d.context
+        self.assertEqual(ctx["adapter"], "puppy")
+        self.assertEqual((ctx["os"]["id"], ctx["os"]["name"]), ("debian", "TrixiePup64Wayland 2606"))
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIs(ctx["boot"]["persistence"], False)
+        self.assertIn("/etc/rc.d/PUPSTATE: PUPMODE=5", ctx["boot"]["evidence"])
+        self.assertTrue(ctx["privileges"]["is_root"])
+        self.assertFalse(d.adapter.restrictive)
+        validate(ctx, SCHEMA)
+
+    def test_tails_via_ventoy(self):
+        # Tails 7.11 (.img) vía Ventoy 1.1.19 (VM, 2026-12-11), sin contraseña de administrador.
+        # El cmdline trae boot=live, así que el orden de los adaptadores importa.
+        probe = Probe(ROOTS / "tails_ventoy_real", path="", uid=1000, allow_commands=False)
+        d = detect(probe, set(), bundle="/tmp/cap/runtime")
+        ctx = d.context
+        self.assertEqual(ctx["adapter"], "tails")
+        self.assertTrue(d.adapter.restrictive)
+        self.assertEqual((ctx["os"]["id"], ctx["os"]["version_id"]), ("tails", None))
+        self.assertTrue(ctx["boot"]["live"])
+        self.assertIsNone(ctx["boot"]["persistence"])  # Persistent Storage propio: no se adivina
+        validate(ctx, SCHEMA)
+
     def test_ventoy_mount_requires_ventoy_device(self):
         ctx = run("kali_live", bundle="/media/kali/Ventoy/MIIA").context
         self.assertEqual(ctx["boot"]["ventoy_mount"], "/media/kali/Ventoy")
@@ -186,6 +250,90 @@ class VentoyDeviceMapper(unittest.TestCase):
     def test_iso_mapping_is_not_the_data_partition(self):
         boot = self.boot(self.root(mapper_links=False), bundle="/run/live/medium/MIIA")
         self.assertIsNone(boot["ventoy_mount"])
+
+
+class Casper(unittest.TestCase):
+    """Cómo se reconoce casper sin `boot=casper` (Ubuntu 26.10)."""
+
+    def ctx(self, cmdline: str, mounts: str = ""):
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "proc").mkdir()
+        (root / "etc").mkdir()
+        (root / "proc/cmdline").write_text(cmdline + "\n", encoding="utf-8")
+        (root / "proc/mounts").write_text(mounts, encoding="utf-8")
+        (root / "etc/os-release").write_text('ID=ubuntu\nVERSION_ID="26.10"\n', encoding="utf-8")
+        return detect(Probe(root, path="", uid=1000, allow_commands=False), set()).context
+
+    def test_kernel_in_casper_folder_without_mounts(self):
+        ctx = self.ctx("BOOT_IMAGE=/casper/vmlinuz --- quiet splash")
+        self.assertEqual(ctx["adapter"], "casper")
+        self.assertIn("cmdline: BOOT_IMAGE=/casper/vmlinuz", ctx["boot"]["evidence"])
+
+    def test_persistent_still_counts(self):
+        ctx = self.ctx("BOOT_IMAGE=/casper/vmlinuz persistent ---", "/dev/loop0 /rofs squashfs ro 0 0\n")
+        self.assertEqual(ctx["adapter"], "casper")
+        self.assertIs(ctx["boot"]["persistence"], True)
+
+    def test_rofs_must_be_squashfs(self):
+        ctx = self.ctx("BOOT_IMAGE=/boot/vmlinuz quiet", "/dev/sda2 /rofs ext4 ro 0 0\n")
+        self.assertEqual(ctx["adapter"], "generic")
+
+
+class Puppy(unittest.TestCase):
+    """PUPMODE según el init y rc.shutdown de woof-CE."""
+
+    def ctx(self, pupstate: str | None, os_release: str = 'NAME=Puppy\nID=debian\n'):
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "proc").mkdir()
+        (root / "etc/rc.d").mkdir(parents=True)
+        (root / "proc/cmdline").write_text("pmedia=cd\n", encoding="utf-8")
+        (root / "etc/os-release").write_text(os_release, encoding="utf-8")
+        if pupstate is not None:
+            (root / "etc/rc.d/PUPSTATE").write_text(pupstate, encoding="utf-8")
+        return detect(Probe(root, path="", uid=0, allow_commands=False), set()).context
+
+    def test_save_file_modes_are_persistent(self):
+        for mode in ("12", "13", "66", "77"):
+            ctx = self.ctx(f"PUPMODE={mode}\nPUPSAVE='sda1,ext4,/pupsave'\n")
+            self.assertEqual(ctx["adapter"], "puppy")
+            self.assertTrue(ctx["boot"]["live"], mode)
+            self.assertIs(ctx["boot"]["persistence"], True, mode)
+
+    def test_full_install_is_not_live(self):
+        ctx = self.ctx("PUPMODE=2\n")
+        self.assertIs(ctx["boot"]["live"], False)
+        self.assertIsNone(ctx["boot"]["persistence"])
+
+    def test_unknown_mode_does_not_guess(self):
+        ctx = self.ctx("PUPMODE=6\n")
+        self.assertEqual(ctx["adapter"], "puppy")
+        self.assertIsNone(ctx["boot"]["live"])
+        self.assertIsNone(ctx["boot"]["persistence"])
+
+    def test_os_release_without_pupstate(self):
+        ctx = self.ctx(None)
+        self.assertEqual(ctx["adapter"], "puppy")
+        self.assertIsNone(ctx["boot"]["persistence"])
+
+    def test_debian_without_pupstate_is_not_puppy(self):
+        self.assertEqual(self.ctx(None, 'NAME="Debian GNU/Linux"\nID=debian\n')["adapter"], "generic")
+
+    def test_capture_includes_pupstate(self):
+        import tempfile
+        from miia.core.context_detector import capture_fixture
+        with tempfile.TemporaryDirectory() as dest:
+            copied = capture_fixture(Probe(ROOTS / "puppy_ventoy_real", path=""), dest)
+            self.assertIn("/etc/rc.d/PUPSTATE", copied)
+            with open(f"{dest}/etc/rc.d/PUPSTATE", encoding="utf-8") as fh:
+                self.assertTrue(fh.read().startswith("PUPMODE=5\n"))
 
 
 class DracutLive(unittest.TestCase):

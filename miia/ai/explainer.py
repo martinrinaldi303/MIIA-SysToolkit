@@ -25,7 +25,7 @@ MAX_EXPLANATION_CHARS = 1500
 MAX_NEXT = 3
 EXPLAIN_MAX_TOKENS = 450
 # Lugar para instrucciones, catálogo y respuesta; el resto del contexto va para la salida.
-RESERVED_TOKENS = 1400
+RESERVED_TOKENS = 2400
 CHARS_PER_TOKEN = 2.5
 MIN_OUTPUT_CHARS = 1200
 RAN = ("ok", "error", "timeout", "unsupported", "missing_dependency", "insufficient_privilege")

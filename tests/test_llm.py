@@ -176,7 +176,7 @@ class Server(Base):
         srv = self.server()
         srv.start()
         srv._key = "otra"
-        with self.assertRaises(mm.ModelError):
+        with self.assertRaisesRegex(mm.ModelError, "401: unauthorized"):
             srv.chat([{"role": "user", "content": "x"}], {"type": "object"})
 
 
@@ -330,6 +330,34 @@ class Backend(unittest.TestCase):
 
     def backend(self, content=None, error=None):
         return lb.LlmBackend(FakeServer(content, error), self.registry, self.ctx)
+
+    def test_every_profile_has_room_for_the_whole_catalog(self):
+        # 2026-12-12, Arch vía Ventoy: con 49 intenciones el pedido mínimo pesa 3447 tokens y el
+        # perfil Lite tenía 2048, así que llama-server lo rechazaba (400). Medido con
+        # Qwen2.5-1.5B: 3,47 caracteres por token; acá se cuenta 3,2 para tener margen.
+        longest = lb.build_messages(self.registry, lb.allowed_intents(self.registry, self.ctx),
+                                    "x" * lb.MAX_REQUEST_CHARS, ["x" * lb.MAX_REFERENCE_CHARS] * lb.MAX_REFERENCES)
+        tokens = sum(len(m["content"]) for m in longest) / 3.2
+        reply = 256      # max_tokens de LlamaServer.chat
+        for profile in mm.load_catalog().profiles.values():
+            with self.subTest(profile=profile):
+                self.assertLess(tokens + reply + 64, profile.ctx_size)
+
+    def test_explain_fits_in_every_profile(self):
+        from miia.ai import explainer
+        allowed = lb.allowed_intents(self.registry, self.ctx)
+        tool = self.registry.tools["storage.disk_usage"]
+        entry = {"request": "x" * 500, "results": [{"tool_id": tool.id, "status": "ok", "exit_code": 0, "parsed": None,
+                                                    "stdout": "y" * 50000, "stderr": ""}]}
+        for profile in mm.load_catalog().profiles.values():
+            budget = explainer.output_budget(profile.ctx_size)
+            system, user = explainer.build_messages(self.registry, entry, explainer.next_choices(self.registry, allowed),
+                                                    allowed, budget)
+            fixed = len(system["content"]) + len(user["content"]) - budget
+            # La salida de un programa (números, rutas) rinde menos que el texto: 2,5 por token.
+            tokens = fixed / 3.2 + budget / explainer.CHARS_PER_TOKEN + explainer.EXPLAIN_MAX_TOKENS
+            with self.subTest(profile=profile):
+                self.assertLess(tokens + 64, profile.ctx_size)
 
     def test_warm_up_gets_a_longer_timeout_once(self):
         b = self.backend('{"intent": "none", "args": {}}')

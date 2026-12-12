@@ -186,20 +186,26 @@ Hecho:
 - Una ISO que entre solo por comodín o solo por carpeta.
 - La persistencia opcional (M3).
 - Una prueba que escriba de verdad en la unidad (todas usaron el disco inmutable).
-- Todo el instalador de la unidad (abajo).
+- Lo que falta del instalador de la unidad (abajo).
 
-### Instalador de la unidad (ADR 0018, propuesto el 2026-12-10)
+### Instalador de la unidad (ADR 0018 y 0024)
 
-Un instalador que deja un USB con Ventoy listo para usar MIIA con las ISO que el usuario quiera. No reimplementa Ventoy: trabaja encima de él. Va acá y no después de la Fase 8, porque es lo que hace usable el proyecto para otros. Orden previsto:
+Deja un pendrive, un SSD o un disco externo USB listo: instala Ventoy con su herramienta oficial, copia MIIA y el modelo elegido, y el usuario agrega las ISO que quiera. Va acá y no después de la Fase 8, porque es lo que hace usable el proyecto para otros.
 
-1. Decidir cómo corre en Windows (ADR 0018, "Decisiones abiertas"; recomendado: Python embebible oficial).
-2. `deploy/make_release.py`: paquete firmado con el runtime, la inyección, la plantilla de `ventoy.json` y el catálogo. Publicar la huella en el README y en los releases de GitHub.
-3. Elección segura del USB: solo extraíbles, nunca el disco del sistema, etiqueta `Ventoy` obligatoria y confirmación fuerte. Tests con listas de discos falsas.
-4. Instalación y actualización: runtime atómico, `llama-server`, el modelo elegido con reanudación y sha256, y `ventoy.json` combinado (no pisado).
-5. ISO del usuario: estado según la matriz de compatibilidad y entradas de inyección. Antes, verificar en la documentación de Ventoy si la inyección se puede declarar por carpeta.
-6. Prueba con el USB en la VM inmutable y después en un pen de prueba.
+Hecho (2026-12-11/12):
 
-**Salida:** con un pen nuevo con Ventoy, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
+- El instalador (`installer/`) y el paquete de release firmado (`deploy/make_release.py`), con tests.
+- Windows 11, con el Python embebible: Martín instaló en un pendrive de 8 GB sin usar el repo, con el modelo Lite y una ISO de Arch. El pendrive arranca en BIOS y en UEFI (VM), el comando `miia` aparece y MIIA funciona.
+- Reparación de una unidad a la que se le formateó la partición de arranque, sin perder archivos.
+
+Falta:
+
+1. Probarlo en Linux, en una VM con un disco virtual vacío.
+2. Actualizar MIIA sobre una unidad ya instalada (modo «no borra nada»).
+3. SSD y disco externo, y un disco de más de 2 TB (GPT).
+4. Publicar: huella de la firma en el README y SHA-256 del zip en el release de GitHub.
+
+**Salida:** con un pen vacío, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
 
 ## Fase 7: Seguridad y pruebas
 

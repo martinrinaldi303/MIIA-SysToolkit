@@ -87,6 +87,41 @@ class SessionFlow(unittest.TestCase):
         self.assertEqual(entry["results"][0]["status"], "insufficient_privilege")
         self.assertEqual(entry["results"][0]["argv"], [])
 
+    def sudo_session(self, rc, detected):
+        """Sesión con un sondeo que responde `sudo -n true` con `rc` (None: no se puede probar)."""
+        calls = []
+
+        class RunProbe(Probe):
+            def run(self, argv, timeout=3.0):
+                calls.append(list(argv))
+                return rc
+
+        class CountingUI(ScriptedUI):
+            asked = 0
+            def preauthorize_sudo(self):
+                CountingUI.asked += 1
+                return self.sudo
+        ui = CountingUI(params=["/dev/sda"], confirms=[True], sudo=True)
+        s = build_session(self.base, ui, privileges__sudo_noninteractive=detected)
+        s.probe = RunProbe(ROOTS / "kali_live", path="", allow_commands=True)
+        entry = s.handle_tool("demo.disk", {})
+        return entry["results"][0], CountingUI.asked, calls
+
+    def test_sudo_is_rechecked_before_each_root_step(self):
+        # La detección dijo que sí, pero la autorización (por terminal) ya venció: se pide sudo -v.
+        _, asked, calls = self.sudo_session(rc=1, detected=True)
+        self.assertEqual(asked, 1)
+        self.assertEqual(calls, [["/usr/bin/sudo", "-n", "true"]])
+        # Al revés: la detección dijo que no, pero ahora hay autorización vigente: no se pregunta.
+        _, asked, _ = self.sudo_session(rc=0, detected=False)
+        self.assertEqual(asked, 0)
+
+    def test_without_probing_the_detection_still_counts(self):
+        _, asked, _ = self.sudo_session(rc=None, detected=True)
+        self.assertEqual(asked, 0)
+        _, asked, _ = self.sudo_session(rc=None, detected=False)
+        self.assertEqual(asked, 1)
+
     def test_audit_log_has_every_stage(self):
         ui = ScriptedUI()
         s = build_session(self.base, ui)

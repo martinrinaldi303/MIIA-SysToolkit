@@ -37,6 +37,8 @@ from miia.core.tool_registry import Tool
 
 _STATUS_BY_EXIT = {0: "ok", 1: "error", 2: "invalid_args", 3: "missing_dependency",
                    4: "insufficient_privilege", 5: "unsupported"}
+# Lo que dice `sudo -n` (con LANG=C/C.UTF-8) cuando no hay autorización vigente.
+SUDO_NEEDS_PASSWORD = b"sudo: a password is required"
 
 
 @dataclass(frozen=True)
@@ -118,6 +120,25 @@ class _BoundedReader(threading.Thread):
         self.stream.close()
 
 
+def _popen_kwargs(elevate: bool, posix: bool = os.name == "posix") -> dict:
+    """Cómo se lanza la herramienta: siempre en un grupo de procesos propio, para matar todo en el timeout.
+
+    Sin elevación, en una sesión nueva. Con elevación, en la misma sesión de la terminal de MIIA:
+    sudo guarda la autorización por terminal y, en una sesión nueva, no la ve. En Fedora 45 live
+    (liveuser sin contraseña y sin NOPASSWD) `sudo -v` autorizaba en la terminal, pero la
+    herramienta, lanzada con sesión nueva, fallaba con "a password is required" (VM, 2026-12-11).
+    """
+    if not posix:
+        return {}
+    return {"process_group": 0} if elevate else {"start_new_session": True}
+
+
+def _status(returncode: int, err: bytes, elevate: bool) -> str:
+    if elevate and returncode == 1 and SUDO_NEEDS_PASSWORD in err:
+        return "insufficient_privilege"  # sudo -n sin autorización: no llegó a correr la herramienta
+    return _STATUS_BY_EXIT.get(returncode, "error")
+
+
 def _kill_tree(proc: subprocess.Popen) -> None:
     try:
         if os.name == "posix":
@@ -172,9 +193,7 @@ def _run(tool: Tool, values: dict[str, str], elevate: bool, interpreters: Interp
     except FileNotFoundError as exc:
         return result("missing_dependency", None, [], err=f"no se encontró {exc.args[0]}".encode())
 
-    popen_kwargs = {}
-    if os.name == "posix":
-        popen_kwargs["start_new_session"] = True  # grupo propio, para matar todo en el timeout
+    popen_kwargs = _popen_kwargs(elevate)
     try:
         proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, cwd=tool_dir, env=_child_env(tool, tool_dir),
@@ -201,5 +220,4 @@ def _run(tool: Tool, values: dict[str, str], elevate: bool, interpreters: Interp
     sha = out_r.sha.hexdigest()
     if timed_out:
         return result("timeout", None, argv, out, err, truncated, sha)
-    status = _STATUS_BY_EXIT.get(proc.returncode, "error")
-    return result(status, proc.returncode, argv, out, err, truncated, sha)
+    return result(_status(proc.returncode, err, elevate), proc.returncode, argv, out, err, truncated, sha)

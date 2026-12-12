@@ -1,0 +1,11 @@
+NAME=Puppy
+VERSION="2606"
+ID=debian
+VERSION_ID=2606
+PRETTY_NAME="TrixiePup64Wayland 2606"
+ANSI_COLOR="0;34"
+CPE_NAME="cpe:/o:puppy:puppy_linux:2606"
+HOME_URL="https://puppylinux-woof-ce.github.io"
+SUPPORT_URL="https://forum.puppylinux.com"
+BUG_REPORT_URL="https://github.com/puppylinux-woof-CE/woof-CE"
+VERSION_CODENAME=trixie

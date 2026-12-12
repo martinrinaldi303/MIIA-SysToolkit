@@ -202,6 +202,17 @@ También imprime el id anónimo del equipo, para comparar entre distros. Las lí
 
 El aviso `mount: /mnt/tl: wrong fs type` de Clonezilla y GParted es del armado de la prueba, no de MIIA: la línea de tiempo corre igual, pero con una sola entrada (`lost+found`), porque no se pudieron copiar los archivos de prueba.
 
+## 6. Una unidad hecha con el instalador (2026-12-12)
+
+Comprueba que un pendrive recién instalado arranque en BIOS y en UEFI, sin escribirle nada.
+
+1. Identificar el pendrive por **modelo, serie y tamaño**, nunca por la letra ni el número: con dos conectados, las letras se cruzan.
+2. Con permisos de administrador, crear una VM nueva (no `miia-ventoy`) con el disco como VMDK crudo en modo inmutable, igual que en la sección 3. Antes hay que esperar unos segundos a que se cierre el `VBoxSVC` sin permisos, o la VM no arranca.
+3. Arrancar con `--firmware bios`; después, apagarla y repetir con `--firmware efi64`. Ventoy muestra el modo abajo a la izquierda.
+4. Al terminar: apagar, desconectar el disco (`--medium none`), `unregistervm --delete` y borrar a mano el descriptor. El diferencial queda en `Snapshots`: borrar también la carpeta de la VM.
+
+Sin `--nat-localhostreachable1 on`, la VM no llega al servidor del host. Un script corto se puede mandar con `keyboardputstring`, en base64 y en renglones de 180 caracteres, comparando el SHA-256 al final.
+
 ## Scripts
 
 ### `server.py` (host)
@@ -914,4 +925,43 @@ nvme = sorted(p for p in os.listdir("/sys/class/block") if p.startswith("nvme") 
 if nvme:
     run("storage.nvme_health", {"device": "/dev/" + nvme[0]})
 print("\nFIN driver")
+```
+
+### `www/captura.sh` (dentro de la VM, vía Ventoy, 2026-12-11)
+
+Captura una raíz real para los tests de adaptadores en una ISO arrancada vía Ventoy (la versión vieja, `capture.sh`, era para las VMs de ISO directa y usaba `curl`). Baja y sube con `python3`, así que sirve en Ubuntu 26.10 y GParted, que no traen `curl`. Usa el paquete del repo (`mkrepo.py`). Sube `results/cap-<nombre>.log` y `results/fx-<nombre>.tar.gz`, que se descomprime en `tests/fixtures/roots/`.
+
+```sh
+#!/bin/sh
+# Captura una raíz real para los tests de adaptadores, en una ISO arrancada vía Ventoy.
+# Solo lee el sistema: MIIA corre desde /tmp (paquete del repo bajado del host) y no toca discos.
+# Uso: python3 -c "import urllib.request as u;print(u.urlopen('http://10.0.2.2:8765/captura.sh').read().decode())" | sh -s <nombre>
+H=http://10.0.2.2:8765
+NAME=${1:-iso}
+LOG=/tmp/cap-$NAME.log
+fetch() { python3 -c 'import sys, urllib.request; open(sys.argv[2], "wb").write(urllib.request.urlopen(sys.argv[1]).read())' "$1" "$2"; }
+put() { python3 -c 'import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[2], data=open(sys.argv[1], "rb").read(), method="PUT"))' "$1" "$H/results/$2" || echo "no se pudo subir $2"; }
+
+main() {
+    uname -a; cat /etc/os-release; id; cat /proc/cmdline
+    python3 -c 'import sys, sqlite3; print(sys.version.split()[0], sqlite3.sqlite_version)'
+    sudo -n true 2>/dev/null && echo "sudo -n: sí" || echo "sudo -n: no"
+    findmnt -rn -o TARGET,SOURCE,FSTYPE,OPTIONS 2>/dev/null | grep -Ev ' (proc|sysfs|cgroup2?|devpts|mqueue|debugfs|tracefs|securityfs|pstore|bpf|configfs|fusectl|hugetlbfs|efivarfs|binfmt_misc|autofs) ' | head -40
+    lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS 2>/dev/null || lsblk
+    ls -la /run/initramfs /run/live /run/casper 2>&1 | head -30
+    ls -d /etc/amnesia /live /lib/live /run/live /casper /rofs /cdrom /media/cdrom /initrd /run/archiso 2>&1
+    ls /run 2>&1 | head -60
+    rm -rf /tmp/cap; mkdir -p /tmp/cap/runtime
+    fetch "$H/miia-repo.tar.gz" /tmp/cap/repo.tar.gz && tar -C /tmp/cap/runtime -xzf /tmp/cap/repo.tar.gz
+    cd /tmp/cap/runtime || return
+    python3 -I run_miia.py --detect
+    rm -rf "/tmp/fx-$NAME"; python3 -I run_miia.py --capture-fixture "/tmp/fx-$NAME"
+    tar -C /tmp -czf "/tmp/fx-$NAME.tar.gz" "fx-$NAME" && put "/tmp/fx-$NAME.tar.gz" "fx-$NAME.tar.gz"
+    cd /tmp || return
+}
+
+main > "$LOG" 2>&1
+echo "FIN $NAME" >> "$LOG"
+put "$LOG" "cap-$NAME.log"
+echo "Listo: resultados enviados (cap-$NAME.log)"
 ```

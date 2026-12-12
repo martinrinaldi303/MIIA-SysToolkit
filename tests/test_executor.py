@@ -6,7 +6,7 @@ import time
 import unittest
 from pathlib import Path
 
-from miia.core.executor import Interpreters, build_argv, execute
+from miia.core.executor import Interpreters, _popen_kwargs, _status, build_argv, execute
 from miia.core.schema import load_schema, validate
 from tests.helpers import PYTHON, python_tool
 
@@ -87,6 +87,23 @@ class ExecutorTests(unittest.TestCase):
         tool.manifest["entrypoint"]["interpreter"] = "bash"
         res = self.run_tool(tool)
         self.assertEqual(res["status"], "missing_dependency")
+
+
+class SudoLaunchTests(unittest.TestCase):
+    """Fedora 45 live (VM, 2026-12-11): sudo autoriza por terminal; con sesión nueva no la ve."""
+
+    def test_elevated_tools_keep_the_terminal_session(self):
+        self.assertEqual(_popen_kwargs(True, posix=True), {"process_group": 0})
+        self.assertEqual(_popen_kwargs(False, posix=True), {"start_new_session": True})
+        self.assertEqual(_popen_kwargs(True, posix=False), {})
+
+    def test_sudo_without_authorization_is_insufficient_privilege(self):
+        err = b"sudo: a password is required\n"
+        self.assertEqual(_status(1, err, elevate=True), "insufficient_privilege")
+        self.assertEqual(_status(1, err, elevate=False), "error")       # sin elevar no fue sudo
+        self.assertEqual(_status(1, b"otra cosa", elevate=True), "error")
+        self.assertEqual(_status(0, err, elevate=True), "ok")
+        self.assertEqual(_status(4, b"", elevate=True), "insufficient_privilege")
 
 
 class ArgvTests(unittest.TestCase):

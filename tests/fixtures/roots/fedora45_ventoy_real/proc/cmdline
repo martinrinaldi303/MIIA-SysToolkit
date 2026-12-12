@@ -1,0 +1,1 @@
+BOOT_IMAGE=(cd)/boot/x86_64/loader/linux quiet rhgb root=live:CDLABEL=Fedora-WS-Live-45 rd.live.image rd.live.check

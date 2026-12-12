@@ -286,8 +286,20 @@ class Session:
             self.audit.record("experience", diagnostic_id=self.last_experience_id)
 
     def _ensure_sudo(self) -> bool:
-        if self.context["privileges"]["sudo_noninteractive"] or self.sudo_ready:
+        """Autorización de sudo vigente justo antes de un paso con root.
+
+        sudo guarda la autorización por terminal y vence (5 minutos por defecto), así que lo que
+        dijo la detección al arrancar puede no valer más (Fedora 45 live, 2026-12-11). Se prueba
+        `sudo -n true` en el momento, desde la misma terminal que va a usar la herramienta; si no
+        alcanza, `sudo -v` con la terminal del usuario. En Fedora live autoriza sin preguntar,
+        porque liveuser no tiene contraseña.
+        """
+        sudo = self._interpreters().sudo
+        rc = self.probe.run([sudo, "-n", "true"], timeout=10.0) if sudo else None
+        if rc == 0:
             return True
+        if rc is None and (self.context["privileges"]["sudo_noninteractive"] or self.sudo_ready):
+            return True  # no se pudo probar (sondeo sin comandos): vale lo detectado o lo ya autorizado
         self.sudo_ready = self.ui.preauthorize_sudo()
         return self.sudo_ready
 

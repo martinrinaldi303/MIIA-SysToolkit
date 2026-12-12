@@ -1,14 +1,14 @@
-"""Adaptadores Linux: tails, debian_live, casper, archiso, dracut_live, generic.
+"""Adaptadores Linux: tails, debian_live, casper, archiso, dracut_live, puppy, generic.
 
 Orden de evaluación: del más específico al más general. Tails va primero porque
 también usa live-boot (`boot=live`) y necesita restricciones propias.
 
 Estado de verificación (ver docs/compatibility-matrix.md):
 - Los tokens de cmdline de live-boot, casper y archiso son los documentados por cada
-  proyecto. Los fixtures de tests/fixtures/roots/ son SINTÉTICOS: hay que reemplazarlos
-  por capturas reales (`python -m miia --capture-fixture DIR`) en la Fase 5.
-- La detección de Tails todavía no se probó en una Tails real: se usan varias señales y,
-  ante la duda, se elige el modo restrictivo.
+  proyecto. En tests/fixtures/roots/ hay capturas reales (`*_real`, hechas con
+  `--capture-fixture`) y algunas sintéticas; el README dice cuál es cuál.
+- Tails se probó en la 7.11 (VM, vía Ventoy, 2026-12-11): se usan varias señales y, ante
+  la duda, se elige el modo restrictivo.
 """
 
 from __future__ import annotations
@@ -75,12 +75,24 @@ class DebianLiveAdapter(Adapter):
 
 
 class CasperAdapter(Adapter):
-    """casper: Ubuntu y Linux Mint live."""
+    """casper: Ubuntu y Linux Mint live.
+
+    Mint 22.3 pasa `boot=casper`; Ubuntu 26.10 no (cmdline `BOOT_IMAGE=/casper/vmlinuz ---
+    quiet splash`, VM vía Ventoy 1.1.19, 2026-12-11), porque su initramfs ya es el de casper.
+    En los dos, casper monta la squashfs en `/rofs` y arma la raíz overlay encima.
+    """
     name = "casper"
 
     def matches(self, info, probe, evidence):
         if cmdline_value(info, "boot") == "casper":
             evidence.append("cmdline: boot=casper")
+            return True
+        if mount_options(probe, "/rofs", "squashfs") is not None:
+            evidence.append("squashfs montada en /rofs (casper)")
+            return True
+        image = cmdline_value(info, "BOOT_IMAGE") or ""
+        if image.startswith("/casper/"):
+            evidence.append(f"cmdline: BOOT_IMAGE={image}")
             return True
         return False
 
@@ -198,6 +210,70 @@ class DracutLiveAdapter(Adapter):
         ]
 
 
+def pupstate(probe: Probe) -> dict[str, str]:
+    """Variables de /etc/rc.d/PUPSTATE, que escribe el init del initrd de Puppy (woof-CE)."""
+    values = {}
+    for line in (probe.read_text("/etc/rc.d/PUPSTATE") or "").splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key.isidentifier():
+            values[key] = value.strip().strip("'\"")
+    return values
+
+
+class PuppyAdapter(Adapter):
+    """Puppy Linux armado con woof-CE (TrixiePup y otros).
+
+    El modo de arranque está en PUPMODE (`/etc/rc.d/PUPSTATE`). Según el init y
+    `rc.shutdown` de woof-CE: 2 es una instalación completa en disco (sin /initrd); 5 es
+    el primer arranque, todo en RAM y sin archivo de guardado (al apagar, Puppy ofrece
+    crearlo); 12 usa el archivo de guardado como capa de escritura; 13 deja tmpfs arriba y
+    guarda en el archivo al apagar; 66 guarda en un archivo comprimido y 77 en carpetas de
+    un CD/DVD multisesión. Verificado PUPMODE=5 en TrixiePup64 2606 vía Ventoy (2026-12-11).
+    """
+    name = "puppy"
+    SAVED = {"12": "el archivo de guardado es la capa de escritura",
+             "13": "capa de escritura en RAM; se guarda en el archivo al apagar",
+             "66": "se guarda en un archivo comprimido al apagar",
+             "77": "se guarda en carpetas del CD/DVD multisesión"}
+
+    def matches(self, info, probe, evidence):
+        mode = pupstate(probe).get("PUPMODE")
+        if mode:
+            evidence.append(f"/etc/rc.d/PUPSTATE: PUPMODE={mode}")
+            return True
+        if info.os_release.get("NAME", "").lower().startswith("puppy"):
+            evidence.append("os-release: NAME=Puppy")
+            return True
+        return False
+
+    def is_live(self, info, probe, evidence):
+        mode = pupstate(probe).get("PUPMODE")
+        if mode == "2":
+            evidence.append("PUPMODE=2: instalación completa en disco")
+            return False
+        if mode == "5" or mode in self.SAVED:
+            return True
+        return None
+
+    def persistence(self, info, probe, evidence):
+        mode = pupstate(probe).get("PUPMODE")
+        if mode == "5":
+            evidence.append("PUPMODE=5: sin archivo de guardado, todo en RAM")
+            return False
+        if mode in self.SAVED:
+            evidence.append(f"PUPMODE={mode}: {self.SAVED[mode]}")
+            return True
+        return None
+
+    def limitations(self):
+        return [
+            "Puppy corre como root: MIIA pide confirmación igual antes de cada operación sensible.",
+            "Puppy: `ip` es el de BusyBox, y no trae ss, smartctl, nmap, tcpdump ni la configuración "
+            "regional C.UTF-8 (TrixiePup64 2606); los programas portables de la unidad cubren parte.",
+            "Puppy: no se ofrece instalar entornos gráficos (trae el suyo y su propio gestor de paquetes).",
+        ]
+
+
 class GenericAdapter(Adapter):
     name = "generic"
 
@@ -213,7 +289,7 @@ class GenericAdapter(Adapter):
 
 
 ADAPTERS: tuple[Adapter, ...] = (TailsAdapter(), DebianLiveAdapter(), CasperAdapter(), ArchisoAdapter(),
-                                 DracutLiveAdapter())
+                                 DracutLiveAdapter(), PuppyAdapter())
 FALLBACK = GenericAdapter()
 
 

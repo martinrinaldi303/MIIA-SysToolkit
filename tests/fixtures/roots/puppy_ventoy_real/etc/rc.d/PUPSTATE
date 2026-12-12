@@ -1,0 +1,31 @@
+PUPMODE=5
+PDEV1='ventoy'
+DEV1FS='iso9660'
+PUPSFS='ventoy,iso9660,/puppy_dpupt64w_2606.sfs'
+PUPSAVE=''
+PMEDIA='usbhd'
+#ATADRIVES is all internal ide/pata/sata drives, excluding optical, excluding usb...
+ATADRIVES='sda '
+#ATAOPTICALDRIVES is list of non-usb optical drives...
+ATAOPTICALDRIVES=''
+#these directories are unionfs/aufs layers in /initrd...
+RW_LAYER='/pup_rw'
+SAVE_LAYER=''
+PUP_LAYER='/pup_ro2'
+#The partition that has the dpupt64wsave file is mounted here...
+PUP_HOME=''
+#(in /initrd) ...note, /mnt/home is a link to it.
+#this file has extra kernel drivers and firmware...
+ZDRV='ventoy,iso9660,/zdrv_dpupt64w_2606.sfs'
+FDRV='ventoy,iso9660,/fdrv_dpupt64w_2606.sfs'
+ADRV='ventoy,iso9660,/adrv_dpupt64w_2606.sfs'
+YDRV=''
+BDRV='ventoy,iso9660,/bdrv_dpupt64w_2606.sfs'
+#Partition no. override on boot drive to which session is (or will be) saved...
+PSAVEMARK=''
+PSAVEPART=''
+PSAVEDIR=''
+PSUBDIR=''
+PUNIONFS='overlay'
+DOIMODS='yes'
+DOMIBS='no'

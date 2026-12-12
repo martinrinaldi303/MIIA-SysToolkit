@@ -1,0 +1,276 @@
+"""El recorrido del instalador: elegir el disco, bajar, confirmar, instalar.
+
+Orden pensado para que un error no deje a medias: todo lo que se baja o se puede comprobar va
+**antes** de borrar. Justo antes de borrar se releen los discos (`disks.same_disk`).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import signal
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from installer import Cancelled, InstallerError, isos, setup_drive, ventoy
+from installer.disks import DATA_LABEL, Disk, same_disk
+from installer.download import fetch
+from installer.package import Package
+from miia.core.inventory import human_size
+
+KEEP, KEEP_AND_UPDATE, ERASE = "conservar", "actualizar", "borrar"
+
+
+class Console:
+    def __init__(self):
+        self._last = 0.0
+
+    def say(self, text: str = "") -> None:
+        print(text, flush=True)
+
+    def ask(self, prompt: str) -> str:
+        try:
+            return input(prompt).strip()
+        except EOFError as exc:
+            raise Cancelled from exc
+
+    def progress(self, label: str, done: int, total: int) -> None:
+        now = time.monotonic()
+        if done < total and now - self._last < 0.5:
+            return
+        self._last = now
+        percent = 100 if not total else min(100, done * 100 // total)
+        size = f" ({human_size(done)} de {human_size(total)})" if total > 100 else ""
+        sys.stdout.write(f"\r  {label}: {percent} %{size}   " + ("\n" if done >= total else ""))
+        sys.stdout.flush()
+
+
+@contextlib.contextmanager
+def uninterrupted():
+    """Ctrl+C no corta a Ventoy mientras particiona (el hijo hereda la señal ignorada)."""
+    previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+class Installer:
+    def __init__(self, console: Console, system, pkg: Package, catalog, fetch=fetch, simulate: bool = False):
+        self.ui, self.system, self.pkg, self.catalog = console, system, pkg, catalog
+        self.fetch, self.simulate = fetch, simulate
+        self.touched = False        # ya se escribió algo en el disco
+        self.root: Path | None = None
+
+    # --- preguntas -----------------------------------------------------------------------
+    def choose(self, prompt: str, count: int, default: int | None = None) -> int:
+        while True:
+            text = self.ui.ask(prompt)
+            if text.lower() in ("salir", "exit", "q"):
+                raise Cancelled
+            if not text and default is not None:
+                return default
+            if text.isascii() and text.isdigit() and 1 <= int(text) <= count:
+                return int(text)
+            self.ui.say(f"  Escribí un número del 1 al {count}, o «salir».")
+
+    def choose_disk(self) -> Disk:
+        while True:
+            found = self.system.list_disks()
+            offered = [d for d in found if not d.blocked]
+            rejected = [d for d in found if d.blocked]
+            self.ui.say()
+            if rejected:
+                self.ui.say("Discos que no se tocan:")
+                for d in rejected:
+                    self.ui.say(f"   -  {d.describe()}: {d.blocked}")
+            if offered:
+                self.ui.say("Discos USB que se pueden preparar:")
+                for n, d in enumerate(offered, 1):
+                    self.ui.say(f"  {n}. {d.describe()}  [{d.id if d.id.startswith('/') else 'disco ' + d.id}]")
+                    self.ui.say(f"       {self.contents(d)}")
+                n = self.choose(f"Elegí un disco (1-{len(offered)}, «salir» para terminar): ", len(offered))
+                return offered[n - 1]
+            self.ui.say("No encontré ningún disco USB que se pueda preparar.")
+            if self.ui.ask("Enchufá uno y apretá Enter para volver a buscar («salir» para terminar): ").lower() \
+                    in ("salir", "exit", "q"):
+                raise Cancelled
+
+    @staticmethod
+    def contents(disk: Disk) -> str:
+        if not disk.partitions:
+            return "sin particiones"
+        # Todas las letras: en Windows parecen unidades separadas y son el mismo disco.
+        parts = "; ".join(f"partición {p.number}: {human_size(p.size)}"
+                          + (f" {p.fstype}" if p.fstype else "") + (f" «{p.label}»" if p.label else "")
+                          + (f" {' '.join(p.mounts)}" if p.mounts else "") for p in disk.partitions)
+        return ("ya tiene Ventoy; " if disk.data_partition else "") + parts
+
+    def choose_mode(self, disk: Disk) -> str:
+        data = disk.data_partition
+        if not data:
+            self.ui.say("\nEste disco no tiene Ventoy. Instalarlo BORRA todo lo que haya en el disco.")
+            return ERASE
+        if data.label != DATA_LABEL:
+            self.ui.say(f"\nEl disco tiene Ventoy, pero su partición se llama «{data.label}» y MIIA la busca como "
+                        f"«{DATA_LABEL}». Cambiale el nombre a {DATA_LABEL} y volvé a correr el instalador, o "
+                        "empezá de cero.")
+            if self.choose("  1. Salir sin tocar nada\n  2. Empezar de cero: BORRA TODO el disco\nOpción [1]: ",
+                           2, 1) == 1:
+                raise Cancelled
+            return ERASE
+        if disk.boot_is_broken:
+            where = " ".join(disk.boot_partition.mounts) or "VTOYEFI"
+            self.ui.say(f"\nEste disco tiene Ventoy, pero su partición de arranque ({where}, de 32 MB) fue formateada: "
+                        "así no arranca. Tus archivos están en la otra partición.")
+            self.ui.say(f"  1. Repararlo: reinstalar el arranque con Ventoy {ventoy.VERSION} y poner MIIA. "
+                        "No borra tus archivos.")
+            self.ui.say("  2. Empezar de cero: BORRA TODO el disco.")
+            return {1: KEEP_AND_UPDATE, 2: ERASE}[self.choose("Opción [1]: ", 2, 1)]
+        self.ui.say("\nEste disco ya tiene Ventoy. ¿Qué hago?")
+        self.ui.say("  1. Instalar o actualizar MIIA. No borra nada: quedan tus ISO y tus archivos.")
+        self.ui.say(f"  2. Lo mismo, y además actualizar Ventoy a la versión {ventoy.VERSION} (tampoco borra tus archivos).")
+        self.ui.say("  3. Empezar de cero: BORRA TODO el disco.")
+        return {1: KEEP, 2: KEEP_AND_UPDATE, 3: ERASE}[self.choose("Opción [1]: ", 3, 1)]
+
+    def choose_model(self, disk: Disk, root: Path | None):
+        """Devuelve la entrada del catálogo, o None (sin IA, o dejar la que ya está)."""
+        models = self.catalog.models
+        present = []
+        if root is not None:
+            for m in models:
+                try:
+                    present += [m] if (root / "MIIA" / "models" / m.file).stat().st_size == m.size_bytes else []
+                except OSError:
+                    pass
+        self.ui.say("\nIA local (opcional). Sin IA, MIIA funciona igual, con reglas.")
+        if present:
+            self.ui.say("  Ya está en la unidad: " + ", ".join(m.name for m in present))
+        self.ui.say("  1. " + ("No agregar otro modelo" if present else "Sin IA"))
+        for n, m in enumerate(models, 2):
+            ram = self.catalog.profiles[m.profile].min_available_mb / 1000
+            self.ui.say(f"  {n}. {m.name}: {human_size(m.size_bytes)}; para equipos con {ram:g} GB de RAM libre o más")
+        default = 1 if present else next((n for n, m in enumerate(models, 2) if m.profile == "medium"), 1)
+        while True:
+            n = self.choose(f"Modelo [{default}]: ", len(models) + 1, default)
+            entry = None if n == 1 else models[n - 2]
+            if entry is None or entry.size_bytes < disk.size * 0.8:
+                return entry
+            self.ui.say("  Ese modelo no entra en este disco.")
+
+    def confirm_erase(self, disk: Disk) -> None:
+        self.ui.say("\n" + "!" * 72)
+        self.ui.say(f"  Se va a BORRAR TODO lo que hay en: {disk.describe()}")
+        self.ui.say(f"  Ahora tiene: {self.contents(disk)}")
+        self.ui.say("  No se puede deshacer.")
+        self.ui.say("!" * 72)
+        typed = self.ui.ask(f"Para confirmar, escribí el nombre del disco ({disk.confirm_text}): ")
+        if " ".join(typed.split()).casefold() != disk.confirm_text.casefold():
+            self.ui.say("No coincide: no se tocó nada.")
+            raise Cancelled
+
+    # --- pasos ---------------------------------------------------------------------------
+    def download(self, asset, label: str) -> Path:
+        return self.fetch(asset, self.pkg.downloads, lambda done: self.ui.progress(label, done, asset.size))
+
+    def check_capacity(self, disk: Disk, entry) -> None:
+        need = setup_drive.runtime_size(self.pkg) + sum(i.size for i in setup_drive.items(self.pkg))
+        need += (entry.size_bytes if entry else 0) + setup_drive.MARGIN * 2
+        if need > disk.size:
+            raise InstallerError(f"el disco es chico: hacen falta {human_size(need)}")
+
+    def ventoy_step(self, disk: Disk, mode: str, archive: Path) -> Disk:
+        with tempfile.TemporaryDirectory(prefix="miia-ventoy-", ignore_cleanup_errors=True) as tmp:
+            folder = ventoy.extract(archive, Path(tmp))
+            disk = same_disk(disk, self.system.list_disks())
+            update = mode == KEEP_AND_UPDATE
+            self.ui.say(f"\n{'Actualizando' if update else 'Instalando'} Ventoy {ventoy.VERSION}. "
+                        "No desenchufes el disco…")
+            self.touched = True
+            with uninterrupted():
+                self.system.run_ventoy(folder, disk, update, lambda p: self.ui.progress("Ventoy", p, 100))
+        disk = self.system.wait_for_ventoy(disk)
+        self.ui.say("  Ventoy quedó instalado.")
+        if disk.boot_is_exposed:
+            try:
+                hidden = self.system.hide_boot(disk)
+            except InstallerError as exc:
+                self.ui.say(f"  [!] {exc}")
+                hidden = False
+            self.ui.say("  La partición de arranque volvió a quedar oculta." if hidden else
+                        "  [!] La partición de arranque (32 MB) sigue a la vista, como si fuera otro pendrive: "
+                        "no la formatees ni guardes nada ahí.")
+            disk = self.system.wait_for_ventoy(disk)
+        return disk
+
+    def run(self) -> None:
+        self.ui.say(f"Instalador de MIIA SysToolkit {self.pkg.version}")
+        self.ui.say(f"Paquete verificado. Huella de la firma: {self.pkg.fingerprint}")
+        self.ui.say("(compará la huella con la publicada en la página del proyecto)")
+        disk = self.choose_disk()
+        mode = self.choose_mode(disk)
+        if mode == KEEP and not self.simulate:
+            self.root = self.system.mount(disk)
+        # Dónde mirar qué modelo ya está, sin montar nada: si se va a actualizar o reparar Ventoy,
+        # sirve lo que el sistema ya tenga montado.
+        data = disk.data_partition
+        seen = self.root or (Path(data.mounts[0]) if mode == KEEP_AND_UPDATE and data.mounts else None)
+        entry = self.choose_model(disk, seen)
+        self.check_capacity(disk, entry)
+        if self.simulate:
+            self.ui.say(f"\nSimulación: modo «{mode}» en {disk.describe()}, "
+                        f"{'sin modelo nuevo' if entry is None else 'con ' + entry.name}. No se bajó ni escribió nada.")
+            return
+        archive = None
+        if mode != KEEP:
+            archive = self.download(self.system.ventoy_asset, f"Ventoy {ventoy.VERSION}")
+        model = None
+        if entry and not (seen and setup_drive.has_model(seen, entry)):
+            model = self.download(setup_drive.model_asset(entry), entry.name)
+        if mode == ERASE:
+            self.confirm_erase(disk)
+        if mode != KEEP:
+            disk = self.ventoy_step(disk, mode, archive)
+            self.root = self.system.mount(disk)
+        self.touched = True
+        self.ui.say("\nCopiando MIIA a la unidad (en un USB 2.0 puede tardar varios minutos)…")
+        setup_drive.install(self.root, self.pkg, model, entry, ventoy.VERSION if mode != KEEP else None,
+                            self.ui.say, lambda done, total: self.ui.progress("Copia", done, total))
+        try:
+            self.iso_step()
+        except (Cancelled, KeyboardInterrupt):
+            self.ui.say("\n  Sin más ISO. MIIA ya quedó instalada.")
+        self.ui.say("\nTerminando de escribir…")
+        self.close()
+        self.goodbye()
+
+    def iso_step(self) -> None:
+        here = isos.on_drive(self.root)
+        self.ui.say("\nISO en la unidad:" if here else "\nTodavía no hay ninguna ISO en la unidad.")
+        for rel in here:
+            self.ui.say(f"  - {rel}: {isos.status(rel)}")
+        self.ui.say("Podés copiar ISO ahora, o después arrastrándolas a la unidad como cualquier archivo.")
+        while text := self.ui.ask("Ruta de una ISO para copiar (Enter para terminar): "):
+            if text.lower() in ("salir", "exit", "q"):
+                return
+            source = Path(text.strip("\"'")).expanduser()
+            try:
+                dest = isos.copy_to_drive(source, self.root,
+                                          lambda done, total: self.ui.progress(source.name, done, total))
+                self.ui.say(f"  {dest.name}: {isos.status(dest.name)}")
+            except InstallerError as exc:
+                self.ui.say(f"  [!] {exc}")
+
+    def close(self) -> None:
+        if self.root is not None:
+            root, self.root = self.root, None
+            self.system.finish(root)
+
+    def goodbye(self) -> None:
+        self.ui.say("\nListo. La unidad quedó preparada.")
+        self.ui.say("  1. Copiá las ISO que quieras a la unidad, si todavía no lo hiciste.")
+        self.ui.say("  2. Expulsala de forma segura y arrancá el equipo desde ella.")
+        self.ui.say("  3. En la distro, abrí una terminal y escribí: miia")
+        self.ui.say("Con Secure Boot, la primera vez Ventoy pide registrar su clave: "
+                    "https://www.ventoy.net/en/doc_secure.html")

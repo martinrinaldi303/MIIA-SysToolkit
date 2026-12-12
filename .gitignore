@@ -26,5 +26,9 @@ Thumbs.db
 .claude/settings.local.json
 bin/
 
+# Paquetes de release (deploy/make_release.py) y lo que baja el instalador
+dist/
+descargas/
+
 # Instrucciones locales de desarrollo (tienen datos del entorno de quien desarrolla)
 CLAUDE.md

@@ -485,8 +485,14 @@ class LlamaServer:
                 raw = resp.read(MAX_RESPONSE_BYTES + 1)
                 status = resp.status
         except urllib.error.HTTPError as exc:
-            exc.close()
-            return exc.code, {}
+            # El motivo viene en el cuerpo (por ejemplo, un pedido más largo que el contexto).
+            try:
+                detail = json.loads(exc.read(4096).decode("utf-8", "replace"))
+            except (OSError, ValueError):
+                detail = {}
+            finally:
+                exc.close()
+            return exc.code, detail if isinstance(detail, dict) else {}
         except (urllib.error.URLError, OSError) as exc:
             raise ModelError(f"sin respuesta de llama-server: {exc}") from exc
         if len(raw) > MAX_RESPONSE_BYTES:
@@ -511,7 +517,10 @@ class LlamaServer:
         }
         status, payload = self._request("POST", "/v1/chat/completions", body, timeout=timeout)
         if status != 200:
-            raise ModelError(f"llama-server respondió {status}")
+            error = payload.get("error")
+            reason = error.get("message") if isinstance(error, dict) else error
+            reason = f": {sanitize_text(reason).strip()[:200]}" if isinstance(reason, str) and reason else ""
+            raise ModelError(f"llama-server respondió {status}{reason}")
         try:
             content = payload["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:

@@ -127,12 +127,12 @@
     "lite": {
       "min_available_mb": 2500,
       "max_file_mb": 1200,
-      "ctx_size": 2048
+      "ctx_size": 6144
     },
     "medium": {
       "min_available_mb": 5000,
       "max_file_mb": 3000,
-      "ctx_size": 4096
+      "ctx_size": 6144
     },
     "advanced": {
       "min_available_mb": 10000,

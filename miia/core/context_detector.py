@@ -227,7 +227,9 @@ def detect(probe: Probe, required_binaries: set[str] | frozenset[str] = frozense
     is_root = uid == 0
     sudo_ni: bool | None = None
     if not is_root and probe.which("sudo"):
-        # `sudo -n true` no pide contraseña: solo informa si la elevación es posible sin ella.
+        # `sudo -n true` no pide contraseña: solo informa si la elevación es posible sin ella en este
+        # momento. sudo autoriza por terminal y la autorización vence: antes de cada paso con root la
+        # sesión vuelve a probar (session._ensure_sudo).
         rc = probe.run([probe.which("sudo"), "-n", "true"])
         sudo_ni = None if rc is None else rc == 0
 
@@ -287,14 +289,15 @@ def host_fingerprint(probe: Probe) -> str:
 def capture_fixture(probe: Probe, dest: str) -> list[str]:
     """Copia a `dest` los archivos que usa la detección, para crear fixtures reales.
 
-    Copia os-release, cmdline, cpuinfo, meminfo, osrelease del kernel y mounts. Pensado
+    Copia os-release, cmdline, cpuinfo, meminfo, osrelease del kernel, mounts y, en Puppy,
+    PUPSTATE (dispositivos y modo de arranque, sin datos del usuario). Pensado
     para correr en una ISO live: /proc/cmdline puede incluir el nombre de la ISO y
     /proc/mounts los puntos de montaje (con el nombre del usuario live), que no son
     datos personales en ese contexto. No capturar en una máquina de uso diario.
     """
     copied = []
     for rel in ("/etc/os-release", "/usr/lib/os-release", "/proc/cmdline", "/proc/cpuinfo",
-                "/proc/meminfo", "/proc/sys/kernel/osrelease", "/proc/mounts"):
+                "/proc/meminfo", "/proc/sys/kernel/osrelease", "/proc/mounts", "/etc/rc.d/PUPSTATE"):
         text = probe.read_text(rel)
         if text is None:
             continue
