@@ -21,7 +21,9 @@ Martín decidió las opciones recomendadas: Python embebible oficial en Windows,
 - **Error encontrado en la IA:** las instrucciones para el modelo crecieron con las 50 intenciones y ya no entraban en el perfil Lite (ni en el Medium, cuando hay recuerdos). `llama-server` respondía 400 y MIIA seguía con reglas.
   - Contexto a 6144 en Lite y Medium; `/explicar` reserva 2400 tokens (necesitaba unos 1900, más el pedido, y reservaba 1400).
   - MIIA muestra el motivo que da `llama-server`, y dos tests comprueban que el catálogo entero entre en cada perfil.
-  - Falta probar la IA con esos valores en una distro: en la VM se probó el Lite con 8192.
+  - **Probado en Arch desde el pendrive actualizado** (VM con 4 núcleos, sin AVX): la IA queda activa en 213 s y `/explicar` contesta. El modelo Lite elige mal la tarea en pedidos simples: ante «cuanta memoria ram libre tiene este equipo?» revisó los servicios fallidos, y antes, con «no tengo internet», no eligió ninguna. Falta medirlo con el set de evaluación; las reglas aciertan 137 de 138.
+  - **Con el modelo Lite, ahora deciden primero las reglas** (ADR 0025, decisión de Martín): la IA contesta solo lo que no reconocen, y `/explicar`. Con Medium y Advanced no cambia nada. Solo tests: falta verlo en una distro.
+- **Actualización sobre una unidad ya instalada:** Martín corrió el instalador de nuevo en el mismo pendrive, con la opción que no borra. Quedó el runtime nuevo (el anterior, en `runtime.old`), y el modelo y la ISO, iguales.
 
 ## 2026-12-11: Fedora 45 vía Ventoy y unidad actualizada
 

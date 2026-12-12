@@ -20,6 +20,9 @@ AI_HELP = """/ia             estado de la IA local (modelo, perfil, motivo si no
 /ia detener     detiene el servidor; MIIA sigue con reglas
 /explicar       la IA explica el resultado de la última operación"""
 
+# Perfiles de modelo que no alcanzan para elegir la tarea entre medio centenar (ADR 0025).
+RULES_FIRST = ("lite",)
+
 
 class AiView:
     def __init__(self, session, term, *, catalog_loader=mm.load_catalog, server_factory=mm.LlamaServer,
@@ -45,6 +48,12 @@ class AiView:
     @property
     def active(self) -> bool:
         return self.backend is not None and self.server is not None and self.server.running
+
+    @property
+    def rules_first(self) -> bool:
+        """Con un modelo chico, la tarea la eligen las reglas (ADR 0025). Cuenta el modelo en
+        uso y no la RAM: un equipo grande con solo el Lite instalado también usa el Lite."""
+        return self.active and self.selection.model.profile in RULES_FIRST
 
     def banner_line(self) -> tuple[bool, str]:
         if self.active:
@@ -128,6 +137,9 @@ class AiView:
         self.s.audit.record("ai_started", model=m.file, sha256=m.sha256, profile=selection.profile.name,
                             device=self._device_text(server))
         self.t.ok(f"IA local activa: {m.name} (perfil {selection.profile.name}, {self._device_text(server)})")
+        if self.rules_first:
+            self.t.write("     Es un modelo chico: la tarea la eligen las reglas. La IA contesta lo que las reglas "
+                         "no reconocen, y /explicar.")
 
     @staticmethod
     def _device_text(server) -> str:

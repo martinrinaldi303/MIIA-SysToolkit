@@ -454,8 +454,7 @@ class App:
         if is_refused(text):
             self.say(REFUSED_REPLY)
             return
-        # Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
-        intent = self.ai.parse(text) or self.rules.parse(text)
+        intent = self.interpret(text)
         if intent["intent"] == "chat":
             self.s.audit.record("chat", source=intent["source"])
             self.say(intent["reply"])
@@ -472,6 +471,15 @@ class App:
         self.memory_view.after_run()
         self.hint_explain()
         self.offer_desktop()
+
+    def interpret(self, text: str) -> dict:
+        """Con la IA activa interpreta el modelo; si falla o no está, las reglas (ADR 0010).
+        Con un modelo chico es al revés: la IA solo ve lo que las reglas no reconocen (ADR 0025)."""
+        if self.ai.rules_first:
+            intent = self.rules.parse(text)
+            if intent["intent"] != "none":
+                return intent
+        return self.ai.parse(text) or self.rules.parse(text)
 
     def hint_explain(self) -> None:
         if self.ai.active and explainable(self.s.entries[-1] if self.s.entries else None):

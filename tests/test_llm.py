@@ -488,19 +488,19 @@ class ScriptServer:
 
 
 class AiTui(Base):
-    def install(self):
+    def install(self, profile):
         import hashlib
         root, mdir = self.base / "MIIA", self.base / "MIIA" / "models"
         (root / "bin" / "linux-x86_64").mkdir(parents=True)
         (root / "bin" / "linux-x86_64" / "llama-server").write_bytes(b"bin")
         mdir.mkdir()
         (mdir / "demo.gguf").write_bytes(b"x" * 100)
-        data = catalog_dict([model("demo.gguf", "lite", sha=hashlib.sha256(b"x" * 100).hexdigest())])
+        data = catalog_dict([model("demo.gguf", profile, sha=hashlib.sha256(b"x" * 100).hexdigest())])
         data["llama_server"]["files"][0]["sha256"] = hashlib.sha256(b"bin").hexdigest()
         path = self.write_catalog(data)
         return (lambda: mm.load_catalog(path)), root, mdir
 
-    def run_app(self, lines, *, installed=True, proc_root=None):
+    def run_app(self, lines, *, installed=True, proc_root=None, profile="medium"):
         from miia.database import database_manager as dbm
         from miia.interface.ai_view import AiView
         from miia.interface.tui import App, Terminal, TerminalUI
@@ -514,7 +514,7 @@ class AiTui(Base):
         session.start("host-a", "0.test")
         app = App(session, term, self.base / "data")
         if installed:
-            loader, root, mdir = self.install()
+            loader, root, mdir = self.install(profile)
             app.ai = AiView(session, term, catalog_loader=loader, server_factory=ScriptServer, root=root, models=mdir,
                             proc_root=proc_root or self.base / "sin-proc")
         try:
@@ -543,7 +543,7 @@ class AiTui(Base):
         ScriptServer.instances.clear()
         text, session = self.run_app(["n", "/ia", "/ia iniciar", "revisá el disco /dev/sda", "n",
                                       "rompé todo demo", "/salir", "n"])
-        # 6000 MB disponibles = perfil Medium; usa el mejor modelo instalado (Lite).
+        # 6000 MB disponibles = perfil Medium.
         self.assertIn("IA local: disponible (demo.gguf, perfil medium)", text)
         self.assertIn("IA local activa: demo.gguf", text)
         self.assertIn("la IA local no dio una respuesta válida", text)  # cae a reglas
@@ -560,7 +560,7 @@ class AiTui(Base):
             row = conn.execute("SELECT m.file_name, m.profile FROM sessions s JOIN models m ON m.id = s.model_id").fetchone()
         finally:
             conn.close()
-        self.assertEqual(row, ("demo.gguf", "lite"))
+        self.assertEqual(row, ("demo.gguf", "medium"))
 
     def test_offer_at_start_activates_with_enter(self):
         ScriptServer.instances.clear()
@@ -577,6 +577,33 @@ class AiTui(Base):
         self.assertIn("la activás cuando quieras con /ia iniciar", text)
         self.assertEqual(ScriptServer.instances, [])
         self.assertEqual(session.entries[0]["intent"]["source"], "rules")
+
+
+class RulesFirst(AiTui):
+    """Modelo chico: la tarea la eligen las reglas (ADR 0025). Las reglas de prueba solo conocen «demo»."""
+
+    def test_small_model_only_sees_what_the_rules_do_not_know(self):
+        ScriptServer.instances.clear()
+        # 6000 MB = perfil Medium, pero el único modelo instalado es el Lite: cuenta el modelo.
+        text, session = self.run_app(["", "rompé todo demo", "revisá el disco", "algo raro", "/salir", "n"],
+                                     profile="lite")
+        self.assertIn("IA local activa: demo.gguf (perfil medium", text)
+        self.assertIn("la tarea la eligen las reglas", text)
+        self.assertEqual([e["intent"]["source"] for e in session.entries], ["rules", "llm"])
+        self.assertEqual(text.count("pensando"), 2)              # «demo» no llegó al modelo
+        self.assertIn("no encontré una tarea", text)
+
+    def test_bigger_models_still_choose(self):
+        text, session = self.run_app(["", "revisá el disco demo", "n", "/salir", "n"])
+        self.assertNotIn("la tarea la eligen las reglas", text)
+        self.assertEqual(session.entries[0]["intent"]["source"], "llm")
+
+    def test_rules_get_right_what_the_lite_model_missed(self):
+        # 2026-12-12, Qwen2.5-1.5B en Arch: RAM → servicios fallidos, e internet → ninguna tarea.
+        from miia.ai.intent_parser import RulesBackend
+        rules = RulesBackend(load_registry().intents)
+        self.assertEqual(rules.parse("cuanta memoria ram libre tiene este equipo?")["intent"], "system.performance")
+        self.assertEqual(rules.parse("no tengo internet")["intent"], "network.interface_diagnostic")
 
 
 class ExplainTui(AiTui):

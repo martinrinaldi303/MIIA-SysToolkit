@@ -28,3 +28,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0022](0022-openssl-de-respaldo.md) | OpenSSL 3 de Debian en la unidad para `llama-server`, usado solo si la distro no lo trae (Ubuntu 26.10 tiene OpenSSL 4) | Aceptada |
 | [0023](0023-programas-portables.md) | Programas portables en la unidad (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) desde paquetes oficiales verificados, usados solo si la distro no los trae | Aceptada |
 | [0024](0024-instalador-con-ventoy.md) | El instalador también instala Ventoy (con su herramienta oficial) en un pendrive, SSD o disco externo USB, desde Windows o Linux | Aceptada |
+| [0025](0025-reglas-primero-con-el-modelo-chico.md) | Con el modelo del perfil Lite, la tarea la eligen las reglas y la IA contesta lo que no reconocen; cambia una parte del 0010 | Aceptada |

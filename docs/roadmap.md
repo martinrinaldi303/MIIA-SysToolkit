@@ -197,13 +197,13 @@ Hecho (2026-12-11/12):
 - El instalador (`installer/`) y el paquete de release firmado (`deploy/make_release.py`), con tests.
 - Windows 11, con el Python embebible: Martín instaló en un pendrive de 8 GB sin usar el repo, con el modelo Lite y una ISO de Arch. El pendrive arranca en BIOS y en UEFI (VM), el comando `miia` aparece y MIIA funciona.
 - Reparación de una unidad a la que se le formateó la partición de arranque, sin perder archivos.
+- Actualización de MIIA sobre una unidad ya instalada, sin borrar nada.
 
 Falta:
 
 1. Probarlo en Linux, en una VM con un disco virtual vacío.
-2. Actualizar MIIA sobre una unidad ya instalada (modo «no borra nada»).
-3. SSD y disco externo, y un disco de más de 2 TB (GPT).
-4. Publicar: huella de la firma en el README y SHA-256 del zip en el release de GitHub.
+2. SSD y disco externo, y un disco de más de 2 TB (GPT).
+3. Publicar: huella de la firma en el README y SHA-256 del zip en el release de GitHub.
 
 **Salida:** con un pen vacío, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
 
