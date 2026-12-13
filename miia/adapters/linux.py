@@ -13,7 +13,7 @@ Estado de verificación (ver docs/compatibility-matrix.md):
 
 from __future__ import annotations
 
-from miia.adapters.base import RAM_FS, Adapter, BootInfo, cmdline_has, cmdline_value, fstype_at, mount_options
+from miia.adapters.base import RAM_FS, Adapter, BootInfo, cmdline_has, cmdline_value, fstype_at, mount_options, persistent_root
 from miia.core.probe import Probe
 
 
@@ -64,6 +64,8 @@ class DebianLiveAdapter(Adapter):
         return True
 
     def persistence(self, info, probe, evidence):
+        if persistent_root(probe, evidence):
+            return True
         if cmdline_has(info, "persistence"):
             evidence.append("cmdline: persistence")
             return True
@@ -100,6 +102,8 @@ class CasperAdapter(Adapter):
         return True
 
     def persistence(self, info, probe, evidence):
+        if persistent_root(probe, evidence):
+            return True
         if cmdline_has(info, "persistent"):
             evidence.append("cmdline: persistent")
             return True
@@ -127,6 +131,8 @@ class ArchisoAdapter(Adapter):
         return True
 
     def persistence(self, info, probe, evidence):
+        if persistent_root(probe, evidence):
+            return True
         for key in ("cow_label", "cow_device"):
             if cmdline_has(info, key):
                 evidence.append(f"cmdline: {key}")

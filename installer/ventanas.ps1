@@ -202,6 +202,7 @@ function Add-Files($f) {
     $buttons = New-Object System.Windows.Forms.FlowLayoutPanel
     $buttons.Height = Px 42
     foreach ($kind in 'add_files', 'add_folder') {
+        if (-not (Has $f $kind)) { continue }
         $b = New-Object System.Windows.Forms.Button
         $b.Text = $f.$kind; $b.AutoSize = $true; $b.FlatStyle = 'System'; $b.Tag = $kind
         $b.MinimumSize = New-Object System.Drawing.Size (Px 130), (Px 30)
@@ -233,7 +234,7 @@ function Select-Path([string]$kind) {
     $f = $script:page.files
     if ($kind -eq 'add_files') {
         $d = New-Object System.Windows.Forms.OpenFileDialog
-        $d.Title = $f.files_title; $d.Multiselect = $true; $d.Filter = "$($f.filter_name)|*.iso;*.img"
+        $d.Title = $f.files_title; $d.Multiselect = $true; $d.Filter = "$($f.filter_name)|$(@($f.patterns) -join ';')"
         $d.RestoreDirectory = $true
         if ($d.ShowDialog($form) -eq 'OK') { Send-Answer $kind @{ paths = @($d.FileNames) } }
     } else {

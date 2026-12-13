@@ -26,7 +26,7 @@ El lanzador nunca formatea, repara ni ejecuta `fsck` sobre la partición.
 | **M1. Lanzamiento manual** | El usuario abre una terminal y ejecuta `sh /ruta/a/Ventoy/MIIA/miia.sh`. | Cualquier Linux con python3: las 6 ISO verificadas. | MVP (2) |
 | **M2. LiveInjection** | Archivo `live_injection.tar.gz` (herramienta oficial `ventoy/LiveInjection`, `sysroot/` → `/`) con un comando `miia` y un acceso `.desktop`. Se declara en `ventoy.json` → `"injection"` por imagen. | Ubuntu, Mint, Fedora, Kali y Arch figuran en la lista de probados de Ventoy, pero con versiones viejas: **hay que probar cada ISO actual**. | 5 |
 | **M3. Persistencia** | `.dat` creados con `CreatePersistentImg.sh` y declarados en `"persistence"`. Etiquetas: Ubuntu/Mint `casper-rw`; Kali y Clonezilla `persistence` con `-c persistence.conf`; Arch y Fedora `vtoycow` (Fedora con `selinux=0`). | Opcional, para instalar dependencias faltantes una sola vez. **Nunca en Tails.** | 5 |
-| **M4. Inyección WinPE** | El plugin `injection` descomprime `.zip`/`.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. | HBCD PE. Solo modo asistencia (diagnóstico reducido); no hay Python garantizado. | 4 |
+| **M4. Inyección WinPE** | El plugin `injection` descomprime `.zip`/`.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. | HBCD PE. Probado en VM el 2026-12-13: corre antes del escritorio y el Python embebible funciona. Faltan las herramientas para Windows. | 4 |
 | **M5. Sin integración** | Se documentan las limitaciones. | Win11 (instalador) y Rocky boot (instalador de red). | n/a |
 
 ## M2 en práctica: el comando `miia` (2026-12-09)
@@ -75,4 +75,4 @@ Lo arma `deploy/ventoy_config.py` (ADR 0021). Estas son las entradas de una ISO 
 }
 ```
 
-La persistencia (M3) todavía no se declara. Cuando se agregue, hay que tener en cuenta que sin `autosel` Ventoy pregunta al usuario en cada arranque si quiere usar la persistencia. Según la documentación, `autosel` sin `timeout` elige sin preguntar (`0` = sin persistencia), así que no se usa.
+La persistencia (M3) todavía no se declara en la unidad. Probada en VM el 2026-12-13 con Arch (`vtoycow`) y Kali (`persistence`): Ventoy la activa sin cambiar la línea del kernel, así que MIIA la detecta por los montajes. Cuando se agregue, hay que tener en cuenta que sin `autosel` Ventoy pregunta al usuario en cada arranque si quiere usar la persistencia. Según la documentación, `autosel` sin `timeout` elige sin preguntar (`0` = sin persistencia), así que no se usa.

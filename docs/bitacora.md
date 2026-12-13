@@ -2,6 +2,28 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
+
+Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
+
+### Herramientas propias
+
+- Un archivo `.sh` o `.py` con un encabezado (formato en [usage.md](usage.md)), en `MIIA/herramientas-propias/`. Página nueva en el asistente y paso nuevo en el modo texto. El paquete trae un ejemplo en `ejemplos/`.
+- **Windows:** la página y el selector de archivos, recorridos con clics en la ventana real, en simulación (sin escribir). La copia a la unidad está probada solo con tests.
+- **Arch vía Ventoy con Qwen3-4B:** la IA eligió las dos herramientas de prueba con frases que no están en sus palabras («contame cuantos modulos del nucleo hay cargados», «quiero contar los archivos por tipo»). MIIA avisó que no las revisó, pidió la carpeta y la autorización, y corrió una como root y otra sobre la unidad.
+- **Hallazgo:** «que es un modulo del kernel?» también eligió la herramienta en lugar de conversar. No corrió porque no se autorizó. Es el mismo tema abierto de «¿qué es una partición?».
+
+### Las tres pruebas, en `miia-ventoy` (modo inmutable; el pendrive no cambió)
+
+- **Tails 7.11:** sin contraseña de administrador y sin conectarse a Tor, con MIIA bajada a `/tmp`. Firma verificada, 33 herramientas disponibles de 51, memoria e informes en RAM. La latencia (red activa) y la herramienta propia, denegadas.
+  - Tarda unos 5 minutos en mostrar la bienvenida.
+  - Sin probar: con contraseña de administrador y desde la unidad montada.
+- **Persistencia (M3):** Arch 2026.12.01 (`vtoycow`) y Kali 2026.3 (`persistence`), con archivos `.dat` de 512 MB creados desde Arch. Ventoy pregunta en cada arranque, con la persistencia ya marcada. Los archivos dejados en `/etc` y en la carpeta del usuario siguieron después de reiniciar.
+  - **Error encontrado y corregido:** MIIA decía «Persistencia: no», porque miraba la línea del kernel y Ventoy no la cambia. Ahora mira dónde está la capa de escritura de `/`. Comprobado en las dos.
+- **Windows PE (Hiren's):** la inyección M4 descomprime en `X:` y ejecuta `VentoyAutoRun.bat` sola, antes del escritorio. El Python embebible 3.14.11 corre con todos los módulos que se probaron (`ssl`, `sqlite3`, `ctypes`…), como SYSTEM. MIIA abre, verifica la firma y conecta la base (en `X:`, RAM).
+  - **No sirve todavía para trabajar ahí:** las herramientas son de Linux. Faltan el adaptador y las herramientas para Windows.
+  - Error menor: `forensics.disk_image` figura como disponible, porque está escrita en Python.
+
 ## 2026-12-13: las 50 herramientas, una por una, en el equipo real
 
 Martín recorrió la lista de `/experto` en su PC (Arch, kernel 7.3.6, arranque BIOS, pendrive de 128 GB, Qwen3-8B). Revisado con sus 52 fotos; la auditoría del pendrive coincide, y la base está íntegra. Su opinión: en general, muy bien.

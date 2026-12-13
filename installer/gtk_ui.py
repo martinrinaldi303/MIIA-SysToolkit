@@ -335,6 +335,8 @@ def build():
         def add_files(self, box, f: dict) -> None:
             buttons = Gtk.Box(spacing=8)
             for kind in ("add_files", "add_folder"):
+                if kind not in f:
+                    continue
                 b = Gtk.Button(label=f[kind])
                 b.connect("clicked", lambda _b, k=kind: self.pick(k))
                 buttons.pack_start(b, False, False, 0)
@@ -371,7 +373,7 @@ def build():
             if not folder:
                 only = Gtk.FileFilter()
                 only.set_name(f["filter_name"])
-                for pattern in ("*.iso", "*.ISO", "*.img", "*.IMG"):
+                for pattern in (*f["patterns"], *(p.upper() for p in f["patterns"])):
                     only.add_pattern(pattern)
                 dialog.add_filter(only)
             start = self.folder or GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)

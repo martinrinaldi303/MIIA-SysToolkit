@@ -20,6 +20,7 @@
         "en": { "type": "string", "minLength": 1, "maxLength": 200 }
       }
     },
+    "origin": { "enum": ["user"], "description": "Herramienta propia del usuario (ADR 0029). Las de MIIA no lo llevan." },
     "domain": { "enum": ["hardware", "storage", "networking", "security", "administration", "recovery", "forensics", "system"] },
     "risk": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
     "privilege": { "enum": ["user", "root"] },

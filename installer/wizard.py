@@ -19,9 +19,10 @@ from installer import Cancelled, InstallerError, isos, package, setup_drive, ven
 from installer.disks import DATA_LABEL, same_disk
 from installer.flow import ERASE, KEEP, KEEP_AND_UPDATE, Engine
 from miia.ai.model_manager import ModelError, load_catalog
+from miia.core import user_tools
 from miia.core.inventory import human_size
 
-STEPS = ("Bienvenida", "Disco", "IA", "ISO", "Confirmar", "Instalar")
+STEPS = ("Bienvenida", "Disco", "IA", "ISO", "Herramientas", "Confirmar", "Instalar")
 NEXT, BACK, SKIP = "seguir", "volver", "saltear"
 SECURE_BOOT = ("Con Secure Boot, la primera vez Ventoy pide registrar su clave: "
                "https://www.ventoy.net/en/doc_secure.html")
@@ -50,10 +51,11 @@ class Wizard(Engine):
         super().__init__(*args, **kwargs)
         self.disk = self.mode = self.entry = self.seen = None
         self.picks: list[Pick] = []
+        self.own: list[tuple[user_tools.UserTool, bool]] | None = None     # herramientas propias y si van
         self.warnings: list[str] = []
 
     def run(self) -> None:
-        pages = (self.welcome, self.disk_page, self.mode_page, self.model_page, self.isos_page, self.confirm_page)
+        pages = (self.welcome, self.disk_page, self.mode_page, self.model_page, self.isos_page, self.tools_page, self.confirm_page)
         i, direction = 0, 1
         while i < len(pages):
             result = pages[i]()
@@ -253,7 +255,7 @@ class Wizard(Engine):
                 "too_much": "No entran: destildá alguna.",
                 "add_files": "Agregar ISO…", "add_folder": "Agregar una carpeta…",
                 "files_title": "Elegí una o varias ISO", "folder_title": "Elegí la carpeta donde tenés las ISO",
-                "filter_name": "Imágenes ISO"}))
+                "filter_name": "Imágenes ISO", "patterns": ["*.iso", "*.img"]}))
             for i, p in enumerate(self.picks):
                 p.checked = i in event["checked"]
             error = ""
@@ -274,14 +276,58 @@ class Wizard(Engine):
             else:
                 return NEXT
 
+    def tools_page(self) -> str:
+        """Scripts del usuario (ADR 0029). Se leen para mostrar qué dicen que hacen; no se ejecutan."""
+        found, problems = setup_drive.own_tools(self.seen)
+        if self.own is None:
+            self.own = [(t, True) for t in found]
+        self.own_before = [t.sha256 for t in found]
+        error = "; ".join(problems)
+        while True:
+            event = self.ask(page(
+                4, "¿Agregamos herramientas tuyas?",
+                "Es opcional. Podés sumar tus propios scripts (.sh o .py) y pedírselos a MIIA o a la IA como a cualquier "
+                "otra herramienta. Cada uno lleva unas líneas al principio que dicen qué hace: en la carpeta «ejemplos» "
+                "del instalador hay uno para copiar.\n\n"
+                "MIIA no puede revisar qué hace un script: agregá solo los tuyos o los de alguien de confianza. "
+                "Siempre va a pedir autorización antes de usarlos.", error=error, files={
+                    "items": [{"name": t.filename, "size": "root" if t.manifest["privilege"] == "root" else "usuario",
+                               "detail": t.manifest["summary"]["es"], "bytes": len(t.data), "checked": on}
+                              for t, on in self.own],
+                    "columns": ["Archivo", "Permiso", "Qué dice que hace"], "room": user_tools.MAX_BYTES * 100,
+                    "summary": "Elegidas: {n}. Si destildás una que ya estaba, se saca de la unidad.", "too_much": "",
+                    "add_files": "Agregar scripts…", "files_title": "Elegí uno o varios scripts",
+                    "filter_name": "Scripts (.sh, .py)", "patterns": ["*.sh", "*.py"]}))
+            self.own = [(t, i in event["checked"]) for i, (t, _) in enumerate(self.own)]
+            if event["event"] == "back":
+                return BACK
+            if event["event"] != "add_files":
+                if sum(on for _, on in self.own) > user_tools.MAX_TOOLS:
+                    error = f"Se pueden agregar hasta {user_tools.MAX_TOOLS}: destildá alguna."
+                    continue
+                return NEXT
+            problems = []
+            for path in map(Path, event["paths"]):
+                try:
+                    new = user_tools.read(path)
+                except user_tools.UserToolError as exc:
+                    problems.append(f"{path.name}: {exc}")
+                    continue
+                # Con el mismo nombre, la nueva reemplaza a la anterior.
+                self.own = [(t, on) for t, on in self.own if t.id != new.id] + [(new, True)]
+            error = "; ".join(problems)
+
     def confirm_page(self) -> str:
         disk, chosen = self.disk, [p for p in self.picks if p.checked]
+        own = [t for t, on in self.own or () if on]
         what = {KEEP: "Instalar o actualizar MIIA, sin borrar nada.",
                 KEEP_AND_UPDATE: f"Instalar Ventoy {ventoy.VERSION} y MIIA, sin borrar tus archivos.",
                 ERASE: f"BORRAR TODO e instalar Ventoy {ventoy.VERSION} y MIIA."}[self.mode]
         lines = [f"Disco: {disk.describe()}", f"Qué se hace: {what}",
                  f"IA: {self.entry.name if self.entry else 'no se agrega ningún modelo'}",
                  "ISO: " + (", ".join(p.path.name for p in chosen) if chosen else "ninguna por ahora")]
+        if own:
+            lines.append("Herramientas tuyas: " + ", ".join(t.filename for t in own))
         assets = ([self.system.ventoy_asset] if self.mode != KEEP else []) \
             + ([setup_drive.model_asset(self.entry)] if self.entry else [])
         missing = [a for a in assets if not (self.pkg.downloads / a.name).is_file()]
@@ -293,7 +339,7 @@ class Wizard(Engine):
                      "error": f"Se va a borrar todo lo que hay en {disk.describe()}. No se puede deshacer.\n"
                               f"Ahora tiene: {self.contents(disk)}",
                      "check": f"Entiendo: se borra todo lo que hay en {disk.describe()}"}
-        event = self.ask(page(4, "Todo listo para empezar", "\n".join(lines), **{"next": "Instalar", **extra}))
+        event = self.ask(page(5, "Todo listo para empezar", "\n".join(lines), **{"next": "Instalar", **extra}))
         return BACK if event["event"] == "back" else NEXT
 
     # --- el trabajo ----------------------------------------------------------------------
@@ -312,6 +358,19 @@ class Wizard(Engine):
         else:
             self.ui.stage("Copiando MIIA a la unidad")
         self.apply(self.disk, self.mode, archive, model, self.entry)
+        own = [t for t, on in self.own or () if on]
+        if self.seen is None and self.mode != ERASE:
+            # No se pudo mirar la unidad antes (se actualizó Ventoy): lo que ya tenía se conserva.
+            ids = {t.id for t in own}
+            kept = [t for t in setup_drive.own_tools(self.root)[0] if t.id not in ids] if own else []
+            own += kept
+        if [t.sha256 for t in own] != self.own_before or self.mode == ERASE:
+            try:
+                setup_drive.save_own_tools(self.root, own)
+                for t in own:
+                    self.ui.say(f"Herramienta propia: {t.filename}")
+            except InstallerError as exc:
+                self.warnings.append(str(exc))
         for p in [p for p in self.picks if p.checked]:
             self.ui.stage(f"Copiando {p.path.name}")
             try:

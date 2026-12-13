@@ -48,6 +48,8 @@ def check_event(event: dict, page: dict) -> dict:
         if not isinstance(checked, list) or any(type(i) is not int or not 0 <= i < count for i in checked):
             raise bad("lista")
         out["checked"] = sorted(set(checked))
+        if kind in ("add_files", "add_folder") and kind not in page["files"]:
+            raise bad("evento")
         if kind in ("add_files", "add_folder"):
             paths = event.get("paths", [])
             if not isinstance(paths, list) or len(paths) > MAX_PATHS \

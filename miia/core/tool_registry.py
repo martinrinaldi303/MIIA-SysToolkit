@@ -25,6 +25,11 @@ class Tool:
     manifest: dict
     directory: Path
     script: Path
+    source: bytes | None = None   # herramienta propia (ADR 0029): lo que se leyó y se ejecuta
+
+    @property
+    def is_user(self) -> bool:
+        return self.manifest.get("origin") == "user"
 
     @property
     def id(self) -> str:
@@ -50,6 +55,10 @@ class Availability:
 class Registry:
     tools: dict[str, Tool] = field(default_factory=dict)
     intents: dict[str, dict] = field(default_factory=dict)
+
+    def ordered(self) -> list[Tool]:
+        """Como se numeran en pantalla: las propias van al final, para no correr los números de las demás."""
+        return sorted(self.tools.values(), key=lambda t: (t.is_user, t.id))
 
     def required_binaries(self) -> set[str]:
         names: set[str] = set()
@@ -105,6 +114,8 @@ def summarize(tool: Tool, result: dict) -> list[tuple[str, object]]:
 
 def _check_manifest(manifest: dict, directory: Path) -> Path:
     errors: list[str] = []
+    if "origin" in manifest:
+        errors.append("origin es solo para las herramientas propias del usuario")
     script = (directory / manifest["entrypoint"]["script"]).resolve()
     if not script.is_file() or not is_within(script, directory.resolve()):
         errors.append(f"el script {manifest['entrypoint']['script']} no existe dentro de {directory.name}")

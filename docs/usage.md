@@ -144,6 +144,38 @@ Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregun
 - **La unidad de MIIA está protegida:** no se repara, no se monta con escritura y no se le instala GRUB. Si no arranca, se usa la reparación del instalador desde otra PC.
 - **YARA:** la unidad no trae reglas. Hay que copiar archivos `.yar` o `.yara` a una carpeta del USB; sin ellas no se puede buscar malware.
 
+## Tus propias herramientas (ADR 0029)
+
+Podés sumar scripts tuyos (`.sh` o `.py`) y pedírselos a MIIA o a la IA como a cualquier otra herramienta. Cada archivo empieza con unas líneas que dicen qué hace:
+
+```sh
+#!/usr/bin/env bash
+# miia-descripcion: Contar archivos por tipo en una carpeta
+# miia-palabras: contar archivos, archivos por tipo
+# miia-pide: carpeta donde Carpeta a revisar
+
+find "$1" -type f | wc -l
+```
+
+| Línea | Para qué | Obligatoria |
+|---|---|---|
+| `miia-descripcion` | Qué hace, en una línea. La ven el usuario y la IA. | Sí |
+| `miia-palabras` | Cómo se la vas a pedir, separado por comas. | Sí |
+| `miia-root` | `si` para que corra como administrador. | No (`no`) |
+| `miia-usa` | Programas que necesita, separados por comas. | No |
+| `miia-minutos` | Cuánto puede tardar, de 1 a 720. | No (10) |
+| `miia-pide` | Un dato por línea: tipo, nombre y descripción. | No |
+
+Tipos para `miia-pide`: `disco`, `particion`, `carpeta`, `archivo`, `placa`, `equipo` y `texto`. MIIA los pregunta y los valida antes de empezar, y llegan al script en ese orden como `$1`, `$2`… El script no puede hacer preguntas.
+
+1. Copiá el ejemplo de la carpeta `ejemplos/` del instalador y adaptalo.
+2. Abrí el instalador, elegí «Instalar o actualizar MIIA» y agregalo en la página «¿Agregamos herramientas tuyas?».
+3. En MIIA, pedila con tus palabras o buscala al final de `/experto`.
+
+Para cambiarla, editá el original y agregalo de nuevo: si se modifica en la unidad, MIIA no la usa. Para sacarla, destildala en la misma página. Se pueden tener hasta 12.
+
+**MIIA no revisa qué hace un script ajeno.** Agregá solo los tuyos o los de alguien de confianza. Siempre pide autorización antes de usarlos. En Tails no se usan.
+
 ## Herramientas por área (2026-12-09)
 
 `/intenciones` las muestra agrupadas, con frases de ejemplo y si piden autorización. Las que escriben (R3) piden siempre una carpeta en **otro** disco y nunca sobreescriben.
@@ -183,4 +215,4 @@ Las rutas que piden estas herramientas tienen que estar bajo `/mnt`, `/media` o 
 
 - Sin IA local: la conversación usa palabras clave (`/intenciones` muestra cuáles). La IA llega en la Fase 4.
 - Solo herramientas de lectura (R0/R1). Nada modifica el sistema ni los discos.
-- Fedora, Tails y Puppy se detectan con heurísticas sin verificar; Rocky boot y HBCD PE no están soportados (ver `compatibility-matrix.md`).
+- Rocky boot y HBCD PE no están soportados (ver `compatibility-matrix.md`).

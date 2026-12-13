@@ -13,7 +13,7 @@ Lista al cierre del 2026-12-13, en el orden sugerido. Lo hecho está en la [bit�
 
 ## 2. Para publicar
 
-- [ ] Actualizar el pendrive de 128 GB: tiene las correcciones, pero no los avisos de licencias nuevos.
+- [ ] Actualizar el pendrive de 128 GB: tiene las correcciones, pero no los avisos de licencias, las herramientas propias ni la detección de persistencia.
 - [ ] Decidir el número de versión (hoy 0.1.0) y si sale como beta.
 - [ ] Revisar la CI en la pestaña Actions de GitHub.
 - [ ] Decisiones del autor: hacer público el repo (lo pide la licencia de Volatility, [ADR 0028](adr/0028-doble-licencia-para-volatility.md)), aceptar que el mail queda a la vista en los commits y activar *Private vulnerability reporting*.
@@ -30,9 +30,19 @@ Lista al cierre del 2026-12-13, en el orden sugerido. Lo hecho está en la [bit�
 - [ ] Decidir si «¿qué es una partición?» conversa en lugar de revisar el disco.
 - [ ] Probar Fedora desde el ícono con un paso de root, y `miia` en Clonezilla.
 
-## 4. Más adelante
+## 4. Herramientas propias
+
+Hechas el 2026-12-13 ([ADR 0029](adr/0029-herramientas-propias.md)). Falta:
+
+- [ ] Agregar una desde el instalador en un pendrive real y usarla en el equipo.
+- [ ] Probar la página en la ventana de Linux.
+- [ ] Paquetes opcionales oficiales (por ejemplo, reglas YARA), firmados por MIIA. Sin empezar.
+
+## 5. Más adelante
 
 - [ ] Asistente de Windows instalando desde cero en un disco real; asistente en Ubuntu y Kali.
 - [ ] Secure Boot, SSD, discos externos y de más de 2 TB.
-- [ ] Tails, persistencia y Windows PE.
+- [ ] Tails con contraseña de administrador (la define Martín).
+- [ ] Persistencia como opción del instalador: en la VM funciona en Arch y Kali, pero hoy hay que armarla a mano. Faltan Fedora, Ubuntu y Mint.
+- [ ] Windows PE: adaptador y herramientas para Windows (pasos 3, 5 y 6 del [roadmap](roadmap.md)). Python y la inyección ya funcionan.
 - [ ] Fase 7 (seguridad) y Fase 8 (aprendizaje): ver [roadmap](roadmap.md).

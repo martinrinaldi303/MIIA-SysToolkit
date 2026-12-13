@@ -20,6 +20,7 @@ from installer import Cancelled, InstallerError, isos, setup_drive, ventoy
 from installer.disks import DATA_LABEL, Disk, same_disk
 from installer.download import fetch
 from installer.package import Package
+from miia.core import user_tools
 from miia.core.inventory import human_size
 
 KEEP, KEEP_AND_UPDATE, ERASE = "conservar", "actualizar", "borrar"
@@ -276,6 +277,9 @@ class Installer(Engine):
             self.iso_step()
         except (Cancelled, KeyboardInterrupt):
             self.ui.say("\n  Sin más ISO. MIIA ya quedó instalada.")
+        else:
+            with contextlib.suppress(Cancelled, KeyboardInterrupt):
+                self.tools_step()
         self.ui.say("\nTerminando de escribir…")
         self.close()
         self.goodbye()
@@ -295,6 +299,26 @@ class Installer(Engine):
                                           lambda done, total: self.ui.progress(source.name, done, total))
                 self.ui.say(f"  {dest.name}: {isos.status(dest.name)}")
             except InstallerError as exc:
+                self.ui.say(f"  [!] {exc}")
+
+    def tools_step(self) -> None:
+        """Scripts del usuario (ADR 0029)."""
+        own, problems = setup_drive.own_tools(self.root)
+        self.ui.say("\nHerramientas tuyas (opcional): scripts .sh o .py con el encabezado de «ejemplos».")
+        for t in own:
+            self.ui.say(f"  - {t.filename}: {t.manifest['summary']['es']}")
+        for problem in problems:
+            self.ui.say(f"  [!] {problem}")
+        self.ui.say("MIIA no puede revisar qué hacen: agregá solo los tuyos o los de alguien de confianza.")
+        while text := self.ui.ask("Ruta de un script para agregar (Enter para terminar): "):
+            if text.lower() in ("salir", "exit", "q"):
+                return
+            try:
+                new = user_tools.read(Path(text.strip("\"'")).expanduser())
+                own = [t for t in own if t.id != new.id] + [new]
+                setup_drive.save_own_tools(self.root, own)
+                self.ui.say(f"  {new.filename}: agregada ({new.manifest['summary']['es']})")
+            except (InstallerError, user_tools.UserToolError) as exc:
                 self.ui.say(f"  [!] {exc}")
 
     def goodbye(self) -> None:

@@ -87,3 +87,19 @@ def cmdline_value(info: BootInfo, key: str) -> str | None:
         if t.startswith(key + "="):
             return t.split("=", 1)[1]
     return None
+
+
+def persistent_root(probe: Probe, evidence: list[str]) -> bool:
+    """¿La capa de escritura de `/` está en un disco?
+
+    Ventoy activa la persistencia sin tocar la línea del kernel: en Arch y Kali el cmdline era el de siempre y
+    MIIA decía "Persistencia: no" con los cambios guardándose (VM, 2026-12-13). False también si no se puede
+    saber: ahí decide el cmdline.
+    """
+    upper = (mount_options(probe, "/", "overlay") or {}).get("upperdir")
+    fstype = fstype_at(probe, upper) if upper else None
+    # "overlay": el montaje de la capa no está a la vista y la ruta cae en la propia raíz.
+    if fstype in RAM_FS | {None, "overlay", "rootfs"}:
+        return False
+    evidence.append(f"capa de escritura de / en {fstype}: persistente")
+    return True

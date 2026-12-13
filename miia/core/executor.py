@@ -58,7 +58,8 @@ def build_argv(tool: Tool, values: dict[str, str], interpreters: Interpreters, e
         base = [interpreters.bash, str(script)]
     else:
         base = [interpreters.python, "-I", str(script)]
-    argv = base + ["--"] + render_argv(tool.manifest.get("argv", []), values)
+    # Un script propio recibe sus datos directo como $1, $2… (ADR 0029).
+    argv = base + ([] if tool.is_user else ["--"]) + render_argv(tool.manifest.get("argv", []), values)
     if elevate:
         if not interpreters.sudo:
             raise FileNotFoundError("sudo")
@@ -177,7 +178,7 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
     try:
         deps = tool.manifest["dependencies"]
         base, script, tool_dir = guard.stage(tool.directory, tool.script,
-                                             deps["binaries"] + deps.get("optional_binaries", []))
+                                             deps["binaries"] + deps.get("optional_binaries", []), tool.source)
     except (IntegrityError, PortableError, OSError) as exc:
         return result("error", None, [], err=f"[MIIA] no se ejecuta: {exc}".encode())
     try:

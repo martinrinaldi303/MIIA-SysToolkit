@@ -45,6 +45,7 @@ AREAS = {
     "forensics": "Forense",
     "recovery": "Recuperación y respaldo",
     "administration": "Servicios y errores",
+    "propias": "Herramientas propias (las agregaste vos)",
 }
 
 HELP = """Comandos:
@@ -231,6 +232,9 @@ class TerminalUI:
         shown = "".join(f" {k}={v}" for k, v in values.items())
         for dev in device_values(tool, values):
             self.term.write(f"    dispositivo: {describe_device(dev)}")
+        if getattr(tool, "source", None) is not None:
+            self.term.warn(f"{tool.script.name} es un script que agregaste vos: puede hacer cualquier cosa"
+                           + (" como root" if tool.manifest["privilege"] == "root" else ""))
         answer = self.term.ask(f"¿Autorizás {tool.id}{shown}? ({reason}) [s/N]: ")
         return (answer or "").lower() in ("s", "si", "sí", "y", "yes")
 
@@ -276,11 +280,12 @@ class TerminalUI:
 
 
 class App:
-    def __init__(self, session: Session, term: Terminal, data_dir: Path, integrity=None):
+    def __init__(self, session: Session, term: Terminal, data_dir: Path, integrity=None, user_problems=()):
         self.s = session
         self.t = term
         self.data_dir = data_dir
         self.integrity = integrity
+        self.user_problems = user_problems  # herramientas propias que no se pueden usar (ADR 0029)
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
         self.listed = False  # ¿/experto ya mostró la lista?
@@ -321,6 +326,11 @@ class App:
         self.t.ok(f"RAM: {hw['mem_total_mb'] or '?'} MB ({hw['mem_available_mb'] or '?'} MB disponibles)")
         self.t.ok(f"Live: {yn[boot['live']]} · Persistencia: {yn[boot['persistence']]} · Ventoy: {yn[boot['ventoy']]}")
         self.t.ok(f"Herramientas disponibles: {available}/{len(reg.tools)}")
+        own = sum(t.is_user for t in reg.tools.values())
+        if own:
+            self.t.ok(f"Incluye {own} {'propia' if own == 1 else 'propias'} del usuario: MIIA no revisó qué hacen")
+        for problem in self.user_problems:
+            self.t.warn(f"Herramienta propia sin usar: {sanitize_text(problem)}")
         self.integrity_line()
         store = self.s.store
         if store is not None and store.status.mode == "persistent":
@@ -336,7 +346,7 @@ class App:
         self.t.ok("Estado: operativo")
 
     def list_tools(self) -> list[Tool]:
-        tools = sorted(self.s.registry.tools.values(), key=lambda tl: tl.id)
+        tools = self.s.registry.ordered()
         for i, tool in enumerate(tools, 1):
             av = self.s.registry.availability(tool, self.s.context)
             state = "disponible" if av.status == "available" else av.reason
@@ -371,7 +381,7 @@ class App:
         self.t.write("Para elegir una herramienta a mano: /experto. Identificadores técnicos: /herramientas.")
 
     def expert(self, choice: str = "") -> None:
-        tools = sorted(self.s.registry.tools.values(), key=lambda tl: tl.id)
+        tools = self.s.registry.ordered()
         if not choice:
             # La lista entera se muestra la primera vez: probando una tras otra, las 50 líneas
             # tapaban el resultado anterior (2026-12-13).

@@ -252,8 +252,8 @@ class VentoyDeviceMapper(unittest.TestCase):
         self.assertIsNone(boot["ventoy_mount"])
 
 
-class Casper(unittest.TestCase):
-    """Cómo se reconoce casper sin `boot=casper` (Ubuntu 26.10)."""
+class FakeBoot(unittest.TestCase):
+    """Arma una raíz con el cmdline y los montajes que se le pasen."""
 
     def ctx(self, cmdline: str, mounts: str = ""):
         import tempfile
@@ -267,6 +267,40 @@ class Casper(unittest.TestCase):
         (root / "proc/mounts").write_text(mounts, encoding="utf-8")
         (root / "etc/os-release").write_text('ID=ubuntu\nVERSION_ID="26.10"\n', encoding="utf-8")
         return detect(Probe(root, path="", uid=1000, allow_commands=False), set()).context
+
+
+class VentoyPersistence(FakeBoot):
+    """Ventoy activa la persistencia sin tocar el cmdline: se ve en los montajes (Arch y Kali en VM, 2026-12-13)."""
+    ARCH = "BOOT_IMAGE=/arch/boot/x86_64/vmlinuz-linux archisobasedir=arch archisosearchuuid=2026-12-01-16-10-24-00"
+    ARCH_MOUNTS = ("{} /run/archiso/cowspace {} rw,relatime 0 0\n"
+                   "airootfs / overlay rw,relatime,lowerdir=/run/archiso/airootfs,upperdir=/run/archiso/cowspace/"
+                   "persistent_/x86_64/upperdir,workdir=/run/archiso/cowspace/persistent_/x86_64/workdir,uuid=on 0 0\n")
+    KALI = "BOOT_IMAGE=/live/vmlinuz boot=live components quiet splash noeject"
+    KALI_MOUNTS = ("tmpfs /run tmpfs rw 0 0\ntmpfs /run/live/overlay tmpfs rw,noatime 0 0\n"
+                   "/dev/mapper/vtoy_persistent /run/live/persistence/dm-1 ext4 rw,noatime 0 0\n"
+                   "overlay / overlay rw,noatime,lowerdir=/run/live/rootfs/filesystem.squashfs/,upperdir={}/rw,"
+                   "workdir={}/work 0 0\n")
+
+    def persistence(self, cmdline, mounts):
+        boot = self.ctx(cmdline, mounts)["boot"]
+        return boot["persistence"], any("capa de escritura de / en ext4" in e for e in boot["evidence"])
+
+    def test_arch(self):
+        self.assertEqual(self.persistence(self.ARCH, self.ARCH_MOUNTS.format("/dev/mapper/vtoy_persistent", "ext4")),
+                         (True, True))
+        self.assertEqual(self.persistence(self.ARCH, self.ARCH_MOUNTS.format("cowspace", "tmpfs")), (False, False))
+
+    def test_kali(self):
+        for layer, expected in (("/run/live/persistence/dm-1", True), ("/run/live/overlay", False)):
+            self.assertEqual(self.persistence(self.KALI, self.KALI_MOUNTS.format(layer, layer)), (expected, expected))
+
+    def test_hidden_layer_is_not_guessed(self):
+        mounts = "/cow / overlay rw,lowerdir=/x,upperdir=/cow/upper,workdir=/cow/work 0 0\n"
+        self.assertEqual(self.persistence("BOOT_IMAGE=/casper/vmlinuz ---", mounts), (False, False))
+
+
+class Casper(FakeBoot):
+    """Cómo se reconoce casper sin `boot=casper` (Ubuntu 26.10)."""
 
     def test_kernel_in_casper_folder_without_mounts(self):
         ctx = self.ctx("BOOT_IMAGE=/casper/vmlinuz --- quiet splash")

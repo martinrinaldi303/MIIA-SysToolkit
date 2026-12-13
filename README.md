@@ -8,6 +8,8 @@ La IA es local y opcional. Sin ella, MIIA funciona con reglas.
 
 ## Qué hace
 
+También podés [sumar tus propios scripts](docs/usage.md) y pedírselos igual que a las demás.
+
 50 herramientas para discos, red, análisis forense, recuperación, hardware, seguridad, sistema y administración. Por ejemplo:
 
 - **Discos:** salud SMART y NVMe, espacio, revisión y reparación segura, prueba de superficie.

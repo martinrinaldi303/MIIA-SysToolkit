@@ -47,6 +47,15 @@ def decide(manifest: dict, context: dict, config: Config, source: str) -> Decisi
             return Decision(DENY, "R4 está deshabilitado en Tails")
         return Decision(CONFIRM_STRONG, "R4: operación destructiva, requiere confirmación fuerte", elevate)
 
+    if manifest.get("origin") == "user":      # ADR 0029: nadie revisó qué hace
+        if restrictive:
+            return Decision(DENY, "las herramientas propias no se usan en Tails (pueden sacar tráfico por fuera de Tor)")
+        if elevate and context["privileges"]["sudo_noninteractive"] is None \
+                and not context["capabilities"]["binaries"].get("sudo"):
+            return Decision(DENY, "requiere root y no hay sudo disponible: ejecutá MIIA como root")
+        return Decision(CONFIRM, "HERRAMIENTA PROPIA: MIIA no revisó qué hace"
+                        + (", y corre como root" if needs_root else ""), elevate)
+
     if risk == "R2" and restrictive and manifest["domain"] == "networking":
         return Decision(DENY, "R2 de red denegado en Tails (el tráfico saldría por Tor)")
     if risk == "R3" and restrictive and manifest["domain"] == "networking":

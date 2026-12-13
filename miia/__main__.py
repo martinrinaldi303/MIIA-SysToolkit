@@ -13,7 +13,8 @@ from miia import __version__
 from miia.core.audit import AuditLog
 from miia.core.config import ConfigError, load_config
 from miia.core.context_detector import capture_fixture, detect, host_fingerprint
-from miia.core.paths import RUNTIME_ROOT, default_data_dir
+from miia.core import user_tools
+from miia.core.paths import RUNTIME_ROOT, default_data_dir, install_root
 from miia.core.probe import Probe
 from miia.core.session import Session
 from miia.core.tool_registry import RegistryError, load_registry
@@ -122,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config or default_config_path())
         registry = load_registry()
+        user_problems = user_tools.register(install_root() / user_tools.FOLDER, registry)
     except (ConfigError, RegistryError) as exc:
         print(f"[MIIA] error de configuración: {exc}", file=sys.stderr)
         return 2
@@ -140,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(detection.context, ensure_ascii=False, indent=2))
         return 0
     if args.list_tools:
-        for tool in sorted(registry.tools.values(), key=lambda t: t.id):
+        for tool in registry.ordered():
             av = registry.availability(tool, detection.context)
             print(f"{tool.id:32} {tool.risk} {av.status:13} {' '.join(av.missing)}")
         return 0
@@ -155,7 +157,6 @@ def main(argv: list[str] | None = None) -> int:
     import dataclasses
 
     from miia.core import integrity
-    from miia.core.paths import install_root
     check = integrity.check(RUNTIME_ROOT, required=integrity.is_bundle(RUNTIME_ROOT))
     if not check.trusted:
         config = dataclasses.replace(config, runtime_trusted=False)
@@ -180,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     session.store = open_store(data_dir, excluded=config.excluded, temporary_reason=temporary)
     session.start(host_fingerprint(probe), __version__)
     _exit_on_hangup()
-    app = App(session, term, data_dir, check)
+    app = App(session, term, data_dir, check, user_problems=user_problems)
     try:
         code = app.run()
     except KeyboardInterrupt:

@@ -114,16 +114,16 @@ Hecho:
 
 - Adaptador para casper: Ubuntu 26.10 y Mint entran por el genérico, con live y persistencia `?`. El fixture `ubuntu_casper` es sintético y no coincide con el Ubuntu real.
 - Fixtures reales de Clonezilla y Puppy.
-- Tails, sin probar.
+- Tails: probada en VM sin contraseña de administrador (2026-12-13). Falta con contraseña.
 - SystemRescue, que no está en la unidad.
 - Rocky 10: no arranca sin un procesador x86-64-v3. Es una limitación documentada, no algo pendiente de MIIA.
-- Windows PE: los pasos 2 a 6 del plan de abajo (Python embebible, ADR, inyección M4, herramientas e IA).
+- Windows PE: los pasos 3, 5 y 6 del plan de abajo (ADR, herramientas e IA). Python embebible e inyección M4: funcionan (VM, 2026-12-13).
 
 ### Compatibilidad con Windows PE (HBCD), planificada el 2026-12-10
 
-Martín pidió sumar Windows PE en las próximas fases. En la unidad está `HBCD_PE_x64.iso`. Según la matriz, es WinPE y no trae Python ni PowerShell, así que MIIA no corre ahí tal como está.
+Martín pidió sumar Windows PE en las próximas fases. En la unidad está `HBCD_PE_x64.iso`. Según la matriz, es WinPE y no trae Python, así que MIIA no corre ahí tal como está.
 
-Ventoy ofrece la inyección para WinPE (mecanismo M4 de `ventoy-integration.md`): descomprime un `.zip` o `.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. Nada de esto está probado todavía: no se afirma compatibilidad hasta probarla.
+Ventoy ofrece la inyección para WinPE (mecanismo M4 de `ventoy-integration.md`): descomprime un `.zip` o `.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. Probado en VM el 2026-12-13.
 
 Orden previsto:
 
@@ -133,7 +133,7 @@ Orden previsto:
    - drivers de red y de almacenamiento.
 
    Actualizar `compatibility-matrix.md` con lo verificado.
-2. **Python en WinPE.** Probar si el Python embebible oficial corre en ese WinPE. Sería el mismo que usaría el instalador de la unidad (ADR 0018).
+2. **Python en WinPE.** ✅ Corre (VM, 2026-12-13). Probar si el Python embebible oficial corre en ese WinPE. Sería el mismo que usaría el instalador de la unidad (ADR 0018).
    - Si corre, MIIA puede funcionar con su código de siempre (solo stdlib).
    - Si no corre, el modo queda en "asistencia limitada": solo scripts de lectura, y se documenta como limitación.
 3. **ADR de diseño.** Antes de escribir código, un ADR que defina:
@@ -141,7 +141,7 @@ Orden previsto:
    - cómo se ejecutan las herramientas en Windows sin `shell=True` y sin pasar texto por `cmd`: argv directo a los ejecutables y nada de `.bat` con parámetros;
    - el manejo de privilegios: WinPE ya corre como SYSTEM, pero la confirmación sigue siendo de MIIA;
    - el candado de sesión de la memoria compartida en exFAT: `session_lock.py` ya usa `msvcrt.locking` en Windows, pero falta probarlo con la unidad.
-4. **Inyección M4 vía Ventoy.** `VentoyAutoRun.bat` solo lanza MIIA y no cambia nada del equipo.
+4. **Inyección M4 vía Ventoy.** ✅ Funciona en la VM (2026-12-13); falta que la arme `deploy/`. `VentoyAutoRun.bat` solo lanza MIIA y no cambia nada del equipo.
 5. **Herramientas para Windows, primero de solo lectura (R0/R1):**
    - informe del equipo;
    - discos y particiones;

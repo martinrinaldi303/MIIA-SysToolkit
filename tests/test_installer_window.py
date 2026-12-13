@@ -72,13 +72,13 @@ def pick(n):
 
 
 BACK = {"event": "back"}
-START, DISK, MODE, AI, ISO = (("Instalador", "seguir"), ("¿Qué disco", "seguir"), ("¿Qué hacemos", "seguir"),
-                              ("¿Agregamos la IA", pick(0)), ("¿Qué ISO", "seguir"))
+START, DISK, MODE, AI, ISO, TOOLS = (("Instalador", "seguir"), ("¿Qué disco", "seguir"), ("¿Qué hacemos", "seguir"),
+                              ("¿Agregamos la IA", pick(0)), ("¿Qué ISO", "seguir"), ("¿Agregamos herramientas", "seguir"))
 GO, ERASE_IT, END = (("Todo listo", "seguir"), ("Todo listo", {"event": "next", "check": True}),
                      ("Listo.", "seguir"))
 
 
-class Pages(unittest.TestCase):
+class PagesCase(unittest.TestCase):
     def setUp(self):
         self.base = tempdir(self)
         self.pkg = mini_package(self.base / "pkg")
@@ -108,11 +108,13 @@ class Pages(unittest.TestCase):
             self.engine.run()
         self.assertEqual(self.ui.answers, [])
 
+
+class Pages(PagesCase):
     def test_new_disk_only_with_clicks(self):
         system = FakeSystem(self.drive, usb(parts=[Partition(1, GB, "FOTOS", "exFAT", ("E:\\",))]))
         kali = self.iso("kali-linux-2026.3-live-amd64.iso")
         self.run_wizard(system, START, DISK, AI, ("¿Qué ISO", {"event": "add_files", "paths": [kali]}), ISO,
-                        ERASE_IT, END)
+                        TOOLS, ERASE_IT, END)
         self.assertEqual([c[0] for c in system.calls], ["ventoy", "mount", "finish"])
         self.assertTrue((self.drive / "MIIA/runtime/run_miia.py").is_file())
         self.assertEqual((self.drive / "kali-linux-2026.3-live-amd64.iso").read_bytes(), b"iso")
@@ -125,13 +127,13 @@ class Pages(unittest.TestCase):
     def test_erasing_needs_the_check(self):
         system = FakeSystem(self.drive, usb())
         with self.assertRaisesRegex(InstallerError, "sin confirmar"):
-            self.run_wizard(system, START, DISK, AI, ISO, GO)
+            self.run_wizard(system, START, DISK, AI, ISO, TOOLS, GO)
         self.assertEqual((system.calls, self.fetched), ([], []))
         self.assertTrue((self.drive / "fotos.zip").exists())
 
     def test_existing_ventoy_is_kept_by_default(self):
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
-        self.run_wizard(system, START, DISK, MODE, AI, ISO, GO, END)
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, TOOLS, GO, END)
         self.assertEqual([c[0] for c in system.calls], ["mount", "finish"])
         self.assertTrue((self.drive / "fotos.zip").exists())
         self.assertEqual(self.fetched, [])
@@ -139,18 +141,18 @@ class Pages(unittest.TestCase):
 
     def test_update_and_start_over(self):
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
-        self.run_wizard(system, START, DISK, ("¿Qué hacemos", pick(1)), AI, ISO, GO, END)
+        self.run_wizard(system, START, DISK, ("¿Qué hacemos", pick(1)), AI, ISO, TOOLS, GO, END)
         self.assertEqual((self.engine.mode, system.calls[0]), (KEEP_AND_UPDATE, ("ventoy", "1", True)))
         self.assertTrue((self.drive / "fotos.zip").exists())
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
-        self.run_wizard(system, START, DISK, ("¿Qué hacemos", pick(2)), AI, ISO, ERASE_IT, END)
+        self.run_wizard(system, START, DISK, ("¿Qué hacemos", pick(2)), AI, ISO, TOOLS, ERASE_IT, END)
         self.assertEqual((self.engine.mode, system.calls[0]), (ERASE, ("ventoy", "1", False)))
 
     def test_going_back_undoes_the_choice(self):
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
-        self.run_wizard(system, START, DISK, MODE, AI, ISO, ("Todo listo", BACK), ("¿Qué ISO", BACK),
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, TOOLS, ("Todo listo", BACK), ("¿Agregamos herramientas", BACK), ("¿Qué ISO", BACK),
                         ("¿Agregamos la IA", BACK), ("¿Qué hacemos", BACK), ("¿Qué disco", BACK), START, DISK, MODE, AI,
-                        ISO, GO, END)
+                        ISO, TOOLS, GO, END)
         # Al volver a elegir qué hacer, se suelta lo que se había montado para mirar.
         self.assertEqual([c[0] for c in system.calls], ["mount", "finish", "mount", "finish"])
         self.assertEqual(self.engine.mode, KEEP)
@@ -172,7 +174,7 @@ class Pages(unittest.TestCase):
         self.assertIsNone(mode["choice"]["selected"])           # nada que borre viene marcado
         broken = replace(boot, fstype="exFAT", label="", mounts=("E:\\",), type=7)
         system = FakeSystem(self.drive, usb(parts=(data, broken)))
-        self.run_wizard(system, START, DISK, MODE, AI, ISO, GO, END)
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, TOOLS, GO, END)
         self.assertEqual(system.calls[:2], [("ventoy", "1", True), ("tipo", "1")])
 
     def test_disk_plugged_in_later_appears_alone(self):
@@ -223,7 +225,7 @@ class Pages(unittest.TestCase):
             ("¿Qué ISO", {"event": "add_folder", "paths": [folder]}),
             ("¿Qué ISO", {"event": "add_folder", "paths": [str(self.drive / "MIIA-nada")]}),
             ("¿Qué ISO", {"event": "add_files", "paths": [ok]}),        # repetida: no se duplica
-            ("¿Qué ISO", {"event": "next", "checked": [0]}), GO, END)
+            ("¿Qué ISO", {"event": "next", "checked": [0]}), TOOLS, GO, END)
         errors = [p["error"] for p in self.ui.pages if "files" in p]
         for part in ("nota.txt no es una ISO", "no-esta.iso no es una ISO", "ya.iso ya está en la unidad",
                      "otra.iso está en el disco"):
@@ -262,7 +264,7 @@ class Pages(unittest.TestCase):
             return real(source, root, progress)
         with mock.patch.object(wizard.isos, "copy_to_drive", copy):
             self.run_wizard(system, START, DISK, MODE, AI, ("¿Qué ISO", {"event": "add_files", "paths": [gone, good]}),
-                            ISO, GO, END)
+                            ISO, TOOLS, GO, END)
         self.assertTrue((self.drive / "b.iso").is_file())
         self.assertEqual(self.ui.pages[-1]["kind"], "warning")
         self.assertIn("a.iso", self.ui.pages[-1]["text"])
@@ -285,9 +287,43 @@ class Pages(unittest.TestCase):
 
     def test_simulation_writes_nothing(self):
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
-        self.run_wizard(system, START, DISK, MODE, AI, ISO, GO, ("Simulación", "seguir"), simulate=True)
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, TOOLS, GO, ("Simulación", "seguir"), simulate=True)
         self.assertEqual((system.calls, self.fetched), ([], []))
         self.assertFalse((self.drive / "MIIA").exists())
+
+
+class OwnTools(PagesCase):
+    """Página de herramientas propias (ADR 0029)."""
+    GOOD = "# miia-descripcion: Saludar\n# miia-palabras: saludar\necho hola\n"
+
+    def script(self, name, text=GOOD):
+        return self.iso(name, text.encode(), "scripts")
+
+    def index(self):
+        return json.loads((self.drive / "MIIA/herramientas-propias/indice.json").read_text())["herramientas"]
+
+    def test_added_listed_and_removed(self):
+        system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
+        add = ("¿Agregamos herramientas", {"event": "add_files", "paths": [
+            self.script("saludo.sh"), self.script("mala.sh", "echo nada\n"), self.script("b.txt")]})
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, add, TOOLS, GO, END)
+        page = self.ui.page("¿Agregamos herramientas")
+        self.assertIn("mala.sh: falta la línea", page["error"])
+        self.assertIn("b.txt: tiene que ser", page["error"])
+        self.assertIn("no puede revisar", page["text"])
+        self.assertNotIn("add_folder", page["files"])
+        self.assertIn("saludo.sh", self.ui.page("Todo listo")["text"])
+        self.assertEqual(list(self.index()), ["saludo.sh"])
+        # La segunda vez aparece tildada; destildarla la saca.
+        self.run_wizard(system, START, DISK, MODE, AI, ISO,
+                        ("¿Agregamos herramientas", {"event": "next", "checked": []}), GO, END)
+        self.assertEqual(self.index(), {})
+        self.assertFalse((self.drive / "MIIA/herramientas-propias/saludo.sh").exists())
+
+    def test_without_tools_nothing_is_written(self):
+        system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
+        self.run_wizard(system, START, DISK, MODE, AI, ISO, TOOLS, GO, END)
+        self.assertFalse((self.drive / "MIIA/herramientas-propias").exists())
 
 
 class Session(unittest.TestCase):
@@ -307,7 +343,7 @@ class Session(unittest.TestCase):
         return code
 
     def test_whole_installation(self):
-        self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, GO, END), 0)
+        self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, TOOLS, GO, END), 0)
 
     def test_without_permission_or_with_a_bad_package(self):
         self.system.is_admin = lambda: False
@@ -322,12 +358,12 @@ class Session(unittest.TestCase):
 
     def test_failure_halfway_says_so(self):
         with mock.patch.object(setup_drive, "install", side_effect=InstallerError("se llenó")):
-            self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, GO, ("No se pudo", "seguir")), 1)
+            self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, TOOLS, GO, ("No se pudo", "seguir")), 1)
         self.assertIn("se llenó", self.ui.pages[-1]["text"])
         self.assertIn("incompleta", self.ui.pages[-1]["text"])
         self.assertEqual(self.system.calls[-1], ("finish",))        # igual se suelta la unidad
         with mock.patch.object(setup_drive, "install", side_effect=Cancelled):
-            self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, GO, ("cancelada", "seguir")), 130)
+            self.assertEqual(self.run_session(START, DISK, MODE, AI, ISO, TOOLS, GO, ("cancelada", "seguir")), 130)
 
     def test_unexpected_error_is_saved(self):
         class Broken(wizard.Wizard):
@@ -398,7 +434,7 @@ class Channel(unittest.TestCase):
             self.window.wait_ready(0.01)
 
     def test_only_offered_answers_are_accepted(self):
-        files = {"title": "x", "files": {"items": [{}]}}
+        files = {"title": "x", "files": {"items": [{}], "add_files": "x", "add_folder": "x"}}
         bad = [(self.PAGE, {"event": "borrar"}), (self.PAGE, {"event": "next"}), (self.PAGE, {"event": "next", "choice": 1}),
                (self.PAGE, {"event": "next", "choice": 2}), (self.PAGE, {"event": "next", "choice": True}),
                (self.PAGE, {"event": "next", "choice": -1}), (self.PAGE, {"event": "add_files", "paths": ["/x"]}),

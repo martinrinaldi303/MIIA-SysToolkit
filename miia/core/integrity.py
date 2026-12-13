@@ -133,14 +133,18 @@ class RuntimeGuard:
         self.install_root = install_root
         self.portable = portable  # portable.Pack o None (ADR 0023)
 
-    def stage(self, tool_dir: Path, script: Path, binaries=()) -> tuple[Path, Path, Path]:
+    def stage(self, tool_dir: Path, script: Path, binaries=(), source: bytes | None = None) -> tuple[Path, Path, Path]:
         """Devuelve (directorio temporal, script copiado, carpeta de la herramienta copiada).
 
         `binaries`: los que declara la herramienta. Los que la distro no tiene y la unidad sí
-        se copian verificados a `MIIA/portable/` y `common.sh` los agrega al final del PATH."""
-        tool_rel = tool_dir.resolve().relative_to(self.root.resolve()).as_posix()
+        se copian verificados a `MIIA/portable/` y `common.sh` los agrega al final del PATH.
+
+        `source`: contenido de una herramienta propia (ADR 0029). No está en el manifiesto firmado:
+        se escribe tal como se leyó al arrancar, no lo que haya ahora en la unidad."""
+        tool_rel = f"tools/propias/{script.stem}" if source is not None \
+            else tool_dir.resolve().relative_to(self.root.resolve()).as_posix()
         wanted = [p for p in self.files if p.startswith(tool_rel + "/") or p.startswith("tools/_lib/")]
-        if not any(p.startswith(tool_rel + "/") for p in wanted):
+        if source is None and not any(p.startswith(tool_rel + "/") for p in wanted):
             raise IntegrityError(f"{tool_rel} no está en el manifiesto firmado")
         base = Path(tempfile.mkdtemp(prefix="miia-tool-"))
         os.chmod(base, 0o700)
@@ -153,6 +157,9 @@ class RuntimeGuard:
                 dest = runtime / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
+            if source is not None:
+                (runtime / tool_rel).mkdir(parents=True, exist_ok=True)
+                (runtime / tool_rel / script.name).write_bytes(source)
             # Dónde está la carpeta MIIA de verdad, para lo que no es código (los paquetes de
             # escritorio guardados en la unidad). Antes se enlazaba `packages/` solo si ya
             # existía: la primera descarga quedaba en esta copia y se borraba (2026-12-10, Arch).

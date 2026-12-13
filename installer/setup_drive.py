@@ -19,7 +19,7 @@ from deploy import ventoy_config
 from installer import InstallerError
 from installer.download import CHUNK, Asset, is_valid
 from installer.package import INJECTION, Package
-from miia.core import integrity
+from miia.core import integrity, user_tools
 
 MARGIN = 64 * 1024 * 1024
 RUNTIME = "MIIA/runtime/"
@@ -150,6 +150,23 @@ def write_record(root: Path, pkg: Package, ventoy_version: str | None) -> None:
     data = {"miia": pkg.version, "ventoy": ventoy_version or old.get("ventoy"),
             "fecha": datetime.now(timezone.utc).strftime("%Y-%m-%d")}
     (root / RECORD).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def own_tools(root: Path | None) -> tuple[list[user_tools.UserTool], list[str]]:
+    """Las herramientas propias que ya están en la unidad (ADR 0029) y los problemas de las que no sirven."""
+    if root is None:
+        return [], []
+    try:
+        return user_tools.installed(root / "MIIA" / user_tools.FOLDER)
+    except OSError as exc:
+        return [], [f"no se pudieron leer las herramientas de la unidad: {exc}"]
+
+
+def save_own_tools(root: Path, tools: list[user_tools.UserTool]) -> None:
+    try:
+        user_tools.save(root / "MIIA" / user_tools.FOLDER, tools)
+    except (OSError, user_tools.UserToolError) as exc:
+        raise InstallerError(f"no se pudieron guardar las herramientas propias: {exc}") from exc
 
 
 def install(root: Path, pkg: Package, model: Path | None, entry, ventoy_version: str | None,

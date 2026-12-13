@@ -8,11 +8,13 @@ Una sola tabla para saber qué está hecho, qué es experimental y qué está pl
 
 | Función | Estado | Dónde se probó | Notas |
 |---|---|---|---|
-| Detección del entorno (adaptadores `debian_live`, `archiso`, `dracut_live`, genérico) | Implementado | Arch, Kali, Fedora, GParted (VM); Kali (equipo real); tests unitarios en Linux en 8 ISO (VM, 2026-12-10) | Tails: sin probar. Rocky 10.3 no arranca sin x86-64-v3. |
+| Detección del entorno (adaptadores `debian_live`, `archiso`, `dracut_live`, genérico) | Implementado | Arch, Kali, Fedora, GParted (VM); Kali (equipo real); tests unitarios en Linux en 8 ISO (VM, 2026-12-10) | Tails 7.11 sin contraseña de administrador: VM (2026-12-13). Persistencia de Ventoy en Arch y Kali: VM (2026-12-13). Rocky 10.3 no arranca sin x86-64-v3. |
 | Planificador, política R0-R4 y ejecutor | Implementado | Arch, Kali (VM y vía Ventoy); Kali (equipo real) | R4 apagado por defecto. |
 | Memoria persistente SQLite en la unidad | Implementado | Arch, Kali, Fedora (VM); Kali (equipo real) | Sesiones simultáneas con candado: probado en Kali vía Ventoy (`flock` en exFAT). |
 | Lanzador `miia` (LiveInjection) | Implementado | Arch, Kali, Ubuntu 26.10, Mint 22.3 y Fedora 45 vía Ventoy (Fedora con Ventoy 1.1.19 y el parche de `rhel7`, 2026-12-11); Kali (equipo real) | Ícono del menú probado en Mint (Cinnamon) y Fedora (GNOME). En Fedora, las herramientas de root todavía fallan por `sudo` (pendiente). Clonezilla no tiene entrada en `ventoy.json`: se monta `/dev/dm-1` a mano. |
 | IA local (`llama-server`, Qwen) | Implementado | Kali y Arch vía Ventoy (Medium); Arch vía Ventoy (Lite); Arch equipo real (Lite, 2026-12-12); Kali y Arch equipo real (Advanced) | Con el Lite, la tarea la eligen las reglas (ADR 0025) y la IA solo conversa (ADR 0027). Solo CPU. En distros con OpenSSL 4 (Ubuntu 26.10) usa el OpenSSL 3 de la unidad (ADR 0022): probado en Ubuntu 26.10 vía Ventoy. Desde el 2026-12-10, los valores que el modelo propone se descartan si el usuario no los escribió (`grounded`): sin probar en ISO. |
+| Herramientas propias del usuario | Experimental | Arch vía Ventoy (VM, 2026-12-13), elegidas por la IA (Medium). Página del instalador: Windows, en simulación | ADR 0029. MIIA no revisa qué hacen. Denegadas en Tails. |
+| Windows PE | Planificado | Hiren's vía Ventoy (VM, 2026-12-13): la inyección y Python funcionan | Sin adaptador ni herramientas para Windows. |
 | `/explicar` | Experimental | Kali vía Ventoy (Medium) | Calidad y tiempos en equipo real: sin medir. |
 | Charla sin modelo y conversación libre (`chat`) | Experimental | Charla: Kali vía Ventoy. `chat` con el Lite: Arch (VM, 2026-12-12). Con Advanced: Arch, equipo real (2026-12-12). Con Medium: solo tests | ADR 0012 y 0027. El Lite se equivoca al explicar y a veces nombra un comando; no ejecuta nada. |
 | Aviso de una segunda IA de MIIA | Experimental | Kali vía Ventoy (detección con `llama-server` real) | Lee `/proc`. |

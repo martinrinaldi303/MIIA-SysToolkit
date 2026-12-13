@@ -120,6 +120,9 @@ def assemble(root: Path, secret: bytes, python_zip: Path, injection: bytes, bin_
     launch = REPO / "installer" / "launch"
     for name in ("instalar.py", "instalar.sh"):
         (root / name).write_bytes((launch / name).read_bytes().replace(b"\r\n", b"\n"))
+    (root / "ejemplos").mkdir()
+    for src in sorted((launch / "ejemplos").iterdir()):
+        (root / "ejemplos" / src.name).write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
     cmd = (launch / "Instalar-MIIA.cmd").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     (root / "Instalar-MIIA.cmd").write_bytes(cmd)
     (root / "LICENSE").write_bytes((REPO / "LICENSE").read_bytes().replace(b"\r\n", b"\n"))
