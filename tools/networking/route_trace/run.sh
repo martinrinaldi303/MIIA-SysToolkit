@@ -16,7 +16,10 @@ miia_require_root
 # -r: informe al final; -w: nombres completos; -c 10: diez sondas por salto; -n: sin
 # resolver cada salto (más rápido y sin depender del DNS para los intermedios).
 miia_section "Ruta hacia $target (10 sondas por salto)"
-out="$(mtr -r -w -n -c 10 -- "$target" 2>&1)" || miia_die 1 "mtr no pudo trazar la ruta: $(printf '%s' "$out" | tail -n 1)"
+out="$(mtr -r -w -n -c 10 -- "$target" 2>&1)" || {
+    miia_has_route || miia_die 1 "este equipo no tiene salida a otras redes (no hay puerta de enlace): revisá primero el cable y la IP"
+    miia_die 1 "mtr no pudo trazar la ruta: $(printf '%s' "$out" | tail -n 1)"
+}
 printf '%s\n' "$out"
 
 miia_section "Interpretación"

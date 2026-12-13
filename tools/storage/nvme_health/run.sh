@@ -26,6 +26,8 @@ nvme id-ctrl "$ctrl" 2>/dev/null | awk -F: '
 
 miia_section "Registro de salud (SMART/Health)"
 log="$(nvme smart-log "$device" 2>&1)" || miia_die 1 "nvme no pudo leer el registro de salud: $(printf '%s' "$log" | head -n 1)"
+# nvme-cli 3.x avisa en inglés que el nombre del comando va a cambiar: no es un dato del disco.
+log="$(printf '%s\n' "$log" | grep -v "^WARNING: .*deprecated")"
 printf '%s\n' "$log"
 
 miia_section "Interpretación"

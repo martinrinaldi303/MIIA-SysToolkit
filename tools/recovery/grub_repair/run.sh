@@ -14,6 +14,9 @@ while [ "$#" -gt 0 ]; do
 done
 miia_valid_block_device "$disk" || miia_die 2 "disco inválido o inexistente"
 [ -e "/sys/class/block/${disk#/dev/}/partition" ] && miia_die 2 "--disk debe ser el disco entero (p. ej. /dev/sda), no una partición"
+if miia_on_own_drive "$disk"; then
+    miia_die 5 "$disk es la unidad desde la que corre MIIA: instalarle GRUB le borra el arranque de Ventoy. Elegí el disco del Linux a reparar."
+fi
 [[ "$root" == /* ]] && [ -d "$root/boot" ] || miia_die 2 "--root debe ser la raíz montada del Linux a reparar (con boot/)"
 [ "$root" != / ] || miia_die 2 "esto repara otro sistema montado, no el live"
 if [ ! -e "$root/boot/grub/grub.cfg" ] && [ ! -e "$root/boot/grub2/grub.cfg" ]; then

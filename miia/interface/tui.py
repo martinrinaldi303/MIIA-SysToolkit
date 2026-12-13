@@ -18,6 +18,7 @@ from miia import __version__
 from miia.ai.explainer import explainable
 from miia.ai.intent_parser import REFUSED_REPLY, RulesBackend, is_refused
 from miia.core import handoff as handoff_mod
+from miia.core.inventory import MOUNT_ACTION, human_size
 from miia.interface.presenters import present
 from miia.core.context_detector import host_fingerprint
 from miia.core.reporting import ReportError, build_report, write_report
@@ -29,6 +30,10 @@ from miia.interface.memory_view import MemoryView
 from miia.interface import smalltalk
 
 PREVIEW_LINES = 25
+# Lo más útil de un informe va al final, y en pantalla quedaba cortado (2026-12-13: la salud del
+# NVMe mostraba los números y no qué quieren decir). Estas secciones se muestran siempre.
+CONCLUSIONS = ("== Interpretación ==", "== Resumen ==", "== Diagnóstico ==", "== Conclusión ==")
+CONCLUSION_LINES = 15
 
 # Orden y nombre de cada área en /intenciones (prefijo del id de la intención).
 AREAS = {
@@ -45,7 +50,7 @@ AREAS = {
 HELP = """Comandos:
   /herramientas   lista las herramientas y si están disponibles en este entorno
   /intenciones    lista lo que MIIA sabe resolver y ejemplos de palabras clave
-  /experto        elegir una herramienta a mano
+  /experto        elegir una herramienta a mano (/experto 23 va directo a la 23)
   /entorno        muestra el entorno detectado y la evidencia
   /historial      operaciones de esta sesión
   /persistencia   estado de la memoria persistente y sesiones anteriores
@@ -79,6 +84,18 @@ NOTHING_FOUND = {
     "ipv4_cidr": "no encontré una red local privada de /22 o más chica conectada a este equipo",
     "string": "no encontré placas de red en este equipo",
 }
+
+
+def preview(lines: list[str]) -> list[str]:
+    """Lo que entra en pantalla: el principio y, si quedó afuera, la conclusión del informe."""
+    if len(lines) <= PREVIEW_LINES:
+        return lines
+    start = max((i for i, ln in enumerate(lines) if ln.strip() in CONCLUSIONS), default=None)
+    if start is None or start + 1 < PREVIEW_LINES - 3:
+        return lines[:PREVIEW_LINES] + [f"... ({len(lines) - PREVIEW_LINES} líneas más en el informe)"]
+    head, tail = min(PREVIEW_LINES, start), lines[start:start + CONCLUSION_LINES]
+    hidden = len(lines) - head - len(tail)
+    return lines[:head] + ([f"... ({hidden} líneas más en el informe)"] if hidden else []) + tail
 
 
 class Terminal:
@@ -133,7 +150,7 @@ def describe_device(device: str, sys_block: Path = SYS_BLOCK) -> str:
         pass
     try:
         size = int((node / "size").read_text(encoding="ascii").strip()) * 512
-        parts.append(f"{size / 1e9:.1f} GB")
+        parts.append(human_size(size))
     except (OSError, ValueError):
         pass
     return f"{device} ({', '.join(parts)})" if parts else f"{device} (sin datos del dispositivo)"
@@ -176,7 +193,8 @@ class TerminalUI:
         if optional:
             empty = sanitize_text(empty)
         real = [o for o in options or [] if not o.action]
-        if options is not None and not real:
+        browsing = any(o.action and o.value != MOUNT_ACTION for o in options or [])  # dentro de una carpeta
+        if options is not None and not real and not browsing:
             if param["type"] == "path":
                 roots = ", ".join(param.get("allowed_roots", []))
                 more = ": podés montar una ahora" if options else ": montalo primero"
@@ -186,15 +204,17 @@ class TerminalUI:
         if not options:
             answer = t.ask(f"{'Valor' if options is None else 'Escribilo a mano'} ({empty}): ")
             return "" if optional and answer == "" else (answer or None)
-        values = [sanitize_text(o.value) for o in real]
+        values = [sanitize_text(o.show or o.value) for o in real]
         width = min(max((len(v) for v in values), default=0), 28)
         for i, opt in enumerate(options, 1):
             label = sanitize_text(opt.label)
             if opt.action:
                 t.write(f"  {i:2}. → {label}")
             else:
-                t.write(f"  {i:2}. {sanitize_text(opt.value):<{width}}" + (f"  {label}" if label else ""))
+                t.write(f"  {i:2}. {sanitize_text(opt.show or opt.value):<{width}}" + (f"  {label}" if label else ""))
         typed = "" if param["type"] == "enum" else " o escribí otro valor"
+        if param.get("path_kind") == "file":
+            typed = " (una carpeta se abre) o escribí la ruta"
         while True:
             answer = t.ask(f"Elegí un número{typed} ({empty}): ")
             if answer is None:
@@ -243,10 +263,8 @@ class TerminalUI:
         else:
             lines = sanitize_text(result["stdout"]).rstrip().splitlines()
         if lines:
-            for ln in lines[:PREVIEW_LINES]:
+            for ln in preview(lines):
                 self.term.write("    " + ln)
-            if len(lines) > PREVIEW_LINES:
-                self.term.write(f"    ... ({len(lines) - PREVIEW_LINES} líneas más en el informe)")
         err = sanitize_text(result["stderr"]).strip()
         if err and status != "ok":
             self.term.write("    " + err.splitlines()[-1])
@@ -265,6 +283,7 @@ class App:
         self.integrity = integrity
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
+        self.listed = False  # ¿/experto ya mostró la lista?
         self.memory_view = MemoryView(session, term)
         self.ai = AiView(session, term)
         # Comando a ejecutar después de cerrar MIIA (ADR 0019); lo lanza __main__.
@@ -351,10 +370,22 @@ class App:
         self.t.write("")
         self.t.write("Para elegir una herramienta a mano: /experto. Identificadores técnicos: /herramientas.")
 
-    def expert(self) -> None:
-        tools = self.list_tools()
-        choice = self.t.ask("Número de herramienta (vacío cancela): ")
+    def expert(self, choice: str = "") -> None:
+        tools = sorted(self.s.registry.tools.values(), key=lambda tl: tl.id)
         if not choice:
+            # La lista entera se muestra la primera vez: probando una tras otra, las 50 líneas
+            # tapaban el resultado anterior (2026-12-13).
+            if not self.listed:
+                self.list_tools()
+                self.listed = True
+            choice = self.t.ask("Número de herramienta (? muestra la lista, vacío cancela): ") or ""
+            if choice == "?":
+                self.list_tools()
+                choice = self.t.ask("Número de herramienta (vacío cancela): ") or ""
+        if not choice:
+            return
+        if choice.startswith("/"):
+            self.t.warn(f"acá va un número: {sanitize_text(choice)} es un comando, escribilo donde dice «Usuario>»")
             return
         if not choice.isdigit() or not 1 <= int(choice) <= len(tools):
             self.t.bad("opción inválida")
@@ -446,6 +477,13 @@ class App:
     def handle_text(self, text: str) -> None:
         # Charla (saludos, gracias, qué podés hacer): respuesta inmediata, sin modelo (ADR 0012).
         kind = smalltalk.classify(text)
+        if kind == "commands":
+            self.t.write(HELP)
+            return
+        if kind == "ai_help":
+            self.say("la IA ya está activa. /ia muestra el estado y /ia detener la apaga." if self.ai.active
+                     else smalltalk.AI_HELP)
+            return
         if kind is not None:
             self.say(smalltalk.reply(kind, self.capabilities()))
             return
@@ -551,7 +589,6 @@ class App:
             "/ayuda": lambda: self.t.write(HELP),
             "/herramientas": self.list_tools,
             "/intenciones": self.list_intents,
-            "/experto": self.expert,
             "/entorno": self.environment,
             "/historial": self.history,
             "/persistencia": self.persistence,
@@ -571,6 +608,9 @@ class App:
                 name, _, rest = line.partition(" ")
                 if name == "/memoria":
                     self.memory_view.command(rest)
+                    continue
+                if name == "/experto":
+                    self.expert(rest.strip())
                     continue
                 if name == "/ia":
                     self.ai.command(rest)

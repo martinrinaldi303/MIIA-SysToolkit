@@ -28,7 +28,8 @@ EXPLAIN_MAX_TOKENS = 450
 RESERVED_TOKENS = 2400
 CHARS_PER_TOKEN = 2.5
 MIN_OUTPUT_CHARS = 1200
-RAN = ("ok", "error", "timeout", "unsupported", "missing_dependency", "insufficient_privilege")
+# "invalid_args": la herramienta corrió y dijo por qué no sirven esos datos.
+RAN = ("ok", "error", "timeout", "unsupported", "invalid_args", "missing_dependency", "insufficient_privilege")
 
 
 def output_budget(ctx_size: int | None) -> int:
@@ -87,6 +88,8 @@ def build_messages(registry: Registry, entry: dict, choices: list[str], allowed:
         "1) qué muestra el resultado, 2) si hay algo mal o raro y qué tan grave es, 3) qué conviene revisar después.",
         "Reglas:",
         "- Basate solo en la salida. Si algo no está en la salida, decí que no se puede saber; no inventes valores.",
+        "- Que el programa termine en «ok» solo dice que pudo correr, no que lo revisado esté bien:",
+        "  eso lo dice la salida. Si hay líneas [AVISO] o [ATENCIÓN], explicalas primero.",
         "- No escribas comandos, scripts ni rutas para ejecutar. Para sugerir el próximo paso usá el campo next,",
         "  solo con ids de esta lista (o dejalo vacío):",
         *[f"  - {i}: {allowed[i]['summary']['es']}" for i in choices],
@@ -102,7 +105,7 @@ def build_messages(registry: Registry, entry: dict, choices: list[str], allowed:
     for r in ran:
         tool = registry.tools[r["tool_id"]]
         parts.append(f"Herramienta: {tool.id} ({tool.manifest['summary']['es']}). "
-                     f"Estado: {r['status']}, código de salida: {r['exit_code']}.")
+                     f"Cómo terminó el programa: {r['status']}, código de salida: {r['exit_code']}.")
         parts.append(_block("SALIDA", result_text(tool, r), per_tool))
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(parts)}]
 

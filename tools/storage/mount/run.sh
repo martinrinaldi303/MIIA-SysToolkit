@@ -21,9 +21,31 @@ miia_require_root
 
 name="$(basename "$device")"
 current="$(findmnt -rn -S "$device" -o TARGET 2>/dev/null | head -n 1 || true)"
+if [ "$mode" = escritura ] && miia_on_own_drive "$device"; then
+    miia_die 5 "$device es de la unidad desde la que corre MIIA: no se monta con escritura. Para guardar algo en la unidad, elegí su carpeta (ya está montada)."
+fi
+remounting=""
 if [ -n "$current" ]; then
-    echo "$device ya está montada en $current: no hace falta montarla otra vez."
-    exit 0
+    case ",$(findmnt -rn -M "$current" -o OPTIONS 2>/dev/null | head -n 1)," in
+        *,ro,*) now=lectura ;;
+        *) now=escritura ;;
+    esac
+    if [ "$now" = "$mode" ]; then
+        echo "$device ya está montada en $current: no hace falta montarla otra vez."
+        exit 0
+    fi
+    if [ "$mode" = lectura ]; then
+        echo "[AVISO] $device ya está montada en $current, pero CON ESCRITURA. Para pasarla a solo lectura, desmontala y volvé a montarla."
+        exit 0
+    fi
+    # Pidieron escritura y está en solo lectura (2026-12-13: se contestaba «ok» y seguía igual).
+    # Solo se vuelve a montar lo que montó MIIA, y sin forzar.
+    [ "$current" = "/mnt/miia/$name" ] \
+        || miia_die 5 "$device está montada en $current en SOLO LECTURA: desmontala y volvé a montarla con escritura"
+    umount -- "$current" 2>/dev/null \
+        || miia_die 1 "$device está en SOLO LECTURA en $current y no se pudo desmontar (hay algo usándola): cerralo y probá de nuevo"
+    remounting=1
+    echo "Estaba montada en solo lectura: la vuelvo a montar con escritura."
 fi
 holders=(/sys/class/block/"$name"/holders/*)
 if [ "${#holders[@]}" -gt 0 ]; then
@@ -85,6 +107,7 @@ if [ -n "$failed" ]; then
     if [ "$fstype" = ntfs ] && [ "$mode" = escritura ]; then
         echo "Si Windows quedó hibernado o con inicio rápido, apagalo del todo desde Windows o montala en lectura."
     fi
+    [ -z "$remounting" ] || echo "Quedó desmontada: para revisarla, montala de nuevo en lectura."
     miia_die 1 "no se pudo montar $device"
 fi
 

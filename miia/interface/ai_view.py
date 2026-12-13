@@ -187,7 +187,10 @@ class AiView:
     # --- explicación de resultados (ADR 0011) ---------------------------------------------
     def explain(self, entry: dict | None) -> None:
         if not explainer.explainable(entry):
-            self.t.warn("todavía no hay un resultado para explicar")
+            last = entry["results"][-1]["status"] if entry and entry["results"] else None
+            self.t.warn({"cancelled": "la última operación se canceló: no hay un resultado para explicar",
+                         "denied": "la última operación no se ejecutó: no hay un resultado para explicar",
+                         }.get(last, "todavía no hay un resultado para explicar"))
             return
         if not self.active:
             self.t.warn("la explicación la hace la IA local: activala con /ia iniciar")

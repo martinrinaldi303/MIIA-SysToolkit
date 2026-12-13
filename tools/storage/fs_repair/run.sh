@@ -13,6 +13,9 @@ miia_valid_block_device "$device" || miia_die 2 "dispositivo inválido o inexist
 miia_require blkid findmnt
 miia_require_root
 
+if miia_on_own_drive "$device"; then
+    miia_die 5 "$device es de la unidad desde la que corre MIIA: no se repara desde acá. Si no arranca, usá la reparación del instalador de MIIA en otra PC."
+fi
 fstype="$(blkid -o value -s TYPE -- "$device" 2>/dev/null || true)"
 [ -n "$fstype" ] || miia_die 5 "no se reconoce un sistema de archivos en $device"
 # Reparar algo en uso lo daña: incluye lo montado a través de device-mapper (la unidad Ventoy).

@@ -199,6 +199,13 @@ def validate_value(param: dict, raw: object, *, block_device_exists: Callable[[s
         if not _HOSTNAME_RE.match(raw):
             errors.append(f"{name}: '{raw}' no es un nombre de host válido")
             return None
+        if re.fullmatch(r"[0-9.]+", raw):
+            # «1» pasaba por nombre y mtr lo tomaba como 0.0.0.1 (2026-12-13).
+            try:
+                ipaddress.IPv4Address(raw)
+            except ValueError:
+                errors.append(f"{name}: '{raw}' no es una dirección IP completa, p. ej. 8.8.8.8")
+                return None
         return raw.lower()
 
     if ptype == "string":

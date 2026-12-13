@@ -2,6 +2,55 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-13: las 50 herramientas, una por una, en el equipo real
+
+Martín recorrió la lista de `/experto` en su PC (Arch, kernel 7.3.6, arranque BIOS, pendrive de 128 GB, Qwen3-8B). Revisado con sus 52 fotos; la auditoría del pendrive coincide, y la base está íntegra. Su opinión: en general, muy bien.
+
+- **Terminaron bien (28):** 1, 4, 13 a 18, 21, 22, 25, 26, 28, 34, 35, 37 a 47, 49 y 50. La 45 leyó el NVMe entero (1024 GB en 12 min 48 s, sin bloques ilegibles).
+- **No correspondían, y MIIA lo dijo (8):** 3 (falta `gdb`), 5, 6 y 33 (mismo disco o disco montado), 9 (no es un Linux), 11 (partición sin sistema de archivos), 29 (sin Wi-Fi) y 36 (sin reglas YARA).
+- **Fallaron sin red (4):** 19, 24 (además, con «1» como destino), 27 y 48.
+- **Sin completar (7):** 2, 7, 8 y 10 (piden un archivo), 20 (sin red), 23 y 30.
+- **No se corrieron (3):** 12, 31 y 32.
+
+### El equipo sin red
+
+- La placa tenía enlace, pero ninguna IPv4, **antes** de usar la herramienta 19, la primera que puede cambiar la red. Pedir DHCP no obtuvo dirección y el enlace estaba a 10 Mb/s.
+- Horas después, en Windows, la misma placa negocia 1 Gb/s y tiene IP.
+- Martín cree que cerró el puerto del router. Es compatible con lo que se ve, pero las fotos no lo prueban. Ninguna herramienta de MIIA configura el router.
+- Las herramientas de red quedan sin probar con una red que funcione.
+
+### Fallas encontradas
+
+1. Pedir un archivo (2, 7, 8 y 10) ofrece solo carpetas, y elegir una siempre da error: hace falta poder recorrerlas.
+2. `storage.mount` con `mode=escritura` sobre una partición ya montada en solo lectura contesta «ok, no hace falta montarla otra vez», y sigue en solo lectura.
+3. `storage.fs_repair` y `storage.mount` con escritura aceptan la `VTOYEFI` de la propia unidad de MIIA. No hubo daño a la vista (`fsck` no encontró errores), pero no debería ofrecerse.
+4. Un destino marcado «MISMO DISCO: elegí otro» se puede elegir igual, y recién se rechaza después de pedir el nombre y la autorización.
+5. Sin red, los mensajes no ayudan: la 19 no menciona el enlace a 10 Mb/s, la 27 pregunta si el otro equipo espera, y la 48 intenta bajar paquetes y muestra los errores de cada espejo.
+6. `network.dns_config` repite la lista de interfaces y no dice que no hay servidores DNS.
+7. «Como activo la ia» no se reconoce.
+8. `/experto` reimprime las 50 herramientas cada vez.
+9. Menores: la 42 ofrece un disco USB y muestra un aviso de `nvme` en inglés; la 1 muestra líneas `[33B blob data]`.
+
+10. En el registro: la captura de paquetes (23) falló porque el destino estaba montado en solo lectura, y el mensaje no lo decía.
+
+Se repitieron tres de la lista anterior: `/explicar` después de cancelar, los discos en JSON y las reglas YARA.
+
+### Corregido
+
+- **La unidad de MIIA, protegida** (`miia_on_own_drive` en `common.sh`): no se repara, no se monta con escritura y no se le instala GRUB. Lo de GRUB apareció al revisar: `recovery.grub_repair` la aceptaba y le habría borrado el arranque.
+- **Montar:** si la partición está en solo lectura y se pide escritura, se vuelve a montar (solo lo que montó MIIA, sin forzar) o termina con error.
+- **Destinos:** el mismo disco y lo montado en solo lectura se rechazan al elegirlos, y se vuelve a preguntar (`inventory.destination_problem`).
+- **Archivos:** elegir una carpeta la abre. Se recorre con números, con las mismas raíces y exclusiones.
+- **Sin red:** 19, 24, 27 y 48 dicen la causa probable, y la 48 no intenta bajar nada. `dns_config` dice si no hay servidores. Un destino como «1» se rechaza.
+- **Pantalla:** los discos en forma de árbol, la conclusión del informe siempre visible, y `/experto` lista una sola vez (`/experto 37` va directo).
+- **Charla y memoria:** «cómo activo la ia» y «me das los comandos» se entienden; «qué podés hacer para ver si tengo virus» ya no es charla; las experiencias de otra intención necesitan más parecido.
+- **`/explicar`:** dice si lo último se canceló, explica los rechazos de una herramienta, y se le aclara al modelo que «ok» es solo que el programa corrió (esto último, sin probar con el modelo).
+- **Menores:** la 42 ofrece solo NVMe y filtra el aviso en inglés; la 1 muestra el mensaje completo; el firewall avisa si no hay reglas; YARA dice que la unidad no trae reglas.
+
+Probado en la VM `miia-ventoy` (Arch 2026.12.01 desde el USB real, disco inmutable) con el runtime firmado: 544 tests y cada protección, con la partición de arranque del USB y un disco falso de `scsi_debug`. La falta de red se simuló con `unshare -n` y programas de reemplazo. Sin probar: la salud del NVMe y el DHCP en el equipo real, y las herramientas de red con una red que funcione.
+
+El mismo día se actualizó el pendrive de 128 GB con ese runtime: firma y copia verificadas; datos, modelos e ISO sin cambios, y la partición de arranque con sus valores correctos.
+
 ## 2026-12-12: el instalador, probado en un pendrive real
 
 Martín decidió las opciones recomendadas: Python embebible oficial en Windows, solo discos USB, M3 para después y Windows PE después del instalador (ADR 0024).

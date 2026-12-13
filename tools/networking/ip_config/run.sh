@@ -45,12 +45,16 @@ case "$mode" in
         echo "Quitada $address de $iface."
         ;;
     dhcp)
+        no_lease() {  # no_lease <mensaje>: si el enlace explica la falla, se dice
+            local hint; hint="$(miia_link_hint "$iface")"
+            miia_die 1 "$1. ${hint:-El cable tiene enlace, pero nadie contestó: revisá que el router dé direcciones (DHCP) y que ese puerto esté habilitado}."
+        }
         if command -v nmcli >/dev/null 2>&1 && nmcli -t -f RUNNING general 2>/dev/null | grep -qx running; then
-            nmcli device connect "$iface" || miia_die 1 "NetworkManager no pudo conectar $iface"
+            nmcli device connect "$iface" || no_lease "NetworkManager no pudo conectar $iface"
         elif command -v dhcpcd >/dev/null 2>&1; then
-            timeout 60 dhcpcd -4 -1 "$iface" || miia_die 1 "dhcpcd no obtuvo dirección en $iface"
+            timeout 60 dhcpcd -4 -1 "$iface" || no_lease "dhcpcd no obtuvo dirección en $iface"
         elif command -v dhclient >/dev/null 2>&1; then
-            timeout 60 dhclient -4 -1 "$iface" || miia_die 1 "dhclient no obtuvo dirección en $iface"
+            timeout 60 dhclient -4 -1 "$iface" || no_lease "dhclient no obtuvo dirección en $iface"
         else
             miia_die 3 "no hay NetworkManager, dhcpcd ni dhclient"
         fi

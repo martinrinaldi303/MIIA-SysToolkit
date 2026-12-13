@@ -168,6 +168,10 @@ if [ "$target" = live ] && [ "$action" = instalar ] && [ -z "$dm_active" ] && [ 
     esac
 fi
 
+if [ "$source" = internet ] && ! miia_has_route; then
+    miia_die 1 "hace falta Internet y este equipo no tiene salida (no hay puerta de enlace): revisá el cable y la IP. No se cambió nada."
+fi
+
 mem_avail_mb() { awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo; }
 free_mb() { df -Pm "$1" | awk 'NR==2 {print $4}'; }
 

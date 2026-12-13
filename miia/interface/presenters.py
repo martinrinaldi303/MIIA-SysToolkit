@@ -52,7 +52,36 @@ def _net(parsed: dict) -> list[str]:
     return lines
 
 
-PRESENTERS = {"network.interface_diagnostic": _net}
+def _disks(parsed: dict) -> list[str]:
+    devices = parsed.get("blockdevices")
+    if not isinstance(devices, list):
+        raise ValueError("blockdevices no es una lista")
+    lines = []
+
+    def walk(dev: dict, depth: int) -> None:
+        # Las columnas cambian con la versión de lsblk: mountpoints (lista) o mountpoint.
+        mounts = dev.get("mountpoints") or [dev.get("mountpoint")]
+        parts = [str(dev.get("size") or "?")]
+        if depth == 0:
+            parts += [str(dev[k]).strip() for k in ("tran", "model") if dev.get(k)]
+        if dev.get("fstype"):
+            parts.append(str(dev["fstype"]) + (f" «{dev['label']}»" if dev.get("label") else ""))
+        where = ", ".join(str(m) for m in mounts if m)
+        if where:
+            parts.append(f"montado en {where}")
+        if dev.get("ro") in (True, "1", 1):
+            parts.append("solo lectura")
+        lines.append("    " * depth + f"{dev.get('path') or dev.get('name') or '?'}  " + " · ".join(parts))
+        for child in dev.get("children") or []:
+            if depth < 6:
+                walk(child, depth + 1)
+
+    for device in devices:
+        walk(device, 0)
+    return lines or ["no se encontraron discos"]
+
+
+PRESENTERS = {"storage.block_devices": _disks, "network.interface_diagnostic": _net}
 
 
 def present(tool_id: str, parsed) -> list[str]:

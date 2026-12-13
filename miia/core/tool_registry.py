@@ -119,7 +119,7 @@ def _check_manifest(manifest: dict, directory: Path) -> Path:
         if p["type"] == "path" and not p.get("allowed_roots"):
             errors.append(f"parámetro path '{p['name']}' sin allowed_roots")
         suggest = p.get("suggest")
-        suggest_types = {"disk": "block_device", "partition": "block_device", "interface": "string",
+        suggest_types = {"disk": "block_device", "partition": "block_device", "nvme": "block_device", "interface": "string",
                          "gateway": "ipv4_interface"}
         if suggest and p["type"] != suggest_types[suggest]:
             errors.append(f"parámetro '{p['name']}': suggest {suggest} solo vale para {suggest_types[suggest]}")

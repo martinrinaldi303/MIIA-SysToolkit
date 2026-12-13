@@ -20,6 +20,21 @@ _BYE = {"chau", "adios", "nos", "vemos", "hasta", "luego", "bye", "me", "voy", "
 _CAN = ("que podes hacer", "que sabes hacer", "que haces", "para que servis", "que puedo pedirte",
         "que puedo pedir", "como funcionas", "quien sos", "que sos", "what can you do", "who are you",
         "en que me podes ayudar", "en que me ayudas")
+# Lo que puede acompañar a esas frases sin ser un pedido. «Qué podés hacer para ver si tengo virus»
+# las contiene, pero pide algo: mostraba la presentación de MIIA (2026-12-12, equipo real).
+_CAN_EXTRA = {"hola", "buenas", "che", "miia", "vos", "por", "mi", "me", "con", "en", "de", "a", "la", "el", "este",
+              "esta", "compu", "computadora", "pc", "equipo", "maquina", "exactamente", "bueno", "y", "todo", "aca",
+              "entonces", "ahora", "ayudarme", "for", "this", "please", "gracias", "decime", "contame", "cosas", "mas"}
+# «Cómo activo la IA» y «me das los comandos» (2026-12-12 y 13): todas las palabras de la lista.
+_AI = {"ia", "ai", "inteligencia", "artificial"}
+_AI_ON = {"activo", "activar", "activa", "activala", "prendo", "prender", "prende", "enciendo", "encender", "inicio",
+          "iniciar", "inicia", "arranco", "arrancar", "cargo", "cargar", "uso", "usar", "habilito", "habilitar",
+          "start", "enable", "activate"}
+_AI_EXTRA = {"como", "la", "el", "de", "miia", "hago", "para", "puedo", "quiero", "se", "que", "comando", "es", "local",
+             "necesito", "hay", "how", "do", "i", "the", "to", "con", "modelo"}
+_COMMANDS_EXTRA = {"me", "das", "da", "dame", "los", "las", "tus", "lista", "de", "la", "que", "cuales", "son", "hay",
+                   "tenes", "mostrame", "mostra", "decime", "pasame", "podes", "pasar", "dar", "ver", "quiero",
+                   "miia", "disponibles", "todos", "por", "favor", "ayuda", "the", "show", "list", "what", "are"}
 # "¿Cómo salgo?" (Martín, 2026-12-10: que diga también /apagar y /reiniciar). Solo si todas las
 # palabras son de esta lista: "cómo cierro el puerto 22" sigue siendo un pedido.
 _EXIT_ACTIONS = {"salgo", "salir", "sale", "salis", "cierro", "cerrar", "cierra", "termino", "terminar",
@@ -61,6 +76,9 @@ LIMITS = """Lo que MIIA no hace:
   • La IA puede equivocarse: explica y sugiere, pero no decide qué se ejecuta."""
 
 
+AI_HELP = ("para activar la IA escribí /ia iniciar. Tarda unos minutos en verificar y cargar el modelo. "
+           "Con /ia ves el estado, y si no se puede usar, el motivo.")
+
 EXIT_HELP = """Para salir:
   • salir (o /exit): cierra MIIA y volvés a la terminal. Antes te ofrezco guardar el informe.
   • /apagar: cierra MIIA y apaga el equipo.
@@ -93,16 +111,20 @@ def power_request(text: str) -> str | None:
 
 
 def classify(text: str) -> str | None:
-    """greeting | thanks | bye | exit_help | capabilities | limits | None (no es charla)."""
+    """greeting | thanks | bye | exit_help | capabilities | limits | ai_help | commands | None (no es charla)."""
     tokens = normalize(text)
     if not tokens:
         return None
     phrase = _phrase(tokens)
     if any(p in phrase for p in _CANNOT):
         return "limits"
-    if any(p in phrase for p in _CAN):
-        return "capabilities"
     words = set(tokens)
+    if any(p in phrase and words <= set(p.split()) | _CAN_EXTRA for p in _CAN):
+        return "capabilities"
+    if words & _AI and words & _AI_ON and words <= _AI | _AI_ON | _AI_EXTRA:
+        return "ai_help"
+    if words & {"comandos", "commands"} and words <= {"comandos", "commands"} | _COMMANDS_EXTRA:
+        return "commands"
     if len(tokens) <= MAX_EXIT_WORDS and words <= _EXIT_WORDS and words & _EXIT_ACTIONS and words & _EXIT_ASK:
         return "exit_help"
     if len(tokens) <= MAX_EXIT_WORDS and words & _HOW and _power_on_machine(tokens):

@@ -18,6 +18,7 @@ import sys
 from dataclasses import dataclass, field
 
 from miia.core.arguments import is_block_device, scannable_network
+from miia.core.paths import is_excluded
 from miia.core.probe import Probe
 
 # Discos enteros con los nombres que acepta `arguments` (sin loop, sr, zram, dm ni md).
@@ -57,9 +58,13 @@ class Option:
     # Una acción (p. ej. "montar una partición ahora") en vez de un valor: la sesión la
     # reconoce por el valor, que empieza con NUL y nadie puede escribir.
     action: bool = False
+    show: str = ""  # lo que se muestra en la lista, si no es el valor (el nombre de un archivo)
 
 
 MOUNT_ACTION = "\0montar"
+UP_ACTION = "\0subir"
+MORE_ACTION = "\0mas"
+BROWSE_PAGE = 20  # entradas por pantalla al recorrer una carpeta
 
 
 @dataclass
@@ -119,6 +124,18 @@ def mount_table(probe: Probe) -> list[tuple[str, str, str]]:
         if len(fields) >= 3:
             out.append((_unescape(fields[0]), _unescape(fields[1]), fields[2]))
     return out
+
+
+def mounted_read_only(probe: Probe, path: str) -> bool:
+    """¿La ruta está en un sistema de archivos montado en solo lectura? (el montaje más largo)"""
+    best = None
+    for line in (probe.read_text("/proc/mounts") or "").splitlines():
+        fields = line.split()
+        if len(fields) >= 4:
+            mp = _unescape(fields[1])
+            if _within(path, mp) and (best is None or len(mp) >= len(best[0])):
+                best = (mp, fields[3].split(","))
+    return best is not None and "ro" in best[1]
 
 
 def _mountpoints(probe: Probe, sysdir: str, name: str, table) -> list[str]:
@@ -222,15 +239,18 @@ def _partition_label(part: BlockDevice, disk: BlockDevice) -> str:
 
 
 def block_device_options(probe: Probe, kind: str | None = None) -> list[Option]:
-    """kind: "disk" (discos enteros), "partition" (particiones) o None (las dos cosas)."""
+    """kind: "disk" (discos enteros), "nvme" (solo los NVMe), "partition" (particiones) o None
+    (discos y particiones)."""
     out = []
     for disk in block_devices(probe):
+        if kind == "nvme" and not disk.name.startswith("nvme"):
+            continue
         if kind != "partition":
             out.append(Option(f"/dev/{disk.name}", _disk_label(disk)))
         elif not disk.partitions and disk.fstype:
             # Disco formateado sin tabla de particiones (pasa con pendrives).
             out.append(Option(f"/dev/{disk.name}", _disk_label(disk)))
-        if kind != "disk":
+        if kind not in ("disk", "nvme"):
             out.extend(Option(f"/dev/{p.name}", _partition_label(p, disk)) for p in disk.partitions)
     return out
 
@@ -266,8 +286,9 @@ def _os_name(probe: Probe, mountpoint: str) -> str | None:
 
 
 def mount_options(probe: Probe, roots: list[str], avoid: set[str] | None = None,
-                  avoid_what: str = "") -> list[Option]:
-    """avoid: discos físicos donde NO tiene que estar el destino (los del origen)."""
+                  avoid_what: str = "", writable: bool = False) -> list[Option]:
+    """avoid: discos físicos donde NO tiene que estar el destino (los del origen).
+    writable: se va a escribir ahí, así que se marca lo montado en solo lectura."""
     out, seen = [], set()
     for src, mp, fstype in mount_table(probe):
         if mp in seen or not src.startswith("/dev/") or not any(_within(mp, r) for r in roots):
@@ -282,6 +303,8 @@ def mount_options(probe: Probe, roots: list[str], avoid: set[str] | None = None,
             parts.append(found)
         if avoid and source_disks(probe, src) & avoid:
             parts.append(f"MISMO DISCO QUE {avoid_what}: elegí otro")
+        elif writable and mounted_read_only(probe, mp):
+            parts.append("SOLO LECTURA: no sirve para guardar")
         out.append(Option(mp, " · ".join(parts)))
     return out
 
@@ -324,6 +347,47 @@ def path_disks(probe: Probe, path: str) -> set[str]:
         if _within(path, mp) and (best is None or len(mp) >= len(best[1])):
             best = (src, mp)
     return source_disks(probe, best[0]) if best else set()
+
+
+def destination_problem(param: dict, values: dict[str, str], parameters: list[dict], probe: Probe) -> str | None:
+    """Por qué una carpeta elegida no sirve como destino, o None. Se dice al elegirla y no después
+    de pedir el resto de los datos y la autorización (2026-12-13, equipo real)."""
+    path = values.get(param["name"])
+    if param["type"] != "path" or path is None:
+        return None
+    ref = param.get("other_disk_than")
+    if ref and ref in values:
+        ref_type = next((p["type"] for p in parameters if p["name"] == ref), "path")
+        source = source_disks(probe, values[ref]) if ref_type == "block_device" else path_disks(probe, values[ref])
+        if source & path_disks(probe, path):
+            return f"{path} está en el mismo disco que {values[ref]}: elegí una carpeta de otro disco"
+    if param.get("mount_mode") == "escritura" and mounted_read_only(probe, path):
+        return f"{path} está montado en solo lectura: elegí otro, o montalo con escritura desde esta lista"
+    return None
+
+
+# --- recorrer carpetas hasta un archivo ------------------------------------------------------------
+def browse_options(probe: Probe, folder: str, page: int = 0, excluded: tuple[str, ...] = ()) -> list[Option]:
+    """Subcarpetas y archivos de `folder`, de a BROWSE_PAGE, y las acciones para moverse.
+    Solo nombres y tamaños: no se abre ningún archivo."""
+    found = []
+    for name, is_dir, size in probe.entries(folder):
+        path = f"{folder.rstrip('/')}/{name}"
+        # Un nombre con caracteres de control no pasaría la validación: no se ofrece.
+        if any(ord(c) < 32 or ord(c) == 127 for c in name) or is_excluded(path, excluded):
+            continue
+        found.append((not is_dir, name.casefold(), name,
+                      Option(path, "carpeta" if is_dir else human_size(size) if size >= 10**6 else f"{size} bytes",
+                             show=name + ("/" if is_dir else ""))))
+    found.sort(key=lambda f: f[:3])
+    start = page * BROWSE_PAGE
+    out = [opt for *_, opt in found[start:start + BROWSE_PAGE]]
+    left = len(found) - start - BROWSE_PAGE
+    if left > 0:
+        out.append(Option(MORE_ACTION, f"ver más ({left} sin mostrar)", action=True))
+    here = f"estás en {folder}" + ("" if found else ", que está vacía o no se puede leer")
+    out.append(Option(UP_ACTION, f"volver a la carpeta de arriba ({here})", action=True))
+    return out
 
 
 # --- red ---------------------------------------------------------------------------------------
@@ -421,7 +485,8 @@ def options_for(param: dict, probe: Probe, values: dict[str, str] | None = None,
             avoid = (source_disks(probe, values[ref]) if ref_type == "block_device"
                      else path_disks(probe, values[ref]))
             what = values[ref]
-        return mount_options(probe, param.get("allowed_roots", []), avoid, what)
+        return mount_options(probe, param.get("allowed_roots", []), avoid, what,
+                             writable=param.get("mount_mode") == "escritura")
     if ptype == "ipv4_cidr":
         return network_options(probe)
     if ptype == "string" and param.get("suggest") == "interface":

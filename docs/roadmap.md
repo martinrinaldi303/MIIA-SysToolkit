@@ -215,6 +215,8 @@ Falta:
 
 ## Fase 7: Seguridad y pruebas
 
+Avance (2026-12-13): las herramientas se recorrieron en el equipo real y se corrigieron las fallas encontradas, entre ellas que MIIA podía reparar, montar con escritura o instalarle GRUB a su propia unidad. Detalle en `bitacora.md`.
+
 Antes de empezarla, Martín pidió completar el catálogo (2026-12-10): 14 herramientas nuevas (50 en total) y programas portables en la unidad, desde paquetes oficiales verificados (ADR 0023). Probados vía Ventoy en VM en Ubuntu 26.10, Clonezilla, Mint 22.3, Arch, Kali y GParted. Copiados a `D:\MIIA` el 2026-12-11.
 
 Tests de inyección (argumentos, salida maliciosa que intenta un prompt-injection, nombres de archivo hostiles), permisos, timeouts, operaciones R4 bloqueadas, cortes de la unidad durante escrituras, cifrado de la base (ver ADR 0009) y una revisión de seguridad del executor, la política y la memoria.

@@ -51,6 +51,10 @@ case "$mode" in
             out="$(timeout $((seconds + 30)) iperf3 -c "$host" -p 5201 -t "$seconds" -f m $flag 2>&1)" || rc=$?
             if [ "$rc" -ne 0 ]; then
                 printf '%s\n' "$out" | tail -n 3
+                case "$out" in
+                    *"etwork is unreachable"*|*"o route to host"*)
+                        miia_die 1 "este equipo no llega a $host: revisá el cable y que tenga una IP de esa red" ;;
+                esac
                 miia_die 1 "no se pudo hacer la prueba (código $rc): ¿el otro equipo está esperando con iperf3 -s?"
             fi
             printf '%s\n' "$out" | summary

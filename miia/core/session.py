@@ -18,7 +18,8 @@ from miia.core.config import Config
 from miia.core.context_detector import Detection
 from miia.core.executor import Interpreters, execute
 from miia.core.integrity import RuntimeGuard
-from miia.core.inventory import MOUNT_ACTION, Option, options_for
+from miia.core.inventory import (MORE_ACTION, MOUNT_ACTION, UP_ACTION, Option, browse_options,
+                                 destination_problem, mount_table, options_for)
 from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
 
 MAX_PARAM_ATTEMPTS = 3  # respuestas inválidas por herramienta
 MAX_QUESTIONS = 30     # tope de vueltas, para que nunca quede en un ciclo
+MAX_BROWSE = 300       # ídem, al recorrer carpetas para elegir un archivo
 MOUNT_TOOL = "storage.mount"
 NO_MOUNT_OFFER = {"storage.mount", "storage.unmount"}
 
@@ -168,14 +170,20 @@ class Session:
         raw = dict(args)
         asked = set(raw)  # lo que vino en la intención no se vuelve a preguntar
         error: str | None = None
-        invalid = 0
-        for _ in range(MAX_QUESTIONS):
+        invalid = questions = steps = 0
+        folder: dict[str, tuple[str, int]] = {}  # parámetro de archivo → (carpeta abierta, página)
+        while questions < MAX_QUESTIONS and steps < MAX_BROWSE:
+            questions += 1
             try:
                 values, missing = validate_args(tool.parameters, raw,
                                                 block_device_exists=self._block_device_exists,
                                                 excluded=self.config.excluded,
                                                 dir_exists=self._dir_exists,
                                                 file_exists=self._file_exists)
+                problems = [f"{p['name']}: {why}" for p in tool.parameters if p["name"] in raw
+                            and (why := destination_problem(p, values, tool.parameters, self.probe))]
+                if problems:
+                    raise ArgumentError(problems)
             except ArgumentError as exc:
                 # Se descarta el valor inválido y se vuelve a preguntar.
                 error = "; ".join(exc.errors)
@@ -195,10 +203,15 @@ class Session:
             if not pending:
                 return values
             param = pending[0]
-            answer = self.ui.ask_param(tool, param, error, self._options(tool, param, values))
+            name = param["name"]
+            answer = self.ui.ask_param(tool, param, error, self._options(tool, param, values, folder.get(name)))
             error = None
             if answer is None:
                 return None
+            if param.get("path_kind") == "file" and self._browse(param, answer, folder):
+                questions -= 1
+                steps += 1
+                continue
             if answer == MOUNT_ACTION and param["type"] == "path" and self._can_mount(tool):
                 self._mount_for(param)
                 continue
@@ -211,7 +224,41 @@ class Session:
         self.ui.notify("demasiadas preguntas sin terminar de completar los parámetros")
         return None
 
-    def _options(self, tool: Tool, param: dict, values: dict[str, str]) -> list[Option] | None:
+    def _browse(self, param: dict, answer: str, folder: dict[str, tuple[str, int]]) -> bool:
+        """Elegir una carpeta cuando hace falta un archivo la abre, en vez de dar error (2026-12-13,
+        equipo real: la lista solo ofrecía carpetas y ninguna servía). La carpeta pasa por la misma
+        validación que cualquier ruta: raíces permitidas, exclusiones y enlaces."""
+        name = param["name"]
+        here = folder.get(name)
+        if here is not None and answer == MORE_ACTION:
+            folder[name] = (here[0], here[1] + 1)
+            return True
+        if here is not None and answer == UP_ACTION:
+            parent = here[0].rsplit("/", 1)[0]
+            # Arriba del punto de montaje se vuelve a la lista de discos.
+            if not parent or here[0] in {mp for _, mp, _ in mount_table(self.probe)}:
+                folder.pop(name)
+                return True
+            answer = parent
+        is_dir = getattr(self.probe, "is_dir", None)
+        if not answer.startswith("/") or is_dir is None:
+            return False
+        try:
+            values, _ = validate_args([{**param, "path_kind": "dir"}], {name: answer},
+                                      block_device_exists=self._block_device_exists,
+                                      excluded=self.config.excluded, dir_exists=is_dir)
+        except ArgumentError:
+            if answer == (here[0].rsplit("/", 1)[0] if here else None):
+                folder.pop(name)
+                return True
+            return False
+        folder[name] = (values[name], 0)
+        return True
+
+    def _options(self, tool: Tool, param: dict, values: dict[str, str],
+                 browsing: tuple[str, int] | None = None) -> list[Option] | None:
+        if browsing is not None:
+            return browse_options(self.probe, browsing[0], browsing[1], self.config.excluded)
         options = options_for(param, self.probe, values, tool.parameters)
         if param["type"] == "path" and options is not None and self._can_mount(tool):
             options = [*options, Option(MOUNT_ACTION, "montar una partición ahora", action=True)]

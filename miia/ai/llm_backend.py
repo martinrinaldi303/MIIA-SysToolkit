@@ -80,6 +80,10 @@ def grounded(value: str, param: dict, request_tokens: list[str]) -> bool:
         # Alcanza con la raíz: "rápida" → rapida, "descargá" → descargar, "plasma" no → kde.
         stem = "".join(normalize(value))[:5]
         return bool(stem) and any(t.startswith(stem) for t in request_tokens)
+    # «disco» está en el pedido, pero no es un dispositivo (2026-12-12): sin esto se mostraba un
+    # error antes de la lista.
+    if param.get("type") in ("block_device", "path") and not value.startswith("/"):
+        return False
     if _contains(request_tokens, normalize(value)):
         return True
     # "revisá sda" → /dev/sda

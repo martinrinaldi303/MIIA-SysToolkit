@@ -17,6 +17,9 @@ from dataclasses import dataclass, field
 
 MAX_CANDIDATES = 300
 MIN_SCORE = 2.0
+# Con otra intención, tiene que coincidir la mayor parte del pedido: «el sistema tiene malware»
+# ofrecía cualquier experiencia que dijera «sistema» (2026-12-12, equipo real).
+MIN_TEXT_OTHER_INTENT = 0.6
 
 # Palabras demasiado comunes para distinguir pedidos (es/en), ya sin tildes.
 _STOPWORDS = frozenset("""
@@ -129,7 +132,7 @@ def find_experiences(conn, *, intent: str | None, request: str | None, os_id: st
     for diag_id, d_intent, problem, summary, d_os, d_host, has_verified in rows:
         same_intent = intent is not None and d_intent == intent
         text = overlap(query, tokens(f"{problem} {summary}"))
-        if not same_intent and text == 0:
+        if not same_intent and (text == 0 or (intent is not None and text < MIN_TEXT_OTHER_INTENT)):
             continue
         review, _ = _latest_review(conn, diag_id)
         if review == "rejected":

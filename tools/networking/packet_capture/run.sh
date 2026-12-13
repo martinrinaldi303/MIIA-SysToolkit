@@ -18,6 +18,7 @@ miia_require tcpdump timeout findmnt
 miia_require_root
 dest="$(readlink -f "$dest")"
 [ -n "$(miia_path_disks "$dest")" ] || miia_die 2 "el destino no está en un disco montado (¿está en RAM?)"
+[ -w "$dest" ] || miia_die 2 "no se puede escribir en $dest (¿está montado en solo lectura?): montalo con escritura o elegí otra carpeta"
 
 file="$dest/captura-$iface-$(date +%Y%m%d-%H%M%S).pcap"
 [ ! -e "$file" ] || miia_die 2 "ya existe $file"

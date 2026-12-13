@@ -136,6 +136,14 @@ Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregun
 - **En un Linux instalado:** montá su raíz en `/mnt/...` y elegí destino `disco` con esa ruta. Queda instalado con la pantalla de inicio habilitada.
 - **Para usarlo sin Internet:** primero, en un live de la misma distro con red, elegí la acción `descargar`. Los paquetes quedan en `MIIA/packages/` del USB.
 
+## Elegir herramientas, carpetas y archivos (2026-12-13)
+
+- **`/experto`** muestra las 50 herramientas la primera vez; después, `?` vuelve a mostrarlas. `/experto 37` va directo a la 37.
+- **Cuando se pide un archivo** (firmware, ejecutable, volcado de memoria), elegir una carpeta la abre. Se avanza con números, hay una opción para subir y otra para ver más, y siempre se puede escribir la ruta. Las carpetas privadas (`.ssh`, claves) no aparecen.
+- **Cuando se pide una carpeta donde guardar**, las que están en el mismo disco o montadas en solo lectura aparecen marcadas. Si elegís una, MIIA dice por qué no sirve y vuelve a preguntar.
+- **La unidad de MIIA está protegida:** no se repara, no se monta con escritura y no se le instala GRUB. Si no arranca, se usa la reparación del instalador desde otra PC.
+- **YARA:** la unidad no trae reglas. Hay que copiar archivos `.yar` o `.yara` a una carpeta del USB; sin ellas no se puede buscar malware.
+
 ## Herramientas por área (2026-12-09)
 
 `/intenciones` las muestra agrupadas, con frases de ejemplo y si piden autorización. Las que escriben (R3) piden siempre una carpeta en **otro** disco y nunca sobreescriben.

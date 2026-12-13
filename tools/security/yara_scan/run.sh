@@ -22,7 +22,7 @@ while IFS= read -r -d '' f; do
     files+=("$f")
     [ "${#files[@]}" -lt 200 ] || break
 done < <(find "$rules" -maxdepth 1 -type f \( -name '*.yar' -o -name '*.yara' \) -print0)
-[ "${#files[@]}" -gt 0 ] || miia_die 2 "no hay archivos .yar ni .yara en $rules"
+[ "${#files[@]}" -gt 0 ] || miia_die 2 "no hay archivos .yar ni .yara en $rules. La unidad no trae reglas: hay que bajarlas aparte y copiarlas al USB, y sin ellas MIIA no puede buscar virus."
 echo "Reglas: ${#files[@]} archivo(s) de $rules"
 
 # -r: subcarpetas; -N: sin seguir enlaces (podrían apuntar fuera de lo elegido); -w: sin

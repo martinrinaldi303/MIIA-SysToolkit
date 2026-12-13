@@ -143,6 +143,42 @@ miia_require_other_disk() {  # miia_require_other_disk <dispositivo> <ruta desti
     done
 }
 
+# La unidad desde la que corre MIIA: reparar su partición de arranque, escribirla o instalarle
+# GRUB la puede dejar sin arrancar (2026-12-13: fs_repair y mount aceptaban su VTOYEFI).
+miia_on_own_drive() {  # miia_on_own_drive <dispositivo>
+    local dir d own
+    dir="$(cd "$(dirname "$0")/../../../.." && pwd)"
+    # Las herramientas corren desde una copia en RAM: MIIA/unidad dice dónde está la real.
+    if [ -f "$dir/unidad" ]; then dir="$(head -n 1 "$dir/unidad")"; fi
+    own="$(miia_path_disks "$dir")"
+    [ -n "$own" ] || return 1
+    for d in $(miia_base_disks "$(basename "$(readlink -f "$1")")"); do
+        if printf '%s\n' "$own" | grep -qx -- "$d"; then return 0; fi
+    done
+    return 1
+}
+
+# Sin red, cada programa falla con un mensaje distinto que no dice la causa (2026-12-13, equipo
+# real). Devuelve 0 si hay una ruta por defecto (IPv4 o IPv6) o si no se puede saber.
+miia_has_route() {
+    command -v ip >/dev/null 2>&1 || return 0
+    [ -n "$(ip -4 route show default 2>/dev/null; ip -6 route show default 2>/dev/null)" ]
+}
+
+# Estado del enlace en una frase, o nada si no hay nada raro para decir.
+miia_link_hint() {  # miia_link_hint <interfaz>
+    local speed
+    if [ "$(cat "/sys/class/net/$1/carrier" 2>/dev/null)" = 0 ]; then
+        printf 'no hay enlace: revisá el cable y el puerto del router o switch'
+        return 0
+    fi
+    speed="$(cat "/sys/class/net/$1/speed" 2>/dev/null || true)"
+    if [[ "$speed" =~ ^[0-9]+$ ]] && [ "$speed" -gt 0 ] && [ "$speed" -lt 100 ]; then
+        printf 'el enlace está a %s Mb/s, muy por debajo de lo normal: revisá el cable y que el puerto del router esté habilitado' "$speed"
+    fi
+    return 0
+}
+
 # Para herramientas que solo leen y arman un informe: después de validar los argumentos,
 # un paso que falla (un grep sin coincidencias, un archivo opcional ausente) no corta el
 # informe. No se usa en herramientas que escriben.

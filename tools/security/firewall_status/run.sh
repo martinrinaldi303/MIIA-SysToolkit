@@ -22,4 +22,18 @@ if command -v firewall-cmd >/dev/null 2>&1; then
     firewall-cmd --state 2>&1 && firewall-cmd --list-all 2>&1 || true
 fi
 
+if [ "$found" -eq 1 ]; then
+    # Un live no suele traer reglas, y «ok» solo dice que la herramienta corrió (2026-12-12).
+    rules=""
+    if command -v nft >/dev/null 2>&1; then rules="$(nft list ruleset 2>/dev/null || true)"; fi
+    if command -v iptables >/dev/null 2>&1; then
+        rules="$rules$(iptables -S 2>/dev/null | grep -vE '^-P (INPUT|FORWARD|OUTPUT) ACCEPT$' || true)"
+    fi
+    miia_section "Interpretación"
+    if [ -n "$rules" ]; then
+        echo "Hay reglas o políticas cargadas: son las de arriba."
+    else
+        echo "[AVISO] no hay ningún firewall filtrando: este equipo acepta todas las conexiones. En un live es lo habitual."
+    fi
+fi
 [ "$found" -eq 1 ] || miia_die 3 "no hay ninguna herramienta de firewall instalada"

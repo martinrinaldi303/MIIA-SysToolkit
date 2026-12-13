@@ -48,6 +48,22 @@ class Probe:
         except OSError:
             return []
 
+    def entries(self, rel: str) -> list[tuple[str, bool, int]]:
+        """(nombre, es carpeta, tamaño) de lo que hay en una carpeta; lo que no se puede leer se omite."""
+        out = []
+        try:
+            with os.scandir(self._p(rel)) as it:
+                for entry in it:
+                    try:
+                        is_dir = entry.is_dir()
+                        if is_dir or entry.is_file():
+                            out.append((entry.name, is_dir, 0 if is_dir else entry.stat().st_size))
+                    except OSError:
+                        continue
+        except OSError:
+            return out
+        return out
+
     def readlink(self, rel: str) -> str | None:
         try:
             return os.readlink(self._p(rel))

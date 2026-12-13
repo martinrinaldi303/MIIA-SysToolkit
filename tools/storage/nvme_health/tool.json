@@ -20,7 +20,7 @@
       "name": "device",
       "type": "block_device",
       "required": true,
-      "suggest": "disk",
+      "suggest": "nvme",
       "description": "Disco NVMe, p. ej. /dev/nvme0n1"
     }
   ],
