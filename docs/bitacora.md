@@ -51,6 +51,13 @@ Probado en la VM `miia-ventoy` (Arch 2026.12.01 desde el USB real, disco inmutab
 
 El mismo día se actualizó el pendrive de 128 GB con ese runtime: firma y copia verificadas; datos, modelos e ISO sin cambios, y la partición de arranque con sus valores correctos.
 
+### Licencias y README
+
+- Revisadas las licencias del paquete (`licencias.md`). Faltan tres cosas antes de publicar: las fuentes de los programas GPL en el mismo release, los avisos de lo que traen adentro nvme-cli y Rizin (estáticos), y decidir sobre Volatility 3, cuya licencia alcanza a la herramienta que lee sus resultados.
+- `deploy/stage_sources.py` lista y baja las fuentes exactas. Probado listando contra snapshot.debian.org (58 fuentes, 211 MB); la descarga, solo con tests.
+- README reescrito: estaba en la Fase 5 y no mencionaba el instalador.
+- En GitHub queda solo `main`. La rama borrada tenía dos commits de la memoria cifrada, retirada por el ADR 0017.
+
 ## 2026-12-12: el instalador, probado en un pendrive real
 
 Martín decidió las opciones recomendadas: Python embebible oficial en Windows, solo discos USB, M3 para después y Windows PE después del instalador (ADR 0024).

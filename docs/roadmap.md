@@ -207,7 +207,7 @@ Falta:
 2. SSD y disco externo, y un disco de más de 2 TB (GPT).
 3. Que el instalador avise que la ISO Rocky **boot** es un instalador de red y que MIIA no corre ahí.
 4. Publicar:
-   - Revisar las licencias de los programas incluidos y cómo se ofrece su código fuente.
+   - Licencias: revisadas el 2026-12-13 (`licencias.md`). Falta publicar el paquete de fuentes (`deploy/stage_sources.py`), los avisos de los binarios estáticos y decidir qué hacer con Volatility 3.
    - Huella de la firma en el README y SHA-256 del zip en el release de GitHub.
    - Una página web sencilla: descarga y cómo comprobar el SHA-256, herramientas, distros probadas, requisitos mínimos, instalación y límites.
 

@@ -1,43 +1,73 @@
 # MIIA SysToolkit
 
-Asistente técnico portátil y **offline** que corre desde una unidad Ventoy: arrancás una distro Linux, ejecutás MIIA, describís lo que necesitás y MIIA detecta el entorno, elige herramientas registradas, pide autorización, ejecuta y genera un informe. La IA local (llama.cpp + GGUF) es opcional: sin ella funcionan las reglas y el modo experto.
+Asistente técnico portátil y **offline** que corre desde un pendrive con Ventoy. Arrancás una distro Linux, escribís `miia` y describís lo que necesitás: «revisá el disco», «no tengo internet», «quiero recuperar archivos». MIIA detecta el equipo, elige entre sus 50 herramientas, te pide autorización, las ejecuta y guarda un informe.
 
-> Estado:
->
-> - **Fases 2 y 3** (MVP y memoria persistente) probadas.
-> - **Fase 4** (IA local con Qwen y llama-server) funcionando desde el USB vía Ventoy en Arch y Kali.
-> - **Fase 5** (adaptadores) en curso.
-> - **Comando `miia`**, inyectado por Ventoy en cada live, probado en Arch y Kali.
->
-> Lo hecho día por día, en la [bitácora](docs/bitacora.md). Ver [docs/roadmap.md](docs/roadmap.md) y el pedido original en [docs/requirements.md](docs/requirements.md).
+La IA es local y opcional. Sin ella, MIIA funciona con reglas.
 
-## Principios
+> **Estado: versión 0.1.0, en desarrollo.** Todavía no hay un release publicado. Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
 
-- El modelo **nunca** genera comandos: produce intenciones JSON que el núcleo valida contra herramientas en lista blanca ([ADR 0002](docs/adr/0002-structured-intents.md)).
-- Las operaciones destructivas están deshabilitadas por defecto y nunca se le ofrecen a la IA ([ADR 0004](docs/adr/0004-risk-levels-policy.md)).
-- Las capacidades se **sondean**, no se suponen por el nombre de la distro ([ADR 0007](docs/adr/0007-capability-probing.md)).
-- Solo stdlib de Python ≥ 3.12 + Bash ([ADR 0001](docs/adr/0001-python-stdlib-bash.md)).
+## Qué hace
 
-## Documentación
+50 herramientas para discos, red, análisis forense, recuperación, hardware, seguridad, sistema y administración. Por ejemplo:
 
-- [Arquitectura](docs/architecture.md): componentes, contratos, seguridad, riesgos y MVP.
-- [Compatibilidad verificada de las ISO](docs/compatibility-matrix.md)
-- [Integración con Ventoy](docs/ventoy-integration.md)
-- [Decisiones (ADR)](docs/adr/README.md)
-- [Roadmap](docs/roadmap.md)
-- [Bitácora](docs/bitacora.md): lo hecho por fecha, hallazgos y pendientes.
-- [Pruebas en VM](docs/vm-testing.md)
+- **Discos:** salud SMART y NVMe, espacio, revisión y reparación segura, prueba de superficie.
+- **Red:** diagnóstico, latencia, Wi-Fi, equipos conectados, captura de paquetes, IP fija o DHCP.
+- **Recuperación:** archivos borrados con PhotoRec, respaldos, copia de discos con sectores dañados.
+- **Forense:** copia e imagen E01 con verificación, revisión de un Windows o un Linux apagado.
 
-## Desarrollo
+Recuerda lo hecho en una base guardada en el pendrive, que comparten todas las distros.
 
-```sh
-python -m unittest discover -s tests -t .
-```
+## Dónde se probó
+
+Con arranque desde Ventoy: Arch y Kali (VM y equipo real); Fedora, Ubuntu, Linux Mint, Clonezilla y GParted (VM). Las versiones exactas y los límites de cada una están en la [matriz de compatibilidad](docs/compatibility-matrix.md).
+
+Hace falta un equipo x86-64. Para la IA, la RAM libre decide qué modelo se puede usar.
+
+No corre en la ISO **boot** de Rocky, que es un instalador de red, ni en Windows PE.
+
+## Instalarlo en un pendrive
+
+> **Instalar Ventoy borra todo el disco elegido.** Solo se ofrecen discos USB y siempre se pide confirmación. Si el disco ya tiene Ventoy, MIIA se instala o se actualiza sin borrar nada.
+
+El instalador tiene un asistente con ventanas para Windows y Linux. Cuando se publique el release:
+
+1. Bajá el zip y compará su SHA-256 con el publicado.
+2. Descomprimilo. En Windows abrí `Instalar-MIIA.cmd`; en Linux, `sh instalar.sh`.
+3. Elegí el disco, el modelo de IA y las ISO.
+4. Arrancá el equipo desde el pendrive, elegí una distro, abrí una terminal y escribí `miia`.
+
+Huella de la firma: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. MIIA la muestra al arrancar: si no coincide, no la uses.
 
 ## Seguridad
 
+- El modelo **nunca** genera comandos: propone una tarea de una lista cerrada y el núcleo la valida ([ADR 0002](docs/adr/0002-structured-intents.md)).
+- Cada operación sensible pide autorización. Las destructivas están deshabilitadas por defecto y nunca se le ofrecen a la IA ([ADR 0004](docs/adr/0004-risk-levels-policy.md)).
+- El programa va firmado y se verifica al arrancar ([ADR 0014](docs/adr/0014-firma-del-runtime.md)).
+- MIIA no repara, no monta con escritura ni le instala GRUB a su propia unidad.
+
 Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.md). No abras un issue público.
+
+## Desarrollo
+
+Solo la biblioteca estándar de Python (3.12 o posterior) y Bash, sin dependencias ni compilación ([ADR 0001](docs/adr/0001-python-stdlib-bash.md)).
+
+```sh
+python -m unittest discover -s tests -t .
+python run_miia.py --list-tools
+```
+
+## Documentación
+
+- [Uso](docs/usage.md)
+- [Estado](docs/estado.md): implementado, experimental y planificado.
+- [Compatibilidad de las ISO](docs/compatibility-matrix.md)
+- [Arquitectura](docs/architecture.md)
+- [Integración con Ventoy](docs/ventoy-integration.md)
+- [Pruebas en VM](docs/vm-testing.md)
+- [Decisiones (ADR)](docs/adr/README.md)
+- [Roadmap](docs/roadmap.md) y [pedido original](docs/requirements.md)
+- [Bitácora](docs/bitacora.md): lo hecho por fecha, hallazgos y pendientes.
 
 ## Licencia
 
-MIIA SysToolkit es software libre bajo la [GNU General Public License versión 3](LICENSE).
+MIIA SysToolkit es software libre bajo la [GNU General Public License versión 3](LICENSE). Los programas de terceros que acompañan al paquete tienen sus propias licencias: ver [docs/licencias.md](docs/licencias.md).
