@@ -133,6 +133,13 @@ class ToolScripts(unittest.TestCase):
         self.assertIn("netstat -tuln", self.read("security/listening_ports/run.sh"))
         self.assertEqual(self.registry.tools["security.listening_ports"].manifest["dependencies"]["binaries"], [])
 
+    def test_the_volatility_tool_carries_both_licenses(self):
+        # ADR 0028: el aviso viaja en el runtime, junto a la herramienta.
+        text = self.read("forensics/memory_info/LICENCIA.txt")
+        self.assertIn("GNU General Public License versión 3", text)
+        self.assertIn("Volatility Software License\nVersion 1.0", text)
+        self.assertIn("LICENCIA.txt", self.read("forensics/memory_info/run.sh"))
+
     def test_lf_line_endings(self):
         for script in self.scripts + [TOOLS_DIR / "_lib" / "common.sh"]:
             with self.subTest(script=str(script.relative_to(TOOLS_DIR))):

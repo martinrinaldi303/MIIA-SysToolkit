@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")/../../_lib/common.sh"
+# Doble licencia: GPLv3 o Volatility Software License 1.0, a elección (LICENCIA.txt, ADR 0028).
 if [ "${1:-}" = "--" ]; then shift; fi
 
 dump="" symbols=""

@@ -5,7 +5,11 @@
 
 La GPL pide ofrecer las fuentes junto con los binarios: este paquete se publica en el mismo
 release que el instalador (docs/licencias.md). La lista sale de `config/portable.catalog.json`,
-así que siempre corresponde a los binarios incluidos.
+así que siempre corresponde a los binarios incluidos. `STATIC` agrega lo que nvme-cli y Rizin, que
+son estáticos, traen adentro y no está en su propia fuente (docs/licencias.md).
+
+Se puede volver a correr sobre la misma carpeta: lo que ya está y coincide con `SHA256SUMS` no se
+baja de nuevo.
 
 Las de Debian se piden a snapshot.debian.org, que guarda todas las versiones. Cada archivo se
 verifica con el hash de snapshot (SHA-1, es el que publica) y con el SHA-256 del `.dsc`. Las de
@@ -29,6 +33,21 @@ SNAPSHOT = "https://snapshot.debian.org"
 DEBIAN = re.compile(r"^(\S+) (\S+) \(Debian [a-z-]+\)$")
 GITHUB = re.compile(r"^(https://github\.com/([\w.-]+)/([\w.-]+)/\S+)")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+~_-]*$")
+
+
+# Lo que nvme-cli 3.3 enlaza según sus `subprojects/*.wrap` (de ahí salen los hashes). Los binarios
+# no dicen la revisión exacta de su biblioteca C: se toma la última de la versión de la distro en
+# que se compilaron (GCC de Debian 13 en nvme-cli, de Alpine en Rizin).
+WRAPDB = "https://github.com/mesonbuild/wrapdb/releases/download"
+STATIC = [
+    ("json-c-0.18.tar.gz", f"{WRAPDB}/json-c_0.18-1/json-c-0.18.tar.gz",
+     "876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724"),
+    ("libarchive-3.8.9.tar.xz", "https://github.com/libarchive/libarchive/releases/download/v3.8.9/"
+     "libarchive-3.8.9.tar.xz", "888c934f9d95648ecb9163dc8e23ab80a476ecb81a8f1154704a227b5b676dde"),
+    ("zlib-1.3.2.tar.xz", "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz",
+     "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"),
+]
+STATIC_DEBIAN = [("glibc", "2.41-12+deb13u6"), ("musl", "1.2.5-1")]
 
 
 class SourceError(Exception):
@@ -78,10 +97,21 @@ def dsc_hashes(text: str) -> dict[str, str]:
     return out
 
 
-def download_debian(name: str, version: str, dest: Path, get=fetch) -> list[str]:
+def known(dest: Path) -> dict[str, bytes]:
+    """Lo que ya está en la carpeta y coincide con SHA256SUMS de la corrida anterior."""
+    out, sums = {}, dest / "SHA256SUMS"
+    for line in sums.read_text(encoding="utf-8").splitlines() if sums.exists() else []:
+        sha256, name = line.split("  ", 1)
+        path = dest / name
+        if NAME.match(name) and path.is_file() and hashlib.sha256(data := path.read_bytes()).hexdigest() == sha256:
+            out[name] = data
+    return out
+
+
+def download_debian(name: str, version: str, dest: Path, get=fetch, have=None) -> list[str]:
     expected, saved = {}, []
     for info in debian_files(name, version, get):
-        data = get(f"{SNAPSHOT}/file/{info['sha1']}")
+        data = (have or {}).get(info["name"]) or get(f"{SNAPSHOT}/file/{info['sha1']}")
         sha256 = hashlib.sha256(data).hexdigest()
         if hashlib.sha1(data).hexdigest() != info["sha1"]:
             raise SourceError(f"{info['name']}: no coincide con snapshot.debian.org")
@@ -101,6 +131,7 @@ def main(argv: list[str], get=fetch) -> int:
         print(__doc__)
         return 2
     debian, github = wanted(json.loads(CATALOG.read_text(encoding="utf-8")))
+    debian = sorted([*debian, *STATIC_DEBIAN])
     if not argv:
         total = 0
         for name, version in debian:
@@ -109,19 +140,29 @@ def main(argv: list[str], get=fetch) -> int:
             print(f"  {name} {version}: {size / 1e6:.1f} MB")
         for name, url in github:
             print(f"  {name}: {url}")
-        print(f"{len(debian)} fuentes de Debian, {total / 1e6:.0f} MB, y {len(github)} de GitHub")
+        for name, url, _ in STATIC:
+            print(f"  {name}: {url}")
+        print(f"{len(debian)} fuentes de Debian, {total / 1e6:.0f} MB, y {len(github) + len(STATIC)} de otros sitios")
         return 0
     dest = Path(argv[1])
     dest.mkdir(parents=True, exist_ok=True)
-    if any(dest.iterdir()):
-        print(f"{dest} no está vacía")
+    have = known(dest)
+    if any(dest.iterdir()) and not have:
+        print(f"{dest} no está vacía y no la armó este script")
         return 2
     for name, version in debian:
         print(f"  {name} {version}")
-        download_debian(name, version, dest, get)
+        download_debian(name, version, dest, get, have)
     for name, url in github:
         print(f"  {name}")
-        (dest / name).write_bytes(get(url))
+        (dest / name).write_bytes(have.get(name) or get(url))
+    for name, url, sha256 in STATIC:
+        print(f"  {name}")
+        data = have.get(name) or get(url)
+        if hashlib.sha256(data).hexdigest() != sha256:
+            raise SourceError(f"{name}: no coincide con el hash que declara nvme-cli")
+        (dest / name).write_bytes(data)
+    (dest / "SHA256SUMS").unlink(missing_ok=True)
     sums = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(dest.iterdir())]
     (dest / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8", newline="\n")
     print(f"listo: {len(sums)} archivos en {dest}")

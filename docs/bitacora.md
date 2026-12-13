@@ -53,8 +53,9 @@ El mismo día se actualizó el pendrive de 128 GB con ese runtime: firma y copia
 
 ### Licencias y README
 
-- Revisadas las licencias del paquete (`licencias.md`). Faltan tres cosas antes de publicar: las fuentes de los programas GPL en el mismo release, los avisos de lo que traen adentro nvme-cli y Rizin (estáticos), y decidir sobre Volatility 3, cuya licencia alcanza a la herramienta que lee sus resultados.
-- `deploy/stage_sources.py` lista y baja las fuentes exactas. Probado listando contra snapshot.debian.org (58 fuentes, 211 MB); la descarga, solo con tests.
+- Revisadas las licencias del paquete (`licencias.md`). Faltan tres cosas antes de publicar: las fuentes de los programas GPL en el mismo release, los avisos de lo que traen adentro nvme-cli y Rizin (estáticos), y decidir sobre Volatility 3, cuya licencia alcanza a la herramienta que lee sus resultados. Martín eligió la doble licencia para esa herramienta (ADR 0028).
+- `deploy/stage_sources.py` lista y baja las fuentes exactas. Probado listando contra snapshot.debian.org (58 fuentes, 211 MB); bajadas el mismo día (206 archivos, 258 MB), verificadas y después borradas del disco. Los hashes quedaron en `deploy/licenses/FUENTES.sha256`.
+- nvme-cli y Rizin traen adentro bibliotecas cuya fuente va aparte (json-c, libarchive, zlib, glibc y musl). `deploy/stage_notices.py` arma los avisos, que ya van en el paquete. Instalador rearmado. La lista de lo que sigue, en `pendientes.md`.
 - README reescrito: estaba en la Fase 5 y no mencionaba el instalador.
 - En GitHub queda solo `main`. La rama borrada tenía dos commits de la memoria cifrada, retirada por el ADR 0017.
 

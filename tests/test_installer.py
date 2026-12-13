@@ -535,6 +535,8 @@ class Release(unittest.TestCase):
         (base / "src" / "x").write_bytes(b"1")
         good = hashlib.sha256(b"1").hexdigest()
         make_release.copy_portable(base / "src", base / "ok", {"files": [{"path": "x", "sha256": good}]})
+        self.assertIn("json-c", (base / "ok/licenses/nvme-cli.incluye.txt").read_text(encoding="utf-8"))
+        self.assertIn("musl", (base / "ok/licenses/rizin.incluye.txt").read_text(encoding="utf-8"))
         self.assertEqual((base / "ok" / "x").read_bytes(), b"1")
         with self.assertRaises(make_release.ReleaseError):
             make_release.copy_portable(base / "src", base / "mal", {"files": [{"path": "x", "sha256": "0" * 64}]})

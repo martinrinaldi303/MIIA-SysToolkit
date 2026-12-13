@@ -66,6 +66,7 @@ python run_miia.py --list-tools
 - [Pruebas en VM](docs/vm-testing.md)
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Roadmap](docs/roadmap.md) y [pedido original](docs/requirements.md)
+- [Pendientes](docs/pendientes.md)
 - [Bitácora](docs/bitacora.md): lo hecho por fecha, hallazgos y pendientes.
 
 ## Licencia

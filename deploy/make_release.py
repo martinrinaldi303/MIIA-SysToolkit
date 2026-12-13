@@ -42,6 +42,7 @@ LIVEINJECTION = Asset("live-injection-1.2.tar.gz",
                       "60127db8c122989341f5b3a2ef9047c119206ad5abb576ca9c12fd750f6a4b54", 945460)
 PLATFORM = "linux-x86_64"
 COMPAT_TEXTS = ("Apache-2.0.txt", "openssl-copyright.txt")   # los escribe stage_compat
+STATIC_NOTICES = ("nvme-cli", "rizin")
 EPOCH = (2026, 1, 1, 0, 0, 0)
 EXECUTABLE = (".sh",)
 
@@ -80,6 +81,9 @@ def copy_bin(src: Path, dest: Path, catalog: dict) -> None:
 def copy_portable(src: Path, dest: Path, catalog: dict) -> None:
     for f in catalog["files"]:
         _copy_verified(src / f["path"], dest / f["path"], f["sha256"])
+    for name in STATIC_NOTICES:    # lo que traen adentro los binarios estáticos (docs/licencias.md)
+        (dest / "licenses").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / "deploy" / "licenses" / f"{name}.txt", dest / "licenses" / f"{name}.incluye.txt")
 
 
 def readme(template: str, fingerprint: str, models: list[dict]) -> str:
