@@ -21,11 +21,26 @@ Recuerda lo hecho en una base guardada en el pendrive, que comparten todas las d
 
 ## Dónde se probó
 
-Con arranque desde Ventoy: Arch y Kali (VM y equipo real); Fedora, Ubuntu, Linux Mint, Clonezilla y GParted (VM). Las versiones exactas y los límites de cada una están en la [matriz de compatibilidad](docs/compatibility-matrix.md).
+Arrancando desde Ventoy, al 2026-12-13:
 
-Hace falta un equipo x86-64. Para la IA, la RAM libre decide qué modelo se puede usar.
+| Entorno | En VM | En equipo real | Notas |
+|---|---|---|---|
+| Arch (2026.08.01 y 2026.12.01) | Sí | Sí | La más probada, con y sin IA. |
+| Kali 2026.3 | Sí | Sí | Con y sin IA. |
+| Fedora 45 Workstation | Sí | Falta | Necesita Ventoy 1.1.19 o posterior. |
+| Ubuntu 26.10 | Sí | Falta | |
+| Linux Mint 22.3 | Sí | Falta | |
+| Clonezilla 3.3.3 | Sí | Falta | Desde la consola. La red se levanta a mano. |
+| GParted Live 1.8.1 | Sí | Falta | Sin el comando `miia`: se abre con `miia.sh`. |
+| Puppy (TrixiePup64 2606) | Sí | Falta | Sin el comando `miia`. Trae menos programas. |
+| Tails 7.11 | En parte | Falta | Probada sin contraseña de administrador. Red activa y herramientas propias, bloqueadas. |
+| Hiren's BootCD PE (Windows PE) | No sirve todavía | — | MIIA abre, pero sus herramientas son para Linux. |
+| Rocky 10.3 Workstation | No arrancó | Falta | Exige un procesador x86-64-v3, que la VM no ofrece (ISO directa, sin Ventoy). |
+| Rocky **boot** | No | No | Es un instalador de red. |
 
-No corre en la ISO **boot** de Rocky, que es un instalador de red, ni en Windows PE.
+- **Persistencia de Ventoy:** probada en VM con Arch y Kali. Por ahora se configura a mano.
+- **Equipo:** x86-64. Para la IA, la RAM libre decide qué modelo se puede usar.
+- «Sí» quiere decir que MIIA arranca, detecta el entorno y corre herramientas ahí, no que se hayan probado las 50. El detalle está en la [matriz de compatibilidad](docs/compatibility-matrix.md).
 
 ## Instalarlo en un pendrive
 

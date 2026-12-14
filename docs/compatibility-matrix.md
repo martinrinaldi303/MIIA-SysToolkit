@@ -118,6 +118,10 @@ Notas de esta prueba: en una VM nueva de VirtualBox 7, el NAT no deja llegar al 
 | 2026-12-12 | **Equipo real de Martín** (Ryzen 5 5600GT, 16 GB) con el USB de 128 GB: Arch con kernel 7.3.6 vía Ventoy e IA Advanced (Qwen3-8B) en CPU | 49/50 herramientas disponibles, firma verificada. IA lista en 277 s (verificar 184, cargar 3, preparar 90). Bien: informe del equipo, SMART del NVMe, discos, espacio, chequeo general, firewall, montar en solo lectura (EFI, Windows y recuperación), charla y `/explicar`. YARA, sin probar de verdad: no había reglas (`invalid_args`). Fallas de interpretación y de presentación en la bitácora. |
 | 2026-12-13 | **Equipo real de Martín** con el USB de 128 GB y Arch 7.3.6: recorrido de las herramientas desde `/experto`, sin IP en la placa de red | 28 bien, 8 no correspondían a ese equipo y MIIA lo dijo, 4 fallaron sin red, 7 sin completar y 3 sin correr. `badblocks` leyó el NVMe de 1024 GB en 12 min 48 s. Detalle en la bitácora. |
 | 2026-12-13 | **Correcciones de esa prueba**, en la VM `miia-ventoy` con el USB real (inmutable), Ventoy 1.1.19, Arch 2026.12.01 en BIOS y el runtime firmado | 544 tests, 49/50 herramientas disponibles, firma verificada. La unidad propia quedó protegida de reparar, escribir y GRUB; pasar de solo lectura a escritura anda. Sin red simulada: mensajes con la causa probable. |
+| 2026-12-13 | **Tails 7.11 vía Ventoy 1.1.19** (VM `miia-ventoy`, USB real inmutable), usuario `amnesia`, sin contraseña de administrador ni conexión a Tor, con MIIA en `/tmp` | Adaptador `tails`, firma verificada, Python 3.13.5. Memoria e informes en RAM. Corrieron memoria, discos y espacio. Latencia y una herramienta propia: denegadas, como se espera. |
+| 2026-12-13 | **Persistencia de Ventoy (M3)**, misma VM: Arch 2026.12.01 (`vtoycow`) y Kali 2026.3 (`persistence`), archivos `.dat` de 512 MB en ext4 | Los archivos de `/etc` y del usuario siguen después de reiniciar. MIIA la detecta por la capa de escritura de `/`, porque Ventoy no cambia la línea del kernel. |
+| 2026-12-13 | **Herramientas propias (ADR 0029) con la IA Medium**, misma VM, Arch 2026.12.01 | Qwen3-4B eligió las dos de prueba. Corrieron una como root y otra sobre la unidad. |
+| 2026-12-13 | **Hiren's BootCD PE vía Ventoy 1.1.19**, misma VM | La inyección M4 ejecuta `VentoyAutoRun.bat` antes del escritorio. El Python embebible 3.14.11 corre como SYSTEM. MIIA abre y verifica su firma, pero sus herramientas no corren: necesitan Bash. |
 
 Notas de la prueba en 8 ISO (2026-12-10):
 
@@ -127,7 +131,7 @@ Notas de la prueba en 8 ISO (2026-12-10):
 - **Clonezilla 3.3.3:** al elegir la consola (`Enter_shell`) no levanta la red; hace falta `sudo dhclient`. `zfs-load-module` falla (normal en el live).
 - **Puppy:** ver la fila de la tabla anterior (BusyBox, sin `ss`, sin `C.UTF-8`).
 
-**Sigue sin probarse:** hardware real (SMART, sensores, NVMe); las herramientas de root en Fedora 45 (falla `sudo` desde el ejecutor; pendiente); Fedora 45 en hardware real con Secure Boot; los programas portables desde la unidad real (se copiaron el 2026-12-11; se probaron pasados por HTTP); GDB y la inyección en Clonezilla; la IA con el OpenSSL de respaldo fuera de Ubuntu 26.10; la inyección por comodín y por carpeta (`deploy/ventoy_config.py`) con el USB real; Python en Windows PE; y la escritura real en la unidad (la prueba vía Ventoy usó un disco inmutable).
+**Sigue sin probarse (al 2026-12-13):** en equipo real, todo lo que no sea Arch o Kali; Secure Boot; GDB; la IA con el OpenSSL de respaldo fuera de Ubuntu 26.10; Tails con contraseña de administrador; la persistencia en Fedora, Ubuntu y Mint; y las herramientas de red de MIIA en un equipo real con la red andando.
 
 ## Consecuencias de diseño
 
