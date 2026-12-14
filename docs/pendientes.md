@@ -31,7 +31,8 @@ Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bit�
 - [x] Abrir `Instalar-MIIA-<versión>.exe` en Windows: instaló bien en inglés (2026-12-14). Falta ver que borre su carpeta temporal al cerrar.
 - [x] Instalar en inglés en un pendrive y usar MIIA en un equipo real (notebook con Arch, 2026-12-14).
 - [ ] Ver a la IA contestando en inglés: en la notebook no alcanzó la RAM.
-- [ ] Publicarlo: release con los dos instaladores, y después la página.
+- [x] Publicado: release [`v0.1.1`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.1) (beta) y página en los dos idiomas (2026-12-14).
+- [ ] Probar la 0.1.1 en un pendrive: que «y» muestre las experiencias anteriores y que el aviso de root salga en inglés.
 
 ## 3. Arreglos chicos
 

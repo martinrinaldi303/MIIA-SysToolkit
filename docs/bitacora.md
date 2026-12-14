@@ -76,6 +76,11 @@ Primera prueba en un equipo con batería, Wi-Fi y tan poca RAM. Revisado con las
 - **Inglés en la notebook** (Arch, Celeron, 4 GB): arranque, `/help` y herramienta propia bien. Fallas corregidas: las preguntas de la memoria solo aceptaban «s» y no «y», y el aviso de root del lanzador salía en español.
 - **Página:** lista simple de distros, título nuevo, versión en inglés en `/en/` y paso a paso en `pagina-web.md`. Al cambiar el CSS, Chrome usaba el viejo: ahora lleva `?v=`.
 
+### Beta 0.1.1 publicada
+
+- Release `v0.1.1` (versión preliminar): `.exe`, `.sh` y fuentes de terceros. Bajados desde los enlaces públicos: iguales a los originales.
+- Página actualizada en `toolkit.miiaia.com` y `toolkit.miiaia.com/en/`, con la descarga directa de cada instalador.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
