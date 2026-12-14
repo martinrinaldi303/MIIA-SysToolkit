@@ -4,7 +4,9 @@ Asistente técnico portátil y **offline** que corre desde un pendrive con Vento
 
 La IA es local y opcional. Sin ella, MIIA funciona con reglas.
 
-> **Estado: versión 0.1.0, en desarrollo.** Puede fallar. Se baja de [Releases](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases). Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
+**Descarga y explicación: [toolkit.miiaia.com](https://toolkit.miiaia.com/)**
+
+> **Estado: versión 0.1.0, beta.** Puede fallar. Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
 
 ## Qué hace
 

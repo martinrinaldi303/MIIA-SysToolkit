@@ -61,6 +61,12 @@ Primera prueba en un equipo con batería, Wi-Fi y tan poca RAM. Revisado con las
 - El botón baja el zip directo del release `v0.1.0`, que todavía no existe.
 - Preparado para publicar: fuentes de terceros bajadas y verificadas (206 archivos) y paquete rearmado con el aviso de las fuentes en `LEEME.txt`, sha256 `885a647d…5176019c`. 591 tests.
 
+### Beta 0.1.0 publicada
+
+- Release `v0.1.0` en GitHub, como versión preliminar. Los dos zips se bajaron desde los enlaces de la página y son iguales a los originales.
+- Página en `https://toolkit.miiaia.com/`, en Cloudflare Pages (carga directa de `web/`). Se quitó el flujo de GitHub Pages, que no hizo falta.
+- Cloudflare agrega a la página un script propio contra bots: `web/` no tiene scripts, pero la página publicada sí tiene ese.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.

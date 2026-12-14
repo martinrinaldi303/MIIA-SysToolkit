@@ -16,13 +16,14 @@ Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bit�
 
 ## 2. Para publicar
 
-- [ ] Decidir el número de versión (hoy 0.1.0) y si sale como beta.
+- [x] Versión: 0.1.0, beta (2026-12-14).
 - [x] Revisar la CI en la pestaña Actions de GitHub: en verde hasta `1572aaf` (2026-12-14).
 - [x] Hacer público el repo (2026-12-14).
-- [ ] Activar *Private vulnerability reporting*: `SECURITY.md` y la página mandan ahí.
+- [x] Activar *Private vulnerability reporting* (2026-12-14).
 - [x] Volver a bajar las fuentes (206 archivos, 258 MB): iguales a `deploy/licenses/FUENTES.sha256` (2026-12-14).
-- [ ] Crear el release `v0.1.0` con lo que está en `dist/publicar-0.1.0/`: el zip, las fuentes, sus SHA-256 y las notas. `LEEME.txt` ya dice dónde están las fuentes.
-- [ ] Página web de descarga: borrador en `web/` (2026-12-14). Baja el zip directo del release `v0.1.0`, con su SHA-256. Publicarla en GitHub Pages después del release: antes, el botón da 404.
+- [x] Release [`v0.1.0`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.0) publicado como beta, con las fuentes y los SHA-256 (2026-12-14).
+- [x] Página de descarga en [toolkit.miiaia.com](https://toolkit.miiaia.com/) (2026-12-14).
+- [ ] En cada versión nueva, actualizar `web/index.html` (enlace, tamaño y SHA-256) y volver a subir `web/` a Cloudflare Pages, proyecto `miia-systoolkit`: se sube a mano.
 - [ ] Que lo instale alguien ajeno al proyecto.
 
 ## 3. Arreglos chicos
