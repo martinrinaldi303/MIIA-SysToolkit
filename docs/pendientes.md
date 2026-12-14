@@ -1,6 +1,6 @@
 # Pendientes
 
-Lista al cierre del 2026-12-13, en el orden sugerido. Lo hecho está en la [bitácora](bitacora.md).
+Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bitácora](bitacora.md).
 
 ## 1. Probar en el equipo real
 
@@ -10,6 +10,8 @@ Lista al cierre del 2026-12-13, en el orden sugerido. Lo hecho está en la [bit�
 - [ ] Elegir un archivo entrando a las carpetas: 2, 7, 8 y 10.
 - [ ] 31 (recuperar borrados) hasta el final, con un disco de destino aparte. 32 (GRUB), solo en una VM.
 - [ ] `/explicar` con la IA activa.
+- [ ] Ver en el equipo las correcciones del 2026-12-14: `/experto` siempre con la lista y Ctrl+C.
+- [ ] Abrir `Instalar-MIIA.exe` y aceptar el permiso: falta ver el arranque normal.
 - [ ] Actualizar el pendrive de 8 GB con el instalador nuevo y conversar con la IA Lite.
 
 ## 2. Para publicar

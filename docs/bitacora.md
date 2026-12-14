@@ -32,6 +32,8 @@ En `miia-ventoy`, con el disco inmutable (Arch 2026.12.01): los 585 tests; Ctrl+
 
 Después de la desconexión, Windows pidió revisarlo. La revisión no encontró problemas, y los 1184 archivos de MIIA y los tres modelos coinciden con los originales. No se compararon las ISO. Quedó `recuperado-20261214-011740/` (2,2 GB), con archivos recuperados del disco de Windows.
 
+Después se actualizó con el paquete nuevo y se verificó: runtime igual al del instalador, firma válida, modelos intactos, y la base y la herramienta propia sin cambios.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
