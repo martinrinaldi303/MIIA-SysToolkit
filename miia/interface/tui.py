@@ -656,6 +656,7 @@ class App:
                 continue
             if line.startswith("/"):
                 name, _, rest = line.partition(" ")
+                name = name.lower()
                 if name == "/memoria":
                     self.memory_view.command(rest)
                     continue

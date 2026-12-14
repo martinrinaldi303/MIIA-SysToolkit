@@ -13,9 +13,9 @@ MIIA SysToolkit es GPLv3, salvo una herramienta con doble licencia (abajo). Los 
 | OpenSSL 3 de respaldo | Apache 2.0 | Texto y copyright en `compat/` | Bien |
 | Python embebible (Windows) | PSF | `python/LICENSE.txt` | Bien |
 | LiveInjection de Ventoy, modificado | GPLv3 | Son scripts (la fuente misma); `NOTICE` con los cambios | Bien |
-| Programas y bibliotecas de Debian (58 fuentes) | GPL-2, GPL-3, LGPL, BSD, MIT y otras | Copyright de cada paquete y textos completos en `licenses/` | **Falta publicar las fuentes** |
-| nvme-cli 3.3, binario estático oficial | GPL-2 | Texto y enlace a la fuente | **Falta publicar las fuentes** |
-| Rizin 0.9.1, binario estático oficial | LGPL-3 | Texto y enlace a la fuente | **Falta publicar las fuentes** |
+| Programas y bibliotecas de Debian (58 fuentes) | GPL-2, GPL-3, LGPL, BSD, MIT y otras | Copyright de cada paquete y textos completos en `licenses/` | Fuentes en el release, en `MIIA-SysToolkit-0.1.0-fuentes.zip` |
+| nvme-cli 3.3, binario estático oficial | GPL-2 | Texto y enlace a la fuente | Fuentes en el release, en `MIIA-SysToolkit-0.1.0-fuentes.zip` |
+| Rizin 0.9.1, binario estático oficial | LGPL-3 | Texto y enlace a la fuente | Fuentes en el release, en `MIIA-SysToolkit-0.1.0-fuentes.zip` |
 | Volatility 3 | Volatility Software License 1.0 | Texto completo; el script que la usa tiene doble licencia (abajo) | Bien, con el repo público |
 
 Ventoy y los modelos Qwen (Apache 2.0) no van en el paquete: el instalador los baja de su origen.

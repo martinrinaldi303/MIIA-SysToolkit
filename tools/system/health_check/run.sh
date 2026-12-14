@@ -133,7 +133,7 @@ for d in /sys/block/*; do
     if ! command -v smartctl >/dev/null 2>&1; then
         unk "$label: smartctl no está en este sistema"
     elif [[ "$n" =~ ^mmcblk ]]; then
-        unk "$label: las tarjetas de memoria no informan SMART"
+        unk "$label: las tarjetas SD y las memorias eMMC no informan SMART"
     else
         smart_disk "/dev/$n" "$label"
     fi

@@ -4,7 +4,7 @@ Asistente técnico portátil y **offline** que corre desde un pendrive con Vento
 
 La IA es local y opcional. Sin ella, MIIA funciona con reglas.
 
-> **Estado: versión 0.1.0, en desarrollo.** Todavía no hay un release publicado. Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
+> **Estado: versión 0.1.0, en desarrollo.** Puede fallar. Se baja de [Releases](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases). Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
 
 ## Qué hace
 
@@ -46,9 +46,9 @@ Arrancando desde Ventoy, al 2026-12-13:
 
 > **Instalar Ventoy borra todo el disco elegido.** Solo se ofrecen discos USB y siempre se pide confirmación. Si el disco ya tiene Ventoy, MIIA se instala o se actualiza sin borrar nada.
 
-El instalador tiene un asistente con ventanas para Windows y Linux. Cuando se publique el release:
+El instalador tiene un asistente con ventanas para Windows y Linux. Para instalarlo:
 
-1. Bajá el zip y compará su SHA-256 con el publicado.
+1. Bajá el zip de [Releases](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases) y compará su SHA-256 con el publicado.
 2. Descomprimilo. En Windows abrí `Instalar-MIIA`; en Linux, `sh instalar.sh`.
 3. Elegí el disco, el modelo de IA y las ISO.
 4. Arrancá el equipo desde el pendrive, elegí una distro, abrí una terminal y escribí `miia`.

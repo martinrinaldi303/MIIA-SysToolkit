@@ -34,6 +34,33 @@ Después de la desconexión, Windows pidió revisarlo. La revisión no encontró
 
 Después se actualizó con el paquete nuevo y se verificó: runtime igual al del instalador, firma válida, modelos intactos, y la base y la herramienta propia sin cambios.
 
+### Prueba en una notebook con Celeron N3350 y 4 GB (Kali, pendrive de 128 GB)
+
+Primera prueba en un equipo con batería, Wi-Fi y tan poca RAM. Revisado con las fotos de Martín.
+
+**Anduvo bien:** arranque y firma, `/experto` siempre con la lista, Ctrl+C corta la herramienta sin cerrar MIIA, chequeo general (batería incluida), Wi-Fi (RTL8xxxu, USB), inventario y prueba de superficie rápida del pendrive (3 min, sin sectores ilegibles). El modelo Lite arrancó con 2,7 GB libres.
+
+**Fallas corregidas:**
+
+- **El asistente podía borrar herramientas propias:** al volver atrás y elegir otro disco, la lista del primero reemplazaba a la del segundo. Ahora, además, la confirmación dice cuáles se sacan. El pendrive volvió sin `buscar_archivos.sh`. Leído después: el instalador dejó el índice vacío en la actualización de las 00:52. No se puede saber si fue por esta falla o porque quedó destildada. Con un solo pendrive también pasaba: elegir «Empezar de cero», volver atrás y elegir «Actualizar». Con la ventana real y un disco simulado, la actualización directa conserva el tilde.
+- **SMART en una eMMC:** terminaba en error y mostraba el JSON entero. Ahora dice que esas memorias no informan SMART.
+- **Wi-Fi:** un error ajeno salía como error del driver, porque «b43» aparecía dentro de una dirección de memoria.
+- **`/IA INICIAR`:** los comandos ya no distinguen mayúsculas.
+- **`/explicar` con el Lite:** no terminó en 5 minutos. El mensaje ahora lo dice claro. Corría en la GPU integrada (Intel HD 500, Vulkan), no en la CPU: falta medir si en un equipo así la CPU es más rápida.
+
+**Pendrive leído en solo lectura:** base íntegra, runtime igual al paquete anterior. Hay una carpeta `FOUND.000` con 40 fragmentos de una reparación de Windows; varios son del informe de PhotoRec, que se cortó cuando el pendrive se desconectó el 2026-12-13. Windows volvió a registrar un reintento de lectura o escritura en el disco.
+
+**Segunda vuelta, ya corregido (Arch 2026.12.01, misma notebook):** SMART en la eMMC da una explicación corta, Wi-Fi sin el error ajeno, `buscar_archivos.sh` encontró las ISO del pendrive y la prueba de superficie completa de la eMMC (61,9 GB) tardó 5 min, sin sectores ilegibles. La actualización conservó la herramienta propia. Los comandos en mayúsculas, solo con tests.
+
+### Página web (borrador) y repo público
+
+- El repo pasó a ser público. La CI está en verde hasta `1572aaf`, y `Instalar-MIIA.exe` terminó bien con el arranque normal.
+- Borrador de la página en `web/`: HTML y CSS, sin scripts, fuentes ni pedidos a terceros. Dice qué hace y qué no hace MIIA. La tabla de distros sale del README.
+- La imagen del pendrive es un render propio hecho para la página, con el logo de MIIA.
+- Vista en el navegador en escritorio, tablet y celular. Sin publicar.
+- El botón baja el zip directo del release `v0.1.0`, que todavía no existe.
+- Preparado para publicar: fuentes de terceros bajadas y verificadas (206 archivos) y paquete rearmado con el aviso de las fuentes en `LEEME.txt`, sha256 `885a647d…5176019c`. 591 tests.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.

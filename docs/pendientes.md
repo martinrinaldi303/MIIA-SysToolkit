@@ -9,19 +9,20 @@ Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bit�
 - [ ] Salud del NVMe (42): tiene que ofrecer solo el NVMe y mostrar la conclusión.
 - [ ] Elegir un archivo entrando a las carpetas: 2, 7, 8 y 10.
 - [ ] 31 (recuperar borrados) hasta el final, con un disco de destino aparte. 32 (GRUB), solo en una VM.
-- [ ] `/explicar` con la IA activa.
-- [ ] Ver en el equipo las correcciones del 2026-12-14: `/experto` siempre con la lista y Ctrl+C.
-- [ ] Abrir `Instalar-MIIA.exe` y aceptar el permiso: falta ver el arranque normal.
+- [ ] `/explicar` con la IA activa: en la notebook no terminó en 5 minutos. Medir GPU integrada contra CPU.
+- [x] Ver en el equipo las correcciones del 2026-12-14: `/experto` y Ctrl+C, en una notebook con Kali.
+- [x] Abrir `Instalar-MIIA.exe` y aceptar el permiso: terminó bien en Windows (2026-12-14).
 - [ ] Actualizar el pendrive de 8 GB con el instalador nuevo y conversar con la IA Lite.
 
 ## 2. Para publicar
 
 - [ ] Decidir el número de versión (hoy 0.1.0) y si sale como beta.
-- [ ] Revisar la CI en la pestaña Actions de GitHub.
-- [ ] Decisiones del autor: hacer público el repo (lo pide la licencia de Volatility, [ADR 0028](adr/0028-doble-licencia-para-volatility.md)), aceptar que el mail queda a la vista en los commits y activar *Private vulnerability reporting*.
-- [ ] Volver a bajar las fuentes con `python deploy/stage_sources.py --bajar dist/fuentes` (206 archivos, 258 MB) y comprobarlas contra `deploy/licenses/FUENTES.sha256`. Se borraron del disco: solo hacen falta para subirlas.
-- [ ] Crear el release con el zip, su SHA-256 y las fuentes en un segundo archivo. Decir en `LEEME.txt` dónde están.
-- [ ] Página web de descarga. Explicar el aviso de SmartScreen: `Instalar-MIIA.exe` no está firmado (ADR 0030).
+- [x] Revisar la CI en la pestaña Actions de GitHub: en verde hasta `1572aaf` (2026-12-14).
+- [x] Hacer público el repo (2026-12-14).
+- [ ] Activar *Private vulnerability reporting*: `SECURITY.md` y la página mandan ahí.
+- [x] Volver a bajar las fuentes (206 archivos, 258 MB): iguales a `deploy/licenses/FUENTES.sha256` (2026-12-14).
+- [ ] Crear el release `v0.1.0` con lo que está en `dist/publicar-0.1.0/`: el zip, las fuentes, sus SHA-256 y las notas. `LEEME.txt` ya dice dónde están las fuentes.
+- [ ] Página web de descarga: borrador en `web/` (2026-12-14). Baja el zip directo del release `v0.1.0`, con su SHA-256. Publicarla en GitHub Pages después del release: antes, el botón da 404.
 - [ ] Que lo instale alguien ajeno al proyecto.
 
 ## 3. Arreglos chicos
@@ -36,7 +37,7 @@ Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bit�
 
 Hechas el 2026-12-13 ([ADR 0029](adr/0029-herramientas-propias.md)). Falta:
 
-- [ ] Usar en el equipo `buscar_archivos.sh`, que ya está en el pendrive de 128 GB.
+- [x] Usar `buscar_archivos.sh` en un equipo: anduvo en Arch, y la actualización siguiente la conservó (2026-12-14).
 - [ ] Probar la página en la ventana de Linux.
 - [ ] Paquetes opcionales oficiales (por ejemplo, reglas YARA), firmados por MIIA. Sin empezar.
 

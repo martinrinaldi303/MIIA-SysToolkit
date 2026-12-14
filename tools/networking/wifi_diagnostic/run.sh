@@ -55,8 +55,9 @@ if command -v dmesg >/dev/null 2>&1; then
     # Solo mensajes del núcleo de drivers Wi-Fi: systemd también escribe en dmesg (una línea
     # con /sys/firmware/efi/...SysFail salía como error, 2026-12-10, Arch), y la placa de
     # video, el Bluetooth y la placa de red por cable (r8169, rtl_nic/) también piden firmware.
+    # El \b evita encontrar «b43» dentro de una dirección de memoria (2026-12-14, Kali).
     wifi_drv='iwlwifi|iwlmvm|iwldvm|ath[0-9]+k|ath1[0-2]k|rtw8[0-9]|rtw_|rtl8[0-9]{3}[a-z]{2}|rtl8xxxu|rtlwifi|r8188|brcmfmac|brcmsmac|b43|mt76|mt79[0-9]{2}|mt7601|rt2800|rt2x00|carl9170|mwifiex|ipw2[12]00|wilc|qtnfmac|wl12xx|wl18xx|wlan[0-9]|wlp[0-9]'
-    fw="$(dmesg 2>/dev/null | grep -vE 'systemd\[[0-9]+\]|Condition[A-Za-z]+=|rtl_nic/|^\[[ 0-9.]+\] r8169 ' | grep -E "$wifi_drv" \
+    fw="$(dmesg 2>/dev/null | grep -vE 'systemd\[[0-9]+\]| segfault at |Condition[A-Za-z]+=|rtl_nic/|^\[[ 0-9.]+\] r8169 ' | grep -E "\b($wifi_drv)" \
         | grep -iE '\b(failed|failure|error|not found|missing|unable|no suitable|timeout|timed out)\b' | tail -n 12)"
     if [ -n "$fw" ]; then
         printf '%s\n' "$fw" | cut -c1-200

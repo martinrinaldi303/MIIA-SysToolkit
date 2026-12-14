@@ -49,4 +49,6 @@ no borra las ISO, la memoria de MIIA ni tu configuración.
 
 Licencia: GPL v3 (LICENSE). Los programas de terceros tienen sus licencias en
 MIIA/portable/linux-x86_64/licenses y MIIA/bin/linux-x86_64/compat.
+El código fuente de esos programas está en MIIA-SysToolkit-{version}-fuentes.zip, junto a
+este paquete: https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v{version}
 Ventoy no viene en este paquete: se baja de su release oficial.

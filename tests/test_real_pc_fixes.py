@@ -1,6 +1,7 @@
 """Fallas vistas en el equipo real el 2026-12-12 y el 2026-12-13 (docs/bitacora.md)."""
 
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -220,6 +221,30 @@ class Screen(unittest.TestCase):
         self.assertIn("IA local", text)                         # /ia se atendió en vez de dar error
         self.assertNotIn("[disponible]", text)
 
+    def test_commands_ignore_capital_letters(self):
+        """«/IA INICIAR» daba «comando desconocido» (notebook, 2026-12-14)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            from tests.test_session_tui import build_session
+            inputs = iter(["/IA ESTADO", "/AYUDA", "/salir", "n"])
+            out = []
+            term = Terminal(read=lambda prompt: (out.append(prompt), next(inputs))[1], write=out.append)
+            session = build_session(Path(tmp), TerminalUI(term, None))
+            App(session, term, Path(tmp) / "data").run()
+        self.assertNotIn("desconocido", "\n".join(out).replace("desconocido (adaptador", ""))
+
+    def test_explain_on_a_slow_machine(self):
+        from miia.ai.llm_backend import LlmError
+        from miia.interface import ai_view
+        out = []
+        view = ai_view.AiView.__new__(ai_view.AiView)
+        view.t, view.s, view.server = Terminal(write=out.append), mock.MagicMock(), mock.MagicMock()
+        view.backend, view.selection = mock.MagicMock(), mock.MagicMock()
+        with mock.patch.object(ai_view.AiView, "active", True), \
+                mock.patch.object(ai_view.explainer, "explain",
+                                  side_effect=LlmError("sin respuesta de llama-server: timed out")):
+            view.explain({"results": [{"status": "ok"}]})
+        self.assertIn("muy lento", out[-1])
+
     def test_explain_says_why_there_is_nothing(self):
         from miia.interface.ai_view import AiView
         out = []
@@ -235,6 +260,21 @@ class Scripts(unittest.TestCase):
 
     def read(self, rel):
         return (TOOLS_DIR / rel).read_text(encoding="utf-8")
+
+    def test_wifi_errors_are_only_from_wifi_drivers(self):
+        """«b43» aparecía dentro de una dirección de memoria (Kali, notebook, 2026-12-14)."""
+        script = self.read("networking/wifi_diagnostic/run.sh")
+        drivers = re.compile(r"\b(" + re.search(r"wifi_drv='([^']+)'", script)[1] + ")")
+        self.assertIn('grep -E "\\b($wifi_drv)"', script)
+        self.assertIsNone(drivers.search("[ 19.7] systemd-ssh-ge[678]: segfault at 0 ip 00007f638dc5bb6b "
+                                         "sp 00007fffdfb431a8 error 6 in libc.so.6"))
+        for line in ("b43-phy0 ERROR: Firmware file not found", "iwlwifi 0000:02:00.0: Direct firmware load failed",
+                     "usb 1-5: rtl8xxxu: failed to load", "wlan0: authentication timed out"):
+            self.assertIsNotNone(drivers.search(line), line)
+
+    def test_smart_on_emmc_is_not_an_error_with_json(self):
+        script = self.read("storage/smart_health/run.sh")
+        self.assertLess(script.index("/dev/mmcblk*) miia_die 5"), script.index("smartctl -j"))
 
     def test_own_drive_is_protected(self):
         for rel in ("storage/fs_repair/run.sh", "recovery/grub_repair/run.sh", "storage/mount/run.sh"):

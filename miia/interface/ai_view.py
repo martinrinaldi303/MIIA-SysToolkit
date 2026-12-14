@@ -69,7 +69,7 @@ class AiView:
 
     # --- comandos ----------------------------------------------------------------------
     def command(self, args: str) -> None:
-        sub = args.strip()
+        sub = args.strip().lower()
         if sub in ("", "estado"):
             ok, line = self.banner_line()
             (self.t.ok if ok else self.t.warn)(line)
@@ -195,13 +195,17 @@ class AiView:
         if not self.active:
             self.t.warn("la explicación la hace la IA local: activala con /ia iniciar")
             return
-        self.t.write("MIIA: la IA está leyendo el resultado… (puede tardar un minuto)")
+        self.t.write("MIIA: la IA está leyendo el resultado… (en un equipo lento puede tardar varios minutos)")
         try:
             text, nxt = explainer.explain(self.server, self.s.registry, self.backend.allowed, entry,
                                           ctx_size=self.selection.profile.ctx_size)
         except LlmError as exc:
             self.s.audit.record("llm_error", error=str(exc)[:300], during="explain")
-            self.t.warn(f"la IA local no pudo explicar el resultado ({exc})")
+            if "timed out" in str(exc):
+                self.t.warn("la IA no llegó a explicarlo en 5 minutos: este equipo es muy lento para esto. "
+                            "El resultado completo está arriba y en /informe")
+            else:
+                self.t.warn(f"la IA local no pudo explicar el resultado ({exc})")
             if not self.server.running:
                 self.stop()
             return

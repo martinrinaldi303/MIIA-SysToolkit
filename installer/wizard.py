@@ -51,7 +51,9 @@ class Wizard(Engine):
         super().__init__(*args, **kwargs)
         self.disk = self.mode = self.entry = self.seen = None
         self.picks: list[Pick] = []
-        self.own: list[tuple[user_tools.UserTool, bool]] | None = None     # herramientas propias y si van
+        self.own: list[tuple[user_tools.UserTool, bool]] = []     # herramientas propias y si van
+        self.own_found: list[user_tools.UserTool] = []            # las que ya tenía la unidad elegida
+        self.own_for = None                                       # de qué disco y modo son
         self.warnings: list[str] = []
 
     def run(self) -> None:
@@ -279,8 +281,13 @@ class Wizard(Engine):
     def tools_page(self) -> str:
         """Scripts del usuario (ADR 0029). Se leen para mostrar qué dicen que hacen; no se ejecutan."""
         found, problems = setup_drive.own_tools(self.seen)
-        if self.own is None:
-            self.own = [(t, True) for t in found]
+        if self.own_for != (self.disk.identity, self.mode):
+            # Otra unidad: quedan las que agregó el usuario, no las que tenía la anterior. Si no, al
+            # volver atrás y cambiar de disco se borraban las del segundo.
+            old = {t.sha256 for t in self.own_found}
+            added = [(t, on) for t, on in self.own if t.sha256 not in old]
+            self.own = [(t, True) for t in found if t.id not in {a.id for a, _ in added}] + added
+            self.own_found, self.own_for = found, (self.disk.identity, self.mode)
         self.own_before = [t.sha256 for t in found]
         error = "; ".join(problems)
         while True:
@@ -319,7 +326,7 @@ class Wizard(Engine):
 
     def confirm_page(self) -> str:
         disk, chosen = self.disk, [p for p in self.picks if p.checked]
-        own = [t for t, on in self.own or () if on]
+        own = [t for t, on in self.own if on]
         what = {KEEP: "Instalar o actualizar MIIA, sin borrar nada.",
                 KEEP_AND_UPDATE: f"Instalar Ventoy {ventoy.VERSION} y MIIA, sin borrar tus archivos.",
                 ERASE: f"BORRAR TODO e instalar Ventoy {ventoy.VERSION} y MIIA."}[self.mode]
@@ -328,6 +335,9 @@ class Wizard(Engine):
                  "ISO: " + (", ".join(p.path.name for p in chosen) if chosen else "ninguna por ahora")]
         if own:
             lines.append("Herramientas tuyas: " + ", ".join(t.filename for t in own))
+        removed = [t.filename for t in self.own_found if t.id not in {o.id for o in own}]
+        if removed and self.mode != ERASE:
+            lines.append("Se sacan de la unidad tus herramientas: " + ", ".join(removed))
         assets = ([self.system.ventoy_asset] if self.mode != KEEP else []) \
             + ([setup_drive.model_asset(self.entry)] if self.entry else [])
         missing = [a for a in assets if not (self.pkg.downloads / a.name).is_file()]
@@ -358,7 +368,7 @@ class Wizard(Engine):
         else:
             self.ui.stage("Copiando MIIA a la unidad")
         self.apply(self.disk, self.mode, archive, model, self.entry)
-        own = [t for t, on in self.own or () if on]
+        own = [t for t, on in self.own if on]
         if self.seen is None and self.mode != ERASE:
             # No se pudo mirar la unidad antes (se actualizó Ventoy): lo que ya tenía se conserva.
             ids = {t.id for t in own}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIIA SysToolkit: revisá una PC desde un pendrive</title>
+<meta name="description" content="Pendrive de diagnóstico y recuperación con 50 herramientas. Le decís qué pasa con tus palabras, te pide permiso y te deja un informe. Software libre, sin Internet.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="miia.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#criollo">Ir al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="#inicio"><img src="miia.png" alt="" width="30" height="30">MIIA SysToolkit</a>
+  <nav aria-label="Principal">
+    <a href="#criollo">Qué hace</a>
+    <a href="#uso">Cómo se usa</a>
+    <a href="#pruebas">Dónde se probó</a>
+    <a href="#descarga">Descarga</a>
+    <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="portada" id="inicio">
+  <picture>
+    <source media="(max-width: 1050px)" srcset="pendrive-chico.webp" width="1100" height="669">
+    <img src="pendrive.webp" width="2400" height="1350" alt="Pendrive azul con el logo de MIIA sobre una mesa oscura" fetchpriority="high">
+  </picture>
+  <div class="portada-texto">
+    <h1>Revisá una PC desde un pendrive</h1>
+    <p>Arrancás la compu desde ahí, le decís a MIIA qué anda mal y busca la herramienta. Antes de tocar algo, te pide permiso.</p>
+    <div class="acciones">
+      <a class="boton" href="https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/download/v0.1.0/MIIA-SysToolkit-0.1.0.zip">Descargar</a>
+      <a href="#criollo">Qué hace y qué no</a>
+    </div>
+  </div>
+</section>
+
+<section class="criollo" id="criollo">
+  <div class="intro">
+    <h2>En criollo</h2>
+    <p>MIIA va en un pendrive junto a los Linux que vos elijas y trae 50 herramientas de técnico. En lugar de acordarte de los comandos, escribís «revisá el disco», «no tengo internet» o «quiero recuperar archivos».</p>
+  </div>
+  <div class="dos">
+    <div>
+      <h3>Lo que hace</h3>
+      <ul>
+        <li><b>Revisa el equipo.</b> Discos, memoria, temperatura, red, Wi-Fi y servicios que fallan.</li>
+        <li><b>Ayuda a rescatar datos.</b> Busca archivos borrados, respalda carpetas y copia discos que están fallando.</li>
+        <li><b>Sirve para análisis forense.</b> Copia un disco con su hash y revisa un Windows o un Linux apagado.</li>
+        <li><b>Pide permiso y deja registro.</b> Al terminar tenés un informe de lo que se hizo.</li>
+        <li><b>Anda sin Internet y sin IA.</b> La IA es opcional y corre en tu equipo: no manda nada afuera.</li>
+        <li><b>Acepta tus scripts.</b> Los sumás y se los pedís como a cualquier otra herramienta.</li>
+      </ul>
+    </div>
+    <div class="no">
+      <h3>Lo que no hace</h3>
+      <ul>
+        <li><b>No hace magia.</b> Si un archivo ya se pisó o el disco está muerto, no vuelve.</li>
+        <li><b>No reemplaza a un técnico.</b> Te muestra lo que encontró; la decisión es tuya.</li>
+        <li><b>No se abre desde Windows.</b> Hay que arrancar la compu desde el pendrive, con un Linux.</li>
+        <li><b>No trae los Linux incluidos.</b> Las ISO las bajás vos.</li>
+        <li><b>No formatea discos</b> ni deja que la IA invente comandos: elige de una lista cerrada.</li>
+        <li><b>La IA no es infalible.</b> Se equivoca, sobre todo el modelo chico, y en una PC vieja es lenta.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="uso" id="uso">
+  <div>
+    <h2>Cómo se usa</h2>
+    <ol>
+      <li><b>Prepará el pendrive.</b> El instalador funciona en Windows y en Linux. Elegís el disco, la IA si la querés, y tus ISO. Esta parte puede necesitar Internet; usarlo, no.</li>
+      <li><b>Arrancá la compu desde el pendrive.</b> Ventoy te muestra el menú y elegís el Linux.</li>
+      <li><b>Abrí una terminal</b> y escribí <code>miia</code>.</li>
+      <li><b>Contale qué pasa.</b> Te dice qué va a hacer, vos autorizás y ves el resultado.</li>
+    </ol>
+  </div>
+  <figure>
+    <img src="instalador.webp" width="857" height="606" loading="lazy" alt="Última pantalla del instalador en Windows: «Listo. La unidad quedó preparada»">
+    <figcaption>El instalador en Windows, al terminar.</figcaption>
+  </figure>
+</section>
+
+<section class="herramientas" id="herramientas">
+  <h2>Las 50 herramientas</h2>
+  <dl>
+    <div><dt>Red <span>13</span></dt><dd>Sin conexión, Wi-Fi, latencia, ruta, equipos conectados, puerto del switch, velocidad, IP fija o DHCP, captura de tráfico.</dd></div>
+    <div><dt>Forense <span>11</span></dt><dd>Copia con hash, imagen E01, línea de tiempo, revisión de Windows y Linux apagados, memoria RAM, firmware y ejecutables.</dd></div>
+    <div><dt>Discos <span>10</span></dt><dd>Salud SMART y NVMe, qué ocupa el espacio, sectores ilegibles, revisar y reparar el sistema de archivos, montar y desmontar.</dd></div>
+    <div><dt>Recuperación <span>4</span></dt><dd>Archivos borrados, respaldo de carpetas, rescate de un disco que falla y arranque de Linux (GRUB, solo en modo experto).</dd></div>
+    <div><dt>Hardware <span>4</span></dt><dd>Inventario, dispositivos, temperatura y batería.</dd></div>
+    <div><dt>Sistema <span>4</span></dt><dd>Chequeo general, informe del equipo, rendimiento e instalar un escritorio.</dd></div>
+    <div><dt>Seguridad <span>3</span></dt><dd>Firewall, puertos expuestos y búsqueda de malware con reglas YARA.</dd></div>
+    <div><dt>Administración <span>1</span></dt><dd>Servicios que fallan y errores del sistema.</dd></div>
+  </dl>
+</section>
+
+<section class="pruebas" id="pruebas">
+  <div class="intro">
+    <h2>Dónde se probó</h2>
+    <p>«Sí» quiere decir que arranca, reconoce el equipo y corre herramientas. No que se hayan probado las 50 en cada uno.</p>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Linux</th><th scope="col">Máquina virtual</th><th scope="col">PC real</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Arch <small>2026.08 y 2026.12</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Kali <small>2026.3</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Fedora Workstation <small>45</small></th><td>Sí</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Ubuntu <small>26.10</small></th><td>Sí</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Linux Mint <small>22.3</small></th><td>Sí</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Clonezilla <small>3.3.3</small></th><td>Sí</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">GParted Live <small>1.8.1</small></th><td>Sí, se abre a mano</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Puppy <small>TrixiePup64</small></th><td>Sí, se abre a mano</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Tails <small>7.11</small></th><td>En parte</td><td class="falta">Falta</td></tr>
+      <tr><th scope="row">Windows PE <small>Hiren's</small></th><td class="falta">Todavía no sirve</td><td class="falta">No</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Hace falta una PC de 64 bits (x86-64). El detalle está en la <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit/blob/main/docs/compatibility-matrix.md">matriz de compatibilidad</a>.</p>
+</section>
+
+<section class="descarga" id="descarga">
+  <div>
+    <h2>Descarga</h2>
+    <!-- En cada release, cambiar acá y en la portada: versión, enlace, tamaño y SHA-256 (tiene que ser el del zip subido). -->
+    <p class="estado">Un solo zip para Windows y Linux. Es la versión 0.1.0, todavía en desarrollo: puede fallar.</p>
+    <a class="boton" href="https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/download/v0.1.0/MIIA-SysToolkit-0.1.0.zip">Descargar MIIA 0.1.0 (78 MB)</a>
+    <ul class="abrir">
+      <li><b>Windows:</b> descomprimilo y abrí <code>Instalar-MIIA</code>.</li>
+      <li><b>Linux:</b> descomprimilo y corré <code>sh instalar.sh</code>. Necesita Python 3.12 o posterior.</li>
+      <li><b>Código fuente</b> de los programas de terceros: <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/download/v0.1.0/MIIA-SysToolkit-0.1.0-fuentes.zip">otro zip</a>. No hace falta para usar MIIA.</li>
+    </ul>
+    <details>
+      <summary>Comprobar que bajó bien</summary>
+      <p>En Windows, abrí PowerShell en la carpeta de descargas:</p>
+      <code class="bloque">Get-FileHash MIIA-SysToolkit-0.1.0.zip</code>
+      <p>En Linux:</p>
+      <code class="bloque">sha256sum MIIA-SysToolkit-0.1.0.zip</code>
+      <p>Tiene que dar este SHA-256, en mayúsculas o minúsculas:</p>
+      <code class="bloque">885a647dda5df43154be73cfc41d93e98528dc0e16fd44928f5e5f425176019c</code>
+    </details>
+    <h3>Si querés usar la IA</h3>
+    <table>
+      <thead><tr><th scope="col">Modelo</th><th scope="col">Descarga</th><th scope="col">RAM libre</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chico <small>solo conversa</small></th><td>1,1 GB</td><td>2,5 GB</td></tr>
+        <tr><th scope="row">Mediano</th><td>2,5 GB</td><td>5 GB</td></tr>
+        <tr><th scope="row">Grande</th><td>5 GB</td><td>10 GB</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="avisos">
+    <h3>Antes de instalar</h3>
+    <p class="borra"><b>Preparar un pendrive nuevo borra todo lo que tiene.</b> El instalador solo ofrece discos USB y te pide confirmación. Si ya tiene Ventoy, no borra nada.</p>
+    <p><b>Windows puede mostrar un aviso.</b> El instalador no tiene firma de Microsoft, así que SmartScreen puede decir que no lo reconoce. Por eso conviene comparar el SHA-256 antes de abrirlo.</p>
+    <p><b>El historial no va cifrado.</b> Se guarda en el pendrive: quien lo tenga puede leerlo.</p>
+    <p><b>Huella de la firma.</b> MIIA la muestra al arrancar. Si no coincide, no la uses.<code class="huella">8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1</code></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Software libre, con licencia <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit/blob/main/LICENSE">GPL v3</a>. Lo hace una sola persona.</p>
+  <p><a href="https://github.com/martinrinaldi303/MIIA-SysToolkit#readme">Documentación</a> <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit/blob/main/SECURITY.md">Reportar una vulnerabilidad</a></p>
+</footer>
+</body>
+</html>

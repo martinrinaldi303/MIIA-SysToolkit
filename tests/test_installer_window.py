@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from deploy import make_icon, make_launcher
+from miia.core import user_tools
 from installer import (Cancelled, InstallerError, flow, gtk_ui, setup_drive, taskbar, ventoy, window, windows_ui,
                        wizard)
 from installer.disks import Partition
@@ -317,8 +318,45 @@ class OwnTools(PagesCase):
         # La segunda vez aparece tildada; destildarla la saca.
         self.run_wizard(system, START, DISK, MODE, AI, ISO,
                         ("¿Agregamos herramientas", {"event": "next", "checked": []}), GO, END)
+        self.assertIn("Se sacan de la unidad tus herramientas: saludo.sh", self.ui.page("Todo listo")["text"])
         self.assertEqual(self.index(), {})
         self.assertFalse((self.drive / "MIIA/herramientas-propias/saludo.sh").exists())
+
+    def test_changing_the_disk_keeps_the_tools_of_the_second_one(self):
+        """Volver atrás y elegir otro disco borraba las herramientas del segundo (2026-12-14)."""
+        class TwoDrives(FakeSystem):
+            def list_disks(self):
+                return [self.disk, self.other]
+
+            def mount(self, disk):
+                super().mount(disk)
+                return self.drive if disk.id == self.disk.id else self.second
+
+        system = TwoDrives(self.drive, usb(parts=ventoy_parts()))
+        system.other = usb("2", model="Otro", serial="B", parts=ventoy_parts())
+        system.second = self.base / "segunda"
+        system.second.mkdir()
+        folder = system.second / "MIIA" / user_tools.FOLDER
+        user_tools.save(folder, [user_tools.parse("saludo.sh", self.GOOD.encode())])
+        add = ("¿Agregamos herramientas", {"event": "add_files", "paths": [self.script("nueva.sh")]})
+        self.run_wizard(system, START, ("¿Qué disco", pick(0)), MODE, AI, ISO, add, TOOLS,
+                        ("Todo listo", BACK), ("¿Agregamos herramientas", BACK), ("¿Qué ISO", BACK),
+                        ("¿Agregamos la IA", BACK), ("¿Qué hacemos", BACK), ("¿Qué disco", pick(1)),
+                        MODE, AI, ISO, TOOLS, GO, END)
+        self.assertNotIn("Se sacan", self.ui.page("Todo listo")["text"])
+        self.assertEqual([t.filename for t in user_tools.installed(folder)[0]], ["nueva.sh", "saludo.sh"])
+
+    def test_updating_never_loses_the_tools(self):
+        """Ni al actualizar derecho ni al arrepentirse de «Empezar de cero» (2026-12-14)."""
+        folder = self.drive / "MIIA" / user_tools.FOLDER
+        regret = (("¿Qué hacemos", pick(2)), AI, ISO, TOOLS, ("Todo listo", BACK), ("¿Agregamos herramientas", BACK),
+                  ("¿Qué ISO", BACK), ("¿Agregamos la IA", BACK))
+        for name, before in (("derecho", ()), ("otra vez", ()), ("arrepentido", regret)):
+            with self.subTest(name):
+                user_tools.save(folder, [user_tools.parse("saludo.sh", self.GOOD.encode())])
+                system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
+                self.run_wizard(system, START, DISK, *before, ("¿Qué hacemos", pick(0)), AI, ISO, TOOLS, GO, END)
+                self.assertEqual(list(self.index()), ["saludo.sh"])
 
     def test_without_tools_nothing_is_written(self):
         system = FakeSystem(self.drive, usb(parts=ventoy_parts()))
