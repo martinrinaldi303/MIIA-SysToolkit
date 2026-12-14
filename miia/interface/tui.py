@@ -19,12 +19,15 @@ from miia.ai.explainer import explainable
 from miia.ai.intent_parser import REFUSED_REPLY, RulesBackend, is_refused
 from miia.core import handoff as handoff_mod
 from miia.core.inventory import MOUNT_ACTION, human_size
-from miia.interface.presenters import present
+from miia.interface.presenters import PRESENTERS, present
 from miia.core.context_detector import host_fingerprint
 from miia.core.reporting import ReportError, build_report, write_report
+from miia.core.paths import install_root
 from miia.core.session import Session, preauthorize_sudo_interactive
 from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Tool, summarize  # noqa: F401 (summarize se reexporta)
+from miia import i18n
+from miia.i18n import english, tr, tr_output
 from miia.interface.ai_view import AiView
 from miia.interface.memory_view import MemoryView
 from miia.interface import smalltalk
@@ -59,6 +62,7 @@ HELP = """Comandos:
   /ia             IA local: estado, /ia iniciar, /ia detener
   /explicar       la IA explica el resultado de la última operación
   /informe        guarda el informe de la sesión (JSON + Markdown)
+  /idioma         cambia el idioma: /idioma en, /idioma es
   /ayuda          esta ayuda
   /salir, /exit   terminar (también sirven salir o exit sin barra, y Ctrl+D)
   /apagar         cierra MIIA y apaga el equipo (/reiniciar lo reinicia)
@@ -72,12 +76,12 @@ EXIT_WORDS = frozenset({"/salir", "/exit", "/quit", "/q", "salir", "exit", "quit
 
 
 COMMANDS = frozenset({"/ayuda", "/herramientas", "/intenciones", "/experto", "/entorno", "/historial",
-                      "/persistencia", "/memoria", "/ia", "/explicar", "/informe", "/apagar", "/reiniciar"})
+                      "/persistencia", "/memoria", "/ia", "/explicar", "/informe", "/idioma", "/apagar", "/reiniciar"})
 
 
 def is_command(text: str) -> bool:
     """¿Es un comando de MIIA escrito donde se pedía otra cosa? Una ruta como /mnt/ventoy no."""
-    first = text.strip().lower().split(" ", 1)[0]
+    first = english.canonical(text.strip().lower()).split(" ", 1)[0]
     return first in COMMANDS or (first.startswith("/") and is_exit(first))
 
 
@@ -86,8 +90,8 @@ def is_exit(line: str) -> bool:
 
 
 # /apagar y /reiniciar (también sin barra): MIIA se cierra bien y después apaga o reinicia.
-POWER_WORDS = {"/apagar": "apagar", "apagar": "apagar", "poweroff": "apagar",
-               "/reiniciar": "reiniciar", "reiniciar": "reiniciar", "reboot": "reiniciar"}
+POWER_WORDS = {"/apagar": "apagar", "apagar": "apagar", "poweroff": "apagar", "shutdown": "apagar",
+               "/reiniciar": "reiniciar", "reiniciar": "reiniciar", "reboot": "reiniciar", "restart": "reiniciar"}
 
 
 NOTHING_FOUND = {
@@ -114,24 +118,26 @@ class Terminal:
 
     def __init__(self, read: Callable[[str], str] = input, write: Callable[[str], None] = print,
                  color: bool = False):
-        self.read, self.write, self.color = read, write, color
+        self.read, self.color = read, color
+        self.raw = write                                # datos: tal cual
+        self.write = lambda text: write(tr(text))       # mensajes de MIIA: en el idioma elegido (ADR 0031)
         self.pending: str | None = None  # comando escrito en medio de una pregunta: se atiende después
 
     def style(self, text: str, code: str) -> str:
         return f"\x1b[{code}m{text}\x1b[0m" if self.color else text
 
     def ok(self, text: str) -> None:
-        self.write(self.style("[+] ", "32") + text)
+        self.raw(self.style("[+] ", "32") + tr(text))
 
     def warn(self, text: str) -> None:
-        self.write(self.style("[!] ", "33") + text)
+        self.raw(self.style("[!] ", "33") + tr(text))
 
     def bad(self, text: str) -> None:
-        self.write(self.style("[-] ", "31") + text)
+        self.raw(self.style("[-] ", "31") + tr(text))
 
     def ask(self, prompt: str) -> str | None:
         try:
-            return self.read(prompt).strip()
+            return self.read(tr(prompt)).strip()
         except EOFError:
             return None
 
@@ -225,6 +231,8 @@ class TerminalUI:
         width = min(max((len(v) for v in values), default=0), 28)
         for i, opt in enumerate(options, 1):
             label = sanitize_text(opt.label)
+            if param["type"] == "enum" and i18n.language() == "en" and opt.value in english.CHOICES:
+                label = f"({english.CHOICES[opt.value]})" + (f"  {label}" if label else "")
             if opt.action:
                 t.write(f"  {i:2}. → {label}")
             else:
@@ -241,7 +249,7 @@ class TerminalUI:
             if self._left(tool, answer):
                 return None
             if not answer.isdigit():
-                return answer  # se valida igual que si viniera de la lista
+                return english.choice(answer, param.get("choices", []))  # se valida igual que si viniera de la lista
             if 1 <= int(answer) <= len(options):
                 return options[int(answer) - 1].value
             t.bad(f"elegí un número entre 1 y {len(options)}")
@@ -258,7 +266,7 @@ class TerminalUI:
     def live_line(self, text: str) -> None:
         """Una línea de una herramienta que todavía corre (`output.live`)."""
         self.streamed = True
-        self.term.write("    " + sanitize_text(text))
+        self.term.raw("    " + tr_output(sanitize_text(text)))
 
     def running(self, tool: Tool) -> None:
         if tool.manifest["timeout_seconds"] >= 300:
@@ -272,7 +280,7 @@ class TerminalUI:
             self.term.warn(f"{tool.script.name} es un script que agregaste vos: puede hacer cualquier cosa"
                            + (" como root" if tool.manifest["privilege"] == "root" else ""))
         answer = self.term.ask(f"¿Autorizás {tool.id}{shown}? ({reason}) [s/N]: ")
-        return (answer or "").lower() in ("s", "si", "sí", "y", "yes")
+        return (answer or "").lower() in i18n.YES
 
     def confirm_strong(self, tool, values, reason):
         self.term.warn(f"OPERACIÓN DE ALTO RIESGO: {tool.id} — {reason}")
@@ -299,15 +307,16 @@ class TerminalUI:
         if summary:
             lines = []
         elif result.get("parsed") is not None:
-            lines = [sanitize_text(ln) for ln in present(tool.id, result["parsed"])]
+            show = tr if tool.id in PRESENTERS else str
+            lines = [show(sanitize_text(ln)) for ln in present(tool.id, result["parsed"])]
         else:
             lines = sanitize_text(result["stdout"]).rstrip().splitlines()
         if lines and not self.streamed:
             for ln in preview(lines):
-                self.term.write("    " + ln)
+                self.term.raw("    " + tr_output(ln))
         err = sanitize_text(result["stderr"]).strip()
         if err and status != "ok":
-            self.term.write("    " + err.splitlines()[-1])
+            self.term.raw("    " + tr(tr_output(err.splitlines()[-1])))
         self.streamed = False
         if result["truncated"]:
             self.term.warn("la salida superó el límite y se truncó")
@@ -323,7 +332,7 @@ class App:
         self.data_dir = data_dir
         self.integrity = integrity
         self.user_problems = user_problems  # herramientas propias que no se pueden usar (ADR 0029)
-        self.rules = RulesBackend(session.registry.intents)
+        self.rules = RulesBackend(session.registry.intents, english.KEYWORDS)
         self.report_saved = False
         self.memory_view = MemoryView(session, term)
         self.ai = AiView(session, term)
@@ -331,6 +340,7 @@ class App:
         self.handoff: handoff_mod.Handoff | None = None
         self.leaving = False
         self.env = os.environ
+        self.ask_language = False   # nadie eligió idioma todavía en esta unidad
 
     # --- pantallas ---------------------------------------------------------------------
     def integrity_line(self) -> None:
@@ -400,7 +410,7 @@ class App:
         self.t.write("Lo que MIIA sabe resolver. Escribilo con tus palabras, por ejemplo:")
         for area in order:
             self.t.write("")
-            self.t.write(self.t.style(AREAS.get(area, area.capitalize()), "1"))
+            self.t.raw(self.t.style(tr(AREAS.get(area, area.capitalize())), "1"))
             for intent_id, entry in sorted(groups[area], key=lambda ie: ie[1]["summary"]["es"]):
                 tools = [reg.tools[t] for t in entry["tools"] if t in reg.tools]
                 notes = []
@@ -408,12 +418,16 @@ class App:
                     notes.append("pide autorización")
                 if tools and not any(reg.availability(t, ctx).status == "available" for t in tools):
                     notes.append("no disponible en este entorno")
-                head = "  • " + entry["summary"]["es"] + (f" [{', '.join(notes)}]" if notes else "")
-                self.t.write(textwrap.fill(head, width, subsequent_indent="    "))
-                examples = [k for k in entry["keywords"] if "*" not in k][:3]
+                head = "  • " + tr(entry["summary"]["es"]) + (f" [{', '.join(tr(n) for n in notes)}]" if notes else "")
+                self.t.raw(textwrap.fill(head, width, subsequent_indent="    "))
+                in_english = i18n.language() == "en"
+                words = english.KEYWORDS.get(intent_id, entry["keywords"]) if in_english else entry["keywords"]
+                examples = [k for k in words if "*" not in k and " t " not in k]
+                examples = (sorted(examples, key=lambda k: " " not in k) if in_english else examples)[:3]
                 if examples:
-                    line = "    probá: " + ", ".join(f"«{k}»" for k in examples)
-                    self.t.write(textwrap.fill(line, width, subsequent_indent="           "))
+                    line = ("    try: " + ", ".join(f'"{k}"' for k in examples) if in_english
+                            else "    probá: " + ", ".join(f"«{k}»" for k in examples))
+                    self.t.raw(textwrap.fill(line, width, subsequent_indent="           "))
         self.t.write("")
         self.t.write("Para elegir una herramienta a mano: /experto. Identificadores técnicos: /herramientas.")
 
@@ -476,6 +490,19 @@ class App:
             other = " · otro equipo" if host and row.get("host_id") not in (None, host) else ""
             self.t.write(f"  sesión {row['id']}{mark}: {row['started_at']} · {where}"
                          f" · {row['status']} · {row['executions']} pasos{other}")
+
+    def set_language(self, rest: str) -> None:
+        code = i18n.find_language(rest)
+        if code is None:
+            self.t.warn("Idiomas: /idioma es (español) o /idioma en (English)")
+            return
+        i18n.set_language(code)
+        self.t.ok(f"Idioma: {i18n.LANGUAGES[code]}")
+        if self.s.config.runtime_trusted and not self.s.detection.adapter.restrictive:
+            try:
+                i18n.save(install_root() / "config", code)
+            except OSError as exc:
+                self.t.warn(f"no se pudo guardar el idioma en la unidad ({exc.strerror or exc}): vale solo para esta sesión")
 
     def history(self) -> None:
         if not self.s.entries:
@@ -550,7 +577,8 @@ class App:
         intent = self.interpret(text)
         if intent["intent"] == "chat":
             self.s.audit.record("chat", source=intent["source"])
-            self.say(intent["reply"])
+            for i, part in enumerate(intent["reply"].splitlines()):
+                self.t.raw(("MIIA: " if i == 0 else "") + part)
             self.t.write("      (respuesta de la IA: puede equivocarse; no ejecuta nada)")
             if self.ai.rules_first:
                 self.t.write("      Si querías que revise algo del equipo, pedímelo con otras palabras "
@@ -619,7 +647,7 @@ class App:
         if plan.warning:
             self.t.warn(plan.warning)
         answer = self.t.ask(f"¿{action.capitalize()} el equipo? MIIA se cierra antes (te ofrece guardar el informe) [s/N]: ")
-        if (answer or "").lower() not in ("s", "si", "sí", "y", "yes"):
+        if (answer or "").lower() not in i18n.YES:
             self.t.write("MIIA: no hago nada.")
             return
         self.handoff, self.leaving = plan, True
@@ -632,6 +660,8 @@ class App:
             self.ai.stop()  # nunca queda un llama-server huérfano, ni con Ctrl+C
 
     def _run(self) -> int:
+        if self.ask_language:
+            self.t.raw("English: /language en")
         self.banner()
         self.ai.offer()
         self.t.write("\nMIIA: ¿Qué necesitás hacer? (/ayuda para ver los comandos; salir para terminar)")
@@ -651,10 +681,12 @@ class App:
                 break
             if not line:
                 continue
-            if line.strip().lower() in POWER_WORDS:
-                self.power(POWER_WORDS[line.strip().lower()])
+            word = english.canonical(line.strip().lower())
+            if word in POWER_WORDS:
+                self.power(POWER_WORDS[word])
                 continue
             if line.startswith("/"):
+                line = english.canonical(line)
                 name, _, rest = line.partition(" ")
                 name = name.lower()
                 if name == "/memoria":
@@ -662,6 +694,9 @@ class App:
                     continue
                 if name == "/experto":
                     self.expert(rest.strip())
+                    continue
+                if name == "/idioma":
+                    self.set_language(rest)
                     continue
                 if name == "/ia":
                     self.ai.command(rest)

@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from miia import i18n
+
 _DEVICE_RE = re.compile(r"/dev/[a-z0-9]{2,16}")
 
 
@@ -42,7 +44,7 @@ def keyword_score(keyword: str, tokens: list[str]) -> int:
 # un disco formateado", "los que borré" y "antes de formatear, un respaldo" siguen siendo
 # pedidos válidos (por eso no van los infinitivos).
 REFUSED_WORDS = frozenset({"formatea", "formateame", "formatealo", "formateala", "format", "wipe", "borra",
-                           "borrame", "borralo", "borrala", "elimina", "eliminame", "delete", "erase"})
+                           "borrame", "borralo", "borrala", "elimina", "eliminame", "delete", "erase", "reformat"})
 REFUSED_REPLY = ("Eso no lo hago: MIIA no formatea discos ni borra datos. Si querés salvar lo que hay antes,\n"
                  "pedí «hacé un respaldo» o «copia forense». Lo que sí hago: preguntame «qué podés hacer».")
 
@@ -90,9 +92,18 @@ def _typo_distance(token: str, word: str) -> int | None:
 
 
 class RulesBackend:
-    def __init__(self, intents: dict[str, dict]):
+    def __init__(self, intents: dict[str, dict], english: dict[str, list[str]] | None = None):
         self.intents = intents
-        self.vocabulary = sorted({w for e in intents.values() for k in e["keywords"] for w in k.split()})
+        self.keywords = {i: e["keywords"] + [k for k in (english or {}).get(i, []) if k not in e["keywords"]]
+                         for i, e in intents.items()}
+        self._spanish = {w for e in intents.values() for k in e["keywords"] for w in k.split()}
+        self._all = {w for ks in self.keywords.values() for k in ks for w in k.split()}
+
+    @property
+    def vocabulary(self) -> list[str]:
+        """Palabras para corregir errores de tipeo. Las inglesas, solo con MIIA en inglés: en español
+        convertirían en error palabras que están bien escritas."""
+        return sorted(self._all if i18n.language() == "en" else self._spanish)
 
     def _corrections(self, text: str) -> dict[str, list[str]]:
         """Palabra escrita → palabras clave más parecidas (con su `*`). Solo si tal como está escrito no
@@ -121,7 +132,7 @@ class RulesBackend:
         tokens = self._fixed_tokens(text, fixes)
         scores = self._scores(tokens)
         best = max(scores.values(), default=0)
-        used = {w for i, s in scores.items() if s == best for k in self.intents[i]["keywords"]
+        used = {w for i, s in scores.items() if s == best for k in self.keywords[i]
                 if keyword_score(k, tokens) for w in k.split()}
         shown = {token: next((w for w in words if w in used), None) for token, words in fixes.items()}
         return {token: w.rstrip("*") for token, w in shown.items() if w}
@@ -135,8 +146,8 @@ class RulesBackend:
 
     def _scores(self, tokens: list[str]) -> dict[str, int]:
         result = {}
-        for intent_id, entry in self.intents.items():
-            score = sum(keyword_score(k, tokens) for k in entry["keywords"])
+        for intent_id, keywords in self.keywords.items():
+            score = sum(keyword_score(k, tokens) for k in keywords)
             if score:
                 result[intent_id] = score
         return result

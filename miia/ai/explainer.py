@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 
-from miia.ai.llm_backend import LlmError
+from miia.ai.llm_backend import LlmError, in_language
 from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Registry, summarize
 from miia.interface.presenters import present
@@ -107,7 +107,7 @@ def build_messages(registry: Registry, entry: dict, choices: list[str], allowed:
         parts.append(f"Herramienta: {tool.id} ({tool.manifest['summary']['es']}). "
                      f"Cómo terminó el programa: {r['status']}, código de salida: {r['exit_code']}.")
         parts.append(_block("SALIDA", result_text(tool, r), per_tool))
-    return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(parts)}]
+    return [{"role": "system", "content": in_language(system)}, {"role": "user", "content": "\n".join(parts)}]
 
 
 def parse_reply(content: str, choices: list[str]) -> tuple[str, list[str]]:

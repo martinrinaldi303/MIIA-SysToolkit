@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from miia import __version__
+from miia import __version__, i18n
 from miia.core.audit import AuditLog
 from miia.core.config import ConfigError, load_config
 from miia.core.context_detector import capture_fixture, detect, host_fingerprint
@@ -112,8 +112,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capture-fixture", metavar="DIR", help="copia los archivos de detección a DIR (para tests) y sale")
     parser.add_argument("--eval-intents", choices=("rules", "llm"),
                         help="mide un intérprete con eval/intents.eval.json y sale (llm arranca el modelo)")
+    parser.add_argument("--idioma", "--lang", choices=tuple(i18n.LANGUAGES), help="es o en; si no, el guardado en la unidad")
     parser.add_argument("--no-color", action="store_true")
     args = parser.parse_args(argv)
+    saved = i18n.load(install_root() / "config")
+    i18n.set_language(args.idioma or saved or i18n.DEFAULT)
     # Consolas sin UTF-8 (consola de texto de una ISO, locale C): mejor un '?' que un
     # UnicodeEncodeError a mitad de una operación.
     for stream in (sys.stdout, sys.stderr):
@@ -125,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         registry = load_registry()
         user_problems = user_tools.register(install_root() / user_tools.FOLDER, registry)
     except (ConfigError, RegistryError) as exc:
-        print(f"[MIIA] error de configuración: {exc}", file=sys.stderr)
+        print(i18n.tr(f"[MIIA] error de configuración: {exc}"), file=sys.stderr)
         return 2
 
     probe = Probe("/")
@@ -182,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     session.start(host_fingerprint(probe), __version__)
     _exit_on_hangup()
     app = App(session, term, data_dir, check, user_problems=user_problems)
+    app.ask_language = not (args.idioma or saved)
     try:
         code = app.run()
     except KeyboardInterrupt:

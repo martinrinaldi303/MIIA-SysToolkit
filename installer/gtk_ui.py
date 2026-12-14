@@ -17,6 +17,8 @@ import sys
 import threading
 from pathlib import Path
 
+from miia import i18n
+
 ICON = Path(__file__).with_name("miia.png")      # deploy/make_icon.py
 NO_WINDOW = 3       # instalar.sh sigue en modo texto con este código
 WAITING = "Esperando el permiso de administrador"
@@ -41,7 +43,8 @@ CSS = b"""
 def engine_argv(root: Path, simulate: bool, uid: int, which=shutil.which, call=subprocess.call) -> list[str] | None:
     """Cómo abrir el motor: directo si ya se es root (o en simulación), `sudo` si no pide contraseña
     (así vienen las sesiones live) y si no `pkexec`, que la pide en su propia ventana."""
-    base = [sys.executable, "-I", "-B", str(root / "instalar.py"), "--motor"]
+    # El permiso de administrador limpia el entorno: el idioma va como opción.
+    base = [sys.executable, "-I", "-B", str(root / "instalar.py"), "--motor", "--idioma", i18n.language()]
     if simulate:
         return [*base, "--simular"]
     if uid == 0:
@@ -70,7 +73,7 @@ def run(root: Path, simulate: bool = False) -> int:
     if load_gtk() is None:
         return NO_WINDOW
     argv = engine_argv(root, simulate, os.geteuid())
-    ui = build()(WAITING)
+    ui = build()(i18n.tr_installer(WAITING))
     if argv is None:
         ui.fail()
     else:
@@ -119,7 +122,8 @@ def build():
             right.pack_start(self.scroll, True, True, 0)
             right.pack_start(Gtk.Separator(), False, False, 0)
             footer = Gtk.Box(spacing=8, margin=12)
-            self.cancel, self.next, self.back = Gtk.Button(), Gtk.Button(), Gtk.Button(label="< Atrás")
+            self.stop_text = ""
+            self.cancel, self.next, self.back = Gtk.Button(), Gtk.Button(), Gtk.Button()
             for button, name in ((self.cancel, None), (self.next, "next"), (self.back, "back")):
                 button.set_size_request(110, -1)
                 footer.pack_end(button, False, False, 0)
@@ -211,14 +215,14 @@ def build():
 
         def fail(self) -> None:
             self.proc = None
-            self.show_page({"seq": 0, "steps": self.page.get("steps", []), "step": 0, "title": "Falta el permiso",
-                            "text": DENIED, "kind": "error", "next": "Cerrar", "cancel": "", "final": True})
+            self.show_page({"seq": 0, "steps": self.page.get("steps", []), "step": 0, "title": i18n.tr_installer("Falta el permiso"),
+                            "text": i18n.tr_installer(DENIED), "kind": "error", "next": i18n.tr_installer("Cerrar"), "cancel": "", "final": True})
 
         # --- cancelar --------------------------------------------------------------------
         def request_cancel(self) -> None:
             if self.bar and not self.cancel.get_sensitive():
                 return
-            text = ("¿Cancelar la instalación? Si ya empezó a escribir en el disco, la unidad queda incompleta."
+            text = (self.stop_text
                     if self.bar else self.page.get("confirm_cancel"))
             if text:
                 dialog = Gtk.MessageDialog(transient_for=self.win, modal=True, text=text,
@@ -306,6 +310,7 @@ def build():
             self.next.set_label(p["next"])
             self.next.show()
             self.back.set_visible(bool(p.get("back")))
+            self.back.set_label(p.get("back_text") or "")
             self.back.set_sensitive(True)
             self.cancel.set_label(p.get("cancel") or "")
             self.cancel.set_visible(bool(p.get("cancel")))
@@ -422,7 +427,8 @@ def build():
                 self.bar = {"title": title, "label": label, "bar": bar, "detail": detail, "log": log, "pulse": False}
                 self.next.hide()
                 self.back.hide()
-                self.cancel.set_label("Cancelar")
+                self.cancel.set_label(m["cancel_text"])
+                self.stop_text = m["confirm_stop"]
                 self.cancel.show()
             b = self.bar
             b["title"].set_text(m["title"])

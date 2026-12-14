@@ -1,0 +1,749 @@
+# Textos de MIIA. Formato: español ⇒ english. {} es una parte variable.
+# --- arranque
+IA local no disponible: {} ⇒ local AI not available: {}
+verificando y cargando {} (perfil {})… ⇒ verifying and loading {} (profile {})…
+dispositivo: {} ⇒ device: {}
+no se pudo iniciar la IA local: {} ⇒ could not start the local AI: {}
+la IA local no respondió al prepararla: {} ⇒ the local AI did not answer while warming up: {}
+preparación del modelo: {} s ⇒ model warm-up: {} s
+{} pedidos en {} s ({} s por pedido) ⇒ {} requests in {} s ({} s per request)
+aviso: {}; no se usan los programas de la unidad ⇒ warning: {}; the programs on the drive are not used
+aviso: los programas de la unidad piden glibc {}; esta distro no la tiene y no se usan ⇒ warning: the programs on the drive need glibc {}; this distro does not have it, so they are not used
+error de configuración: {} ⇒ configuration error: {}
+no se pudo leer ningún archivo ⇒ no file could be read
+no se puede escribir la auditoría en {} ({}); se continúa sin registro en disco ⇒ cannot write the audit log to {} ({}); continuing without a log on disk
+Tails no escribe en la unidad por defecto ⇒ Tails does not write to the drive by default
+interrumpido. ⇒ interrupted.
+# --- IA
+/ia             estado de la IA local (modelo, perfil, motivo si no está) ⇒ /ai             local AI status (model, profile, reason if unavailable)
+/ia iniciar     verifica el modelo y arranca llama-server (unos minutos desde la unidad) ⇒ /ai start       verifies the model and starts llama-server (a few minutes from the drive)
+/ia detener     detiene el servidor; MIIA sigue con reglas ⇒ /ai stop        stops the server; MIIA keeps working with rules
+/explicar       la IA explica el resultado de la última operación ⇒ /explain        the AI explains the result of the last operation
+IA local: activa ({}, perfil {}, {}) ⇒ Local AI: active ({}, profile {}, {})
+IA local: no disponible ({}); se usan reglas y modo experto ⇒ Local AI: not available ({}); using rules and expert mode
+IA local: disponible ({}, perfil {}); se activa con /ia iniciar ⇒ Local AI: available ({}, profile {}); turn it on with /ai start
+IA local: disponible ({}, perfil {}, con {} de la unidad); se activa con /ia iniciar ⇒ Local AI: available ({}, profile {}, with {} from the drive); turn it on with /ai start
+IA local detenida; sigo con reglas ⇒ local AI stopped; continuing with rules
+subcomando desconocido; /ia ayuda ⇒ unknown subcommand; /ai help
+la IA local ya está activa ⇒ the local AI is already active
+no se puede iniciar la IA local: {} ⇒ cannot start the local AI: {}
+1/3 verifico {} ({} MB) contra el catálogo… ⇒ 1/3 verifying {} ({} MB) against the catalog…
+verificado ({}) ⇒ verified ({})
+2/3 cargo el modelo en memoria… ⇒ 2/3 loading the model into memory…
+cargado ({}) · {} ⇒ loaded ({}) · {}
+3/3 preparo el modelo (la primera respuesta es la más lenta)… ⇒ 3/3 warming up the model (the first answer is the slowest)…
+la IA local no respondió al prepararla ({}); sigo con reglas ⇒ the local AI did not answer while warming up ({}); continuing with rules
+listo ({}; total {} s) ⇒ ready ({}; total {} s)
+IA local activa: {} (perfil {}, {}) ⇒ local AI active: {} (profile {}, {})
+Es un modelo chico: la tarea la eligen las reglas. La IA conversa y hace /explicar, pero no elige tareas. ⇒ This is a small model: rules choose the task. The AI chats and does /explain, but does not choose tasks.
+en GPU: {} ⇒ on GPU: {}
+en CPU ⇒ on CPU
+ya hay {} IA de MIIA corriendo (otra terminal), usando {} MB de RAM. Cargar otra puede dejar el equipo sin memoria. ⇒ there is already {} MIIA AI running (another terminal), using {} MB of RAM. Loading another one may leave the machine without memory.
+¿Cargo otra igual? Lo recomendable es usar la otra terminal. [s/N]:  ⇒ Load another one anyway? Using the other terminal is recommended. [y/N]: 
+no cargo otra IA; sigo con reglas (podés usar la otra terminal) ⇒ not loading another AI; continuing with rules (you can use the other terminal)
+¿Activo la IA local ({})? Tarda unos minutos; mientras tanto no se puede escribir. [S/n]:  ⇒ Turn on the local AI ({})? It takes a few minutes; you cannot type meanwhile. [Y/n]: 
+sigo con reglas; la activás cuando quieras con /ia iniciar ⇒ continuing with rules; turn it on whenever you want with /ai start
+la última operación se canceló: no hay un resultado para explicar ⇒ the last operation was cancelled: there is no result to explain
+la última operación no se ejecutó: no hay un resultado para explicar ⇒ the last operation did not run: there is no result to explain
+todavía no hay un resultado para explicar ⇒ there is no result to explain yet
+la explicación la hace la IA local: activala con /ia iniciar ⇒ the local AI writes the explanation: turn it on with /ai start
+la IA está leyendo el resultado… (en un equipo lento puede tardar varios minutos) ⇒ the AI is reading the result… (on a slow machine it can take several minutes)
+la IA no llegó a explicarlo en 5 minutos: este equipo es muy lento para esto. El resultado completo está arriba y en /informe ⇒ the AI could not explain it in 5 minutes: this machine is too slow for that. The full result is above and in /report
+la IA local no pudo explicar el resultado ({}) ⇒ the local AI could not explain the result ({})
+Explicación de la IA (puede equivocarse; no ejecuta nada): ⇒ AI explanation (it can be wrong; it does not run anything):
+Para seguir, podés pedir: ⇒ Next, you can ask for:
+pensando… ⇒ thinking…
+la IA local no dio una respuesta válida ({}); uso reglas ⇒ the local AI did not give a valid answer ({}); using rules
+catálogo de modelos inválido ({}): {} ⇒ invalid model catalog ({}): {}
+catálogo: {} supera el tamaño máximo del perfil {} ⇒ catalog: {} exceeds the maximum size of profile {}
+catálogo: los archivos de llama-server no incluyen el ejecutable o se repiten ⇒ catalog: the llama-server files do not include the executable or are repeated
+catálogo: las bibliotecas de respaldo se repiten o no reemplazan a una del sistema ⇒ catalog: the fallback libraries are repeated or do not replace a system one
+la IA local por ahora solo tiene binario para x86_64 ⇒ for now the local AI only has an x86_64 binary
+todavía no hay binario llama-server en el catálogo (Fase 4, parte 2) ⇒ there is no llama-server binary in the catalog yet
+faltan {} archivos de llama-server en {} (por ejemplo {}) ⇒ {} llama-server files are missing in {} (for example {})
+a este sistema le faltan bibliotecas que llama-server necesita: {} ⇒ this system lacks libraries that llama-server needs: {}
+a este sistema le faltan bibliotecas que llama-server necesita ({}) y la unidad no trae la copia de respaldo en {}/{} ⇒ this system lacks libraries that llama-server needs ({}) and the drive does not have the fallback copy in {}/{}
+no hay RAM disponible suficiente para el perfil Lite ⇒ there is not enough free RAM for the Lite profile
+no hay modelos instalados para el perfil {} en {} ⇒ there are no models installed for profile {} in {}
+perfil {} ⇒ profile {}
+{}: el tamaño no coincide con el catálogo ⇒ {}: the size does not match the catalog
+{}/{} no coincide con el hash del catálogo ⇒ {}/{} does not match the catalog hash
+{}: el hash no coincide con el catálogo ⇒ {}: the hash does not match the catalog
+no se pudo copiar llama-server a {}: {} ⇒ could not copy llama-server to {}: {}
+no hay una GPU utilizable (Vulkan): se usa la CPU ⇒ no usable GPU (Vulkan): using the CPU
+no se pudo iniciar llama-server: {} ⇒ could not start llama-server: {}
+la GPU {} falló al cargar el modelo; se usa la CPU ({}) ⇒ GPU {} failed to load the model; using the CPU ({})
+llama-server terminó al cargar (código {}): {} ⇒ llama-server exited while loading (code {}): {}
+llama-server no estuvo listo en {} s ⇒ llama-server was not ready in {} s
+sin respuesta de llama-server: {} ⇒ no answer from llama-server: {}
+respuesta de llama-server demasiado grande ⇒ llama-server answer is too large
+respuesta de llama-server no es JSON ⇒ llama-server answer is not JSON
+llama-server no está corriendo ⇒ llama-server is not running
+llama-server respondió {} ⇒ llama-server answered {}
+respuesta de llama-server sin choices[0].message.content ⇒ llama-server answer without choices[0].message.content
+el contenido generado no es texto ⇒ the generated content is not text
+la respuesta del modelo no es JSON ⇒ the model's answer is not JSON
+la respuesta del modelo no es un objeto ⇒ the model's answer is not an object
+el modelo no escribió una respuesta ⇒ the model did not write an answer
+la respuesta no cumple el contrato: {} ⇒ the answer does not meet the contract: {}
+intención fuera de la lista: {} ⇒ intent not in the list: {}
+args no es un objeto ⇒ args is not an object
+el modelo eligió chat sin respuesta ⇒ the model chose chat without an answer
+¿Podés dar más detalles de lo que necesitás? ⇒ Can you give more details about what you need?
+la intención no cumple el contrato: {} ⇒ the intent does not meet the contract: {}
+la explicación del modelo no es JSON ⇒ the model's explanation is not JSON
+la explicación del modelo no tiene el formato esperado ⇒ the model's explanation does not have the expected format
+el modelo devolvió una explicación vacía ⇒ the model returned an empty explanation
+# --- memoria
+Memoria persistente (/memoria <subcomando>): ⇒ Persistent memory (/memory <subcommand>):
+(vacío)              experiencias recientes de todas las sesiones y distros ⇒ (empty)              recent experiences from every session and distro
+ver N                detalle de la experiencia #N y su evidencia ⇒ show N               details of experience #N and its evidence
+buscar TEXTO         busca en experiencias y conocimiento ⇒ search TEXT          searches experiences and knowledge
+confirmar N          el diagnóstico #N era correcto ⇒ confirm N            diagnosis #N was right
+rechazar N           el diagnóstico #N era incorrecto (deja de ofrecerse) ⇒ reject N             diagnosis #N was wrong (no longer offered)
+corregir N           anotar qué estaba mal en el diagnóstico #N ⇒ correct N            write down what was wrong in diagnosis #N
+solucion N           anotar una solución para la experiencia #N ⇒ solution N           write down a solution for experience #N
+funciono S           la solución S funcionó: pasa a verificada y a conocimiento validado ⇒ worked S             solution S worked: it becomes verified and validated knowledge
+nofunciono S         la solución S no funcionó ⇒ failed S             solution S did not work
+conocimiento         lista el conocimiento (validado, referencia, notas) ⇒ knowledge            lists the knowledge (validated, reference, notes)
+leer K               muestra el conocimiento K ⇒ read K               shows knowledge K
+nota                 agrega una nota (no validada) ⇒ note                 adds a note (not validated)
+importar RUTA        importa un documento de texto como referencia ⇒ import PATH          imports a text document as a reference
+olvidar K            borra el conocimiento K ⇒ delete K             deletes knowledge K
+borrar-sesion ID     borra una sesión anterior y todo lo que se registró en ella ⇒ delete-session ID    deletes an earlier session and everything recorded in it
+sin revisar ⇒ not reviewed
+sin revisar: {} ⇒ not reviewed: {}
+confirmada: {} ⇒ confirmed: {}
+rechazada: {} ⇒ rejected: {}
+corregida: {} ⇒ corrected: {}
+confirmada ⇒ confirmed
+rechazada ⇒ rejected
+corregida ⇒ corrected
+propuesta ⇒ proposed
+ejecutada ⇒ tried
+verificada ⇒ verified
+no funcionó ⇒ did not work
+validado ⇒ validated
+referencia ⇒ reference
+nota sin validar ⇒ note, not validated
+con solución verificada ⇒ with a verified solution
+Experiencia #{} ({}) · {} · {} · sesión {} ⇒ Experience #{} ({}) · {} · {} · session {}
+Problema: {} ⇒ Problem: {}
+Lo observado: ⇒ Observed:
+Corrección del usuario: {} ⇒ User's correction: {}
+Solución {} [{}]: {} ⇒ Solution {} [{}]: {}
+evidencia: paso #{} {} → {} ({}) ⇒ evidence: step #{} {} → {} ({})
+encontré una experiencia anterior relacionada: ⇒ I found one related earlier experience:
+encontré {} experiencias anteriores relacionadas: ⇒ I found {} related earlier experiences:
+también hay conocimiento guardado sobre esto: ⇒ there is also saved knowledge about this:
+¿Querés verlo como referencia antes de seguir? [s/N]:  ⇒ Do you want to see it for reference before continuing? [y/N]: 
+Guardé la experiencia #{} en la memoria. Si sabés qué lo resolvió: /memoria solucion {} ⇒ I saved experience #{} in memory. If you know what fixed it: /memory solution {}
+memoria persistente no configurada ⇒ persistent memory not configured
+memoria persistente {} ⇒ persistent memory {}
+subcomando desconocido ⇒ unknown subcommand
+falta el número ⇒ the number is missing
+(todavía no hay experiencias guardadas) ⇒ (no saved experiences yet)
+/memoria ayuda muestra todos los subcomandos ⇒ /memory help shows every subcommand
+no existe la experiencia #{} ⇒ experience #{} does not exist
+falta el texto a buscar ⇒ the text to search for is missing
+sin resultados ⇒ no results
+¿Qué estaba mal?  ⇒ What was wrong? 
+Describí la solución:  ⇒ Describe the solution: 
+¿Ya la aplicaste? [s/N]:  ⇒ Did you already apply it? [y/N]: 
+solución {} anotada. Cuando sepas si funcionó: /memoria funciono {} o /memoria nofunciono {} ⇒ solution {} saved. When you know if it worked: /memory worked {} or /memory failed {}
+Comentario (opcional):  ⇒ Comment (optional): 
+solución {} verificada; quedó como conocimiento validado K{} ⇒ solution {} verified; saved as validated knowledge K{}
+solución {} marcada como que no funcionó ⇒ solution {} marked as not working
+(sin conocimiento guardado) ⇒ (no saved knowledge)
+no existe K{} ⇒ K{} does not exist
+Título:  ⇒ Title: 
+Texto:  ⇒ Text: 
+nota guardada como K{} (sin validar) ⇒ note saved as K{} (not validated)
+falta la ruta del documento ⇒ the document path is missing
+documento importado como K{} (referencia) ⇒ document imported as K{} (reference)
+¿Borrar K{} de la memoria? No se puede deshacer. [s/N]:  ⇒ Delete K{} from memory? This cannot be undone. [y/N]: 
+borrado ⇒ deleted
+falta el id de sesión (lo muestra /persistencia) ⇒ the session id is missing (/persistence shows it)
+no se puede borrar la sesión en curso ⇒ the current session cannot be deleted
+¿Borrar la sesión {} con sus ejecuciones, experiencias y soluciones? No se puede deshacer. [s/N]:  ⇒ Delete session {} with its runs, experiences and solutions? This cannot be undone. [y/N]: 
+sesión borrada ⇒ session deleted
+no existe la sesión {} ⇒ session {} does not exist
+código {} ⇒ code {}
+salida truncada ⇒ output truncated
+(sin datos) ⇒ (no data)
+veredicto inválido: {} ⇒ invalid verdict: {}
+una corrección necesita el texto de lo que estaba mal ⇒ a correction needs the text of what was wrong
+la solución necesita una descripción ⇒ the solution needs a description
+no existe la solución #{} ⇒ solution #{} does not exist
+Solución verificada por el usuario: {} ⇒ Solution verified by the user: {}
+Entorno: {} (adaptador {}) ⇒ Environment: {} (adapter {})
+la nota necesita título y texto ⇒ the note needs a title and text
+esa ruta está excluida por la configuración ⇒ that path is excluded by the configuration
+ruta inválida: {} ⇒ invalid path: {}
+esa ruta apunta a una ubicación excluida por la configuración ⇒ that path points to a location excluded by the configuration
+solo se importan documentos de texto: {} ⇒ only text documents can be imported: {}
+no es un archivo ⇒ it is not a file
+el archivo supera {} KiB ⇒ the file is larger than {} KiB
+no se pudo leer: {} ⇒ could not read: {}
+el archivo no es texto UTF-8 ⇒ the file is not UTF-8 text
+el archivo está vacío ⇒ the file is empty
+persistente en {} ⇒ persistent in {}
+temporal en RAM (se pierde al salir): {} ⇒ temporary in RAM (lost on exit): {}
+degradada, ya no se guarda nada: {} ⇒ degraded, nothing else is saved: {}
+no disponible: {} ⇒ not available: {}
+no se pudo fijar journal_mode=DELETE (quedó {}) ⇒ could not set journal_mode=DELETE (it stayed {})
+se perdió el acceso a la base de datos; lo que sigue de esta sesión no se guarda en la memoria (el informe sí): {} ⇒ lost access to the database; the rest of this session is not saved in memory (the report is): {}
+no se pudo hacer el backup: {} ⇒ could not make the backup: {}
+este Python no trae el módulo sqlite3 ⇒ this Python does not include the sqlite3 module
+la ruta {} está excluida por la configuración ⇒ path {} is excluded by the configuration
+no se puede escribir en {} ({}) ⇒ cannot write to {} ({})
+la base {} no pasó quick_check ({}); no se modificó. Revisala o restaurá un backup de db/backups ⇒ database {} failed quick_check ({}); it was not changed. Check it or restore a backup from db/backups
+la base usa el esquema v{}, de una versión más nueva de MIIA; no se escribe para no dañarla ⇒ the database uses schema v{}, from a newer MIIA; nothing is written to avoid damaging it
+no se pudo abrir {} ({}: {}); no se modificó ⇒ could not open {} ({}: {}); it was not changed
+# --- pantallas
+Sistema y rendimiento ⇒ System and performance
+Hardware ⇒ Hardware
+Discos y almacenamiento ⇒ Disks and storage
+Red ⇒ Network
+Seguridad ⇒ Security
+Forense ⇒ Forensics
+Recuperación y respaldo ⇒ Recovery and backup
+Servicios y errores ⇒ Services and errors
+Herramientas propias (las agregaste vos) ⇒ Your own tools (you added them)
+Comandos: ⇒ Commands:
+/herramientas   lista las herramientas y si están disponibles en este entorno ⇒ /tools          lists the tools and whether they are available here
+/intenciones    lista lo que MIIA sabe resolver y ejemplos de palabras clave ⇒ /tasks          lists what MIIA can do, with example words
+/experto        elegir una herramienta a mano (/experto 23 va directo a la 23) ⇒ /expert         choose a tool by hand (/expert 23 goes straight to 23)
+/entorno        muestra el entorno detectado y la evidencia ⇒ /environment    shows the detected environment and the evidence
+/historial      operaciones de esta sesión ⇒ /history        operations in this session
+/persistencia   estado de la memoria persistente y sesiones anteriores ⇒ /persistence    persistent memory status and earlier sessions
+/memoria        experiencias anteriores, feedback, soluciones y conocimiento (/memoria ayuda) ⇒ /memory         earlier experiences, feedback, solutions and knowledge (/memory help)
+/ia             IA local: estado, /ia iniciar, /ia detener ⇒ /ai             local AI: status, /ai start, /ai stop
+/informe        guarda el informe de la sesión (JSON + Markdown) ⇒ /report         saves the session report (JSON + Markdown)
+/idioma         cambia el idioma: /idioma en, /idioma es ⇒ /language       changes the language: /language es, /language en
+/ayuda          esta ayuda ⇒ /help           this help
+/salir, /exit   terminar (también sirven salir o exit sin barra, y Ctrl+D) ⇒ /exit           finish (exit without the slash and Ctrl+D also work)
+/apagar         cierra MIIA y apaga el equipo (/reiniciar lo reinicia) ⇒ /shutdown       closes MIIA and shuts the machine down (/restart restarts it)
+O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento". ⇒ Or type what you need, for example: "check the disk health".
+Cuando MIIA necesita un disco, una carpeta montada o una placa de red, te muestra lo que ⇒ When MIIA needs a disk, a mounted folder or a network card, it shows you what it
+encontró en el equipo y elegís con el número. Ctrl+C corta una herramienta que está corriendo. ⇒ found on the machine and you choose by number. Ctrl+C stops a running tool.
+no encontré discos en este equipo ⇒ I found no disks on this machine
+no encontré una red local privada de /22 o más chica conectada a este equipo ⇒ I found no private local network of /22 or smaller connected to this machine
+no encontré placas de red en este equipo ⇒ I found no network cards on this machine
+no encontré opciones en este equipo ⇒ I found no options on this machine
+... ({} líneas más en el informe) ⇒ ... ({} more lines in the report)
+{} (sin datos del dispositivo) ⇒ {} (no device data)
+no hay pasos para ejecutar ⇒ there are no steps to run
+pide confirmación ⇒ asks for confirmation
+confirmación fuerte ⇒ strong confirmation
+DENEGADO ⇒ DENIED
+[{}] {} ⇒ [{}] {}
+{} [{}] ⇒ {} [{}]
+no disponible: {}: {} ⇒ not available: {}: {}
+{} necesita '{}': {} ⇒ {} needs '{}': {}
+{} necesita '{}' ⇒ {} needs '{}'
+{} pregunta '{}': {} ⇒ {} asks for '{}': {}
+{} pregunta '{}' ⇒ {} asks for '{}'
+ninguno ⇒ none
+no hay ningún disco montado en {}: podés montar una ahora ⇒ no disk is mounted under {}: you can mount a partition now
+no hay ningún disco montado en {}: montalo primero ⇒ no disk is mounted under {}: mount it first
+Valor (vacío cancela):  ⇒ Value (empty cancels): 
+Valor (Enter: {}):  ⇒ Value (Enter: {}): 
+Escribilo a mano (vacío cancela):  ⇒ Type it by hand (empty cancels): 
+Escribilo a mano (Enter: {}):  ⇒ Type it by hand (Enter: {}): 
+Elegí un número (vacío cancela):  ⇒ Choose a number (empty cancels): 
+Elegí un número (Enter: {}):  ⇒ Choose a number (Enter: {}): 
+Elegí un número o escribí otro valor (vacío cancela):  ⇒ Choose a number or type another value (empty cancels): 
+Elegí un número o escribí otro valor (Enter: {}):  ⇒ Choose a number or type another value (Enter: {}): 
+Elegí un número (una carpeta se abre) o escribí la ruta (vacío cancela):  ⇒ Choose a number (a folder opens) or type the path (empty cancels): 
+Elegí un número (una carpeta se abre) o escribí la ruta (Enter: {}):  ⇒ Choose a number (a folder opens) or type the path (Enter: {}): 
+elegí un número entre 1 y {} ⇒ choose a number between 1 and {}
+dejo {} y sigo con {}. ⇒ leaving {} and continuing with {}.
+Puede tardar. Ctrl+C la corta y volvés a MIIA. ⇒ This can take a while. Ctrl+C stops it and you return to MIIA.
+{} es un script que agregaste vos: puede hacer cualquier cosa ⇒ {} is a script you added: it can do anything
+{} es un script que agregaste vos: puede hacer cualquier cosa como root ⇒ {} is a script you added: it can do anything as root
+¿Autorizás {}? ({}) [s/N]:  ⇒ Do you authorize {}? ({}) [y/N]: 
+OPERACIÓN DE ALTO RIESGO: {} — {} ⇒ HIGH-RISK OPERATION: {} — {}
+dispositivo afectado: {} ⇒ affected device: {}
+Para continuar escribí exactamente '{}':  ⇒ To continue, type exactly '{}': 
+Este paso necesita root. Si sudo pide la contraseña, la recibe sudo: MIIA no la ve. ⇒ This step needs root. If sudo asks for the password, sudo receives it: MIIA does not see it.
+la salida superó el límite y se truncó ⇒ the output exceeded the limit and was truncated
+Firma del runtime: verificada · huella {} ⇒ Runtime signature: verified · fingerprint {}
+(compará la huella con la que tenés anotada fuera del USB) ⇒ (compare the fingerprint with the one you wrote down outside the USB drive)
+Firma del runtime: NO VERIFICADA. Solo se permiten lecturas sin privilegios. ⇒ Runtime signature: NOT VERIFIED. Only unprivileged reads are allowed.
+y {} más ⇒ and {} more
+huella de la clave encontrada: {} ⇒ fingerprint of the key found: {}
+sí ⇒ yes
+no ⇒ no
+desconocido ⇒ unknown
+no detectada ⇒ not detected
+Sistema detectado: {} (adaptador {}) ⇒ System detected: {} (adapter {})
+CPU: {} ({} hilos) ⇒ CPU: {} ({} threads)
+RAM: {} MB ({} MB disponibles) ⇒ RAM: {} MB ({} MB available)
+Live: {} · Persistencia: {} · Ventoy: {} ⇒ Live: {} · Persistence: {} · Ventoy: {}
+Herramientas disponibles: {} ⇒ Tools available: {}
+Incluye {} propia del usuario: MIIA no revisó qué hacen ⇒ Includes {} user tool: MIIA did not review what it does
+Incluye {} propias del usuario: MIIA no revisó qué hacen ⇒ Includes {} user tools: MIIA did not review what they do
+Herramienta propia sin usar: {} ⇒ User tool not in use: {}
+Base de datos: conectada · Memoria persistente: disponible ⇒ Database: connected · Persistent memory: available
+Memoria persistente: no configurada ⇒ Persistent memory: not configured
+Memoria persistente: {} ⇒ Persistent memory: {}
+Estado: operativo ⇒ Status: ready
+{}  [no disponible: {}] ⇒ {}  [not available: {}]
+Lo que MIIA sabe resolver. Escribilo con tus palabras, por ejemplo: ⇒ What MIIA can do. Type it in your own words, for example:
+pide autorización ⇒ asks for authorization
+no disponible en este entorno ⇒ not available in this environment
+Para elegir una herramienta a mano: /experto. Identificadores técnicos: /herramientas. ⇒ To choose a tool by hand: /expert. Technical names: /tools.
+(la próxima, con el número vas directo: /experto 23) ⇒ (next time, go straight to it with the number: /expert 23)
+Número de herramienta (vacío cancela):  ⇒ Tool number (empty cancels): 
+evidencia: {} ⇒ evidence: {}
+gestor de paquetes: {} ⇒ package manager: {}
+no detectado ⇒ not detected
+uid: {} · sudo sin contraseña: {} ⇒ uid: {} · passwordless sudo: {}
+binarios ausentes: {} ⇒ missing binaries: {}
+los trae la unidad (la distro no): {} ⇒ provided by the drive (not by the distro): {}
+memoria persistente: no configurada ⇒ persistent memory: not configured
+estado: {} ⇒ status: {}
+esquema: v{} · SQLite {} ⇒ schema: v{} · SQLite {}
+registros: {} ⇒ records: {}
+equipo (huella anónima): {} ⇒ machine (anonymous fingerprint): {}
+sesión {} (esta): {} ⇒ session {} (this one): {}
+sesión {}: {} ⇒ session {}: {}
+{} pasos ⇒ {} steps
+otro equipo ⇒ another machine
+(sin operaciones todavía) ⇒ (no operations yet)
+{}: sin pasos ⇒ {}: no steps
+todavía no hay operaciones para informar ⇒ there are no operations to report yet
+no se pudo guardar el informe: {} ⇒ could not save the report: {}
+informe guardado: {} ⇒ report saved: {}
+datos: {} ⇒ data: {}
+Soy MIIA, un asistente técnico que corre desde el USB, sin Internet. En este equipo puedo: ⇒ I am MIIA, a technical assistant that runs from the USB drive, offline. On this machine I can:
+{}: {} (y {} más) ⇒ {}: {} (and {} more)
+Discos y almacenamiento: {} ⇒ Disks and storage: {}
+Sistema y rendimiento: {} ⇒ System and performance: {}
+Red: {} ⇒ Network: {}
+Seguridad: {} ⇒ Security: {}
+Forense: {} ⇒ Forensics: {}
+Recuperación y respaldo: {} ⇒ Recovery and backup: {}
+Servicios y errores: {} ⇒ Services and errors: {}
+Herramientas propias (las agregaste vos): {} ⇒ Your own tools (you added them): {}
+Pedímelo con tus palabras. Antes de ejecutar te muestro el plan y lo que necesite permiso lo pregunto. ⇒ Ask in your own words. Before running anything I show you the plan, and I ask whenever permission is needed.
+La lista completa está en /intenciones; lo que no hago, preguntame «qué no podés hacer». ⇒ The full list is in /tasks; for what I do not do, ask me "what can't you do".
+la IA ya está activa. /ia muestra el estado y /ia detener la apaga. ⇒ the AI is already active. /ai shows the status and /ai stop turns it off.
+(respuesta de la IA: puede equivocarse; no ejecuta nada) ⇒ (AI answer: it can be wrong; it does not run anything)
+Si querías que revise algo del equipo, pedímelo con otras palabras o mirá /intenciones. ⇒ If you wanted me to check something on the machine, ask in other words or see /tasks.
+no encontré una tarea que coincida. Probá /intenciones o /experto. ⇒ I found no matching task. Try /tasks or /expert.
+entendí «{}» donde escribiste «{}». ⇒ I read "{}" where you typed "{}".
+escribí /explicar si querés que la IA te explique este resultado. ⇒ type /explain if you want the AI to explain this result.
+para que aparezca {} hay que {}. ⇒ to see {} you need to {}.
+¿Lo hago ahora? MIIA se cierra antes (te ofrece guardar el informe) [S/n]:  ⇒ Do it now? MIIA closes first (it offers to save the report) [Y/n]: 
+dale. Cuando quieras, salí con «salir» y seguí lo que dice el resultado. ⇒ ok. Whenever you want, leave with "exit" and follow what the result says.
+no encontré cómo {} desde acá: usá el menú del sistema ⇒ I found no way to {} from here: use the system menu
+¿Apagar el equipo? MIIA se cierra antes (te ofrece guardar el informe) [s/N]:  ⇒ Shut the machine down? MIIA closes first (it offers to save the report) [y/N]: 
+¿Reiniciar el equipo? MIIA se cierra antes (te ofrece guardar el informe) [s/N]:  ⇒ Restart the machine? MIIA closes first (it offers to save the report) [y/N]: 
+no hago nada. ⇒ I am not doing anything.
+¿Qué necesitás hacer? (/ayuda para ver los comandos; salir para terminar) ⇒ What do you need? (/help shows the commands; exit to finish)
+Usuario>  ⇒ User> 
+comando desconocido; /ayuda ⇒ unknown command; /help
+¿Guardar el informe de la sesión antes de salir? [S/n]:  ⇒ Save the session report before leaving? [Y/n]: 
+hasta luego. Ahora voy a {}. ⇒ goodbye. Now I am going to {}.
+hasta luego. ⇒ goodbye.
+hasta luego. Volvés a la consola (para apagar el equipo: poweroff). ⇒ goodbye. You are back at the console (to shut the machine down: poweroff).
+Idioma: {} ⇒ Language: {}
+Idiomas: /idioma es (español) o /idioma en (English) ⇒ Languages: /language es (español) or /language en (English)
+no se pudo guardar el idioma en la unidad ({}): vale solo para esta sesión ⇒ could not save the language on the drive ({}): it only applies to this session
+SALIDA TRUNCADA ⇒ OUTPUT TRUNCATED
+Errores / avisos: ⇒ Errors / warnings:
+desconocida ⇒ unknown
+subcomando desconocido. ⇒ unknown subcommand.
+# --- sesión y política
+demasiados intentos con valores inválidos ⇒ too many attempts with invalid values
+demasiadas preguntas sin terminar de completar los parámetros ⇒ too many questions without completing the parameters
+montar una partición ahora ⇒ mount a partition now
+no se completaron los datos: no se ejecutó nada ⇒ the data was not completed: nothing was run
+el usuario no autorizó el paso ⇒ the user did not authorize the step
+confirmación fuerte no superada ⇒ strong confirmation failed
+no se obtuvo autorización de sudo ⇒ sudo authorization was not obtained
+origen de intención desconocido: {} ⇒ unknown intent source: {}
+el runtime no pasó la verificación de firma: solo se permiten lecturas sin privilegios ⇒ the runtime failed signature verification: only unprivileged reads are allowed
+R4 (destructivo) solo se puede elegir manualmente en modo experto ⇒ R4 (destructive) can only be chosen by hand in expert mode
+R4 (destructivo) está deshabilitado en la configuración (policy.allow_destructive) ⇒ R4 (destructive) is disabled in the configuration (policy.allow_destructive)
+R4 está deshabilitado en Tails ⇒ R4 is disabled on Tails
+R4: operación destructiva, requiere confirmación fuerte ⇒ R4: destructive operation, requires strong confirmation
+las herramientas propias no se usan en Tails (pueden sacar tráfico por fuera de Tor) ⇒ user tools are not used on Tails (they can send traffic outside Tor)
+HERRAMIENTA PROPIA: MIIA no revisó qué hace ⇒ USER TOOL: MIIA did not review what it does
+HERRAMIENTA PROPIA: MIIA no revisó qué hace, y corre como root ⇒ USER TOOL: MIIA did not review what it does, and it runs as root
+R2 de red denegado en Tails (el tráfico saldría por Tor) ⇒ network R2 denied on Tails (the traffic would go through Tor)
+R3 de red denegado en Tails (cambiar la red puede saltear Tor) ⇒ network R3 denied on Tails (changing the network can bypass Tor)
+requiere root y no hay sudo disponible: ejecutá MIIA como root ⇒ requires root and sudo is not available: run MIIA as root
+{} (se elevará con sudo) ⇒ {} (will be elevated with sudo)
+R0: solo lectura sin privilegios ⇒ R0: read-only, unprivileged
+R0: solo lectura ⇒ R0: read-only
+R1: lectura con privilegios o de datos sensibles ⇒ R1: privileged read or sensitive data
+R2: operación activa (genera tráfico o carga) ⇒ R2: active operation (creates traffic or load)
+R3: modifica el sistema ⇒ R3: changes the system
+argumentos que ninguna herramienta del plan acepta: {} ⇒ arguments that no tool in the plan accepts: {}
+la intención no es ejecutable ⇒ the intent cannot be run
+intención desconocida: {} ⇒ unknown intent: {}
+herramienta desconocida: {} ⇒ unknown tool: {}
+{} está modificando algo: cortarla a la mitad puede dejarlo mal. Si querés cortarla igual, apretá Ctrl+C otra vez. ⇒ {} is changing something: stopping it halfway can leave it broken. If you still want to stop it, press Ctrl+C again.
+la salida declarada como JSON no se pudo interpretar ⇒ the output declared as JSON could not be parsed
+no se ejecuta: {} ⇒ not run: {}
+no se encontró {} ⇒ {} was not found
+no se pudo iniciar: {} ⇒ could not start: {}
+la cortaste con Ctrl+C ⇒ you stopped it with Ctrl+C
+no soportada en el entorno '{}' ⇒ not supported in environment '{}'
+falta el intérprete bash ⇒ the bash interpreter is missing
+faltan dependencias: {} ⇒ missing dependencies: {}
+# --- inventario
+unidad Ventoy de MIIA ⇒ MIIA's Ventoy drive
+ES LA UNIDAD VENTOY DE MIIA ⇒ THIS IS MIIA'S VENTOY DRIVE
+reservada de Windows (MSR) ⇒ Windows reserved (MSR)
+datos de Windows (C: u otra unidad) ⇒ Windows data (C: or another drive)
+recuperación de Windows ⇒ Windows recovery
+Linux (raíz) ⇒ Linux (root)
+swap de Linux ⇒ Linux swap
+arranque BIOS de GRUB ⇒ GRUB BIOS boot
+RAID de Linux ⇒ Linux RAID
+recuperación (oculta) ⇒ recovery (hidden)
+tarjeta SD/eMMC ⇒ SD card/eMMC
+disco virtual ⇒ virtual disk
+disco rígido ⇒ hard disk
+SATA disco rígido ⇒ SATA hard disk
+sin sistema de archivos reconocido ⇒ no recognized filesystem
+{} partición ⇒ {} partition
+{} particiones ⇒ {} partitions
+sin particiones ⇒ no partitions
+sin particiones, {} ⇒ no partitions, {}
+montado en {} ⇒ mounted at {}
+montada en {} ⇒ mounted at {}
+partición de {} ({}) ⇒ partition of {} ({})
+partición EFI ⇒ EFI partition
+{} en /dev/{} ⇒ {} on /dev/{}
+disco ⇒ disk
+MISMO DISCO QUE {}: elegí otro ⇒ SAME DISK AS {}: choose another one
+SOLO LECTURA: no sirve para guardar ⇒ READ-ONLY: cannot be used to save
+para guardar mucho, mejor otro disco ⇒ to save a lot, another disk is better
+este equipo no tiene una placa «{}»: elegí una de la lista ⇒ this machine has no card "{}": choose one from the list
+falta la máscara. Lo más común es {}/24 ⇒ the mask is missing. The most common is {}/24
+{} no está en la red de {} ({}): no va a servir como salida ⇒ {} is not in the network of {} ({}): it will not work as a gateway
+{} está en el mismo disco que {}: elegí una carpeta de otro disco ⇒ {} is on the same disk as {}: choose a folder on another disk
+{} está montado en solo lectura: elegí otro, o montalo con escritura desde esta lista ⇒ {} is mounted read-only: choose another one, or mount it with writing from this list
+{} libres ⇒ {} free
+{} libres de {} ⇒ {} free of {}
+{} bytes ⇒ {} bytes
+carpeta ⇒ folder
+ver más ({} sin mostrar) ⇒ show more ({} not shown)
+estás en {} ⇒ you are in {}
+estás en {}, que está vacía o no se puede leer ⇒ you are in {}, which is empty or cannot be read
+volver a la carpeta de arriba ({}) ⇒ go back to the parent folder ({})
+sin conectar ⇒ not connected
+conectada ⇒ connected
+salida por {} ⇒ gateway {}
+red de {} ({} direcciones) ⇒ network of {} ({} addresses)
+este equipo arrancó el live en este modo ⇒ this machine booted the live system in this mode
+la puerta de enlace actual de {} ⇒ the current gateway of {}
+sin cable o sin señal ⇒ no cable or no signal
+{} (sin cable o sin señal) ⇒ {} (no cable or no signal)
+recepción: {} errores ⇒ receive: {} errors
+recepción: {} descartados ⇒ receive: {} dropped
+envío: {} errores ⇒ transmit: {} errors
+envío: {} descartados ⇒ transmit: {} dropped
+ruta por defecto: vía {} por {} ⇒ default route: via {} on {}
+sin ruta por defecto: este equipo no tiene salida a otras redes ⇒ no default route: this machine cannot reach other networks
+solo lectura ⇒ read-only
+no se encontraron discos ⇒ no disks found
+# --- salida del equipo
+Se cierra la sesión gráfica actual con todas sus ventanas, también esta terminal: guardá lo que tengas abierto. ⇒ The current graphical session closes with all its windows, including this terminal: save what you have open.
+reiniciar la pantalla de inicio ({}) para entrar a {} ⇒ restart the login screen ({}) to enter {}
+abrir {} en esta pantalla (startx) ⇒ open {} on this screen (startx)
+apagar el equipo ⇒ shut the machine down
+reiniciar el equipo ⇒ restart the machine
+Se cierran todas las ventanas y programas abiertos. ⇒ All open windows and programs will close.
+no se pudo ejecutar {}: {} ⇒ could not run {}: {}
+# --- validación de datos
+solo se permiten redes privadas (RFC1918) ⇒ only private networks are allowed (RFC1918)
+la red es demasiado grande (mínimo /{}) ⇒ the network is too large (minimum /{})
+{}: contiene caracteres de control ⇒ {}: contains control characters
+{}: no puede empezar con '-' ⇒ {}: cannot start with '-'
+{}: demasiado largo ⇒ {}: too long
+{}: se esperaba booleano ⇒ {}: expected a boolean
+{}: se esperaba entero ⇒ {}: expected an integer
+{}: menor que {} ⇒ {}: less than {}
+{}: mayor que {} ⇒ {}: greater than {}
+{}: se esperaba texto ⇒ {}: expected text
+{}: '{}' no es una opción válida {} ⇒ {}: '{}' is not a valid option {}
+{}: '{}' no es un dispositivo de bloque válido ⇒ {}: '{}' is not a valid block device
+{}: '{}' no existe en este sistema ⇒ {}: '{}' does not exist on this system
+{}: la ruta debe ser absoluta ⇒ {}: the path must be absolute
+{}: ruta excluida por la configuración de privacidad ⇒ {}: path excluded by the privacy configuration
+{}: el manifiesto no declara allowed_roots ⇒ {}: the manifest does not declare allowed_roots
+{}: la ruta está fuera de las raíces permitidas {} ⇒ {}: the path is outside the allowed roots {}
+{}: {} es una carpeta: escribí la ruta completa del archivo ⇒ {}: {} is a folder: type the full path of the file
+{}: no existe el archivo {} (¿falta montar el disco?) ⇒ {}: file {} does not exist (is the disk mounted?)
+{}: no existe la carpeta {} (¿falta montar el disco?) ⇒ {}: folder {} does not exist (is the disk mounted?)
+{}: '{}' no es una dirección o red IPv4 válida ⇒ {}: '{}' is not a valid IPv4 address or network
+{}: solo IPv4 ⇒ {}: IPv4 only
+{}: '{}' no es una dirección IPv4 válida ⇒ {}: '{}' is not a valid IPv4 address
+{}: solo se permiten direcciones privadas (RFC1918) ⇒ {}: only private addresses are allowed (RFC1918)
+{}: máscara inválida ⇒ {}: invalid mask
+{}: '{}' no es un nombre de host válido ⇒ {}: '{}' is not a valid host name
+{}: '{}' no es una dirección IP completa, p. ej. 8.8.8.8 ⇒ {}: '{}' is not a complete IP address, e.g. 8.8.8.8
+{}: el manifiesto no declara pattern para un parámetro string ⇒ {}: the manifest does not declare a pattern for a string parameter
+{}: no cumple el formato esperado ⇒ {}: does not match the expected format
+{}: tipo desconocido {} ⇒ {}: unknown type {}
+argumento desconocido: {} ⇒ unknown argument: {}
+# --- firma, configuración y registro
+catálogo de programas portables inválido ({}): {} ⇒ invalid portable program catalog ({}): {}
+catálogo de programas portables: hay archivos repetidos ⇒ portable program catalog: there are repeated files
+catálogo de programas portables: {} repetido o sin paquete ⇒ portable program catalog: {} repeated or without a package
+catálogo de programas portables: a {} le faltan archivos en la lista ⇒ portable program catalog: {} has files missing from the list
+ruta inesperada para un lanzador: {} ⇒ unexpected path for a launcher: {}
+{}: falta el intérprete {} ⇒ {}: interpreter {} is missing
+portable/{}/{} no coincide con el catálogo ⇒ portable/{}/{} does not match the catalog
+el runtime no tiene firma (falta MANIFEST.json) ⇒ the runtime is not signed (MANIFEST.json is missing)
+firma ilegible: {} ⇒ unreadable signature: {}
+la firma del manifiesto no es válida ⇒ the manifest signature is not valid
+manifiesto ilegible ⇒ unreadable manifest
+modificado: {} ⇒ modified: {}
+falta: {} ⇒ missing: {}
+agregado: {} ⇒ added: {}
+{} no está en el manifiesto firmado ⇒ {} is not in the signed manifest
+{} no coincide con el manifiesto firmado ⇒ {} does not match the signed manifest
+clave desconocida en la configuración: {} ⇒ unknown configuration key: {}
+{} debe ser una tabla ⇒ {} must be a table
+{}: se esperaba {} ⇒ {}: expected {}
+{}: TOML inválido: {} ⇒ {}: invalid TOML: {}
+ui.color debe ser auto, always o never ⇒ ui.color must be auto, always or never
+executor.default_max_bytes debe ser >= 1024 ⇒ executor.default_max_bytes must be >= 1024
+no se pudo escribir la auditoría en {} ({}); lo que sigue de esta sesión no queda registrado en disco ⇒ could not write the audit log to {} ({}); the rest of this session is not logged on disk
+device-mapper 'ventoy' ({}) sin enlace en /dev/mapper ⇒ device-mapper 'ventoy' ({}) without a link in /dev/mapper
+/dev/mapper sin entrada 'ventoy' ⇒ /dev/mapper without a 'ventoy' entry
+MIIA se ejecuta desde la partición Ventoy montada en {} ({}) ⇒ MIIA runs from the Ventoy partition mounted at {} ({})
+MIIA se ejecuta desde {} ({}), que no es la partición Ventoy ⇒ MIIA runs from {} ({}), which is not the Ventoy partition
+# --- informe
+Informe MIIA SysToolkit · sesión {} ⇒ MIIA SysToolkit report · session {}
+Fecha (UTC): {} ⇒ Date (UTC): {}
+Versión de MIIA: {} ⇒ MIIA version: {}
+Equipo (id anónimo): {} ⇒ Machine (anonymous id): {}
+Datos redactados: {} ⇒ Data redacted: {}
+Entorno ⇒ Environment
+Operaciones ⇒ Operations
+Sistema: {} (adaptador `{}`) ⇒ System: {} (adapter `{}`)
+RAM: {} MB totales, {} MB disponibles ⇒ RAM: {} MB total, {} MB available
+Usuario: uid {} ⇒ User: uid {}
+Limitación: {} ⇒ Limitation: {}
+Pedido: {} ⇒ Request: {}
+Origen de la intención: `{}` ⇒ Intent source: `{}`
+No disponible: `{}`: {} ⇒ Not available: `{}`: {}
+Paso {}: `{}` → **{}** ⇒ Step {}: `{}` → **{}**
+Código de salida: {} · Duración: {} ms · Elevado: {} ⇒ Exit code: {} · Duration: {} ms · Elevated: {}
+[... recortado en el informe Markdown; ver JSON ...] ⇒ [... trimmed in the Markdown report; see the JSON ...]
+el directorio de informes está excluido por la configuración: {} ⇒ the report folder is excluded by the configuration: {}
+# --- herramientas propias
+falta el texto de «{}» ⇒ the text of "{}" is missing
+«{}» es muy largo: hasta {} caracteres ⇒ "{}" is too long: up to {} characters
+«{}» tiene caracteres que no se aceptan ⇒ "{}" has characters that are not accepted
+no conozco «miia-{}». Se puede usar: {} ⇒ I do not know "miia-{}". You can use: {}
+«miia-{}» está repetido ⇒ "miia-{}" is repeated
+falta la línea «# miia-{}: …» al principio del archivo ⇒ the line "# miia-{}: …" is missing at the top of the file
+«miia-pide: {}»: el tipo tiene que ser {} ⇒ "miia-pide: {}": the type must be {}
+«miia-pide: {}»: el nombre va en minúsculas, sin espacios ni tildes ⇒ "miia-pide: {}": the name must be lowercase, without spaces or accents
+«miia-pide»: el dato «{}» está repetido ⇒ "miia-pide": the value "{}" is repeated
+pide demasiados datos: hasta {} ⇒ it asks for too many values: up to {}
+tiene que ser un archivo .sh o .py ⇒ it must be a .sh or .py file
+el nombre del archivo tiene que empezar con una letra y tener entre 2 y 31 ⇒ the file name must start with a letter and have 2 to 31 characters
+pesa más de {} kB ⇒ it is larger than {} kB
+no es un archivo de texto UTF-8 ⇒ it is not a UTF-8 text file
+no es un archivo de texto ⇒ it is not a text file
+el código Python tiene un error: {} ⇒ the Python code has an error: {}
+«miia-palabras» necesita al menos una palabra de 3 letras o más ⇒ "miia-palabras" needs at least one word of 3 letters or more
+«miia-root» tiene que ser si o no ⇒ "miia-root" must be si or no
+«miia-usa» es una lista de programas separados por comas ⇒ "miia-usa" is a comma-separated list of programs
+«miia-minutos» tiene que ser un número entre 1 y 720 ⇒ "miia-minutos" must be a number between 1 and 720
+Voy a usar una herramienta tuya: {} ⇒ I am going to use one of your tools: {}
+no se puede leer: {} ⇒ cannot read: {}
+no se puede leer {}: agregá de nuevo las herramientas con el instalador ⇒ cannot read {}: add the tools again with the installer
+el índice tiene un nombre inválido ⇒ the index has an invalid name
+{}: cambió desde que la agregaste. Agregala de nuevo con el instalador ⇒ {}: it changed since you added it. Add it again with the installer
+se usan hasta {}: hay más ⇒ up to {} are used: there are more
+{}: no se agregó con el instalador ⇒ {}: it was not added with the installer
+{}: ya hay otra herramienta con ese nombre ⇒ {}: there is already another tool with that name
+se pueden agregar hasta {} ⇒ up to {} can be added
+hay dos herramientas con el mismo nombre ⇒ there are two tools with the same name
+# --- distros
+Tails: no se escribe en la unidad Ventoy sin confirmación; los informes quedan en RAM. ⇒ Tails: nothing is written to the Ventoy drive without confirmation; reports stay in RAM.
+Tails: el tráfico sale por Tor; las herramientas de red activas (R2) están denegadas. ⇒ Tails: traffic goes through Tor; active network tools (R2) are denied.
+Tails: sin privilegios de administrador salvo que se haya definido la contraseña al iniciar. ⇒ Tails: no administrator privileges unless a password was set at startup.
+Sesión live: los cambios del sistema se pierden al reiniciar salvo que haya persistencia. ⇒ Live session: system changes are lost on restart unless there is persistence.
+Ubuntu/Mint live no incluyen smartmontools ni nmap (verificado en los manifiestos). ⇒ Ubuntu/Mint live do not include smartmontools or nmap (verified in their manifests).
+Arch live corre como root: MIIA pide confirmación igual antes de cada operación sensible. ⇒ Arch live runs as root: MIIA still asks for confirmation before every sensitive operation.
+Fedora live: sudo sin contraseña depende de la versión y de que el live haya terminado de arrancar (Fedora 44 la pedía; Fedora 45 no, salvo en el primer minuto). Si la pide, los pasos con privilegios terminan en insufficient_privilege. ⇒ Fedora live: passwordless sudo depends on the version and on the live system having finished booting (Fedora 44 asked for it; Fedora 45 does not, except in the first minute). If it asks, privileged steps end in insufficient_privilege.
+Fedora 44 live no incluye lshw, lm-sensors ni nmap (verificado en VM, 2026-12-09); lshw lo trae la unidad. ⇒ Fedora 44 live does not include lshw, lm-sensors or nmap (verified in a VM, 2026-12-09); the drive provides lshw.
+Puppy corre como root: MIIA pide confirmación igual antes de cada operación sensible. ⇒ Puppy runs as root: MIIA still asks for confirmation before every sensitive operation.
+Puppy: `ip` es el de BusyBox, y no trae ss, smartctl, nmap, tcpdump ni la configuración regional C.UTF-8 (TrixiePup64 2606); los programas portables de la unidad cubren parte. ⇒ Puppy: `ip` is the BusyBox one, and it lacks ss, smartctl, nmap, tcpdump and the C.UTF-8 locale (TrixiePup64 2606); the portable programs on the drive cover part of that.
+Puppy: no se ofrece instalar entornos gráficos (trae el suyo y su propio gestor de paquetes). ⇒ Puppy: installing desktop environments is not offered (it has its own desktop and package manager).
+Entorno sin adaptador específico: solo se usan capacidades detectadas por sondeo. ⇒ Environment without a specific adapter: only capabilities found by probing are used.
+ningún adaptador específico coincide: generic ⇒ no specific adapter matches: generic
+os-release menciona Tails ⇒ os-release mentions Tails
+Tails siempre arranca como sistema live ⇒ Tails always boots as a live system
+Persistent Storage de Tails desbloqueado ⇒ Tails Persistent Storage unlocked
+cmdline sin '{}' ⇒ cmdline without '{}'
+cmdline sin cow_label/cow_device ⇒ cmdline without cow_label/cow_device
+squashfs montada en /rofs (casper) ⇒ squashfs mounted at /rofs (casper)
+cmdline: overlay persistente en solo lectura; los cambios de la sesión no se guardan ⇒ cmdline: persistent overlay is read-only; session changes are not saved
+/run/overlayfs enlaza a {}, pero no se pudo saber en qué sistema de archivos está ⇒ /run/overlayfs links to {}, but its filesystem could not be determined
+cmdline pide rd.overlay={}, pero /run/overlayfs enlaza a {}, en {} (RAM) ⇒ cmdline asks for rd.overlay={}, but /run/overlayfs links to {}, on {} (RAM)
+/run/overlayfs enlaza a {}, en {} (RAM): sin persistencia ⇒ /run/overlayfs links to {}, on {} (RAM): no persistence
+/run/overlayfs enlaza a {}, en {}: capa de escritura persistente ⇒ /run/overlayfs links to {}, on {}: persistent write layer
+cmdline pide rd.overlay={}, pero la capa de escritura quedó en /run (RAM) ⇒ cmdline asks for rd.overlay={}, but the write layer stayed in /run (RAM)
+raíz overlay con la capa de escritura en /run/overlayfs (RAM), sin rd.overlay ⇒ overlay root with the write layer in /run/overlayfs (RAM), without rd.overlay
+cmdline: rd.overlay={}; no se pudo confirmar si quedó activa ⇒ cmdline: rd.overlay={}; could not confirm whether it is active
+el archivo de guardado es la capa de escritura ⇒ the save file is the write layer
+capa de escritura en RAM; se guarda en el archivo al apagar ⇒ write layer in RAM; saved to the file on shutdown
+se guarda en un archivo comprimido al apagar ⇒ saved to a compressed file on shutdown
+se guarda en carpetas del CD/DVD multisesión ⇒ saved to folders on the multisession CD/DVD
+PUPMODE=2: instalación completa en disco ⇒ PUPMODE=2: full installation on disk
+PUPMODE=5: sin archivo de guardado, todo en RAM ⇒ PUPMODE=5: no save file, everything in RAM
+capa de escritura de / en {}: persistente ⇒ write layer of / on {}: persistent
+# --- pedidos
+Eso no lo hago: MIIA no formatea discos ni borra datos. Si querés salvar lo que hay antes, ⇒ I do not do that: MIIA does not format disks or delete data. If you want to save what is there first,
+pedí «hacé un respaldo» o «copia forense». Lo que sí hago: preguntame «qué podés hacer». ⇒ ask for "make a backup" or "forensic image". For what I can do, ask me "what can you do".
+MIIA no formatea, no borra ni elimina datos ⇒ MIIA does not format, erase or delete data
+ninguna palabra clave coincide con el catálogo ⇒ no keyword matches the catalog
+¿Cuál de estas opciones necesitás? {} ⇒ Which of these do you need? {}
+{} ({}) ⇒ {} ({})
+empate entre intenciones ⇒ tie between intents
+coincidencia de palabras clave (puntaje {}) ⇒ keyword match (score {})
+Lo que MIIA no hace: ⇒ What MIIA does not do:
+No ejecuta comandos inventados: solo herramientas revisadas de su catálogo, y te muestra el plan antes. ⇒ It does not run made-up commands: only reviewed tools from its catalog, and it shows you the plan first.
+No borra archivos de nadie ni formatea discos. ⇒ It does not delete anyone's files or format disks.
+Lo destructivo (reinstalar GRUB) está apagado por defecto y solo se usa desde /experto, con confirmación fuerte. ⇒ Destructive actions (reinstalling GRUB) are off by default and only available from /expert, with strong confirmation.
+No usa Internet: todo, incluida la IA, corre en este equipo. ⇒ It does not use the Internet: everything, including the AI, runs on this machine.
+No adivina: si un dato no se puede saber, lo dice. ⇒ It does not guess: if something cannot be known, it says so.
+Los cambios de red o de sistema valen solo para esta sesión live: se pierden al reiniciar. ⇒ Network and system changes only last for this live session: they are lost on restart.
+La IA puede equivocarse: explica y sugiere, pero no decide qué se ejecuta. ⇒ The AI can be wrong: it explains and suggests, but does not decide what runs.
+para activar la IA escribí /ia iniciar. Tarda unos minutos en verificar y cargar el modelo. Con /ia ves el estado, y si no se puede usar, el motivo. ⇒ to turn on the AI type /ai start. It takes a few minutes to verify and load the model. /ai shows the status and, if it cannot be used, the reason.
+Para salir: ⇒ To leave:
+salir (o /exit): cierra MIIA y volvés a la terminal. Antes te ofrezco guardar el informe. ⇒ exit: closes MIIA and returns to the terminal. I offer to save the report first.
+/apagar: cierra MIIA y apaga el equipo. ⇒ /shutdown: closes MIIA and shuts the machine down.
+/reiniciar: cierra MIIA y reinicia el equipo. ⇒ /restart: closes MIIA and restarts the machine.
+Para apagar o reiniciar te pido confirmación, y MIIA se cierra bien antes (no hace falta el botón). ⇒ I ask for confirmation before shutting down or restarting, and MIIA closes cleanly first (no need to use the button).
+¡Hola! Soy MIIA, tu asistente técnico offline. Contame qué le pasa al equipo (por ejemplo «revisá el disco» o «no tengo internet»), o preguntame «qué podés hacer». ⇒ Hi! I am MIIA, your offline technical assistant. Tell me what is wrong with the machine (for example "check the disk" or "I have no internet"), or ask me "what can you do".
+¡De nada! Si necesitás algo más, decime. Con /explicar la IA te explica el último resultado. ⇒ You're welcome! If you need anything else, tell me. With /explain the AI explains the last result.
+¡Hasta luego! Para cerrar MIIA escribí salir (o /exit); ahí te ofrezco guardar el informe de la sesión. Para apagar el equipo, /apagar. ⇒ Goodbye! To close MIIA type exit; I will offer to save the session report. To shut the machine down, /shutdown.
+# --- anuncios
+Voy a reunir información del sistema, el hardware y los dispositivos conectados. ⇒ I am going to gather information about the system, the hardware and the connected devices.
+Voy a revisar la carga del sistema, la memoria y los procesos que más consumen. ⇒ I am going to check the system load, the memory and the top processes.
+Voy a leer los sensores de temperatura disponibles. ⇒ I am going to read the available temperature sensors.
+Voy a listar los dispositivos PCI y USB conectados. ⇒ I am going to list the connected PCI and USB devices.
+Voy a revisar los discos conectados, sus particiones y el espacio disponible. ⇒ I am going to check the connected disks, their partitions and the available space.
+Voy a revisar los discos conectados, sus particiones y el estado SMART. ⇒ I am going to check the connected disks, their partitions and the SMART status.
+Voy a revisar el espacio libre y usado de cada sistema de archivos. ⇒ I am going to check the free and used space of each filesystem.
+Voy a revisar las interfaces de red, sus direcciones, las rutas y la configuración de DNS. ⇒ I am going to check the network interfaces, their addresses, the routes and the DNS configuration.
+Voy a revisar la configuración de DNS. ⇒ I am going to check the DNS configuration.
+Voy a revisar las reglas del firewall y los puertos que están escuchando en este equipo. ⇒ I am going to check the firewall rules and the ports listening on this machine.
+Voy a listar los puertos en escucha de este equipo. ⇒ I am going to list the ports listening on this machine.
+Voy a revisar los servicios fallidos y los errores registrados en este arranque. ⇒ I am going to check the failed services and the errors logged since boot.
+Voy a escuchar los avisos LLDP/CDP del switch (no envío nada a la red). ⇒ I am going to listen for the switch's LLDP/CDP announcements (I send nothing to the network).
+Voy a buscar adaptadores USB-serie y decirte cómo abrir la consola. ⇒ I am going to look for USB-serial adapters and tell you how to open the console.
+Voy a medir con ping la latencia y la pérdida hacia el router y los servidores DNS. ⇒ I am going to measure latency and packet loss to the router and the DNS servers with ping.
+Voy a escanear las redes Wi-Fi visibles. ⇒ I am going to scan the visible Wi-Fi networks.
+Voy a buscar qué equipos responden en la red privada que me indiques. ⇒ I am going to find which machines answer on the private network you choose.
+Voy a calcular el hash del dispositivo completo, solo leyendo. ⇒ I am going to compute the hash of the whole device, only reading.
+Voy a copiar el dispositivo a un archivo de imagen en otro disco, con hash y verificación. ⇒ I am going to copy the device to an image file on another disk, with hash and verification.
+Voy a revisar usuarios, tareas programadas, servicios, claves SSH y archivos recientes del Linux montado. ⇒ I am going to check users, scheduled tasks, services, SSH keys and recent files of the mounted Linux.
+Voy a revisar usuarios, arranque automático, tareas, Prefetch y archivos recientes del Windows montado. ⇒ I am going to check users, autostart, tasks, Prefetch and recent files of the mounted Windows.
+Voy a armar la línea de tiempo del sistema de archivos con The Sleuth Kit, sin montarlo. ⇒ I am going to build the filesystem timeline with The Sleuth Kit, without mounting it.
+Voy a buscar archivos borrados con PhotoRec y guardarlos en otro disco. ⇒ I am going to look for deleted files with PhotoRec and save them to another disk.
+Voy a copiar la carpeta a otro disco, sin borrar nada en ningún lado. ⇒ I am going to copy the folder to another disk, without deleting anything anywhere.
+Reinstalar GRUB escribe en el arranque del disco: solo se hace desde /experto. ⇒ Reinstalling GRUB writes to the disk's boot area: it is only available from /expert.
+Voy a leer el estado de la batería. ⇒ I am going to read the battery status.
+Voy a revisar el sistema de archivos sin tocar nada; si hay errores, te digo cómo repararlos. ⇒ I am going to check the filesystem without touching anything; if there are errors, I will tell you how to repair them.
+Primero reviso el sistema de archivos sin tocar nada; la reparación te la pido aparte. ⇒ First I check the filesystem without touching anything; I ask separately before repairing.
+Voy a medir qué carpetas y archivos ocupan más lugar. No borro nada. ⇒ I am going to measure which folders and files take the most space. I delete nothing.
+Voy a cambiar la configuración IP de la placa solo para esta sesión live. ⇒ I am going to change the card's IP configuration for this live session only.
+Voy a instalar un entorno gráfico: cambia el sistema y puede bajar paquetes de Internet. ⇒ I am going to install a desktop environment: it changes the system and can download packages from the Internet.
+Voy a montar una partición en /mnt/miia para que se pueda usar; por defecto en solo lectura. ⇒ I am going to mount a partition under /mnt/miia so it can be used; read-only by default.
+Voy a desmontar una partición; si algo la está usando, te aviso. ⇒ I am going to unmount a partition; if something is using it, I will tell you.
+Voy a leer el disco buscando sectores ilegibles, sin escribir nada. La rápida tarda minutos; la completa, horas. ⇒ I am going to read the disk looking for unreadable sectors, without writing anything. The quick test takes minutes; the full one, hours.
+Voy a revisar la placa Wi-Fi, su driver, el firmware y si está bloqueada, sin cambiar nada. ⇒ I am going to check the Wi-Fi card, its driver, the firmware and whether it is blocked, without changing anything.
+Voy a hacer un chequeo general de solo lectura: discos, temperaturas, memoria, espacio, servicios, red y errores. ⇒ I am going to run a general read-only checkup: disks, temperatures, memory, space, services, network and errors.
+Voy a copiar el disco a una imagen en otro disco con GNU ddrescue: primero lo sano, después las zonas con errores. ⇒ I am going to copy the disk to an image on another disk with GNU ddrescue: healthy areas first, then the ones with errors.
+Voy a hacer una imagen forense E01 en otro disco con ewfacquire y a verificarla al final. ⇒ I am going to make an E01 forensic image on another disk with ewfacquire and verify it at the end.
+Voy a leer los datos de la imagen E01 y a recalcular sus hashes. ⇒ I am going to read the E01 image's metadata and recompute its hashes.
+Voy a leer el registro de salud del disco NVMe, sin escribir nada. ⇒ I am going to read the NVMe drive's health log, without writing anything.
+Voy a armar el inventario del hardware con lshw, sin números de serie. ⇒ I am going to build the hardware inventory with lshw, without serial numbers.
+Voy a trazar la ruta con mtr: diez sondas por salto, con pérdida y latencia. ⇒ I am going to trace the route with mtr: ten probes per hop, with loss and latency.
+Voy a medir la velocidad de la red con iperf3. ⇒ I am going to measure the network speed with iperf3.
+Voy a revisar con ethtool la velocidad negociada, el duplex y los errores de la placa. ⇒ I am going to check the negotiated speed, the duplex and the card's errors with ethtool.
+Voy a capturar el tráfico con tcpdump en un archivo .pcap y a resumirlo. ⇒ I am going to capture the traffic with tcpdump to a .pcap file and summarize it.
+Voy a revisar la carpeta con tus reglas YARA, sin modificar nada. ⇒ I am going to scan the folder with your YARA rules, without changing anything.
+Voy a leer la estructura del ejecutable con Rizin, sin ejecutarlo. ⇒ I am going to read the executable's structure with Rizin, without running it.
+Voy a buscar con binwalk qué contiene el firmware, sin extraer nada. ⇒ I am going to find out what the firmware contains with binwalk, extracting nothing.
+Voy a analizar el volcado de memoria con Volatility 3, sin Internet. ⇒ I am going to analyze the memory dump with Volatility 3, offline.
+Voy a leer el volcado core con GDB, sin ejecutar el programa. ⇒ I am going to read the core dump with GDB, without running the program.
+# --- parámetros
+Ejecutable o biblioteca, p. ej. {} ⇒ Executable or library, e.g. {}
+Ejecutable que se cayó, p. ej. {} ⇒ Executable that crashed, e.g. {}
+Volcado core, p. ej. {} ⇒ Core dump, e.g. {}
+Raíz montada del sistema donde se cayó, p. ej. /mnt/linux (Enter: ninguna) ⇒ Mounted root of the system where it crashed, e.g. /mnt/linux (Enter: none)
+Disco o partición, p. ej. {} ⇒ Disk or partition, e.g. {}
+Algoritmo de hash. ⇒ Hash algorithm.
+Disco o partición a copiar, p. ej. {} ⇒ Disk or partition to copy, e.g. {}
+Carpeta en OTRO disco donde guardar la imagen, p. ej. {} ⇒ Folder on ANOTHER disk to save the image, e.g. {}
+Nombre de la imagen sin extensión, p. ej. {} ⇒ Image name without extension, e.g. {}
+Disco o partición de la evidencia, p. ej. {} ⇒ Evidence disk or partition, e.g. {}
+Nombre de la imagen y del caso, p. ej. {} ⇒ Image and case name, e.g. {}
+Primera parte de la imagen, p. ej. {} ⇒ First part of the image, e.g. {}
+Imagen de firmware, p. ej. {} ⇒ Firmware image, e.g. {}
+Carpeta donde está montada la raíz del Linux a revisar, p. ej. {} ⇒ Folder where the root of the Linux to check is mounted, e.g. {}
+Días hacia atrás para listar archivos modificados. ⇒ Days back to list modified files.
+Volcado de memoria, p. ej. {} ⇒ Memory dump, e.g. {}
+Carpeta con símbolos de Volatility (windows.zip o ISF de Linux). Enter: ninguna. ⇒ Folder with Volatility symbols (windows.zip or Linux ISF). Enter: none.
+Partición a analizar, p. ej. {} ⇒ Partition to analyze, e.g. {}
+Días hacia atrás. ⇒ Days back.
+Carpeta donde está montada la partición de Windows (C:), p. ej. {} ⇒ Folder where the Windows partition (C:) is mounted, e.g. {}
+Días hacia atrás para listar archivos de usuario modificados. ⇒ Days back to list modified user files.
+Interfaz, p. ej. eth0 o enp3s0 ⇒ Interface, e.g. eth0 or enp3s0
+agregar o quitar una IP fija, o pedir DHCP ⇒ agregar (add) or quitar (remove) a static IP, or request DHCP
+IP privada con máscara, p. ej. 192.168.1.50/24 (para agregar o quitar) ⇒ Private IP with mask, e.g. 192.168.1.50/24 (to add or remove)
+Puerta de enlace opcional, p. ej. {} ⇒ Optional gateway, e.g. {}
+Red privada a revisar, p. ej. 192.168.1.0/24 (mínimo /22). ⇒ Private network to check, e.g. 192.168.1.0/24 (minimum /22).
+descubrir: solo qué equipos responden; puertos: además los 100 puertos TCP más comunes. ⇒ descubrir (discover): only which machines answer; puertos (ports): also the 100 most common TCP ports.
+Segundos de captura (10 a 600). ⇒ Capture seconds (10 to 600).
+Carpeta en un disco montado donde guardar la captura, p. ej. {} ⇒ Folder on a mounted disk to save the capture, e.g. {}
+Destino, p. ej. 8.8.8.8 o google.com ⇒ Destination, e.g. 8.8.8.8 or google.com
+Interfaz cableada, p. ej. eth0 o enp3s0. Vacío: todas las que tienen cable conectado. ⇒ Wired interface, e.g. eth0 or enp3s0. Empty: every one with a cable connected.
+Segundos de escucha (LLDP cada 30 s, CDP cada 60 s). ⇒ Listening seconds (LLDP every 30 s, CDP every 60 s).
+cliente: mide contra otro equipo; servidor: espera una prueba (5 minutos, una conexión) ⇒ cliente (client): measures against another machine; servidor (server): waits for a test (5 minutes, one connection)
+Equipo que espera con iperf3 -s, p. ej. {} ⇒ Machine waiting with iperf3 -s, e.g. {}
+Segundos por prueba (subida y bajada). ⇒ Seconds per test (upload and download).
+Carpeta a respaldar, p. ej. {} ⇒ Folder to back up, e.g. {}
+Carpeta del disco de respaldo, p. ej. {} ⇒ Folder on the backup disk, e.g. {}
+Disco o partición de donde recuperar, p. ej. {} ⇒ Disk or partition to recover from, e.g. {}
+Carpeta en OTRO disco donde guardar lo recuperado ⇒ Folder on ANOTHER disk to save the recovered files
+todo: todo el dispositivo; libre: solo el espacio libre (más rápido, para archivos borrados). ⇒ todo (all): the whole device; libre (free): only the free space (faster, for deleted files).
+Disco entero donde arranca el equipo, p. ej. {} ⇒ Whole disk the machine boots from, e.g. {}
+Raíz montada del Linux a reparar, p. ej. {} ⇒ Mounted root of the Linux to repair, e.g. {}
+bios: arranque clásico (MBR); uefi: equipos modernos. ⇒ bios: classic boot (MBR); uefi: modern machines.
+Solo UEFI: partición EFI montada, p. ej. {} ⇒ UEFI only: mounted EFI partition, e.g. {}
+Disco o partición que falla, p. ej. {} ⇒ Failing disk or partition, e.g. {}
+Nombre sin extensión, p. ej. rescate_disco1 (con el mismo nombre se continúa un rescate cortado) ⇒ Name without extension, e.g. rescue_disk1 (the same name resumes an interrupted rescue)
+Carpeta con las reglas .yar o .yara, p. ej. {} ⇒ Folder with the .yar or .yara rules, e.g. {}
+Carpeta a revisar, p. ej. {} ⇒ Folder to scan, e.g. {}
+Partición a revisar, p. ej. {} ⇒ Partition to check, e.g. {}
+Partición a reparar, p. ej. {} ⇒ Partition to repair, e.g. {}
+Partición a montar, p. ej. {} ⇒ Partition to mount, e.g. {}
+lectura: no cambia nada del disco (para revisar); escritura: para guardar un respaldo o instalar algo. ⇒ lectura (read): changes nothing on the disk (to check it); escritura (write): to save a backup or install something.
+Disco NVMe, p. ej. {} ⇒ NVMe drive, e.g. {}
+Disco a revisar, p. ej. /dev/sda o /dev/nvme0n1 ⇒ Disk to check, e.g. /dev/sda or /dev/nvme0n1
+Carpeta donde está montado el disco a analizar, p. ej. {} ⇒ Folder where the disk to analyze is mounted, e.g. {}
+Disco a probar, p. ej. {} ⇒ Disk to test, e.g. {}
+rapida: 32 tramos de 128 MB repartidos por el disco (minutos); completa: todo el disco (horas). ⇒ rapida (quick): 32 chunks of 128 MB spread over the disk (minutes); completa (full): the whole disk (hours).
+Carpeta donde está montada, p. ej. {} ⇒ Folder where it is mounted, e.g. {}
+Entorno gráfico. En un live con poca RAM, XFCE, MATE o LXQt. ⇒ Desktop environment. On a live system with little RAM, XFCE, MATE or LXQt.
+instalar ahora, o descargar los paquetes al USB para instalar después sin Internet. ⇒ instalar (install) now, or descargar (download) the packages to the USB drive to install later offline.
+live: esta sesión (en RAM, se pierde al reiniciar); disco: un Linux instalado y montado. ⇒ live: this session (in RAM, lost on restart); disco (disk): an installed and mounted Linux.
+Solo con disco: raíz montada del Linux instalado, p. ej. {} ⇒ Only with disco: mounted root of the installed Linux, e.g. {}
+auto: los paquetes del USB si están, si no Internet. ⇒ auto: the packages on the USB drive if present, otherwise the Internet.

@@ -11,7 +11,7 @@ case "$0" in
 esac
 
 if [ ! -f "$here/instalar.py" ]; then
-    echo "[MIIA] falta instalar.py: descomprimi el zip completo." >&2
+    echo "[MIIA] falta instalar.py: baja de nuevo el instalador / instalar.py is missing: download the installer again." >&2
     exit 2
 fi
 
@@ -24,7 +24,7 @@ for candidate in python3 python3.15 python3.14 python3.13 python3.12; do
     fi
 done
 if [ -z "$py" ]; then
-    echo "[MIIA] hace falta Python 3.12 o superior." >&2
+    echo "[MIIA] hace falta Python 3.12 o superior / Python 3.12 or later is needed." >&2
     exit 5
 fi
 
@@ -46,11 +46,11 @@ if [ "$windows" -eq 1 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
     # shellcheck disable=SC2086
     "$py" -I -B "$here/instalar.py" --ventanas $simulate || code=$?
     [ "$code" -eq 3 ] || exit "$code"
-    echo "[MIIA] no se pudieron abrir las ventanas; sigo en la terminal."
+    echo "[MIIA] no se pudieron abrir las ventanas; sigo en la terminal / could not open the windows; continuing in the terminal."
 fi
 
 if [ "$needs_root" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
-    echo "[MIIA] preparar un disco necesita root; sudo puede pedir tu contrasena."
+    echo "[MIIA] preparar un disco necesita root; sudo puede pedir tu contrasena / preparing a disk needs root; sudo may ask for your password."
     exec sudo -- "$py" -I -B "$here/instalar.py" "$@"
 fi
 exec "$py" -I -B "$here/instalar.py" "$@"

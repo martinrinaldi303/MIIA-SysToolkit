@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from miia import __version__
+from miia import i18n
 from miia.core.audit import utc_now
 from miia.core.paths import is_excluded
 from miia.core.textsafe import markdown_fence, redact, sanitize_text
@@ -85,12 +86,19 @@ def render_markdown(report: dict) -> str:
             if out.strip():
                 if len(out) > _MAX_MD_OUTPUT:
                     out = out[:_MAX_MD_OUTPUT] + "\n[... recortado en el informe Markdown; ver JSON ...]"
-                lines += ["", markdown_fence(out)]
+                lines += [("", _output(out))]
             err = sanitize_text(res["stderr"]).strip()
             if err:
-                lines += ["", "Errores / avisos:", "", markdown_fence(err[:4000])]
+                lines += ["", "Errores / avisos:", ("", _output(err[:4000]))]
     lines.append("")
-    return "\n".join(lines)
+    # Los mensajes van en el idioma elegido; la salida de las herramientas ya pasó por su catálogo.
+    # El JSON guarda siempre el original.
+    return "\n".join("\n".join(ln) if isinstance(ln, tuple) else i18n.tr(ln) for ln in lines)
+
+
+def _output(text: str) -> str:
+    return markdown_fence("\n".join(i18n.tr(ln) if i18n.tr_output(ln) == ln and not ln.startswith(" ") else i18n.tr_output(ln)
+                                    for ln in text.split("\n")))
 
 
 def write_report(report: dict, data_dir: Path, excluded: tuple[str, ...]) -> tuple[Path, Path]:

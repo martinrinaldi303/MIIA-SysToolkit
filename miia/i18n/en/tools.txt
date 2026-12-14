@@ -1,0 +1,642 @@
+# Salida de las herramientas (tools/*/*/run.sh). Formato: español ⇒ english. {} es una parte variable.
+# Nada genérico acá: estas líneas se mezclan con nombres de archivos y datos del equipo.
+== {} == ⇒ == {} ==
+[AVISO] {} ⇒ [WARNING] {}
+[ATENCIÓN] {} ⇒ [ALERT] {}
+[OK] {} ⇒ [OK] {}
+[?] {} ⇒ [?] {}
+AVISO: {} ⇒ WARNING: {}
+Aviso: {} ⇒ Warning: {}
+... ({} líneas más en el informe) ⇒ ... ({} more lines in the report)
+# --- comunes
+falta la dependencia: {} ⇒ missing dependency: {}
+falta la dependencia: ss (o netstat) ⇒ missing dependency: ss (or netstat)
+esta herramienta requiere privilegios de root ⇒ this tool needs root privileges
+esta herramienta no acepta argumentos ⇒ this tool takes no arguments
+está montado (en {}, directamente o a través de device-mapper) ⇒ is mounted (at {}, directly or through device-mapper)
+se usa como memoria de intercambio (swap) ⇒ is used as swap
+está tomado por device-mapper ({}): un disco cifrado abierto, LVM o la unidad Ventoy ⇒ is held by device-mapper ({}): an open encrypted disk, LVM or the Ventoy drive
+no se pudo determinar el disco del destino (¿está en RAM?): usá un disco montado ⇒ could not determine the destination disk (is it in RAM?): use a mounted disk
+el destino está en el mismo disco que se va a leer ({}): usá otro disco ⇒ the destination is on the same disk that will be read ({}): use another disk
+no hay enlace: revisá el cable y el puerto del router o switch ⇒ no link: check the cable and the router or switch port
+el enlace está a {} Mb/s, muy por debajo de lo normal: revisá el cable y que el puerto del router esté habilitado ⇒ the link is at {} Mb/s, far below normal: check the cable and that the router port is enabled
+falta el valor de {} ⇒ missing value for {}
+falta {} ⇒ missing {}
+argumento desconocido ⇒ unknown argument
+debe ser un archivo existente ⇒ must be an existing file
+dispositivo inválido o inexistente ⇒ invalid or missing device
+el destino debe ser una carpeta existente ⇒ the destination must be an existing folder
+nombre inválido (letras, números, - y _) ⇒ invalid name (letters, numbers, - and _)
+modo inválido ⇒ invalid mode
+{}: no hay permiso ⇒ {}: permission denied
+# --- servicios
+este sistema no usa systemd ⇒ this system does not use systemd
+Servicios fallidos ⇒ Failed services
+Errores del journal en este arranque (últimos 50) ⇒ Journal errors since boot (last 50)
+({} líneas de detalle omitidas, por ejemplo volcados de memoria) ⇒ ({} detail lines omitted, for example memory dumps)
+líneas de detalle omitidas, por ejemplo volcados de memoria) ⇒ detail lines omitted, for example memory dumps)
+sin permiso para leer el journal ⇒ no permission to read the journal
+# --- ejecutables
+no tengo permiso para leer {} (la revisión corre sin root) ⇒ I have no permission to read {} (the check runs without root)
+Información general ⇒ General information
+Rizin no reconoce el formato de {} ⇒ Rizin does not recognize the format of {}
+Solo se interpretan ELF (Linux) y PE (Windows). ⇒ Only ELF (Linux) and PE (Windows) are interpreted.
+NX (pila no ejecutable): {} ⇒ NX (non-executable stack): {}
+NX (pila no ejecutable): ⇒ NX (non-executable stack):
+Canario de pila: {} ⇒ Stack canary: {}
+Canario de pila: ⇒ Stack canary:
+Sin símbolos (stripped): {} ⇒ No symbols (stripped): {}
+Sin símbolos (stripped): ⇒ No symbols (stripped):
+Enlazado estático: no usa bibliotecas del sistema. ⇒ Statically linked: it uses no system libraries.
+Punto de entrada ⇒ Entry point
+Bibliotecas que usa ⇒ Libraries it uses
+Funciones importadas (hasta 80) ⇒ Imported functions (up to 80)
+el programa debe ser un archivo existente ⇒ the program must be an existing file
+el volcado (core) debe ser un archivo existente ⇒ the core dump must be an existing file
+no tengo permiso para leer los archivos (la revisión corre sin root) ⇒ I have no permission to read the files (the check runs without root)
+la raíz del sistema debe ser una carpeta existente ⇒ the system root must be an existing folder
+ruta inválida ⇒ invalid path
+Pila de llamadas del hilo que falló ⇒ Call stack of the failing thread
+Bibliotecas cargadas ⇒ Loaded libraries
+Sin la raíz del sistema analizado (sysroot), GDB usa las bibliotecas de este live y los nombres de funciones de esas bibliotecas pueden salir mal. ⇒ Without the root of the analyzed system (sysroot), GDB uses this live system's libraries and the function names from those libraries can be wrong.
+# --- copias forenses
+algoritmo inválido ⇒ invalid algorithm
+dispositivo: {} ⇒ device: {}
+tamaño: {} bytes ({} MB) ⇒ size: {} bytes ({} MB)
+solo lectura en el kernel: {} ⇒ read-only in the kernel: {}
+montado: no ⇒ mounted: no
+con escritura ⇒ with writing
+está montado y con escritura en al menos un lugar ({}). Puede cambiar mientras se calcula y el hash no se podrá repetir. ⇒ it is mounted with writing in at least one place ({}). It can change during the calculation and the hash will not be repeatable.
+montado en solo lectura: {} ⇒ mounted read-only: {}
+Hash {} ⇒ Hash {}
+Anotá el hash en la cadena de custodia. MIIA solo leyó el dispositivo. ⇒ Write the hash down in the chain of custody. MIIA only read the device.
+solo lectura ⇒ read-only
+{} {}: para una imagen forense tiene que estar desmontado ⇒ {} {}: for a forensic image it must be unmounted
+ya existe {} en el destino: elegí otro nombre ⇒ {} already exists in the destination: choose another name
+no se pudo leer el tamaño de {} ⇒ could not read the size of {}
+Imagen E01 de {} ({} MB) en {}.E01 (libre: {} MB) ⇒ E01 image of {} ({} MB) in {}.E01 (free: {} MB)
+el disco es más grande que el espacio libre: con compresión suele entrar si tiene mucho espacio vacío, pero puede no alcanzar. ⇒ the disk is larger than the free space: with compression it usually fits if it has a lot of empty space, but it may not be enough.
+Copia (puede tardar horas) ⇒ Copy (it can take hours)
+ewfacquire falló (código {}); revisá {}.ewfacquire.log ⇒ ewfacquire failed (code {}); check {}.ewfacquire.log
+Verificación: se relee la imagen y se recalculan los hashes ⇒ Verification: the image is read again and the hashes are recomputed
+la verificación falló (código {}): la imagen no coincide con sus hashes ⇒ verification failed (code {}): the image does not match its hashes
+hubo sectores ilegibles: están anotados en {}.ewfacquire.log ⇒ there were unreadable sectors: they are listed in {}.ewfacquire.log
+Imagen verificada: {}.E01 (y las partes .E02, .E03… si las hay). ⇒ Image verified: {}.E01 (and parts .E02, .E03… if any).
+la imagen debe ser un archivo existente ⇒ the image must be an existing file
+no es la primera parte de una imagen EWF (.E01 o .Ex01) ⇒ it is not the first part of an EWF image (.E01 or .Ex01)
+Datos de la imagen ⇒ Image metadata
+ewfinfo no pudo leer la imagen (código {}): ¿están todas las partes .E02, .E03… en la misma carpeta? ⇒ ewfinfo could not read the image (code {}): are all the .E02, .E03… parts in the same folder?
+Verificación: se relee toda la imagen y se recalculan los hashes ⇒ Verification: the whole image is read again and the hashes are recomputed
+La imagen coincide con los hashes que tiene guardados. ⇒ The image matches its stored hashes.
+la verificación falló (código {}): la imagen está dañada, incompleta o fue modificada. ⇒ verification failed (code {}): the image is damaged, incomplete or was modified.
+Firmas encontradas ⇒ Signatures found
+binwalk falló (código {}): {} ⇒ binwalk failed (code {}): {}
+Entropía (zonas comprimidas o cifradas) ⇒ Entropy (compressed or encrypted areas)
+Firmas: {}. Una firma es un patrón conocido (un sistema de archivos, un kernel, un comprimido) en esa posición; puede haber coincidencias casuales. ⇒ Signatures: {}. A signature is a known pattern (a filesystem, a kernel, an archive) at that position; there can be accidental matches.
+Entropía cerca de 1 en zonas grandes suele ser datos comprimidos o cifrados. ⇒ Entropy near 1 over large areas usually means compressed or encrypted data.
+# --- revisiones forenses
+--root debe ser una carpeta existente ⇒ --root must be an existing folder
+--days fuera de rango ⇒ --days out of range
+esto es para revisar otro sistema montado, no el live ⇒ this is to check another mounted system, not the live one
+{} no parece la raíz de un Linux (falta etc/) ⇒ {} does not look like the root of a Linux (etc/ is missing)
+montado en solo lectura: bien ⇒ mounted read-only: good
+montado con escritura. Para evidencia, montalo con -o ro,noload (ext4) o ro,norecovery (xfs). ⇒ mounted with writing. For evidence, mount it with -o ro,noload (ext4) or ro,norecovery (xfs).
+Usuarios con shell de inicio de sesión ⇒ Users with a login shell
+uid 0 además de root: {} ⇒ uid 0 besides root: {}
+uid 0 además de root: ⇒ uid 0 besides root:
+grupos con privilegios (sudo, wheel, admin): ⇒ privileged groups (sudo, wheel, admin):
+Tareas programadas (cron) ⇒ Scheduled tasks (cron)
+Servicios systemd habilitados por el administrador (/etc) ⇒ systemd services enabled by the administrator (/etc)
+unidades propias en /etc/systemd/system: ⇒ local units in /etc/systemd/system:
+{}: {} clave(s), modificado {} ⇒ {}: {} key(s), modified {}
+Historiales de shell (solo tamaño y fecha) ⇒ Shell histories (size and date only)
+Archivos modificados en los últimos {} días ⇒ Files modified in the last {} days
+Ejecutables SUID/SGID fuera de las carpetas del sistema (/usr, /bin, /sbin) ⇒ SUID/SGID executables outside the system folders (/usr, /bin, /sbin)
+MIIA solo leyó archivos. Revisá a mano lo marcado con AVISO. ⇒ MIIA only read files. Check by hand what is marked WARNING.
+{} bytes, modificado {} ⇒ {} bytes, modified {}
+el volcado debe ser un archivo existente ⇒ the dump must be an existing file
+los símbolos deben estar en una carpeta existente ⇒ the symbols must be in an existing folder
+Núcleos de Linux o macOS en el volcado (banners) ⇒ Linux or macOS kernels in the dump (banners)
+Procesos (windows.pslist) ⇒ Processes (windows.pslist)
+No se pudo: o no es un volcado de Windows, o faltan los símbolos de ese núcleo. ⇒ Not possible: either it is not a Windows dump, or that kernel's symbols are missing.
+Volcado de Windows reconocido. ⇒ Windows dump recognized.
+Parece un volcado de Linux. Para listar procesos, Volatility necesita la tabla de símbolos de ese núcleo exacto (ISF, hecha con dwarf2json); con ella, pasá la carpeta en 'symbols'. ⇒ It looks like a Linux dump. To list processes, Volatility needs the symbol table of that exact kernel (ISF, made with dwarf2json); with it, give the folder in 'symbols'.
+No se reconoció el sistema. Para Windows sin Internet hace falta el paquete de símbolos de Volatility (windows.zip) en una carpeta, indicada en 'symbols'. ⇒ The system was not recognized. For Windows offline, the Volatility symbol pack (windows.zip) is needed in a folder given in 'symbols'.
+Línea de tiempo de {} desde {} (UTC), con The Sleuth Kit. Lee el sistema de archivos sin montarlo. ⇒ Timeline of {} since {} (UTC), with The Sleuth Kit. It reads the filesystem without mounting it.
+fls no reconoció el sistema de archivos de {} (¿es una partición y no el disco entero?) ⇒ fls did not recognize the filesystem of {} (is it a partition and not the whole disk?)
+Entradas en el período: {}. Se muestran las 3000 más recientes. ⇒ Entries in the period: {}. The 3000 most recent are shown.
+Entradas en el período: {}. ⇒ Entries in the period: {}.
+Columnas: fecha, tamaño, actividad (m=modificado a=accedido c=cambio de metadatos b=creado), permisos, uid, gid, inodo, archivo ⇒ Columns: date, size, activity (m=modified a=accessed c=metadata change b=created), permissions, uid, gid, inode, file
+{} no parece una partición de Windows (falta Windows/System32/config) ⇒ {} does not look like a Windows partition (Windows/System32/config is missing)
+montado con escritura. Para evidencia, montalo con -o ro. ⇒ mounted with writing. For evidence, mount it with -o ro.
+Windows quedó HIBERNADO (o se apagó con inicio rápido): no lo montes con escritura, se pierde la sesión guardada. ⇒ Windows was left HIBERNATED (or shut down with fast startup): do not mount it with writing, the saved session would be lost.
+Windows no quedó hibernado (hiberfil.sys existe, pero sin una sesión guardada). ⇒ Windows was not left hibernated (hiberfil.sys exists, but without a saved session).
+Usuarios (carpeta, y fecha de NTUSER.DAT ≈ último uso) ⇒ Users (folder, and NTUSER.DAT date ≈ last use)
+Programas que arrancan solos (carpetas Inicio) ⇒ Programs that start by themselves (Startup folders)
+(las claves Run del registro no se leen: hace falta un lector de registro) ⇒ (the registry Run keys are not read: a registry reader is needed)
+Tareas programadas ⇒ Scheduled tasks
+Programas ejecutados (Prefetch, más recientes primero) ⇒ Programs run (Prefetch, most recent first)
+sin carpeta Prefetch (desactivado, o es un disco SSD con Prefetch apagado) ⇒ no Prefetch folder (disabled, or an SSD with Prefetch off)
+Registros de eventos principales ⇒ Main event logs
+{} bytes  modificado {} ⇒ {} bytes  modified {}
+(para leerlos, copiá los .evtx y abrilos con el Visor de eventos o evtx_dump) ⇒ (to read them, copy the .evtx files and open them with Event Viewer or evtx_dump)
+Archivos de usuario modificados en los últimos {} días (Escritorio, Descargas, Documentos) ⇒ User files modified in the last {} days (Desktop, Downloads, Documents)
+MIIA solo leyó archivos. Las fechas de NTFS se pueden falsificar: es un triage, no un peritaje. ⇒ MIIA only read files. NTFS dates can be forged: this is a triage, not an expert report.
+# --- hardware
+Batería {} ⇒ Battery {}
+tecnología: {} ⇒ technology: {}
+estado: {} ⇒ status: {}
+carga: {} ⇒ charge: {}
+salud: {}% de la capacidad original ⇒ health: {}% of the original capacity
+{} {}% de la capacidad original ⇒ {} {}% of the original capacity
+salud: ⇒ health:
+→ muy gastada: conviene reemplazarla ⇒ → very worn: it should be replaced
+→ desgaste notable: dura bastante menos que nueva ⇒ → noticeable wear: it lasts much less than when new
+→ en buen estado ⇒ → in good condition
+salud: el firmware no informa la capacidad original ⇒ health: the firmware does not report the original capacity
+ciclos de carga: {} ⇒ charge cycles: {}
+No hay batería (equipo de escritorio, VM o el firmware no la expone). ⇒ There is no battery (desktop machine, VM, or the firmware does not expose it).
+cargador ({}): {} ⇒ charger ({}): {}
+cargador ({}): conectado ⇒ charger ({}): connected
+cargador ({}): desconectado ⇒ charger ({}): disconnected
+Inventario de hardware (lshw) ⇒ Hardware inventory (lshw)
+Memoria instalada por ranura ⇒ Memory installed per slot
+lsusb no está disponible ⇒ lsusb is not available
+no se detectaron dispositivos USB ⇒ no USB devices were detected
+Zonas térmicas (/sys/class/thermal) ⇒ Thermal zones (/sys/class/thermal)
+no se encontraron sensores de temperatura en este equipo ⇒ no temperature sensors were found on this machine
+sin /etc/os-release ⇒ no /etc/os-release
+Equipo (DMI) ⇒ Machine (DMI)
+Firmware de arranque ⇒ Boot firmware
+CPUs disponibles: {} ⇒ CPUs available: {}
+Procesos con más memoria ⇒ Processes using the most memory
+Procesos con más CPU ⇒ Processes using the most CPU
+# --- red
+enlace a: {} ⇒ link to: {}
+sin servidores configurados ⇒ no servers configured
+no existe o no es legible ⇒ does not exist or is not readable
+dominios de búsqueda: {} ⇒ search domains: {}
+systemd-resolved no está activo ⇒ systemd-resolved is not active
+Hay servidores DNS configurados. ⇒ There are DNS servers configured.
+no se encontró ningún servidor DNS: los nombres (google.com) pueden no resolverse aunque haya red. ⇒ no DNS server was found: names (google.com) may not resolve even if the network works.
+no hay servidores DNS ni puerta de enlace: la placa no recibió configuración de red (DHCP). ⇒ there are no DNS servers or gateway: the card did not receive a network configuration (DHCP).
+el comando ip de este sistema es el de BusyBox (pasa en Puppy) y no da el detalle que necesita este diagnóstico; probá el chequeo general o «dns» ⇒ this system's ip command is the BusyBox one (as on Puppy) and does not give the detail this diagnosis needs; try the general checkup or "dns"
+interfaz inválida o inexistente ⇒ invalid or missing interface
+no se configura la interfaz loopback ⇒ the loopback interface is not configured
+falta --address con una IP privada y su máscara, p. ej. 192.168.1.50/24 ⇒ --address is missing, with a private IP and its mask, e.g. 192.168.1.50/24
+indicá la máscara de la red, p. ej. /24 ⇒ give the network mask, e.g. /24
+modo inválido (agregar, quitar o dhcp) ⇒ invalid mode (agregar, quitar or dhcp)
+--gateway debe ser una sola IP privada ⇒ --gateway must be a single private IP
+no se pudo agregar {} (¿ya estaba?) ⇒ could not add {} (was it already there?)
+Agregada {} en {} (se suma a las que ya tenía; no borra nada). ⇒ Added {} on {} (in addition to the ones it had; nothing is removed).
+no se pudo poner la puerta de enlace {} ⇒ could not set the gateway {}
+Puerta de enlace por defecto: {} ⇒ Default gateway: {}
+no se pudo quitar {} de {} ⇒ could not remove {} from {}
+Quitada {} de {}. ⇒ Removed {} from {}.
+NetworkManager no pudo conectar {} ⇒ NetworkManager could not connect {}
+dhcpcd no obtuvo dirección en {} ⇒ dhcpcd got no address on {}
+dhclient no obtuvo dirección en {} ⇒ dhclient got no address on {}
+no hay NetworkManager, dhcpcd ni dhclient ⇒ there is no NetworkManager, dhcpcd or dhclient
+Pedido DHCP hecho en {}. ⇒ DHCP request made on {}.
+Estado de {} ⇒ Status of {}
+El cambio vale solo para esta sesión live: se pierde al reiniciar. ⇒ The change only lasts for this live session: it is lost on restart.
+red inválida ⇒ invalid network
+Equipos que responden en {} ⇒ Machines that answer on {}
+Equipos y los 100 puertos TCP más comunes en {} ⇒ Machines and the 100 most common TCP ports on {}
+{} pérdida {} min/prom/max/desvío {} ⇒ {} loss {} min/avg/max/mdev {}
+Latencia y pérdida (10 paquetes por destino) ⇒ Latency and loss (10 packets per destination)
+router (puerta de enlace) ⇒ router (gateway)
+sin ruta por defecto: no hay router al que medir ⇒ no default route: there is no router to measure
+sin servidores DNS propios en resolv.conf (o solo el resolvedor local 127.x) ⇒ no DNS servers of its own in resolv.conf (or only the local resolver 127.x)
+Referencia: en una red cableada sana el router responde en menos de 2 ms y sin pérdida. ⇒ Reference: on a healthy wired network the router answers in less than 2 ms and without loss.
+Enlace de {} ⇒ Link of {}
+Contadores de error distintos de cero ⇒ Non-zero error counters
+sin enlace: revisá el cable, el puerto del switch o el router. ⇒ no link: check the cable, the switch port or the router.
+la placa admite 1 Gb/s pero negoció {} Mb/s: cable dañado o de 4 hilos, o puerto viejo. ⇒ the card supports 1 Gb/s but negotiated {} Mb/s: damaged or 4-wire cable, or an old port.
+negoció half duplex: suele ser un problema de autonegociación o de cable. ⇒ it negotiated half duplex: usually an autonegotiation or cable problem.
+hay contadores de error: si siguen subiendo, sospechá del cable o del puerto. ⇒ there are error counters: if they keep growing, suspect the cable or the port.
+ethtool no informa el enlace (las placas Wi-Fi casi no lo hacen): para Wi-Fi está el diagnóstico Wi-Fi. ⇒ ethtool does not report the link (Wi-Fi cards rarely do): for Wi-Fi, use the Wi-Fi diagnosis.
+Enlace bien: {} Mb/s, {} duplex. ⇒ Link good: {} Mb/s, {} duplex.
+segundos inválidos (10 a 600) ⇒ invalid seconds (10 to 600)
+el destino no está en un disco montado (¿está en RAM?) ⇒ the destination is not on a mounted disk (is it in RAM?)
+no se puede escribir en {} (¿está montado en solo lectura?): montalo con escritura o elegí otra carpeta ⇒ cannot write to {} (is it mounted read-only?): mount it with writing or choose another folder
+no se puede escribir en {} ⇒ cannot write to {}
+ya existe {} ⇒ {} already exists
+Capturando en {} durante {} segundos ⇒ Capturing on {} for {} seconds
+tcpdump falló (código {}) ⇒ tcpdump failed (code {})
+no se capturó nada ⇒ nothing was captured
+Guardada: {} ({} kB). Se abre con Wireshark en cualquier PC. ⇒ Saved: {} ({} kB). Open it with Wireshark on any PC.
+Paquetes: {} ⇒ Packets: {}
+Conversaciones (origen > destino, más de 10 paquetes): ⇒ Conversations (source > destination, more than 10 packets):
+destino inválido ⇒ invalid destination
+Ruta hacia {} (10 sondas por salto) ⇒ Route to {} (10 probes per hop)
+este equipo no tiene salida a otras redes (no hay puerta de enlace): revisá primero el cable y la IP ⇒ this machine cannot reach other networks (there is no gateway): check the cable and the IP first
+mtr no pudo trazar la ruta: {} ⇒ mtr could not trace the route: {}
+No se pudo leer el informe de mtr. ⇒ Could not read the mtr report.
+el destino no respondió: puede estar caído, filtrar las sondas o no ser alcanzable. ⇒ the destination did not answer: it may be down, filter the probes or be unreachable.
+se pierde el {}% de los paquetes hasta el destino. ⇒ {}% of the packets to the destination are lost.
+El destino responde sin pérdida. ⇒ The destination answers without loss.
+Pérdida en saltos intermedios con el destino sin pérdida es normal: muchos routers no contestan todas las sondas. ⇒ Loss at intermediate hops with no loss at the destination is normal: many routers do not answer every probe.
+Adaptadores de consola serie ⇒ Serial console adapters
+no hay adaptadores USB-serie conectados (/dev/ttyUSB*, /dev/ttyACM*) ⇒ there are no USB-serial adapters connected (/dev/ttyUSB*, /dev/ttyACM*)
+corrés como root: podés abrir el puerto directamente ⇒ you are running as root: you can open the port directly
+tu usuario está en el grupo del puerto serie (dialout/uucp) ⇒ your user is in the serial port group (dialout/uucp)
+tu usuario no está en dialout/uucp: abrí la consola con sudo ⇒ your user is not in dialout/uucp: open the console with sudo
+Cómo abrir la consola ⇒ How to open the console
+Velocidad habitual: 9600 baudios, 8N1, sin control de flujo (Cisco, HP/Aruba, Mikrotik, Ubiquiti). ⇒ Usual speed: 9600 baud, 8N1, no flow control (Cisco, HP/Aruba, Mikrotik, Ubiquiti).
+Algunos equipos usan 115200 (Juniper SRX nuevos, Mikrotik CRS en algunos modelos, OpenWrt). ⇒ Some devices use 115200 (newer Juniper SRX, Mikrotik CRS on some models, OpenWrt).
+picocom -b 9600 {}        (salir: Ctrl+A y después Ctrl+X) ⇒ picocom -b 9600 {}        (exit: Ctrl+A and then Ctrl+X)
+minicom -D {} -b 9600     (salir: Ctrl+A y después X) ⇒ minicom -D {} -b 9600     (exit: Ctrl+A and then X)
+screen {} 9600            (salir: Ctrl+A y después K) ⇒ screen {} 9600            (exit: Ctrl+A and then K)
+no hay picocom, minicom ni screen en este sistema ⇒ there is no picocom, minicom or screen on this system
+MIIA no escribe en la consola del switch: los comandos los escribís vos. ⇒ MIIA does not write to the switch console: you type the commands.
+--seconds fuera de rango (35-180) ⇒ --seconds out of range (35-180)
+no hay interfaces cableadas con cable conectado ⇒ there are no wired interfaces with a cable connected
+Escuchando avisos LLDP y CDP del switch durante {} s en: {} ⇒ Listening for the switch's LLDP and CDP announcements for {} s on: {}
+(LLDP se repite cada 30 s y CDP cada 60 s; si el switch no los envía, no aparece nada) ⇒ (LLDP repeats every 30 s and CDP every 60 s; if the switch does not send them, nothing appears)
+sin avisos del switch (no gestionable, LLDP/CDP apagado o puerto con filtro) ⇒ no announcements from the switch (unmanaged, LLDP/CDP off or filtered port)
+segundos inválidos (5 a 60) ⇒ invalid seconds (5 to 60)
+Esperando una prueba (hasta 5 minutos, una sola conexión) ⇒ Waiting for a test (up to 5 minutes, a single connection)
+Desde la otra máquina: iperf3 -c <una de estas IP>, o MIIA con modo cliente. ⇒ From the other machine: iperf3 -c <one of these IPs>, or MIIA in client mode.
+Si no llega nada, revisá el firewall de este equipo (puerto TCP 5201). ⇒ If nothing arrives, check this machine's firewall (TCP port 5201).
+pasaron 5 minutos sin ninguna conexión ⇒ 5 minutes passed without any connection
+iperf3 terminó con error (código {}) ⇒ iperf3 ended with an error (code {})
+servidor inválido ⇒ invalid server
+Prueba de {} ({} s) ⇒ {} test ({} s)
+subida ⇒ upload
+bajada ⇒ download
+este equipo no llega a {}: revisá el cable y que tenga una IP de esa red ⇒ this machine cannot reach {}: check the cable and that it has an IP on that network
+{} contesta, pero no tiene iperf3 esperando. Esta prueba necesita otro equipo con MIIA en modo servidor o «iperf3 -s»; un router común no sirve ⇒ {} answers, but has no iperf3 waiting. This test needs another machine with MIIA in server mode or "iperf3 -s"; an ordinary router will not do
+{} no contestó: ¿es la IP correcta y está esperando con iperf3 -s? ⇒ {} did not answer: is it the right IP and is it waiting with iperf3 -s?
+no se pudo hacer la prueba (código {}): ¿el otro equipo está esperando con iperf3 -s? ⇒ the test could not be done (code {}): is the other machine waiting with iperf3 -s?
+Por cable gigabit se esperan unos 900 Mbits/sec; por Wi-Fi, mucho menos y variable. ⇒ Over gigabit cable expect about 900 Mbits/sec; over Wi-Fi, much less and variable.
+modo inválido (cliente o servidor) ⇒ invalid mode (cliente or servidor)
+Placas Wi-Fi que ve el sistema ⇒ Wi-Fi cards the system sees
+{}: driver {}, estado {} ⇒ {}: driver {}, state {}
+Placas inalámbricas PCI ⇒ PCI wireless cards
+{} con driver {} ⇒ {} with driver {}
+{} SIN DRIVER ⇒ {} NO DRIVER
+ninguna (una placa USB no aparece acá: mirala en dispositivos PCI y USB) ⇒ none (a USB card does not appear here: look for it in PCI and USB devices)
+Bloqueos (rfkill) ⇒ Blocks (rfkill)
+{}: por software {}, por tecla o interruptor {} ⇒ {}: by software {}, by key or switch {}
+BLOQUEADA ⇒ BLOCKED
+sin datos de rfkill para Wi-Fi ⇒ no rfkill data for Wi-Fi
+Errores del driver Wi-Fi (registro del núcleo) ⇒ Wi-Fi driver errors (kernel log)
+(la placa aparece arriba: si son intentos de cargar firmware, el driver usó otra versión) ⇒ (the card appears above: if these are attempts to load firmware, the driver used another version)
+sin errores ⇒ no errors
+dmesg no está disponible ⇒ dmesg is not available
+Gestor de red ⇒ Network manager
+El servicio de Wi-Fi (iwd) no está corriendo: se arranca con  systemctl start iwd ⇒ The Wi-Fi service (iwd) is not running: start it with  systemctl start iwd
+no hay NetworkManager ni iwd ⇒ there is no NetworkManager or iwd
+No se detecta ninguna placa Wi-Fi. En una máquina virtual es normal. En una notebook puede ser una placa USB o una que este sistema no reconoce: mirá dispositivos PCI y USB. ⇒ No Wi-Fi card is detected. In a virtual machine this is normal. On a laptop it may be a USB card or one this system does not recognize: look at PCI and USB devices.
+La placa Wi-Fi [{}] no tiene driver: este sistema no la soporta o le falta el firmware. Con el id [{}] se puede buscar qué driver usa. ⇒ The Wi-Fi card [{}] has no driver: this system does not support it or lacks its firmware. With the id [{}] you can look up which driver it uses.
+Falta firmware: {}. Este live no lo trae: probá con una ISO que incluya firmware no libre, o instalá el paquete de firmware de la placa. ⇒ Missing firmware: {}. This live system does not include it: try an ISO with non-free firmware, or install the card's firmware package.
+La placa está apagada por una tecla o un interruptor (modo avión, Fn + la tecla de la antena): encendela desde el equipo. ⇒ The card is turned off by a key or switch (airplane mode, Fn + the antenna key): turn it on from the machine.
+La placa está bloqueada por software. Se desbloquea con:  rfkill unblock wifi  (MIIA no lo cambia sola). ⇒ The card is blocked by software. Unblock it with:  rfkill unblock wifi  (MIIA does not change it on its own).
+El Wi-Fi está apagado en NetworkManager. Se enciende con:  nmcli radio wifi on ⇒ Wi-Fi is off in NetworkManager. Turn it on with:  nmcli radio wifi on
+La placa {} está conectada a una red. Si igual no hay Internet, pedí «no tengo internet» para revisar IP, puerta de enlace y DNS. ⇒ Card {} is connected to a network. If there is still no Internet, ask "no internet" to check IP, gateway and DNS.
+La placa anda pero no está conectada a ninguna red: conectate desde el menú de red del escritorio (o con nmcli / iwctl) y, si falla, mirá la señal con «redes wifi». ⇒ The card works but is not connected to any network: connect from the desktop's network menu (or with nmcli / iwctl) and, if it fails, check the signal with "wifi networks".
+no hay placas Wi-Fi (iw dev no muestra interfaces) ⇒ there are no Wi-Fi cards (iw dev shows no interfaces)
+Redes visibles desde {} ⇒ Networks visible from {}
+no se pudo escanear: {} ⇒ could not scan: {}
+(si la interfaz está apagada o bloqueada, revisá rfkill; MIIA no la enciende) ⇒ (if the interface is off or blocked, check rfkill; MIIA does not turn it on)
+{} dBm  canal {} MHz  {} ⇒ {} dBm  channel {} MHz  {}
+Señal: -50 dBm excelente, -67 dBm buena para voz/video, -80 dBm o menos, mala. ⇒ Signal: -50 dBm excellent, -67 dBm good for voice/video, -80 dBm or less, poor.
+# --- respaldo y recuperación
+el origen debe ser una carpeta existente ⇒ the source must be an existing folder
+el destino no puede estar dentro del origen ⇒ the destination cannot be inside the source
+el origen no puede estar dentro del destino ⇒ the source cannot be inside the destination
+el destino está en el mismo disco físico que el origen ({}): usá otro disco ⇒ the destination is on the same physical disk as the source ({}): use another disk
+no se pudo crear {} ⇒ could not create {}
+Respaldando {} ({} MB) en {} (libre: {} MB) ⇒ Backing up {} ({} MB) to {} (free: {} MB)
+no entra en el destino ⇒ it does not fit in the destination
+Respaldo completo. ⇒ Backup complete.
+Respaldo terminado con archivos que no se pudieron leer o que cambiaron (código {}): revisá la salida. ⇒ Backup finished with files that could not be read or that changed (code {}): check the output.
+rsync falló (código {}) ⇒ rsync failed (code {})
+área inválida ⇒ invalid area
+Recuperando archivos de {} en {} (PhotoRec, espacio: {}). ⇒ Recovering files from {} to {} (PhotoRec, area: {}).
+Espacio libre en el destino: {}. Puede recuperar mucho más de lo que se borró. ⇒ Free space in the destination: {}. It can recover much more than what was deleted.
+PhotoRec busca archivos por su contenido: recupera fotos, documentos, etc., pero sin los nombres originales. ⇒ PhotoRec looks for files by their content: it recovers photos, documents, etc., but without the original names.
+se perdió el destino ({}): el disco se desconectó o dejó de responder. Lo recuperado hasta ahí puede estar en recuperado-{}; volvé a conectarlo y revisalo. Para guardar mucho, usá otro disco y otro puerto USB ⇒ the destination ({}) was lost: the disk was disconnected or stopped answering. What was recovered so far may be in recuperado-{}; reconnect it and check. To save a lot, use another disk and another USB port
+archivos recuperados: {}, en {}/recup_dir.* ⇒ files recovered: {}, in {}/recup_dir.*
+por tipo: ⇒ by type:
+registro: {}/photorec.log ⇒ log: {}/photorec.log
+se llenó el destino: PhotoRec se cortó antes de terminar. Lo recuperado quedó guardado; para seguir, usá un disco con más lugar o el área «libre» ⇒ the destination filled up: PhotoRec stopped before finishing. What was recovered is saved; to continue, use a disk with more room or the "libre" (free) area
+PhotoRec terminó con error (código {}); revisá el registro ⇒ PhotoRec ended with an error (code {}); check the log
+disco inválido o inexistente ⇒ invalid or missing disk
+--disk debe ser el disco entero (p. ej. /dev/sda), no una partición ⇒ --disk must be the whole disk (e.g. /dev/sda), not a partition
+{} es la unidad desde la que corre MIIA: instalarle GRUB le borra el arranque de Ventoy. Elegí el disco del Linux a reparar. ⇒ {} is the drive MIIA runs from: installing GRUB on it would erase Ventoy's boot. Choose the disk of the Linux to repair.
+--root debe ser la raíz montada del Linux a reparar (con boot/) ⇒ --root must be the mounted root of the Linux to repair (with boot/)
+esto repara otro sistema montado, no el live ⇒ this repairs another mounted system, not the live one
+este sistema tiene /boot en otra partición (lo dice su etc/fstab): montala en {}/boot y probá de nuevo ⇒ this system has /boot on another partition (its etc/fstab says so): mount it at {}/boot and try again
+no hay boot/grub/grub.cfg en {}: no es un sistema con GRUB ⇒ there is no boot/grub/grub.cfg in {}: it is not a system with GRUB
+el sistema usa boot/grub2 (Fedora/RHEL): repararlo desde un live de la misma familia, con chroot ⇒ the system uses boot/grub2 (Fedora/RHEL): repair it from a live system of the same family, with chroot
+Instalando GRUB (BIOS, i386-pc) en el sector de arranque de {}, con módulos en {}/boot/grub ⇒ Installing GRUB (BIOS, i386-pc) in the boot sector of {}, with modules in {}/boot/grub
+--efi debe ser la partición EFI montada (con la carpeta EFI/) ⇒ --efi must be the mounted EFI partition (with the EFI/ folder)
+--efi tiene que ser el punto de montaje de la partición EFI (FAT32) ⇒ --efi must be the mount point of the EFI partition (FAT32)
+la partición EFI montada en {} no está en {} ⇒ the EFI partition mounted at {} is not on {}
+ya existe EFI/BOOT/BOOTX64.EFI (puede ser el de Windows u otro sistema): no se reemplaza; reparalo a mano ⇒ EFI/BOOT/BOOTX64.EFI already exists (it may belong to Windows or another system): it is not replaced; repair it by hand
+Instalando GRUB (UEFI) como cargador de respaldo EFI/BOOT/BOOTX64.EFI en {} ⇒ Installing GRUB (UEFI) as the fallback loader EFI/BOOT/BOOTX64.EFI in {}
+No toca las entradas de arranque del firmware (NVRAM) ni EFI/Microsoft. ⇒ It does not touch the firmware boot entries (NVRAM) or EFI/Microsoft.
+modo inválido (bios o uefi) ⇒ invalid mode (bios or uefi)
+Listo. Con Secure Boot activo, un GRUB sin firmar no arranca: desactivalo o usá el shim de la distro. ⇒ Done. With Secure Boot on, an unsigned GRUB does not boot: turn it off or use the distro's shim.
+Si el menú de GRUB falla, regenerá grub.cfg desde el sistema reparado (update-grub o grub-mkconfig). ⇒ If the GRUB menu fails, regenerate grub.cfg from the repaired system (update-grub or grub-mkconfig).
+{} {}: desmontalo antes de rescatarlo ⇒ {} {}: unmount it before rescuing it
+{} es el rescate de otro disco: elegí otro nombre ⇒ {} is the rescue of another disk: choose another name
+ya hay archivos {}.* en el destino que no son de un rescate de MIIA: elegí otro nombre ⇒ there are already {}.* files in the destination that are not from a MIIA rescue: choose another name
+Continúo el rescate anterior de {}: ddrescue retoma desde {}.map. ⇒ Continuing the earlier rescue of {}: ddrescue resumes from {}.map.
+no entra: la imagen ocupa {} MB y en el destino hay {} MB libres ⇒ it does not fit: the image takes {} MB and the destination has {} MB free
+el destino es FAT32 y la imagen pasa de 4 GB: usá un disco exFAT, NTFS o ext4 ⇒ the destination is FAT32 and the image exceeds 4 GB: use an exFAT, NTFS or ext4 disk
+Rescate de {} ({} MB) en {} ⇒ Rescue of {} ({} MB) to {}
+Pasada 1: lo que se lee sin errores ⇒ Pass 1: what can be read without errors
+ddrescue falló en la primera pasada (código {}); el mapa permite continuar después ⇒ ddrescue failed in the first pass (code {}); the map allows continuing later
+Pasada 2: zonas con errores (hasta 3 reintentos) ⇒ Pass 2: areas with errors (up to 3 retries)
+ddrescue falló en la segunda pasada (código {}); el mapa permite continuar después ⇒ ddrescue failed in the second pass (code {}); the map allows continuing later
+Rescatado: {} MB de {} MB ({}%) ⇒ Rescued: {} MB of {} MB ({}%)
+Ilegible:  {} MB · sin terminar de leer: {} MB ⇒ Unreadable:  {} MB · not fully read: {} MB
+quedaron zonas sin leer: en la imagen están en cero. Trabajá sobre {}.img, no sobre el disco. ⇒ some areas were not read: they are zeros in the image. Work on {}.img, not on the disk.
+Se leyó todo el disco. ⇒ The whole disk was read.
+Archivos: {}, {} (para continuar) y {} (qué disco es). ⇒ Files: {}, {} (to continue) and {} (which disk it is).
+# --- seguridad
+sin reglas cargadas ⇒ no rules loaded
+Hay reglas o políticas cargadas: son las de arriba. ⇒ There are rules or policies loaded: they are the ones above.
+no hay ningún firewall filtrando: este equipo acepta todas las conexiones. En un live es lo habitual. ⇒ no firewall is filtering: this machine accepts every connection. This is usual on a live system.
+no hay ninguna herramienta de firewall instalada ⇒ there is no firewall tool installed
+Puertos en escucha ⇒ Listening ports
+las reglas deben estar en una carpeta existente ⇒ the rules must be in an existing folder
+lo que se revisa debe ser una carpeta existente ⇒ what is scanned must be an existing folder
+salteo {}: el nombre tiene dos puntos ⇒ skipping {}: its name has a colon
+no hay archivos .yar ni .yara en {}. La unidad no trae reglas: hay que bajarlas aparte y copiarlas al USB, y sin ellas MIIA no puede buscar virus. ⇒ there are no .yar or .yara files in {}. The drive does not include rules: they must be downloaded separately and copied to the USB drive, and without them MIIA cannot look for viruses.
+Reglas: {} archivo(s) de {} ⇒ Rules: {} file(s) from {}
+Coincidencias en {} ⇒ Matches in {}
+YARA no pudo correr (código {}): ¿las reglas tienen errores? ⇒ YARA could not run (code {}): do the rules have errors?
+… y {} coincidencias más ⇒ … and {} more matches
+Ninguna regla coincidió. ⇒ No rule matched.
+{} coincidencia(s). Por regla: ⇒ {} match(es). By rule:
+Una coincidencia es un indicio según esas reglas, no una prueba: revisá cada archivo. ⇒ A match is a hint according to those rules, not proof: check each file.
+{} archivo(s) no se pudieron leer (permisos: la revisión corre sin root). ⇒ {} file(s) could not be read (permissions: the scan runs without root).
+# --- discos
+df -i no está disponible ⇒ df -i is not available
+no se reconoce un sistema de archivos en {} (¿es el disco entero? elegí una partición) ⇒ no filesystem is recognized on {} (is it the whole disk? choose a partition)
+no se reconoce un sistema de archivos en {} ⇒ no filesystem is recognized on {}
+{} {}: un sistema de archivos en uso da errores falsos; desmontalo antes de revisarlo ⇒ {} {}: a filesystem in use gives false errors; unmount it before checking it
+Revisando {} ({}) SIN modificar nada. ⇒ Checking {} ({}) WITHOUT changing anything.
+sistema de archivos {} no soportado por esta herramienta ⇒ filesystem {} is not supported by this tool
+sistema de archivos {} no soportado ⇒ filesystem {} is not supported
+Resultado: NO CONCLUYENTE. El sistema de archivos tiene cambios sin aplicar en el journal (no se apagó bien o quedó hibernado). ⇒ Result: INCONCLUSIVE. The filesystem has unapplied changes in its journal (it was not shut down cleanly or was left hibernated).
+En solo lectura no se aplican, así que lo que aparezca arriba puede no ser un error real, y puede faltar alguno. ⇒ In read-only mode they are not applied, so what appears above may not be a real error, and some may be missing.
+Si es un Linux, arrancalo y apagalo bien; después revisalo de nuevo. ⇒ If it is a Linux, boot it and shut it down cleanly; then check it again.
+Resultado: hay diferencias menores (por ejemplo contadores de espacio libre) que la reparación corregiría. ⇒ Result: there are minor differences (for example free space counters) that the repair would fix.
+Resultado: sin errores detectados. ⇒ Result: no errors detected.
+Resultado: solo difieren contadores de espacio o de inodos libres, que se recalculan al montar: no es un daño. ⇒ Result: only free space or inode counters differ, and they are recalculated on mount: it is not damage.
+Resultado: HAY ERRORES. Se pueden intentar reparar con la reparación de sistemas de archivos (R3). ⇒ Result: THERE ARE ERRORS. You can try to repair them with the filesystem repair (R3).
+Resultado: la revisión terminó con código {}; mirá la salida. ⇒ Result: the check ended with code {}; see the output.
+Resultado: solo quedó la marca de "no se desmontó bien" (se desenchufó sin expulsar). No es un daño. ⇒ Result: only the "not cleanly unmounted" mark remains (it was unplugged without ejecting). It is not damage.
+Resultado: ntfsfix informó un problema (código {}). Si Windows quedó hibernado o con inicio rápido, apagalo del todo desde Windows primero. ⇒ Result: ntfsfix reported a problem (code {}). If Windows was left hibernated or with fast startup, shut it down completely from Windows first.
+{} es de la unidad desde la que corre MIIA: no se repara desde acá. Si no arranca, usá la reparación del instalador de MIIA en otra PC. ⇒ {} belongs to the drive MIIA runs from: it is not repaired from here. If it does not boot, use the repair option of the MIIA installer on another PC.
+{} {}: desmontalo antes de repararlo ⇒ {} {}: unmount it before repairing it
+Reparando {} ({}) solo con correcciones automáticas seguras. ⇒ Repairing {} ({}) with safe automatic fixes only.
+MIIA no repara {} automáticamente: la reparación puede empeorar el daño. Hacé primero una copia forense. ⇒ MIIA does not repair {} automatically: the repair can make the damage worse. Make a forensic copy first.
+Resultado: listo, sin errores pendientes. ⇒ Result: done, no pending errors.
+Resultado: se corrigieron errores. ⇒ Result: errors were fixed.
+Resultado: quedan errores que necesitan decisiones manuales (sin -p). MIIA no los fuerza. ⇒ Result: there are errors left that need manual decisions (without -p). MIIA does not force them.
+Resultado: ntfsfix falló (código {}). Si dice 'hibernated', apagá Windows del todo desde Windows. ⇒ Result: ntfsfix failed (code {}). If it says 'hibernated', shut Windows down completely from Windows.
+Resultado: la reparación falló (código {}); mirá la salida. ⇒ Result: the repair failed (code {}); see the output.
+Para una reparación completa de NTFS, corré chkdsk /f desde Windows. ⇒ For a complete NTFS repair, run chkdsk /f from Windows.
+--mode debe ser lectura o escritura ⇒ --mode must be lectura or escritura
+{} es de la unidad desde la que corre MIIA: no se monta con escritura. Para guardar algo en la unidad, elegí su carpeta (ya está montada). ⇒ {} belongs to the drive MIIA runs from: it is not mounted with writing. To save something on the drive, choose its folder (it is already mounted).
+{} ya está montada en {}: no hace falta montarla otra vez. ⇒ {} is already mounted at {}: there is no need to mount it again.
+{} ya está montada en {}, pero CON ESCRITURA. Para pasarla a solo lectura, desmontala y volvé a montarla. ⇒ {} is already mounted at {}, but WITH WRITING. To make it read-only, unmount it and mount it again.
+{} está montada en {} en SOLO LECTURA: desmontala y volvé a montarla con escritura ⇒ {} is mounted at {} READ-ONLY: unmount it and mount it again with writing
+{} está en SOLO LECTURA en {} y no se pudo desmontar (hay algo usándola): cerralo y probá de nuevo ⇒ {} is READ-ONLY at {} and could not be unmounted (something is using it): close it and try again
+Estaba montada en solo lectura: la vuelvo a montar con escritura. ⇒ It was mounted read-only: mounting it again with writing.
+{} está tomada por device-mapper ({}): puede ser la unidad Ventoy, LVM o un disco cifrado abierto ⇒ {} is held by device-mapper ({}): it may be the Ventoy drive, LVM or an open encrypted disk
+{} es memoria de intercambio (swap): no se monta ⇒ {} is swap: it cannot be mounted
+{} está cifrada ({}): MIIA no abre discos cifrados ⇒ {} is encrypted ({}): MIIA does not open encrypted disks
+{} es parte de LVM, RAID o ZFS ({}): MIIA todavía no los arma ⇒ {} is part of LVM, RAID or ZFS ({}): MIIA does not assemble them yet
+tipo de sistema de archivos inesperado ⇒ unexpected filesystem type
+{} no está vacía: no se monta encima ⇒ {} is not empty: nothing is mounted over it
+No se pudo montar {} ({}): ⇒ Could not mount {} ({}):
+Si Windows quedó hibernado o con inicio rápido, apagalo del todo desde Windows o montala en lectura. ⇒ If Windows was left hibernated or with fast startup, shut it down completely from Windows or mount it read-only.
+Quedó desmontada: para revisarla, montala de nuevo en lectura. ⇒ It is now unmounted: to check it, mount it again read-only.
+no se pudo montar {} ⇒ could not mount {}
+en SOLO LECTURA (no se cambia nada del disco) ⇒ READ-ONLY (nothing on the disk is changed)
+Montada {} ({}) en {}, {}. ⇒ Mounted {} ({}) at {}, {}.
+Tiene un Windows. ⇒ It has a Windows.
+Tiene un Linux. ⇒ It has a Linux.
+Tiene un Linux: {}. ⇒ It has a Linux: {}.
+Tiene un Linux ({}). ⇒ It has a Linux ({}).
+Es una partición EFI (arranque UEFI). ⇒ It is an EFI partition (UEFI boot).
+Ahora aparece en la lista cuando una herramienta pide una carpeta. Para sacarla: «desmontar». ⇒ It now appears in the list when a tool asks for a folder. To remove it: "unmount".
+no es un disco NVMe (p. ej. /dev/nvme0n1); para discos SATA está la revisión SMART ⇒ it is not an NVMe drive (e.g. /dev/nvme0n1); for SATA disks use the SMART check
+Registro de salud (SMART/Health) ⇒ Health log (SMART/Health)
+nvme no pudo leer el registro de salud: {} ⇒ nvme could not read the health log: {}
+el disco informa una advertencia crítica (critical_warning = {}): hacé un respaldo ya. ⇒ the drive reports a critical warning (critical_warning = {}): make a backup now.
+la reserva de celdas ({}%) está por debajo del umbral ({}%). ⇒ the spare cells ({}%) are below the threshold ({}%).
+el fabricante da la vida útil por consumida ({}%). ⇒ the manufacturer considers its life used up ({}%).
+la vida útil estimada está consumida en un {}%. ⇒ {}% of its estimated life is used.
+hubo {} errores de integridad de datos (media_errors). ⇒ there were {} data integrity errors (media_errors).
+hay {} entradas en el registro de errores: muchos discos anotan ahí errores de comandos sin importancia. ⇒ there are {} entries in the error log: many drives record unimportant command errors there.
+No se pudieron interpretar los valores: revisá el registro de arriba. ⇒ The values could not be interpreted: check the log above.
+Sin problemas en el registro de salud. ⇒ No problems in the health log.
+Encendido: {} horas; apagados sin aviso: {}. ⇒ Powered on: {} hours; unsafe shutdowns: {}.
+las tarjetas SD y las memorias eMMC no informan SMART: probá «prueba de superficie» para buscar sectores ilegibles ⇒ SD cards and eMMC storage do not report SMART: try "surface test" to look for unreadable sectors
+smartctl no pudo leer el dispositivo (código {}) ⇒ smartctl could not read the device (code {})
+Espacio en {} ⇒ Space on {}
+Carpetas más grandes (hasta 2 niveles) ⇒ Largest folders (up to 2 levels)
+Archivos de más de 100 MB ⇒ Files larger than 100 MB
+Lugares que se suelen poder limpiar ⇒ Places that can usually be cleaned
+MIIA no borra nada. Para liberar espacio: Liberador de espacio en Windows, apt clean o ⇒ MIIA deletes nothing. To free space: Disk Cleanup on Windows, apt clean or
+paccache en Linux, o borrá a mano lo que el usuario confirme que no necesita. ⇒ paccache on Linux, or delete by hand what the user confirms is not needed.
+--mode debe ser rapida o completa ⇒ --mode must be rapida or completa
+{} no tiene tamaño (¿lector de tarjetas vacío?) ⇒ {} has no size (empty card reader?)
+todo el disco ⇒ the whole disk
+{} tramos de 128 MB repartidos por el disco ⇒ {} chunks of 128 MB spread over the disk
+Prueba de superficie de {} (solo lectura) ⇒ Surface test of {} (read-only)
+Tamaño: {}. Se lee: {} ({} MB). ⇒ Size: {}. Reading: {} ({} MB).
+Duración: {} min {} s (unos {} MB/s). ⇒ Duration: {} min {} s (about {} MB/s).
+Duración: {} min {} s. ⇒ Duration: {} min {} s.
+badblocks no pudo leer {} (código {}) ⇒ badblocks could not read {} (code {})
+Bloques ilegibles: {} ⇒ Unreadable blocks: {}
+Resultado: no se encontraron sectores ilegibles en lo que se leyó. ⇒ Result: no unreadable sectors were found in what was read.
+(La rápida revisa una muestra. Para todo el disco, elegí completa: tarda horas.) ⇒ (The quick test checks a sample. For the whole disk, choose full: it takes hours.)
+Resultado: HAY SECTORES ILEGIBLES ({} bloques de 4 KB; primeros: {}). ⇒ Result: THERE ARE UNREADABLE SECTORS ({} blocks of 4 KB; first ones: {}).
+La prueba se cortó a los 100 bloques ilegibles. ⇒ The test stopped at 100 unreadable blocks.
+El disco está fallando: copiá los datos cuanto antes (respaldo o copia forense) y mirá su estado SMART. ⇒ The disk is failing: copy the data as soon as possible (backup or forensic copy) and check its SMART status.
+solo se desmonta lo que está en /mnt, /media o /run/media ⇒ only what is under /mnt, /media or /run/media is unmounted
+{} no es un punto de montaje ⇒ {} is not a mount point
+{} es la unidad de MIIA: no se desmonta mientras MIIA está abierta ⇒ {} is MIIA's drive: it is not unmounted while MIIA is open
+dentro de {} hay otra partición montada ({}): desmontala primero ⇒ inside {} there is another mounted partition ({}): unmount it first
+No se pudo desmontar {}: ⇒ Could not unmount {}:
+Si dice que está en uso (busy), hay algo abierto adentro: una terminal parada en esa carpeta o un explorador de archivos. Cerralo y probá de nuevo. ⇒ If it says busy, something is open inside: a terminal in that folder or a file manager. Close it and try again.
+no se pudo desmontar {} ⇒ could not unmount {}
+Desmontada {}. Ya se puede revisar con la revisión del sistema de archivos o desenchufar el disco. ⇒ Unmounted {}. You can now check it with the filesystem check or unplug the disk.
+# --- escritorio
+--desktop debe ser xfce, kde, gnome, mate o lxqt ⇒ --desktop must be xfce, kde, gnome, mate or lxqt
+--target debe ser live o disco ⇒ --target must be live or disco
+--source debe ser auto, usb o internet ⇒ --source must be auto, usb or internet
+--action debe ser instalar o descargar ⇒ --action must be instalar or descargar
+--os-release solo vale con --dry-run ⇒ --os-release is only valid with --dry-run
+descargar baja los paquetes del live que está corriendo: usá --target live ⇒ descargar downloads the packages of the running live system: use --target live
+--root debe ser la raíz montada del Linux instalado, p. ej. /mnt/sistema ⇒ --root must be the mounted root of the installed Linux, e.g. /mnt/sistema
+--root es otro sistema montado, no el live ⇒ --root is another mounted system, not the live one
+{} no parece la raíz de un Linux (falta etc/ o usr/) ⇒ {} does not look like the root of a Linux (etc/ or usr/ is missing)
+{} está montado en solo lectura: montalo con escritura ⇒ {} is mounted read-only: mount it with writing
+--root solo se usa con --target disco ⇒ --root is only used with --target disco
+no se puede leer os-release del sistema ⇒ cannot read the system's os-release
+os-release sin un ID válido ⇒ os-release without a valid ID
+distribución no soportada para instalar escritorios: {} ⇒ distribution not supported for installing desktops: {}
+versión de la distribución inválida ⇒ invalid distribution version
+no se encontró la carpeta MIIA de la unidad ⇒ the drive's MIIA folder was not found
+no hay paquetes de {} para {} en el USB: bajalos antes (acción descargar) desde un live de la misma distro con Internet ⇒ there are no {} packages for {} on the USB drive: download them first (action descargar) from a live system of the same distro with Internet
+descargar necesita Internet: --source auto o internet ⇒ descargar needs the Internet: --source auto or internet
+no se encontró la carpeta MIIA de la unidad para guardar los paquetes ⇒ the drive's MIIA folder was not found to save the packages
+acción: {} ⇒ action: {}
+escritorio: {} ⇒ desktop: {}
+destino: {} ⇒ target: {}
+sistema: {} (familia {}, gestor {}) ⇒ system: {} (family {}, manager {})
+paquetes: {} ⇒ packages: {}
+origen: {} ⇒ source: {}
+carpeta del USB: {} ⇒ USB folder: {}
+espacio estimado: {} MB ⇒ estimated space: {} MB
+(simulación: no se cambió nada) ⇒ (simulation: nothing was changed)
+en el live de Arch (solo root, sin pantalla de inicio) usá XFCE, MATE o LXQt: KDE y GNOME no corren como root y necesitan más RAM ⇒ on the Arch live system (root only, no login screen) use XFCE, MATE or LXQt: KDE and GNOME do not run as root and need more RAM
+hace falta Internet y este equipo no tiene salida (no hay puerta de enlace): revisá el cable y la IP. No se cambió nada. ⇒ the Internet is needed and this machine cannot reach it (there is no gateway): check the cable and the IP. Nothing was changed.
+no hay {} MB libres en el USB ⇒ there are not {} MB free on the USB drive
+hacen falta {} MB de RAM libres para bajar los paquetes ⇒ {} MB of free RAM are needed to download the packages
+Agrando el espacio de escritura del live de Arch (cowspace) a {} MB de RAM ⇒ Growing the Arch live write space (cowspace) to {} MB of RAM
+no hay {} MB libres en el live (hay {} MB) ⇒ there are not {} MB free on the live system (there are {} MB)
+en el live todo queda en RAM: hacen falta {} MB libres y hay {} MB ⇒ on the live system everything stays in RAM: {} MB free are needed and there are {} MB
+no hay {} MB libres en {} ⇒ there are not {} MB free on {}
+Últimas líneas del registro ({}): ⇒ Last lines of the log ({}):
+falló: {} ⇒ failed: {}
+el sistema de {} no tiene {} ⇒ the system on {} does not have {}
+no se pudo preparar el DNS del sistema del disco; si falla, usá los paquetes del USB. ⇒ could not set up the DNS of the system on the disk; if it fails, use the packages on the USB drive.
+el sistema del disco no tiene /etc/resolv.conf; si falla, usá los paquetes del USB. ⇒ the system on the disk has no /etc/resolv.conf; if it fails, use the packages on the USB drive.
+Verificando los paquetes del USB ({}) ⇒ Verifying the packages on the USB drive ({})
+SHA256SUMS tiene un nombre inválido ⇒ SHA256SUMS has an invalid name
+SHA256SUMS está vacío ⇒ SHA256SUMS is empty
+los paquetes del USB no coinciden con SHA256SUMS: no se instalan ⇒ the packages on the USB drive do not match SHA256SUMS: they are not installed
+ya hay paquetes guardados en {}; para bajarlos de nuevo, borrá esa carpeta ⇒ there are already packages saved in {}; to download them again, delete that folder
+Bajando {} para {} a {} (se puede retomar si se corta) ⇒ Downloading {} for {} to {} (it can be resumed if interrupted)
+Bajando los paquetes con todas sus dependencias ⇒ Downloading the packages with all their dependencies
+Armando el índice del repositorio local ⇒ Building the local repository index
+Actualizando la lista de paquetes ⇒ Updating the package list
+Bajando los paquetes que le faltan a este live ⇒ Downloading the packages this live system lacks
+no se bajó ningún paquete ⇒ no package was downloaded
+{} archivos en {} ({} MB) ⇒ {} files in {} ({} MB)
+Sirven para {} con el mismo escritorio, sin Internet. ⇒ They work for {} with the same desktop, offline.
+Se bajó lo que le falta a este live: en un sistema con menos paquetes puede faltar algo. ⇒ What this live system lacks was downloaded: on a system with fewer packages something may be missing.
+Actualizando las claves de Arch (archlinux-keyring) ⇒ Updating the Arch keys (archlinux-keyring)
+Instalando {} desde el USB ⇒ Installing {} from the USB drive
+Instalando {} ⇒ Installing {}
+no encontré la sesión de {} en /usr/share/xsessions: elegila a mano al iniciar sesión. ⇒ I did not find the {} session in /usr/share/xsessions: choose it by hand when you log in.
+no se pudo habilitar {} ⇒ could not enable {}
+{} quedó instalado en {}, con la pantalla de inicio {}. Arranca al reiniciar en ese sistema. ⇒ {} is installed on {}, with the login screen {}. It starts when you restart into that system.
+{} quedó instalado en {}. No se encontró {}: habilitá una pantalla de inicio en ese sistema. ⇒ {} is installed on {}. {} was not found: enable a login screen on that system.
+{} quedó instalado en este live (en RAM: se pierde al reiniciar) ⇒ {} is installed on this live system (in RAM: lost on restart)
+y es el escritorio por defecto de {}. Para que aparezca hay que reiniciar ⇒ and is the default desktop of {}. To see it you need to restart
+la pantalla de inicio: MIIA te lo ofrece ahora. ⇒ the login screen: MIIA offers it now.
+{} quedó instalado en este live (en RAM: se pierde al reiniciar). ⇒ {} is installed on this live system (in RAM: lost on restart).
+Cerrá la sesión y elegí {} en la pantalla de inicio. ⇒ Log out and choose {} on the login screen.
+Para abrirlo: MIIA te lo ofrece ahora, o salí (salir) y escribí:  startx /usr/bin/{} ⇒ To open it: MIIA offers it now, or leave (exit) and type:  startx /usr/bin/{}
+Para abrirlo, salí de MIIA (salir) y escribí:  systemctl start {} ⇒ To open it, leave MIIA (exit) and type:  systemctl start {}
+Registro completo: {} ⇒ Full log: {}
+# --- chequeo general
+(la IA de MIIA está cargada y usa CPU) ⇒ (MIIA's AI is loaded and uses CPU)
+carga {} en 5 min con {} hilos: recién encendido (hace {} min), el arranque todavía pesa en el promedio ⇒ load {} over 5 min with {} threads: just turned on ({} min ago), booting still weighs on the average
+el equipo estuvo muy cargado: {} en promedio con {} hilos{} (detalle: «procesos que más consumen») ⇒ the machine was heavily loaded: {} on average with {} threads{} (details: "processes")
+carga {} en 5 min con {} hilos (encendido hace {} h) ⇒ load {} over 5 min with {} threads (turned on {} h ago)
+{} MB libres de {} MB ({} %) ⇒ {} MB free of {} MB ({} %)
+{} MB libres de {} MB ({} %) (la IA de MIIA está cargada) ⇒ {} MB free of {} MB ({} %) (MIIA's AI is loaded)
+poca memoria libre: {} ⇒ little free memory: {}
+no se pudo leer /proc/meminfo ⇒ could not read /proc/meminfo
+se está usando mucho espacio de intercambio: {} de {} MB ⇒ a lot of swap is in use: {} of {} MB
+{} °C (límite {} °C) ⇒ {} °C (limit {} °C)
+no hay sensores de temperatura (normal en una máquina virtual) ⇒ there are no temperature sensors (normal in a virtual machine)
+temperatura alta: {}. Revisá ventiladores, polvo y pasta térmica ⇒ high temperature: {}. Check fans, dust and thermal paste
+la más alta es {} °C ({}) ⇒ the highest is {} °C ({})
+{}: no informa SMART (adaptador USB, lector de tarjetas o máquina virtual) ⇒ {}: does not report SMART (USB adapter, card reader or virtual machine)
+{}: SMART dice que el disco ESTÁ FALLANDO. Copiá los datos ya ⇒ {}: SMART says the disk IS FAILING. Copy the data now
+hay atributos por debajo del umbral de falla ⇒ there are attributes below the failure threshold
+{} sectores pendientes (que no se pudieron leer) ⇒ {} pending sectors (that could not be read)
+{} sectores incorregibles ⇒ {} uncorrectable sectors
+{} errores de integridad de datos ⇒ {} data integrity errors
+desgaste del {} % (vida útil casi agotada) ⇒ {} % wear (life almost used up)
+falló una autoprueba SMART ⇒ a SMART self-test failed
+{} sectores reasignados ⇒ {} reallocated sectors
+{} sectores reasignados: vigilá que no aumenten ⇒ {} reallocated sectors: watch that they do not grow
+su registro guarda errores, que pueden ser viejos ⇒ its log has errors, which may be old
+algún valor estuvo alguna vez bajo el umbral (a veces es una temperatura alta pasada) ⇒ some value was once below the threshold (sometimes a past high temperature)
+{}: {}. Copiá los datos y mirá «salud del disco» ⇒ {}: {}. Copy the data and see "disk health"
+{}: SMART bien, pero {} (detalle: «salud del disco») ⇒ {}: SMART good, but {} (details: "disk health")
+{}: SMART bien ⇒ {}: SMART good
+{}: smartctl no está en este sistema ⇒ {}: smartctl is not on this system
+{}: las tarjetas SD y las memorias eMMC no informan SMART ⇒ {}: SD cards and eMMC storage do not report SMART
+no se encontraron discos ⇒ no disks were found
+la raíz del sistema (/) está al {} % ⇒ the system root (/) is at {} %
+{} ({}) está al {} % ⇒ {} ({}) is at {} %
+no hay discos montados para medir (montá uno para ver su espacio) ⇒ there are no mounted disks to measure (mount one to see its space)
+sistemas de archivos montados: {}, ninguno por encima del 90 % ⇒ mounted filesystems: {}, none above 90 %
+servicios que fallaron: {} (en un live algunos fallan sin que importe; detalle: «servicios con errores») ⇒ failed services: {} (on a live system some fail without consequences; details: "failed services")
+solo fallaron servicios que en un live fallan casi siempre ({}): no es un problema ⇒ only services that almost always fail on a live system failed ({}): it is not a problem
+ningún servicio fallado ⇒ no failed services
+sin systemd: no se revisan servicios ⇒ no systemd: services are not checked
+ninguna placa de red conectada (si necesitás red, pedí «no tengo internet») ⇒ no network card connected (if you need the network, ask "no internet")
+conectada ({}) pero sin puerta de enlace: no hay salida a Internet ⇒ connected ({}) but without a gateway: there is no Internet access
+conectada por {} pero sin servidores DNS configurados ⇒ connected through {} but without DNS servers configured
+conectada ({}), salida por {}, {} servidores DNS (no se probó la conexión) ⇒ connected ({}), gateway {}, {} DNS servers (the connection was not tested)
+{}: retiene el {} % de su capacidad original (carga {} %) ⇒ {}: keeps {} % of its original capacity (charge {} %)
+{}. Está muy gastada: conviene reemplazarla ⇒ {}. It is very worn: it should be replaced
+{}. Dura bastante menos que nueva ⇒ {}. It lasts much less than when new
+{}: carga {} %, sin datos de desgaste ⇒ {}: charge {} %, no wear data
+Errores del sistema ⇒ System errors
+el núcleo registró errores de disco o de hardware (últimos): ⇒ the kernel logged disk or hardware errors (latest):
+sin errores de disco ni de hardware en el registro del núcleo ⇒ no disk or hardware errors in the kernel log
+({} puntos sin datos, marcados con ?) ⇒ ({} items without data, marked with ?)
+Todo lo revisado está bien. ⇒ Everything checked is fine.
+Todo lo revisado está bien ({} puntos sin datos, marcados con ?). ⇒ Everything checked is fine ({} items without data, marked with ?).
+{} problemas (marcados con ATENCIÓN). ⇒ {} problems (marked ALERT).
+{} cosas para mirar que pueden ser normales (marcadas con AVISO). ⇒ {} things to look at that may be normal (marked WARNING).
+Es una revisión rápida de solo lectura. Para ir más a fondo: «salud del disco», «prueba de superficie», «temperaturas», «servicios con errores», «no tengo internet». ⇒ This is a quick read-only check. To go deeper: "disk health", "surface test", "temperatures", "failed services", "no internet".
+# --- títulos de una palabra: solo entre ==, para no tocar nombres de carpetas
+== Batería == ⇒ == Battery ==
+== Controlador == ⇒ == Driver ==
+== Diagnóstico == ⇒ == Diagnosis ==
+== Distribución == ⇒ == Distribution ==
+== Espacio == ⇒ == Space ==
+== Evidencia == ⇒ == Evidence ==
+== Identificación == ⇒ == Identification ==
+== Inodos == ⇒ == Inodes ==
+== Interpretación == ⇒ == Interpretation ==
+== Listo == ⇒ == Done ==
+== Memoria == ⇒ == Memory ==
+== Montaje == ⇒ == Mount ==
+== Permisos == ⇒ == Permissions ==
+== Plan == ⇒ == Plan ==
+== Protecciones == ⇒ == Protections ==
+== Red == ⇒ == Network ==
+== Resultado == ⇒ == Result ==
+== Resumen == ⇒ == Summary ==
+== Secciones == ⇒ == Sections ==
+== Servicios == ⇒ == Services ==
+== Sistema == ⇒ == System ==
+== Temperaturas == ⇒ == Temperatures ==
+== Errores del sistema == ⇒ == System errors ==
+ninguna ⇒ none
+ninguno ⇒ none
+montado: sí ⇒ mounted: yes
+no se puede saber ⇒ cannot be known
+solo lectura en el kernel: sí ⇒ read-only in the kernel: yes
+hostname: {} ⇒ hostname: {}
+NX (pila no ejecutable): sí ⇒ NX (non-executable stack): yes
+Canario de pila: sí ⇒ Stack canary: yes
+Sin símbolos (stripped): sí ⇒ No symbols (stripped): yes
+== Claves SSH autorizadas == ⇒ == Authorized SSH keys ==
+== Carga (1, 5, 15 min) == ⇒ == Load (1, 5, 15 min) ==
+== Memoria (MB) == ⇒ == Memory (MB) ==
+== Discos (SMART) == ⇒ == Disks (SMART) ==
+inicio (UTC): {} ⇒ start (UTC): {}
+fin (UTC): {} ⇒ end (UTC): {}
+{}  (modificada {}) ⇒ {}  (modified {})
+servidor DNS ⇒ DNS server

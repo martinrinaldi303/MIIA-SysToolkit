@@ -34,11 +34,11 @@ jobs:
       - name: bash -n
         run: |
           status=0
-          for f in tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia installer/launch/instalar.sh; do
+          for f in tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia installer/launch/instalar.sh installer/lanzador/unico.sh; do
             bash -n "$f" || status=1
           done
           exit "$status"
       - name: ShellCheck
         run: |
           shellcheck --version
-          shellcheck -S error -x tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia installer/launch/instalar.sh
+          shellcheck -S error -x tools/_lib/common.sh tools/*/*/run.sh launcher/miia.sh deploy/live_injection/miia installer/launch/instalar.sh installer/lanzador/unico.sh

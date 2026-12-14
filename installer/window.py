@@ -17,6 +17,7 @@ import queue
 import threading
 import time
 
+from miia import i18n
 from installer import Cancelled, InstallerError
 
 EVENTS = ("next", "back", "cancel", "close", "add_files", "add_folder")
@@ -68,6 +69,22 @@ def check_event(event: dict, page: dict) -> dict:
     return out
 
 
+STOP = "¿Cancelar la instalación? Si ya empezó a escribir en el disco, la unidad queda incompleta."
+
+# Lo que se lee de cada página. Los nombres de archivos (items[].name) no se tocan.
+_TEXTS = ("title", "text", "error", "note", "next", "cancel", "back_text", "cancel_text", "confirm_stop", "confirm_cancel", "check", "label", "detail", "size",
+          "summary", "too_much", "add_files", "add_folder", "files_title", "folder_title", "filter_name", "steps", "columns")
+
+
+def localized(value, shown: bool = False):
+    """El mensaje para la ventana, en el idioma elegido (ADR 0031)."""
+    if isinstance(value, dict):
+        return {k: localized(v, k in _TEXTS) for k, v in value.items()}
+    if isinstance(value, list):
+        return [localized(v, shown) for v in value]
+    return i18n.tr_installer(value) if shown and isinstance(value, str) else value
+
+
 class Window:
     """Lado del motor. `reader` y `writer`: flujos binarios."""
 
@@ -98,7 +115,7 @@ class Window:
         if self._gone:
             return
         try:
-            self._writer.write(json.dumps(message, ensure_ascii=True).encode("ascii") + b"\n")
+            self._writer.write(json.dumps(localized(message), ensure_ascii=True).encode("ascii") + b"\n")
             self._writer.flush()
         except (OSError, ValueError):
             self._gone = True       # cerraron la ventana; se nota al esperar una respuesta
@@ -159,7 +176,7 @@ class Window:
 
     def _report(self, label: str, percent: int | None, detail: str) -> None:
         self._send({"type": "progress", "seq": self._seq, "title": self.title, "label": label, "percent": percent,
-                    "detail": detail, "cancel": self.cancellable})
+                    "detail": detail, "cancel": self.cancellable, "cancel_text": "Cancelar", "confirm_stop": STOP})
 
     def check_cancel(self) -> None:
         while True:

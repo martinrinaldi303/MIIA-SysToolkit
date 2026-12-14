@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from miia.i18n import YES
 from miia.core.textsafe import sanitize_text
 from miia.memory.memory_manager import USER_ERRORS, Experience, KnowledgeHit
 
@@ -103,7 +104,7 @@ class MemoryView:
             for hit in hits:
                 self.t.write(self._knowledge_line(hit))
         answer = self.t.ask("¿Querés verlo como referencia antes de seguir? [s/N]: ")
-        if not answer or answer.lower() not in ("s", "si", "sí"):
+        if not answer or answer.lower() not in YES:
             return
         for exp in exps:
             self.show_experience(exp)
@@ -207,7 +208,7 @@ class MemoryView:
         if not text:
             return
         applied = self.t.ask("¿Ya la aplicaste? [s/N]: ")
-        executed = bool(applied) and applied.lower() in ("s", "si", "sí")
+        executed = bool(applied) and applied.lower() in YES
         sid = self.memory.add_solution(n, text, executed=executed)
         if sid is not None:
             self.t.ok(f"solución {sid} anotada. Cuando sepas si funcionó: /memoria funciono {sid} o /memoria nofunciono {sid}")
@@ -266,7 +267,7 @@ class MemoryView:
         if n is None:
             return
         answer = self.t.ask(f"¿Borrar K{n} de la memoria? No se puede deshacer. [s/N]: ")
-        if answer and answer.lower() in ("s", "si", "sí"):
+        if answer and answer.lower() in YES:
             self.t.ok("borrado" if self.memory.delete_knowledge(n) else f"no existe K{n}")
 
     def _delete_session(self, rest: str) -> None:
@@ -279,5 +280,5 @@ class MemoryView:
             return
         answer = self.t.ask(f"¿Borrar la sesión {sid} con sus ejecuciones, experiencias y soluciones? "
                             "No se puede deshacer. [s/N]: ")
-        if answer and answer.lower() in ("s", "si", "sí"):
+        if answer and answer.lower() in YES:
             self.t.ok("sesión borrada" if self.memory.delete_session(sid) else f"no existe la sesión {sid}")

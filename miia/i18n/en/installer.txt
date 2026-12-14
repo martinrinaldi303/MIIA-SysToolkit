@@ -1,0 +1,290 @@
+# Textos del instalador. Formato: español ⇒ english. {} es una parte variable.
+# --- asistente: botones y pasos
+Bienvenida ⇒ Welcome
+Disco ⇒ Disk
+IA ⇒ AI
+Error inesperado ⇒ Unexpected error
+Herramientas ⇒ Tools
+Confirmar ⇒ Confirm
+Instalar ⇒ Install
+Siguiente ⇒ Next
+Siguiente > ⇒ Next >
+< Atrás ⇒ < Back
+Atrás ⇒ Back
+Cancelar ⇒ Cancel
+Cerrar ⇒ Close
+Borrar e instalar ⇒ Erase and install
+Archivo ⇒ File
+Tamaño ⇒ Size
+Permiso ⇒ Permission
+usuario ⇒ user
+Con MIIA ⇒ With MIIA
+Qué dice que hace ⇒ What it says it does
+# --- páginas
+Instalador de MIIA SysToolkit ⇒ MIIA SysToolkit installer
+Este asistente prepara un pendrive, un SSD o un disco externo USB con Ventoy y MIIA. ⇒ This wizard prepares a USB stick, an SSD or an external USB disk with Ventoy and MIIA.
+Vas a elegir el disco, la IA y las ISO. No hay que escribir nada: alcanza con elegir y apretar «Siguiente». Hasta que confirmes, no se toca ningún disco. ⇒ You will choose the disk, the AI and the ISOs. There is nothing to type: just choose and press "Next". No disk is touched until you confirm.
+Conectá ahora el disco que quieras preparar. ⇒ Connect the disk you want to prepare now.
+Elegí el idioma / Choose your language: ⇒ Choose your language / Elegí el idioma:
+MIIA {} · paquete verificado ⇒ MIIA {} · package verified
+Huella de la firma: {} ⇒ Signature fingerprint: {}
+Comparala con la publicada en la página del proyecto. ⇒ Compare it with the one published on the project page.
+¿Qué disco querés preparar? ⇒ Which disk do you want to prepare?
+Solo aparecen los discos USB. La lista se actualiza sola. ⇒ Only USB disks are shown. The list updates by itself.
+No hay ningún disco USB que se pueda preparar. Conectá uno: va a aparecer solo en unos segundos. ⇒ There is no USB disk that can be prepared. Connect one: it will appear by itself in a few seconds.
+No se pueden usar: ⇒ Cannot be used:
+¿Qué hacemos con este disco? ⇒ What should we do with this disk?
+Empezar de cero ⇒ Start from scratch
+BORRA TODO lo que hay en el disco e instala Ventoy y MIIA. ⇒ ERASES EVERYTHING on the disk and installs Ventoy and MIIA.
+El disco tiene Ventoy, pero su partición se llama «{}» y MIIA la busca como «{}». Para no perder tus archivos, cancelá, cambiale el nombre a {} y abrí de nuevo el instalador. ⇒ The disk has Ventoy, but its partition is called "{}" and MIIA looks for "{}". To keep your files, cancel, rename it to {} and open the installer again.
+Este disco tiene Ventoy, pero su partición de arranque ({}, de 32 MB) fue formateada: así no arranca. Tus archivos están en la otra partición. ⇒ This disk has Ventoy, but its boot partition ({}, 32 MB) was formatted: it will not boot like this. Your files are on the other partition.
+Repararlo (recomendado) ⇒ Repair it (recommended)
+Reinstala el arranque con Ventoy {} y pone MIIA. No borra tus archivos. ⇒ Reinstalls the boot with Ventoy {} and adds MIIA. It does not erase your files.
+Este disco ya tiene Ventoy. ⇒ This disk already has Ventoy.
+Instalar o actualizar MIIA (recomendado) ⇒ Install or update MIIA (recommended)
+No borra nada: quedan tus ISO y tus archivos. ⇒ Erases nothing: your ISOs and files stay.
+Actualizar también Ventoy ⇒ Update Ventoy too
+Lo mismo, y además pasa Ventoy a la versión {}. Tampoco borra tus archivos. ⇒ The same, and it also updates Ventoy to version {}. It does not erase your files either.
+¿Agregamos la IA local? ⇒ Shall we add the local AI?
+Es opcional y corre sin Internet, dentro del equipo. Si el modelo no está en la carpeta «descargas», se baja durante la instalación. ⇒ It is optional and runs offline, inside the machine. If the model is not in the "descargas" folder, it is downloaded during the installation.
+No agregar otro modelo ⇒ Do not add another model
+Sin IA ⇒ No AI
+Ya está en la unidad: {} ⇒ Already on the drive: {}
+MIIA funciona igual, con reglas. La podés agregar después. ⇒ MIIA works anyway, with rules. You can add it later.
+{} · para equipos con {} GB de RAM libre o más ⇒ {} · for machines with {} GB of free RAM or more
+ya está en la unidad ⇒ already on the drive
+no entra en este disco ⇒ does not fit on this disk
+No hay lugar ⇒ No room
+¿Qué ISO copiamos? ⇒ Which ISOs shall we copy?
+Elegí las ISO que ya tengas en este equipo. También las podés agregar después, copiándolas a la unidad como cualquier archivo. ⇒ Choose the ISOs you already have on this machine. You can also add them later, copying them to the drive like any other file.
+Ya están en la unidad: ⇒ Already on the drive:
+no entran todas: tildá las que quieras copiar ⇒ they do not all fit: tick the ones you want to copy
+No entran todas en la unidad: destildá alguna. ⇒ They do not all fit on the drive: untick some.
+No entran: destildá alguna. ⇒ They do not fit: untick some.
+Elegidas: {n} ({size}) · Lugar en la unidad: {} ⇒ Chosen: {n} ({size}) · Room on the drive: {}
+Agregar ISO… ⇒ Add ISOs…
+Agregar una carpeta… ⇒ Add a folder…
+Elegí una o varias ISO ⇒ Choose one or more ISOs
+Elegí la carpeta donde tenés las ISO ⇒ Choose the folder where you keep the ISOs
+Imágenes ISO ⇒ ISO images
+En esa carpeta no hay ninguna ISO. ⇒ There are no ISOs in that folder.
+{} no es una ISO ⇒ {} is not an ISO
+{} ya está en la unidad ⇒ {} is already on the drive
+{} está en el disco que se va a borrar: copiala antes a otro lado ⇒ {} is on the disk that will be erased: copy it somewhere else first
+{} está en el disco que se va a preparar: copiala antes a otro lado ⇒ {} is on the disk that will be prepared: copy it somewhere else first
+no se puede leer {}: {} ⇒ cannot read {}: {}
+¿Agregamos herramientas tuyas? ⇒ Shall we add your own tools?
+Es opcional. Podés sumar tus propios scripts (.sh o .py) y pedírselos a MIIA o a la IA como a cualquier otra herramienta. Cada uno lleva unas líneas al principio que dicen qué hace: hay un ejemplo en la documentación del proyecto (docs/usage.md). ⇒ This is optional. You can add your own scripts (.sh or .py) and ask MIIA or the AI for them like any other tool. Each one starts with a few lines saying what it does: there is an example in the project's documentation (docs/usage.md).
+MIIA no puede revisar qué hace un script: agregá solo los tuyos o los de alguien de confianza. Siempre va a pedir autorización antes de usarlos. ⇒ MIIA cannot check what a script does: add only yours or those from someone you trust. It will always ask for authorization before using them.
+Elegidas: {n}. Si destildás una que ya estaba, se saca de la unidad. ⇒ Chosen: {n}. If you untick one that was already there, it is removed from the drive.
+Agregar scripts… ⇒ Add scripts…
+Elegí uno o varios scripts ⇒ Choose one or more scripts
+Se pueden agregar hasta {}: destildá alguna. ⇒ Up to {} can be added: untick some.
+Todo listo para empezar ⇒ Ready to start
+Disco: {} ⇒ Disk: {}
+Qué se hace: {} ⇒ What will be done: {}
+Instalar o actualizar MIIA, sin borrar nada. ⇒ Install or update MIIA, erasing nothing.
+Instalar Ventoy {} y MIIA, sin borrar tus archivos. ⇒ Install Ventoy {} and MIIA, without erasing your files.
+BORRAR TODO e instalar Ventoy {} y MIIA. ⇒ ERASE EVERYTHING and install Ventoy {} and MIIA.
+IA: {} ⇒ AI: {}
+no se agrega ningún modelo ⇒ no model is added
+ISO: {} ⇒ ISO: {}
+ninguna por ahora ⇒ none for now
+Herramientas tuyas: {} ⇒ Your tools: {}
+Se sacan de la unidad tus herramientas: {} ⇒ Your tools that will be removed from the drive: {}
+Se baja de Internet: {} ⇒ Downloaded from the Internet: {}
+Se va a borrar todo lo que hay en {}. No se puede deshacer. ⇒ Everything on {} will be erased. This cannot be undone.
+Ahora tiene: {} ⇒ It now has: {}
+Entiendo: se borra todo lo que hay en {} ⇒ I understand: everything on {} will be erased
+Verificando el paquete ⇒ Verifying the package
+Verificando el paquete… ⇒ Verifying the package…
+Preparando los archivos ⇒ Preparing the files
+Instalando Ventoy. No desenchufes el disco. ⇒ Installing Ventoy. Do not unplug the disk.
+Copiando MIIA a la unidad ⇒ Copying MIIA to the drive
+Copiando {} ⇒ Copying {}
+Terminando de escribir. No desenchufes el disco. ⇒ Finishing writing. Do not unplug the disk.
+Herramienta propia: {} ⇒ Your tool: {}
+{}: copiada ({}) ⇒ {}: copied ({})
+{} de {} ⇒ {} of {}
+Listo. La unidad quedó preparada. ⇒ Done. The drive is ready.
+1. Expulsá la unidad de forma segura. ⇒ 1. Eject the drive safely.
+2. Arrancá el equipo desde ella. ⇒ 2. Boot the machine from it.
+3. En la distro, abrí una terminal y escribí: miia ⇒ 3. In the distro, open a terminal and type: miia
+Para agregar otra ISO, copiala a la unidad como cualquier archivo. ⇒ To add another ISO, copy it to the drive like any other file.
+Con Secure Boot, la primera vez Ventoy pide registrar su clave: ⇒ With Secure Boot, Ventoy asks to enroll its key the first time:
+Con Secure Boot, la primera vez Ventoy pide registrar su clave: {} ⇒ With Secure Boot, Ventoy asks to enroll its key the first time: {}
+MIIA quedó instalada, pero: ⇒ MIIA is installed, but:
+Simulación terminada ⇒ Simulation finished
+No se bajó ni se escribió nada. ⇒ Nothing was downloaded or written.
+No se pudo terminar ⇒ Could not finish
+Instalación cancelada ⇒ Installation cancelled
+No se escribió nada en el disco. ⇒ Nothing was written to the disk.
+La unidad quedó incompleta. Para terminarla, abrí de nuevo el instalador y elegí el mismo disco. ⇒ The drive is incomplete. To finish it, open the installer again and choose the same disk.
+La unidad quedó incompleta: abrí de nuevo el instalador y elegí el mismo disco. ⇒ The drive is incomplete: open the installer again and choose the same disk.
+Se guardó el detalle en: ⇒ The details were saved in:
+¿Salir del instalador? Todavía no se tocó nada. ⇒ Leave the installer? Nothing has been touched yet.
+¿Cancelar la instalación? Si ya empezó a escribir en el disco, la unidad queda incompleta. ⇒ Cancel the installation? If it already started writing to the disk, the drive will be incomplete.
+Preparar un disco necesita permisos de administrador. {} ⇒ Preparing a disk needs administrator permission. {}
+Esperando el permiso de administrador ⇒ Waiting for administrator permission
+Preparar un disco necesita permisos de administrador. No se tocó nada. ⇒ Preparing a disk needs administrator permission. Nothing was touched.
+Abrí de nuevo el instalador y aceptá el permiso. Si no te lo pide, probá desde una terminal, en la carpeta del instalador: ⇒ Open the installer again and accept the permission. If it does not ask, try from a terminal, in the installer's folder:
+Falta el permiso ⇒ Permission missing
+Abrilo con Instalar-MIIA y aceptá el permiso de administrador. ⇒ Open it with Instalar-MIIA and accept the administrator permission.
+Corrélo con: sh instalar.sh ⇒ Run it with: sh instalar.sh
+No se pudo iniciar el asistente ⇒ Could not start the wizard
+# --- ISO
+sin probar con MIIA ⇒ not tested with MIIA
+MIIA se abre a mano (sh MIIA/miia.sh), sin el comando miia; se probó la {} ⇒ MIIA is opened by hand (sh MIIA/miia.sh), without the miia command; tested with {}
+arranca, pero sin contraseña de administrador Tails no deja llegar a MIIA ⇒ it boots, but without an administrator password Tails does not let you reach MIIA
+necesita un procesador x86-64-v3; sin probar con MIIA ⇒ needs an x86-64-v3 processor; not tested with MIIA
+se puede arrancar desde la unidad, pero MIIA no corre en Windows ⇒ it can be booted from the drive, but MIIA does not run on Windows
+probada con MIIA: vas a tener el comando miia ⇒ tested with MIIA: you will have the miia command
+recibe el comando miia; esta versión no se probó ⇒ it gets the miia command; this version was not tested
+recibe el comando miia por estar en MIIA-ISO; sin probar ⇒ it gets the miia command for being in MIIA-ISO; not tested
+{} no es un archivo .iso o .img ⇒ {} is not an .iso or .img file
+no hay lugar en la unidad para {} ({} GB) ⇒ there is no room on the drive for {} ({} GB)
+{} cambió mientras se copiaba ⇒ {} changed while it was being copied
+no se pudo copiar {}: {} ⇒ could not copy {}: {}
+# --- discos
+DISCO {} ⇒ DISK {}
+sin modelo ⇒ no model
+sin particiones ⇒ no partitions
+partición {}: {} ⇒ partition {}: {}
+ya tiene Ventoy; {} ⇒ it already has Ventoy; {}
+es de solo lectura ⇒ it is read-only
+usa sectores de {} bytes y Ventoy solo admite 512 ⇒ it uses {}-byte sectors and Ventoy only supports 512
+tiene menos de 4 GB ⇒ it is smaller than 4 GB
+es el disco del sistema ⇒ it is the system disk
+es un disco interno (no está conectado por USB) ⇒ it is an internal disk (not connected by USB)
+no responde: el equipo no ve su memoria. Probá en otro puerto; si sigue igual, está fallado ⇒ it does not answer: the machine cannot see its memory. Try another port; if it stays the same, it is faulty
+el instalador está corriendo desde este disco ⇒ the installer is running from this disk
+Windows lo tiene sin conexión ⇒ Windows has it offline
+está en uso (arrancaste desde él, o tiene LVM, LUKS o RAID abierto) ⇒ it is in use (you booted from it, or it has open LVM, LUKS or RAID)
+se está usando como memoria de intercambio (swap) ⇒ it is being used as swap
+está en uso, montado en {} ⇒ it is in use, mounted at {}
+tiene la carpeta temporal de Windows ⇒ it has the Windows temporary folder
+el disco elegido cambió o se desconectó. No se tocó nada: empezá de nuevo. ⇒ the chosen disk changed or was disconnected. Nothing was touched: start again.
+el disco elegido ya no se puede usar: {} ⇒ the chosen disk can no longer be used: {}
+no se entendió la lista de discos de Windows: {} ⇒ could not understand the Windows disk list: {}
+el disco es chico: hacen falta {} ⇒ the disk is small: {} are needed
+se puede preparar ⇒ can be prepared
+# --- descargas y paquete
+no se pudo bajar {} ({}). Volvé a correr el instalador: sigue desde donde quedó. También podés bajarlo a mano de {} y dejarlo en {} ⇒ could not download {} ({}). Run the installer again: it continues where it stopped. You can also download it by hand from {} and leave it in {}
+redirección a un protocolo distinto ⇒ redirection to a different protocol
+{}: solo se descarga por https ⇒ {}: only downloaded over https
+la descarga se cortó ⇒ the download was interrupted
+{}: el SHA-256 no coincide con el esperado. Se descartó lo descargado; no se usó. ⇒ {}: the SHA-256 does not match the expected one. The download was discarded; it was not used.
+{}: el servidor mandó más datos que los esperados ⇒ {}: the server sent more data than expected
+la firma del paquete no es válida: no lo uses. Bajalo de nuevo del release oficial. ⇒ the package signature is not valid: do not use it. Download it again from the official release.
+falta la firma del paquete. Descomprimí el zip completo del release y corré el instalador desde ahí. ⇒ the package signature is missing. Download the installer again from the official release.
+el paquete no está entero o fue modificado: ⇒ the package is incomplete or was modified:
+Volvé a descomprimir el zip en una carpeta vacía. ⇒ Download the installer again.
+el manifiesto del paquete no se entiende ⇒ the package manifest cannot be understood
+falta: {} ⇒ missing: {}
+modificado: {} ⇒ modified: {}
+… y {} más ⇒ … and {} more
+# --- unidad
+Revisando lo que ya está en la unidad… ⇒ Checking what is already on the drive…
+en la unidad no hay lugar: hacen falta {} GB y quedan {} GB libres. Borrá alguna ISO o elegí un modelo más chico. ⇒ there is no room on the drive: {} GB are needed and {} GB are free. Delete an ISO or choose a smaller model.
+no se encuentra la unidad en {} ⇒ the drive was not found at {}
+El runtime de MIIA ya estaba al día. ⇒ The MIIA runtime was already up to date.
+Copiando el runtime firmado… ⇒ Copying the signed runtime…
+{} cambió mientras se copiaba; no se instaló ⇒ {} changed while it was being copied; it was not installed
+no se pudo escribir {} en la unidad: {} ⇒ could not write {} to the drive: {}
+no se pudo escribir el runtime en la unidad: {} ⇒ could not write the runtime to the drive: {}
+ventoy/ventoy.json de la unidad tiene un problema y no lo voy a pisar: {} ⇒ the drive's ventoy/ventoy.json has a problem and I will not overwrite it: {}
+no se pudieron guardar las herramientas propias: {} ⇒ could not save your tools: {}
+el runtime copiado no pasa la verificación de firma: {} ⇒ the copied runtime fails signature verification: {}
+no se pudieron leer las herramientas de la unidad: {} ⇒ could not read the tools on the drive: {}
+# --- sistema y Ventoy
+el instalador corre en Windows o Linux, no en {} ⇒ the installer runs on Windows or Linux, not on {}
+ocultar la partición de arranque ⇒ hide the boot partition
+terminar de escribir ⇒ finish writing
+desmontar la unidad ⇒ unmount the drive
+la tabla de particiones cambió de forma inesperada ⇒ the partition table changed unexpectedly
+sin elegir ⇒ nothing chosen
+sin confirmar ⇒ not confirmed
+el disco no aparece ⇒ the disk does not appear
+no se pudo {}: {} ⇒ could not {}: {}
+listar los discos ⇒ list the disks
+disco inesperado: {} ⇒ unexpected disk: {}
+diskpart no pudo ocultar la partición de arranque (código {}) ⇒ diskpart could not hide the boot partition (code {})
+quitarle la letra a la partición de arranque ⇒ remove the letter from the boot partition
+asignarle una letra a la unidad ⇒ assign a letter to the drive
+terminar de escribir en la unidad ⇒ finish writing to the drive
+partición inesperada: {} ⇒ unexpected partition: {}
+no aparece la partición {} ⇒ partition {} does not appear
+Ventoy terminó, pero al releer el disco hay un problema: {}. Desenchufalo, volvé a enchufarlo y corré de nuevo el instalador. ⇒ Ventoy finished, but there is a problem when reading the disk again: {}. Unplug it, plug it back in and run the installer again.
+número de disco inesperado: {} ⇒ unexpected disk number: {}
+la partición de arranque no quedó bien ⇒ the boot partition is not right
+no se pudo correr diskpart: {} ⇒ could not run diskpart: {}
+PowerShell falló ⇒ PowerShell failed
+la partición todavía no tiene letra de unidad ⇒ the partition does not have a drive letter yet
+{} no trae la carpeta ventoy-{} ⇒ {} does not contain the folder ventoy-{}
+este disco no se puede usar: {} ⇒ this disk cannot be used: {}
+Ventoy informó un error (código {}): ⇒ Ventoy reported an error (code {}):
+no se pudo descomprimir {}: {} ⇒ could not extract {}: {}
+no se pudo abrir Ventoy2Disk.exe: {} ⇒ could not open Ventoy2Disk.exe: {}
+Ventoy no terminó en {} minutos. No desenchufes el disco mientras siga trabajando; el detalle está en {} ⇒ Ventoy did not finish in {} minutes. Do not unplug the disk while it is still working; the details are in {}
+Ventoy no terminó en {} minutos ⇒ Ventoy did not finish in {} minutes
+no se pudo correr Ventoy2Disk.sh: {} ⇒ could not run Ventoy2Disk.sh: {}
+Ventoy informó un error. Últimas líneas de su registro: ⇒ Ventoy reported an error. Last lines of its log:
+Ventoy informó un error (no dejó resultado). Últimas líneas de su registro: ⇒ Ventoy reported an error (it left no result). Last lines of its log:
+Ventoy informó un error ⇒ Ventoy reported an error
+Ventoy informó un error (no dejó resultado) ⇒ Ventoy reported an error (it left no result)
+la ventana respondió algo inesperado ({}) ⇒ the window answered something unexpected ({})
+la ventana se cerró al abrirse ⇒ the window closed when opening
+la ventana no respondió ⇒ the window did not answer
+# --- modo texto
+{} ({} de {}) ⇒ {} ({} of {})
+Esperando a que el sistema vuelva a reconocer el disco… ⇒ Waiting for the system to recognize the disk again…
+Ventoy quedó instalado. ⇒ Ventoy is installed.
+Copiando MIIA a la unidad (en un USB 2.0 puede tardar varios minutos)… ⇒ Copying MIIA to the drive (on USB 2.0 it can take several minutes)…
+Este disco ya tiene Ventoy. ¿Qué hago? ⇒ This disk already has Ventoy. What should I do?
+1. Instalar o actualizar MIIA. No borra nada: quedan tus ISO y tus archivos. ⇒ 1. Install or update MIIA. Erases nothing: your ISOs and files stay.
+2. Lo mismo, y además actualizar Ventoy a la versión {} (tampoco borra tus archivos). ⇒ 2. The same, and also update Ventoy to version {} (it does not erase your files either).
+3. Empezar de cero: BORRA TODO el disco. ⇒ 3. Start from scratch: ERASES THE WHOLE disk.
+IA local (opcional). Sin IA, MIIA funciona igual, con reglas. ⇒ Local AI (optional). Without AI, MIIA works anyway, with rules.
+Se va a BORRAR TODO lo que hay en: {} ⇒ EVERYTHING will be ERASED on: {}
+No se puede deshacer. ⇒ This cannot be undone.
+Para confirmar, escribí el nombre del disco ({}): ⇒ To confirm, type the disk's name ({}):
+Instalador de MIIA SysToolkit {} ⇒ MIIA SysToolkit installer {}
+Paquete verificado. Huella de la firma: {} ⇒ Package verified. Signature fingerprint: {}
+(compará la huella con la publicada en la página del proyecto) ⇒ (compare the fingerprint with the one published on the project page)
+Terminando de escribir… ⇒ Finishing writing…
+Podés copiar ISO ahora, o después arrastrándolas a la unidad como cualquier archivo. ⇒ You can copy ISOs now, or later by dragging them to the drive like any other file.
+Herramientas tuyas (opcional): scripts .sh o .py con el encabezado de «ejemplos». ⇒ Your own tools (optional): .sh or .py scripts with the header shown in "ejemplos".
+MIIA no puede revisar qué hacen: agregá solo los tuyos o los de alguien de confianza. ⇒ MIIA cannot check what they do: add only yours or those from someone you trust.
+1. Copiá las ISO que quieras a la unidad, si todavía no lo hiciste. ⇒ 1. Copy the ISOs you want to the drive, if you have not done it yet.
+2. Expulsala de forma segura y arrancá el equipo desde ella. ⇒ 2. Eject it safely and boot the machine from it.
+Instalando Ventoy {}. En un pendrive lento puede tardar varios minutos. No desenchufes el disco… ⇒ Installing Ventoy {}. On a slow USB stick it can take several minutes. Do not unplug the disk…
+Actualizando Ventoy {}. En un pendrive lento puede tardar varios minutos. No desenchufes el disco… ⇒ Updating Ventoy {}. On a slow USB stick it can take several minutes. Do not unplug the disk…
+{} Ventoy {}. En un pendrive lento puede tardar varios minutos. No desenchufes el disco… ⇒ {} Ventoy {}. On a slow USB stick it can take several minutes. Do not unplug the disk…
+Escribí un número del 1 al {}, o «salir». ⇒ Type a number from 1 to {}, or "exit".
+No encontré ningún disco USB que se pueda preparar. ⇒ I found no USB disk that can be prepared.
+Este disco no tiene Ventoy. Instalarlo BORRA todo lo que haya en el disco. ⇒ This disk does not have Ventoy. Installing it ERASES everything on the disk.
+El disco tiene Ventoy, pero su partición se llama «{}» y MIIA la busca como «{}». Cambiale el nombre a {} y volvé a correr el instalador, o empezá de cero. ⇒ The disk has Ventoy, but its partition is called "{}" and MIIA looks for "{}". Rename it to {} and run the installer again, or start from scratch.
+1. Repararlo: reinstalar el arranque con Ventoy {} y poner MIIA. No borra tus archivos. ⇒ 1. Repair it: reinstall the boot with Ventoy {} and add MIIA. It does not erase your files.
+2. Empezar de cero: BORRA TODO el disco. ⇒ 2. Start from scratch: ERASES THE WHOLE disk.
+1. Salir sin tocar nada ⇒ 1. Leave without touching anything
+2. Empezar de cero: BORRA TODO el disco ⇒ 2. Start from scratch: ERASES THE WHOLE disk
+Opción [{}]: ⇒ Option [{}]:
+{}; para equipos con {} GB de RAM libre o más ⇒ {}; for machines with {} GB of free RAM or more
+Ese modelo no entra en este disco. ⇒ That model does not fit on this disk.
+No coincide: no se tocó nada. ⇒ It does not match: nothing was touched.
+Simulación: modo «{}» en {}, {}. No se bajó ni escribió nada. ⇒ Simulation: mode "{}" on {}, {}. Nothing was downloaded or written.
+ISO en la unidad: ⇒ ISOs on the drive:
+Todavía no hay ninguna ISO en la unidad. ⇒ There are no ISOs on the drive yet.
+Ruta de una ISO para copiar (Enter para terminar): ⇒ Path of an ISO to copy (Enter to finish):
+Ruta de un script para agregar (Enter para terminar): ⇒ Path of a script to add (Enter to finish):
+La partición de arranque volvió a quedar oculta. ⇒ The boot partition is hidden again.
+La partición de arranque (32 MB) sigue a la vista, como si fuera otro pendrive: no la formatees ni guardes nada ahí. ⇒ The boot partition (32 MB) is still visible, as if it were another USB stick: do not format it or save anything there.
+Discos que no se tocan: ⇒ Disks that are not touched:
+Discos USB que se pueden preparar: ⇒ USB disks that can be prepared:
+Elegí un disco (1-{}, «salir» para terminar): ⇒ Choose a disk (1-{}, "exit" to finish):
+Sin más ISO. MIIA ya quedó instalada. ⇒ No more ISOs. MIIA is already installed.
+Enchufá uno y apretá Enter para volver a buscar («salir» para terminar): ⇒ Plug one in and press Enter to search again ("exit" to finish):
+sin modelo nuevo ⇒ no new model
+Apretá Enter para cerrar. ⇒ Press Enter to close.
+Cancelado a mitad de camino: la unidad quedó incompleta. Volvé a correr el instalador. ⇒ Cancelled halfway: the drive is incomplete. Run the installer again.
+Cancelado. No se escribió nada en el disco. ⇒ Cancelled. Nothing was written to the disk.

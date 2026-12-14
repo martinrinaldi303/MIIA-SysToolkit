@@ -7,6 +7,8 @@ import contextlib
 import sys
 from pathlib import Path
 
+from miia import i18n
+from miia.i18n import tr_installer as tr
 from installer import Cancelled, InstallerError, package, systems
 from installer.flow import Console, Installer
 from miia.ai.model_manager import ModelError, load_catalog
@@ -22,7 +24,12 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                         "--ventanas)")
     parser.add_argument("--motor", action="store_true", help=argparse.SUPPRESS)   # lo usan las ventanas en Linux
     parser.add_argument("--pausa", action="store_true", help=argparse.SUPPRESS)   # no cerrar la consola al terminar
+    parser.add_argument("--idioma", "--lang", choices=tuple(i18n.LANGUAGES), help="es o en")
+    parser.add_argument("--descargas", type=Path, help=argparse.SUPPRESS)        # lo usa el instalador de un solo archivo
     args = parser.parse_args(argv)
+    if args.descargas and args.descargas.is_dir():
+        package.downloads_dir = args.descargas.resolve()
+    i18n.set_language(args.idioma or systems.system_language())
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
@@ -38,7 +45,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     code = text_main(root, args)
     if args.pausa:
         with contextlib.suppress(EOFError, KeyboardInterrupt):
-            input("\nApretá Enter para cerrar.")
+            input(tr("\nApretá Enter para cerrar."))
     return code
 
 
@@ -58,31 +65,32 @@ def text_main(root: Path, args) -> int:
         system = systems.current(root)
         if args.listar:
             for d in system.list_disks():
-                print(f"{d.describe()} [{d.id}]: {d.blocked or 'se puede preparar'}\n    {Installer.contents(d)}")
+                print(f"{d.describe()} [{d.id}]: {tr(d.blocked or 'se puede preparar')}\n    {tr(Installer.contents(d))}")
             return 0
         if not args.simular and not system.is_admin():
-            print(f"Preparar un disco necesita permisos de administrador. {system.admin_hint}", file=sys.stderr)
+            print(tr(f"Preparar un disco necesita permisos de administrador. {system.admin_hint}"), file=sys.stderr)
             return 2
-        print("Verificando el paquete…", flush=True)
+        print(tr("Verificando el paquete…"), flush=True)
         pkg = package.load(root)
         catalog = load_catalog(root / "MIIA" / "runtime" / "config" / "models.catalog.json")
         installer = Installer(Console(), system, pkg, catalog, simulate=args.simular)
+        installer.language = args.idioma
         installer.run()
         return 0
     except (InstallerError, ModelError) as exc:
-        print(f"\n[!] {exc}", file=sys.stderr)
+        print(f"\n[!] {tr(str(exc))}", file=sys.stderr)
         code = 1
     except (Cancelled, KeyboardInterrupt):
         if installer and installer.touched:
-            print("\nCancelado a mitad de camino: la unidad quedó incompleta. Volvé a correr el instalador.")
+            print(tr("\nCancelado a mitad de camino: la unidad quedó incompleta. Volvé a correr el instalador."))
         else:
-            print("\nCancelado. No se escribió nada en el disco.")
+            print(tr("\nCancelado. No se escribió nada en el disco."))
         code = 130
     if installer:
         try:
             installer.close()
         except InstallerError as exc:
-            print(f"[!] {exc}", file=sys.stderr)
+            print(f"[!] {tr(str(exc))}", file=sys.stderr)
     return code
 
 

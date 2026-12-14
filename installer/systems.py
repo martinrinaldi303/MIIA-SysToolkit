@@ -24,6 +24,15 @@ WAIT_S = 90.0
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
+def system_language() -> str:
+    """El idioma del equipo, para abrir el instalador así. Si no se sabe, español."""
+    if sys.platform == "win32":
+        import ctypes
+        return "es" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFF == 0x0A else "en"
+    code = next((v for k in ("LC_ALL", "LC_MESSAGES", "LANG") if (v := os.environ.get(k))), "")
+    return "es" if code.split(".")[0] in ("", "C", "POSIX") or code.startswith("es") else "en"
+
+
 class System:
     name = ""
     ventoy_asset = ventoy.LINUX

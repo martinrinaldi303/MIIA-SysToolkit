@@ -11,6 +11,7 @@ import os
 import time
 from pathlib import Path
 
+from miia.i18n import YES
 from miia.ai import model_manager as mm
 from miia.ai import explainer
 from miia.ai.llm_backend import LlmBackend, LlmError
@@ -159,7 +160,7 @@ class AiView:
         self.t.warn(f"ya hay {len(others)} IA de MIIA corriendo (otra terminal), usando {total} MB de RAM. "
                     "Cargar otra puede dejar el equipo sin memoria.")
         answer = self.t.ask("¿Cargo otra igual? Lo recomendable es usar la otra terminal. [s/N]: ")
-        if (answer or "").strip().lower() in ("s", "si", "sí", "y", "yes"):
+        if (answer or "").strip().lower() in YES:
             return True
         self.t.write("MIIA: no cargo otra IA; sigo con reglas (podés usar la otra terminal)")
         return False
@@ -173,7 +174,7 @@ class AiView:
             return
         answer = self.t.ask(f"\n¿Activo la IA local ({selection.model.name})? Tarda unos minutos; "
                             "mientras tanto no se puede escribir. [S/n]: ")
-        if answer is None or answer.strip().lower() in ("", "s", "si", "sí", "y", "yes"):
+        if answer is None or answer.strip().lower() in YES | {""}:
             self.start()
         else:
             self.t.write("MIIA: sigo con reglas; la activás cuando quieras con /ia iniciar")
@@ -212,7 +213,7 @@ class AiView:
         self.s.audit.record("explained", tools=[r["tool_id"] for r in entry["results"]], next=nxt)
         self.t.write("\nExplicación de la IA (puede equivocarse; no ejecuta nada):")
         for line in text.splitlines():
-            self.t.write("  " + line)
+            self.t.raw("  " + line)
         if nxt:
             self.t.write("Para seguir, podés pedir:")
             for intent_id in nxt:

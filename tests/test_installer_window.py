@@ -493,7 +493,7 @@ class LinuxWindow(unittest.TestCase):
                                   call=lambda *a, **k: sudo_code)
 
     def test_how_the_engine_gets_root(self):
-        base = [sys.executable, "-I", "-B", str(Path("/x/instalar.py")), "--motor"]
+        base = [sys.executable, "-I", "-B", str(Path("/x/instalar.py")), "--motor", "--idioma", "es"]
         self.assertEqual(self.argv("sudo", "pkexec"), ["/usr/bin/sudo", "-n", "--", *base])
         self.assertEqual(self.argv("sudo", "pkexec", sudo_code=1), ["/usr/bin/pkexec", *base])    # pide contraseña
         self.assertEqual(self.argv("pkexec"), ["/usr/bin/pkexec", *base])
@@ -516,6 +516,13 @@ class WindowsWindow(unittest.TestCase):
         for word in ("Invoke-Expression", "iex ", "Get-Disk", "Start-Process", "Remove-", "Clear-Disk", "Out-File",
                      "Set-Content", "Invoke-WebRequest", "Add-Type -TypeDefinition", "DllImport"):
             self.assertNotIn(word.lower(), text.lower())
+
+    def test_a_minimized_window_does_not_lose_the_text(self):
+        """La última página salía vacía si llegaba con la ventana minimizada (2026-12-14)."""
+        script = windows_ui.SCRIPT.read_text(encoding="utf-8-sig")
+        self.assertIn("$form.WindowState -ne 'Minimized'", script)
+        self.assertIn("$body.Add_Resize", script)
+        self.assertEqual(script.count("$body.ClientSize.Width"), 1)
 
     def test_the_window_has_its_own_icon(self):
         # Martín, 2026-12-12: que en la ventana y en la barra no se vea el de PowerShell.

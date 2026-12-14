@@ -24,6 +24,7 @@ from miia.core import ed25519, integrity
 
 RELEASE_KEY = "cf83de3afbb9c329b5fc5d7dfc65c9de829b0f24e02d691e880b1cfa681338bf"
 DOWNLOADS = "descargas"
+downloads_dir: Path | None = None       # --descargas: el instalador de un solo archivo usa la que está al lado
 INJECTION = "ventoy/miia_injection.tar.gz"
 REQUIRED = ("MIIA/miia.sh", "MIIA/runtime/run_miia.py", "MIIA/runtime/" + integrity.MANIFEST_NAME,
             "MIIA/runtime/config/models.catalog.json", INJECTION)
@@ -38,7 +39,7 @@ class Package:
 
     @property
     def downloads(self) -> Path:
-        return self.root / DOWNLOADS
+        return downloads_dir or self.root / DOWNLOADS
 
     def under(self, prefix: str) -> list[str]:
         return sorted(p for p in self.files if p.startswith(prefix))

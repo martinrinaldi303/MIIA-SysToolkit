@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 
 from miia.ai.intent_parser import normalize
+from miia import i18n
 from miia.core.schema import ValidationError, load_schema, validate
 from miia.core.textsafe import sanitize_text
 from miia.core.tool_registry import Registry
@@ -145,7 +146,7 @@ def build_messages(registry: Registry, allowed: dict[str, dict], request: str,
         params = intent_params(registry, entry)
         extra = f" Parámetros: {', '.join(f'{n} ({d})' for n, d in params.items())}." if params else ""
         lines.append(f"- {intent_id}: {entry['summary']['es']} / {entry['summary']['en']}{extra}")
-    system = "\n".join(lines)
+    system = in_language("\n".join(lines))
     parts = []
     for ref in (references or [])[:MAX_REFERENCES]:
         parts.append(_data_block("DATOS", ref, MAX_REFERENCE_CHARS))
@@ -175,10 +176,18 @@ Reglas:
 Formato: {"reply": "<tu respuesta>"}"""
 
 
+def in_language(system: str) -> str:
+    """Las instrucciones, pidiendo la respuesta en el idioma elegido (ADR 0031)."""
+    if i18n.language() != "en":
+        return system
+    return (system.replace("en español rioplatense", "in English")
+            + "\nIMPORTANT: write reply, question, rationale and explanation in English, never in Spanish.")
+
+
 def build_chat_messages(request: str) -> list[dict]:
     """Pedido para el modelo chico: sin intenciones ni recuerdos, que son los que lo
     llevaban a elegir una tarea ante una pregunta general (2026-12-12, equipo real)."""
-    return [{"role": "system", "content": CHAT_SYSTEM},
+    return [{"role": "system", "content": in_language(CHAT_SYSTEM)},
             {"role": "user", "content": _data_block("PEDIDO", request, MAX_REQUEST_CHARS)}]
 
 

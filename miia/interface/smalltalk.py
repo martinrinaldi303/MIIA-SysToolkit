@@ -13,12 +13,13 @@ from miia.ai.intent_parser import normalize
 MAX_WORDS = 7
 
 _GREETING = {"hola", "buenas", "buen", "buenos", "dia", "dias", "tardes", "noches", "hey", "hello", "hi",
-             "que", "tal", "como", "andas", "estas", "va", "todo", "bien", "miia", "che"}
+             "good", "morning", "afternoon", "evening", "there", "how", "are", "que", "tal", "como", "andas", "estas", "va", "todo", "bien", "miia", "che"}
 _THANKS = {"gracias", "muchas", "mil", "genial", "perfecto", "joya", "barbaro", "buenisimo", "excelente",
-           "ok", "dale", "listo", "thanks", "thank", "you", "bueno", "de", "nada", "bro", "capo", "miia"}
-_BYE = {"chau", "adios", "nos", "vemos", "hasta", "luego", "bye", "me", "voy", "miia"}
+           "ok", "dale", "listo", "thanks", "thank", "you", "very", "much", "great", "perfect", "bueno", "de", "nada", "bro", "capo", "miia"}
+_BYE = {"goodbye", "see", "later", "chau", "adios", "nos", "vemos", "hasta", "luego", "bye", "me", "voy", "miia"}
 _CAN = ("que podes hacer", "que sabes hacer", "que haces", "para que servis", "que puedo pedirte",
-        "que puedo pedir", "como funcionas", "quien sos", "que sos", "what can you do", "who are you",
+        "que puedo pedir", "como funcionas", "quien sos", "que sos", "what can you do", "who are you", "what are you", "what do you do", "how do you work",
+        "what can i ask",
         "en que me podes ayudar", "en que me ayudas")
 # Lo que puede acompañar a esas frases sin ser un pedido. «Qué podés hacer para ver si tengo virus»
 # las contiene, pero pide algo: mostraba la presentación de MIIA (2026-12-12, equipo real).
@@ -29,7 +30,7 @@ _CAN_EXTRA = {"hola", "buenas", "che", "miia", "vos", "por", "mi", "me", "con", 
 _AI = {"ia", "ai", "inteligencia", "artificial"}
 _AI_ON = {"activo", "activar", "activa", "activala", "prendo", "prender", "prende", "enciendo", "encender", "inicio",
           "iniciar", "inicia", "arranco", "arrancar", "cargo", "cargar", "uso", "usar", "habilito", "habilitar",
-          "start", "enable", "activate"}
+          "start", "enable", "activate", "turn", "on", "use", "load"}
 _AI_EXTRA = {"como", "la", "el", "de", "miia", "hago", "para", "puedo", "quiero", "se", "que", "comando", "es", "local",
              "necesito", "hay", "how", "do", "i", "the", "to", "con", "modelo"}
 _COMMANDS_EXTRA = {"me", "das", "da", "dame", "los", "las", "tus", "lista", "de", "la", "que", "cuales", "son", "hay",
@@ -68,7 +69,8 @@ _POLITE = {"ahora", "ya", "por", "favor", "porfa", "che", "miia", "please", "now
 _HOW = {"como", "comando", "how"}
 
 _CANNOT = ("que no podes hacer", "que no haces", "que no sabes hacer", "cuales son tus limites",
-           "tus limites", "limitaciones", "que no puedo pedirte", "what can t you do")
+           "tus limites", "limitaciones", "que no puedo pedirte", "what can t you do", "what can you not do",
+           "what don t you do", "your limits", "your limitations")
 
 LIMITS = """Lo que MIIA no hace:
   • No ejecuta comandos inventados: solo herramientas revisadas de su catálogo, y te muestra el plan antes.
@@ -107,7 +109,10 @@ def _power_on_machine(tokens: list[str]) -> bool:
 
 def power_request(text: str) -> str | None:
     """«reiniciá la compu» → reiniciar; «apagar el equipo» → apagar; None si no es exactamente eso."""
-    words = set(normalize(text))
+    joined = " ".join(normalize(text))
+    for said, word in (("shut down", "shutdown"), ("turn off", "shutdown"), ("power off", "poweroff")):
+        joined = joined.replace(said, word)
+    words = set(joined.split())
     asked = [action for action, forms in _POWER_ACTIONS.items() if words & forms]
     if len(asked) != 1 or ("miia" in words and not words & _MACHINE):    # «reiniciar miia» es el programa
         return None
@@ -125,6 +130,8 @@ def classify(text: str) -> str | None:
     words = set(tokens)
     if any(p in phrase and words <= set(p.split()) | _CAN_EXTRA for p in _CAN):
         return "capabilities"
+    if words == {"help"}:
+        return "commands"
     if words & _AI and words & _AI_ON and words <= _AI | _AI_ON | _AI_EXTRA:
         return "ai_help"
     if words & {"comandos", "commands"} and words <= {"comandos", "commands"} | _COMMANDS_EXTRA:
@@ -139,12 +146,12 @@ def classify(text: str) -> str | None:
             return "exit_help"
     if len(tokens) > MAX_WORDS:
         return None
-    if words <= _THANKS and words & {"gracias", "thanks", "thank", "genial", "perfecto", "joya", "barbaro",
+    if words <= _THANKS and words & {"gracias", "thanks", "thank", "great", "perfect", "genial", "perfecto", "joya", "barbaro",
                                      "buenisimo", "excelente", "capo"}:
         return "thanks"
-    if words <= _BYE and words & {"chau", "adios", "bye", "luego", "vemos", "voy"}:
+    if words <= _BYE and words & {"chau", "adios", "bye", "goodbye", "later", "luego", "vemos", "voy"}:
         return "bye"
-    if words <= _GREETING and words & {"hola", "buenas", "buen", "buenos", "hey", "hello", "hi", "tal", "andas"}:
+    if words <= _GREETING and words & {"morning", "afternoon", "evening", "hola", "buenas", "buen", "buenos", "hey", "hello", "hi", "tal", "andas"}:
         return "greeting"
     return None
 

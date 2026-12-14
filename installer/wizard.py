@@ -19,6 +19,7 @@ from installer import Cancelled, InstallerError, isos, package, setup_drive, ven
 from installer.disks import DATA_LABEL, same_disk
 from installer.flow import ERASE, KEEP, KEEP_AND_UPDATE, Engine
 from miia.ai.model_manager import ModelError, load_catalog
+from miia import i18n
 from miia.core import user_tools
 from miia.core.inventory import human_size
 
@@ -38,7 +39,7 @@ class Pick:
 
 def page(step: int, title: str, text: str = "", **extra) -> dict:
     return {"steps": list(STEPS), "step": step, "title": title, "text": text,
-            "back": step > 0, "next": "Siguiente", "cancel": "Cancelar", "confirm_cancel": QUIT_EARLY, **extra}
+            "back": step > 0, "back_text": "< Atrás", "next": "Siguiente", "cancel": "Cancelar", "confirm_cancel": QUIT_EARLY, **extra}
 
 
 def final(title: str, text: str, kind: str = "ok") -> dict:
@@ -76,13 +77,19 @@ class Wizard(Engine):
 
     # --- páginas -------------------------------------------------------------------------
     def welcome(self) -> str:
-        self.ask(page(0, "Instalador de MIIA SysToolkit",
+        codes = list(i18n.LANGUAGES)
+        event = self.ask(page(0, "Instalador de MIIA SysToolkit",
                       "Este asistente prepara un pendrive, un SSD o un disco externo USB con Ventoy y MIIA.\n\n"
                       "Vas a elegir el disco, la IA y las ISO. No hay que escribir nada: alcanza con elegir y "
                       "apretar «Siguiente». Hasta que confirmes, no se toca ningún disco.\n\n"
-                      "Conectá ahora el disco que quieras preparar.",
+                      "Conectá ahora el disco que quieras preparar.\n\n"
+                      "Elegí el idioma / Choose your language:",
+                      choice={"selected": codes.index(i18n.language()),
+                              "options": [{"label": i18n.LANGUAGES[c], "detail": ""} for c in codes]},
                       note=f"MIIA {self.pkg.version} · paquete verificado\nHuella de la firma: "
                            f"{self.pkg.fingerprint}\nComparala con la publicada en la página del proyecto."))
+        self.language = codes[event["choice"]]
+        i18n.set_language(self.language)
         return NEXT
 
     def disk_page(self) -> str:
@@ -294,8 +301,8 @@ class Wizard(Engine):
             event = self.ask(page(
                 4, "¿Agregamos herramientas tuyas?",
                 "Es opcional. Podés sumar tus propios scripts (.sh o .py) y pedírselos a MIIA o a la IA como a cualquier "
-                "otra herramienta. Cada uno lleva unas líneas al principio que dicen qué hace: en la carpeta «ejemplos» "
-                "del instalador hay uno para copiar.\n\n"
+                "otra herramienta. Cada uno lleva unas líneas al principio que dicen qué hace: hay un ejemplo en "
+                "la documentación del proyecto (docs/usage.md).\n\n"
                 "MIIA no puede revisar qué hace un script: agregá solo los tuyos o los de alguien de confianza. "
                 "Siempre va a pedir autorización antes de usarlos.", error=error, files={
                     "items": [{"name": t.filename, "size": "root" if t.manifest["privilege"] == "root" else "usuario",
@@ -368,6 +375,7 @@ class Wizard(Engine):
         else:
             self.ui.stage("Copiando MIIA a la unidad")
         self.apply(self.disk, self.mode, archive, model, self.entry)
+        self.save_language()
         own = [t for t, on in self.own if on]
         if self.seen is None and self.mode != ERASE:
             # No se pudo mirar la unidad antes (se actualizó Ventoy): lo que ya tenía se conserva.

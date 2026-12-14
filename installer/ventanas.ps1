@@ -139,12 +139,27 @@ function Add-Row($control) {
     $control.BringToFront()
 }
 
+# Minimizada, la ventana mide cero: el texto quedaba con ancho cero y la pagina salia vacia
+# (2026-12-14). Se usa el ultimo ancho bueno, y al cambiar de tamano se vuelve a acomodar.
+$script:textWidth = Px 600
+function Text-Width {
+    $width = $body.ClientSize.Width - $body.Padding.Horizontal - (Px 18)
+    if ($form.WindowState -ne 'Minimized' -and $width -ge (Px 200)) { $script:textWidth = $width }
+    $script:textWidth
+}
+
+$body.Add_Resize({
+    $size = New-Object System.Drawing.Size (Text-Width), 0
+    foreach ($c in @($body.Controls)) {
+        if ($c -is [System.Windows.Forms.Label] -and $c.MaximumSize -ne $size) { $c.MaximumSize = $size }
+    }
+})
+
 function Add-Text([string]$text, $font, $color, [double]$after) {
     $l = New-Object System.Windows.Forms.Label
     $l.Text = $text.Replace("`n", "`r`n"); $l.Font = $font; $l.ForeColor = $color
     $l.UseMnemonic = $false; $l.AutoSize = $true
-    $width = $body.ClientSize.Width - $body.Padding.Horizontal - (Px 18)
-    $l.MaximumSize = New-Object System.Drawing.Size $width, 0
+    $l.MaximumSize = New-Object System.Drawing.Size (Text-Width), 0
     $l.Padding = New-Object System.Windows.Forms.Padding 0, 0, 0, (Px $after)
     Add-Row $l
     $l
@@ -268,7 +283,7 @@ function Show-Page($p) {
     }
     if (Has $p 'note') { [void](Add-Text $p.note $base $faint 4) }
     $next.Text = $p.next; $next.Visible = $true
-    $back.Text = '< Atr' + [char]0xE1 + 's'; $back.Visible = [bool]$p.back; $back.Enabled = $true
+    if (Has $p 'back_text') { $back.Text = $p.back_text }; $back.Visible = [bool]$p.back; $back.Enabled = $true
     $cancel.Text = $p.cancel; $cancel.Visible = [bool]$p.cancel; $cancel.Enabled = $true
     $body.AutoScrollPosition = New-Object System.Drawing.Point 0, 0
     $body.ResumeLayout(); $form.ResumeLayout()
@@ -297,7 +312,7 @@ function Show-Progress($m) {
         $script:bar = @{ title = $title; label = $label; bar = $bar; log = $log; detail = $gap }
         $body.ResumeLayout()
         $next.Visible = $false; $back.Visible = $false
-        $cancel.Text = 'Cancelar'; $cancel.Visible = $true
+        $cancel.Text = $m.cancel_text; $script:stopText = $m.confirm_stop; $cancel.Visible = $true
     }
     $b = $script:bar
     $b.title.Text = $m.title; $b.label.Text = if ($m.label -eq $m.title) { ' ' } else { $m.label }
@@ -322,9 +337,7 @@ function Request-Cancel {
     Send-Answer 'cancel'
 }
 $script:cancelling = $false
-$script:stopText = [string][char]0xBF + 'Cancelar la instalaci' + [char]0xF3 + 'n? Si ya empez' + [char]0xF3 +
-    ' a escribir en el disco, la unidad queda incompleta.'
-
+$script:stopText = ''     # lo manda el motor, en el idioma elegido
 $next.Add_Click({ Send-Answer 'next' })
 $back.Add_Click({ Send-Answer 'back' })
 $cancel.Add_Click({ Request-Cancel })

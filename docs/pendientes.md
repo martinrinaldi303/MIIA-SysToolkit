@@ -26,6 +26,13 @@ Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bit�
 - [ ] En cada versión nueva, actualizar `web/index.html` (enlace, tamaño y SHA-256) y volver a subir `web/` a Cloudflare Pages, proyecto `miia-systoolkit`: se sube a mano.
 - [ ] Que lo instale alguien ajeno al proyecto.
 
+## 2b. Inglés e instalador en un solo archivo
+
+- [x] Abrir `Instalar-MIIA-<versión>.exe` en Windows: instaló bien en inglés (2026-12-14). Falta ver que borre su carpeta temporal al cerrar.
+- [x] Instalar en inglés en un pendrive y usar MIIA en un equipo real (notebook con Arch, 2026-12-14).
+- [ ] Ver a la IA contestando en inglés: en la notebook no alcanzó la RAM.
+- [ ] Publicarlo: release con los dos instaladores, y después la página.
+
 ## 3. Arreglos chicos
 
 - [ ] El instalador tiene que avisar que la Rocky **boot** es un instalador de red, donde MIIA no corre.

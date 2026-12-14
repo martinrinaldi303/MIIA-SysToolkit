@@ -67,6 +67,15 @@ Primera prueba en un equipo con batería, Wi-Fi y tan poca RAM. Revisado con las
 - Página en `https://toolkit.miiaia.com/`, en Cloudflare Pages (carga directa de `web/`). Se quitó el flujo de GitHub Pages, que no hizo falta.
 - Cloudflare agrega a la página un script propio contra bots: `web/` no tiene scripts, pero la página publicada sí tiene ese.
 
+### Inglés e instalador en un solo archivo
+
+- **Inglés** (ADR 0031): unos 1500 textos en tres catálogos, comandos y pedidos en inglés, IA, instalador y página. MIIA sigue trabajando en español por dentro. 612 tests; `tests/test_i18n.py` falla si un mensaje nuevo no tiene traducción.
+- **Probado en Arch** (VM temporal, ISO directa): una sesión entera en inglés. Encontró lo que los tests no veían: una plantilla demasiado general («{} en {}») que traducía a medias, y títulos sin traducir. Corregido y probado de nuevo: solo quedan en español los nombres de archivos y etiquetas de disco.
+- **Instalador en un solo archivo** (ADR 0032), pedido por Martín: la página ya no da un zip.
+- **`.exe` probado por Martín** en el pendrive de 125 GB, en inglés: instaló bien, conservó la herramienta propia y guardó el idioma. Falla encontrada: la última página salía vacía si llegaba con la ventana minimizada (el texto quedaba con ancho cero). Reproducida y corregida.
+- **Inglés en la notebook** (Arch, Celeron, 4 GB): arranque, `/help` y herramienta propia bien. Fallas corregidas: las preguntas de la memoria solo aceptaban «s» y no «y», y el aviso de root del lanzador salía en español.
+- **Página:** lista simple de distros, título nuevo, versión en inglés en `/en/` y paso a paso en `pagina-web.md`. Al cambiar el CSS, Chrome usaba el viejo: ahora lleva `?v=`.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.

@@ -34,3 +34,5 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0028](0028-doble-licencia-para-volatility.md) | La herramienta que lee resultados de Volatility 3 y su lanzador se ofrecen bajo la GPLv3 o la licencia de Volatility, a elección | Aceptada |
 | [0029](0029-herramientas-propias.md) | El usuario puede agregar sus scripts con el instalador y la IA los puede elegir; siempre piden autorización. |
 | [0030](0030-lanzador-con-icono.md) | En Windows el instalador se abre con un `.exe` chico que tiene el ícono de MIIA; el `.cmd` queda como alternativa. |
+| [0031](0031-idiomas.md) | Español e inglés: MIIA trabaja en español por dentro y se traduce al mostrar; los comandos y pedidos en inglés se entienden siempre. |
+| [0032](0032-instalador-en-un-archivo.md) | El instalador se baja en un solo archivo (`.exe` o `.sh`), con el zip firmado adentro. |

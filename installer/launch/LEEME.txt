@@ -47,6 +47,11 @@ Qué ISO usar
 Para actualizar, bajá el release nuevo y corré el instalador sobre el mismo disco:
 no borra las ISO, la memoria de MIIA ni tu configuración.
 
+English
+  Windows: open Instalar-MIIA and accept the permission. Linux: sh instalar.sh
+  Choose English on the first page. Inside MIIA: /language en
+  WARNING: installing Ventoy on a new disk ERASES everything on it.
+
 Licencia: GPL v3 (LICENSE). Los programas de terceros tienen sus licencias en
 MIIA/portable/linux-x86_64/licenses y MIIA/bin/linux-x86_64/compat.
 El código fuente de esos programas está en MIIA-SysToolkit-{version}-fuentes.zip, junto a

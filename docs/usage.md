@@ -144,6 +144,21 @@ Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregun
 - **La unidad de MIIA está protegida:** no se repara, no se monta con escritura y no se le instala GRUB. Si no arranca, se usa la reparación del instalador desde otra PC.
 - **YARA:** la unidad no trae reglas. Hay que copiar archivos `.yar` o `.yara` a una carpeta del USB; sin ellas no se puede buscar malware.
 
+## Idioma / Language (ADR 0031)
+
+- Se elige en la primera página del instalador. Dentro de MIIA: `/idioma en` o `/language es`. Queda guardado en la unidad.
+- Los comandos y los pedidos en inglés funcionan con cualquier idioma: `/help`, `/expert`, `/report`, «check the disk health».
+- In English: type `/language en`. Commands and requests in English always work.
+
+| Español | English |
+|---|---|
+| `/ayuda` | `/help` |
+| `/herramientas`, `/intenciones`, `/experto` | `/tools`, `/tasks`, `/expert` |
+| `/entorno`, `/historial`, `/persistencia` | `/environment`, `/history`, `/persistence` |
+| `/memoria`, `/ia`, `/explicar` | `/memory`, `/ai`, `/explain` |
+| `/informe`, `/idioma` | `/report`, `/language` |
+| `/apagar`, `/reiniciar`, `salir` | `/shutdown`, `/restart`, `exit` |
+
 ## Tus propias herramientas (ADR 0029)
 
 Podés sumar scripts tuyos (`.sh` o `.py`) y pedírselos a MIIA o a la IA como a cualquier otra herramienta. Cada archivo empieza con unas líneas que dicen qué hace:

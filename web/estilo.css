@@ -82,10 +82,14 @@ th, td { text-align: left; padding: 13px 16px 13px 0; border-bottom: 1px solid v
 thead th { color: var(--suave); font-weight: 400; font-size: .92rem; }
 tbody th { font-weight: 600; }
 small { font-size: .88em; font-weight: 400; color: var(--suave); margin-left: 6px; }
-.falta { color: #918d85; }
+.distros { list-style: none; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(24px, 4vw, 64px); }
+.distros li { padding: 16px 0; border-bottom: 1px solid var(--linea); }
+.distros span { display: block; color: var(--suave); font-size: .92rem; }
 
 .descarga { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); }
 .estado { margin: 18px 0 28px; font-size: 1.12rem; color: var(--suave); max-width: 30em; }
+.botones { display: flex; flex-wrap: wrap; gap: 14px; }
+.boton small { color: #4b4539; margin-left: 6px; }
 .abrir { list-style: none; margin-top: 26px; color: var(--suave); }
 .abrir li { padding-bottom: 8px; }
 details { margin-top: 18px; color: var(--suave); }
@@ -117,6 +121,7 @@ footer a + a { margin-left: 22px; }
 @media (max-width: 900px) {
   .dos, .uso, .descarga { grid-template-columns: 1fr; }
   .herramientas dl { columns: 1; }
+  .distros { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
   .barra { padding-block: 16px; }

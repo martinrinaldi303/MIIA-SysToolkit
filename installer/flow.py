@@ -20,6 +20,7 @@ from installer import Cancelled, InstallerError, isos, setup_drive, ventoy
 from installer.disks import DATA_LABEL, Disk, same_disk
 from installer.download import fetch
 from installer.package import Package
+from miia import i18n
 from miia.core import user_tools
 from miia.core.inventory import human_size
 
@@ -31,11 +32,11 @@ class Console:
         self._last = 0.0
 
     def say(self, text: str = "") -> None:
-        print(text, flush=True)
+        print(i18n.tr_installer(text), flush=True)
 
     def ask(self, prompt: str) -> str:
         try:
-            return input(prompt).strip()
+            return input(i18n.tr_installer(prompt)).strip()
         except EOFError as exc:
             raise Cancelled from exc
 
@@ -46,6 +47,7 @@ class Console:
         self._last = now
         percent = 100 if not total else min(100, done * 100 // total)
         size = f" ({human_size(done)} de {human_size(total)})" if total > 100 else ""
+        label, size = i18n.tr_installer(label), i18n.tr_installer(size)
         sys.stdout.write(f"\r  {label}: {percent} %{size}   " + ("\n" if done >= total else ""))
         sys.stdout.flush()
 
@@ -68,6 +70,14 @@ class Engine:
         self.fetch, self.simulate = fetch, simulate
         self.touched = False        # ya se escribió algo en el disco
         self.root: Path | None = None
+        self.language: str | None = None    # idioma elegido: queda guardado en la unidad
+
+    def save_language(self) -> None:
+        if self.language:
+            try:
+                i18n.save(self.root / "MIIA" / "config", self.language)
+            except OSError:
+                pass        # MIIA abre en español y se cambia con /idioma
 
     @staticmethod
     def contents(disk: Disk) -> str:
@@ -273,6 +283,7 @@ class Installer(Engine):
         if mode == ERASE:
             self.confirm_erase(disk)
         self.apply(disk, mode, archive, model, entry)
+        self.save_language()
         try:
             self.iso_step()
         except (Cancelled, KeyboardInterrupt):

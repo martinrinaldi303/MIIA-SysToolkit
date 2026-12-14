@@ -61,7 +61,7 @@ try_mount() {  # try_mount <dispositivo>
         return 0
     fi
     if command -v sudo >/dev/null 2>&1; then
-        say "hace falta montar $dev; sudo puede pedir la contraseña del usuario live"
+        say "hace falta montar $dev; sudo puede pedir la contraseña del usuario live / sudo may ask for the live user's password"
         sudo mkdir -p /mnt/ventoy &&
             sudo mount -o "uid=$(id -u),gid=$(id -g)" "$dev" /mnt/ventoy 2>/dev/null && return 0
     fi
@@ -80,6 +80,8 @@ fi
 if [ -z "$M" ]; then
     say "no encontré la unidad Ventoy con la carpeta MIIA."
     say "Montala a mano y corré: sh <punto de montaje>/MIIA/miia.sh"
+    say "The Ventoy drive with the MIIA folder was not found."
+    say "Mount it by hand and run: sh <mount point>/MIIA/miia.sh"
     exit 1
 fi
 exec sh "$M/MIIA/miia.sh" "$@"
