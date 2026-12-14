@@ -204,18 +204,21 @@ class Screen(unittest.TestCase):
             "    /dev/sda1  116.2G · exfat «Ventoy»",
             "        /dev/mapper/VentoyPart  116.2G · montado en /mnt/ventoy"])
 
-    def test_expert_lists_once_and_takes_a_number(self):
+    def test_expert_always_lists_unless_given_a_number(self):
         with tempfile.TemporaryDirectory() as tmp:
             from tests.test_session_tui import build_session
-            inputs = iter(["/experto", "2", "/experto", "/ia", "/experto 2", "/explicar", "/salir", "n"])
+            inputs = iter(["/experto", "2", "/experto", "/ia", "/experto 2", "mustrame todas las herramientas",
+                           "99", "2", "/explicar", "/salir", "n"])
             out = []
             term = Terminal(read=lambda prompt: (out.append(prompt), next(inputs))[1], write=out.append)
             session = build_session(Path(tmp), TerminalUI(term, None))
             App(session, term, Path(tmp) / "data").run()
         text = "\n".join(out)
-        self.assertEqual(text.count("  1. demo.disk "), 1)
-        self.assertEqual(text.count("demo.read: ok"), 2)
-        self.assertIn("/ia es un comando", text)
+        self.assertEqual(text.count("  1. demo.disk "), 3)      # «/experto 2» no la muestra
+        self.assertEqual(text.count("demo.read: ok"), 3)
+        self.assertIn("elegí un número entre 1 y 2", text)
+        self.assertIn("IA local", text)                         # /ia se atendió en vez de dar error
+        self.assertNotIn("[disponible]", text)
 
     def test_explain_says_why_there_is_nothing(self):
         from miia.interface.ai_view import AiView

@@ -49,7 +49,7 @@ Arrancando desde Ventoy, al 2026-12-13:
 El instalador tiene un asistente con ventanas para Windows y Linux. Cuando se publique el release:
 
 1. Bajá el zip y compará su SHA-256 con el publicado.
-2. Descomprimilo. En Windows abrí `Instalar-MIIA.cmd`; en Linux, `sh instalar.sh`.
+2. Descomprimilo. En Windows abrí `Instalar-MIIA`; en Linux, `sh instalar.sh`.
 3. Elegí el disco, el modelo de IA y las ISO.
 4. Arrancá el equipo desde el pendrive, elegí una distro, abrí una terminal y escribí `miia`.
 

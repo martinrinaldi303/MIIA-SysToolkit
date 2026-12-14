@@ -64,11 +64,21 @@ HELP = """Comandos:
   /apagar         cierra MIIA y apaga el equipo (/reiniciar lo reinicia)
 O escribí lo que necesitás, por ejemplo: "quiero diagnosticar el almacenamiento".
 Cuando MIIA necesita un disco, una carpeta montada o una placa de red, te muestra lo que
-encontró en el equipo y elegís con el número."""
+encontró en el equipo y elegís con el número. Ctrl+C corta una herramienta que está corriendo."""
 
 # Salir: con o sin barra. En Arch (2026-12-10) "exit" sin barra se tomaba como un pedido y
 # no había forma de salir sin apagar el equipo.
 EXIT_WORDS = frozenset({"/salir", "/exit", "/quit", "/q", "salir", "exit", "quit", "logout"})
+
+
+COMMANDS = frozenset({"/ayuda", "/herramientas", "/intenciones", "/experto", "/entorno", "/historial",
+                      "/persistencia", "/memoria", "/ia", "/explicar", "/informe", "/apagar", "/reiniciar"})
+
+
+def is_command(text: str) -> bool:
+    """¿Es un comando de MIIA escrito donde se pedía otra cosa? Una ruta como /mnt/ventoy no."""
+    first = text.strip().lower().split(" ", 1)[0]
+    return first in COMMANDS or (first.startswith("/") and is_exit(first))
 
 
 def is_exit(line: str) -> bool:
@@ -105,6 +115,7 @@ class Terminal:
     def __init__(self, read: Callable[[str], str] = input, write: Callable[[str], None] = print,
                  color: bool = False):
         self.read, self.write, self.color = read, write, color
+        self.pending: str | None = None  # comando escrito en medio de una pregunta: se atiende después
 
     def style(self, text: str, code: str) -> str:
         return f"\x1b[{code}m{text}\x1b[0m" if self.color else text
@@ -168,6 +179,7 @@ class TerminalUI:
     def __init__(self, term: Terminal, sudo_path: str | None):
         self.term = term
         self.sudo_path = sudo_path
+        self.streamed = False  # ¿la salida ya se mostró mientras corría?
 
     def show_plan(self, plan, announce):
         t = self.term
@@ -185,6 +197,8 @@ class TerminalUI:
 
     def ask_param(self, tool: Tool, param: dict, error: str | None, options=None):
         t = self.term
+        if t.pending:       # se pidió otra cosa: se cancela también lo que estaba preguntando antes
+            return None
         if error:
             t.bad(error)
         desc = param.get("description", "")
@@ -204,6 +218,8 @@ class TerminalUI:
                 t.warn(NOTHING_FOUND.get(param["type"], "no encontré opciones en este equipo"))
         if not options:
             answer = t.ask(f"{'Valor' if options is None else 'Escribilo a mano'} ({empty}): ")
+            if answer and self._left(tool, answer):
+                return None
             return "" if optional and answer == "" else (answer or None)
         values = [sanitize_text(o.show or o.value) for o in real]
         width = min(max((len(v) for v in values), default=0), 28)
@@ -222,11 +238,31 @@ class TerminalUI:
                 return None
             if not answer:
                 return "" if optional else None
+            if self._left(tool, answer):
+                return None
             if not answer.isdigit():
                 return answer  # se valida igual que si viniera de la lista
             if 1 <= int(answer) <= len(options):
                 return options[int(answer) - 1].value
             t.bad(f"elegí un número entre 1 y {len(options)}")
+
+    def _left(self, tool: Tool, answer: str) -> bool:
+        """Un comando en medio de una pregunta cancela y se atiende (2026-12-13, equipo real: «/experto»
+        se tomaba como una ruta y daba error)."""
+        if not is_command(answer):
+            return False
+        self.term.pending = answer
+        self.term.write(f"MIIA: dejo {tool.id} y sigo con {sanitize_text(answer)}.")
+        return True
+
+    def live_line(self, text: str) -> None:
+        """Una línea de una herramienta que todavía corre (`output.live`)."""
+        self.streamed = True
+        self.term.write("    " + sanitize_text(text))
+
+    def running(self, tool: Tool) -> None:
+        if tool.manifest["timeout_seconds"] >= 300:
+            self.term.write("    Puede tardar. Ctrl+C la corta y volvés a MIIA.")
 
     def confirm(self, tool, values, reason):
         shown = "".join(f" {k}={v}" for k, v in values.items())
@@ -266,12 +302,13 @@ class TerminalUI:
             lines = [sanitize_text(ln) for ln in present(tool.id, result["parsed"])]
         else:
             lines = sanitize_text(result["stdout"]).rstrip().splitlines()
-        if lines:
+        if lines and not self.streamed:
             for ln in preview(lines):
                 self.term.write("    " + ln)
         err = sanitize_text(result["stderr"]).strip()
         if err and status != "ok":
             self.term.write("    " + err.splitlines()[-1])
+        self.streamed = False
         if result["truncated"]:
             self.term.warn("la salida superó el límite y se truncó")
 
@@ -288,7 +325,6 @@ class App:
         self.user_problems = user_problems  # herramientas propias que no se pueden usar (ADR 0029)
         self.rules = RulesBackend(session.registry.intents)
         self.report_saved = False
-        self.listed = False  # ¿/experto ya mostró la lista?
         self.memory_view = MemoryView(session, term)
         self.ai = AiView(session, term)
         # Comando a ejecutar después de cerrar MIIA (ADR 0019); lo lanza __main__.
@@ -349,8 +385,9 @@ class App:
         tools = self.s.registry.ordered()
         for i, tool in enumerate(tools, 1):
             av = self.s.registry.availability(tool, self.s.context)
-            state = "disponible" if av.status == "available" else av.reason
-            self.t.write(f"  {i:2}. {tool.id:32} {tool.risk}  {tool.manifest['summary']['es']}  [{state}]")
+            # Solo se marca lo que no se puede usar: «[disponible]» en cada una partía las líneas.
+            state = "" if av.status == "available" else f"  [no disponible: {av.reason}]"
+            self.t.write(f"  {i:2}. {tool.id:32} {tool.risk}  {tool.manifest['summary']['es']}{state}")
         return tools
 
     def list_intents(self) -> None:
@@ -383,22 +420,22 @@ class App:
     def expert(self, choice: str = "") -> None:
         tools = self.s.registry.ordered()
         if not choice:
-            # La lista entera se muestra la primera vez: probando una tras otra, las 50 líneas
-            # tapaban el resultado anterior (2026-12-13).
-            if not self.listed:
-                self.list_tools()
-                self.listed = True
-            choice = self.t.ask("Número de herramienta (? muestra la lista, vacío cancela): ") or ""
-            if choice == "?":
-                self.list_tools()
-                choice = self.t.ask("Número de herramienta (vacío cancela): ") or ""
-        if not choice:
-            return
-        if choice.startswith("/"):
-            self.t.warn(f"acá va un número: {sanitize_text(choice)} es un comando, escribilo donde dice «Usuario>»")
-            return
-        if not choice.isdigit() or not 1 <= int(choice) <= len(tools):
-            self.t.bad("opción inválida")
+            # Siempre con la lista: mostrarla solo la primera vez parecía una falla (2026-12-13, equipo
+            # real). Quien ya sabe el número escribe «/experto 23» y no la ve.
+            self.list_tools()
+            self.t.write("  (la próxima, con el número vas directo: /experto 23)")
+            choice = self.t.ask("Número de herramienta (vacío cancela): ") or ""
+        for _ in range(3):
+            if not choice:
+                return
+            if is_command(choice):
+                self.t.pending = choice
+                return
+            if choice.isdigit() and 1 <= int(choice) <= len(tools):
+                break
+            self.t.bad(f"elegí un número entre 1 y {len(tools)}")
+            choice = self.t.ask("Número de herramienta (vacío cancela): ") or ""
+        else:
             return
         self.s.handle_tool(tools[int(choice) - 1].id)
         self.hint_explain()
@@ -489,6 +526,9 @@ class App:
         kind = smalltalk.classify(text)
         if kind == "commands":
             self.t.write(HELP)
+            return
+        if kind == "tools":
+            self.expert()
             return
         if kind == "ai_help":
             self.say("la IA ya está activa. /ia muestra el estado y /ia detener la apaga." if self.ai.active
@@ -606,7 +646,7 @@ class App:
             "/explicar": lambda: self.ai.explain(self.s.entries[-1] if self.s.entries else None),
         }
         while not self.leaving:
-            line = self.t.ask("\nUsuario> ")
+            line, self.t.pending = self.t.pending or self.t.ask("\nUsuario> "), None
             if line is None or is_exit(line):
                 break
             if not line:

@@ -79,6 +79,7 @@
         "format": { "enum": ["json", "text"] },
         "max_bytes": { "type": "integer", "minimum": 1024, "maximum": 10485760 },
         "sensitive": { "type": "boolean", "description": "Si es true, el informe redacta identificadores (serie, MAC, hostname)." },
+        "live": { "type": "boolean", "description": "Si es true, la salida se muestra mientras la herramienta corre (p. ej. una que espera a otro equipo)." },
         "summary": {
           "description": "Rutas (con puntos) de la salida JSON que la interfaz muestra como resumen en lugar del texto completo.",
           "type": "array", "items": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*$" }

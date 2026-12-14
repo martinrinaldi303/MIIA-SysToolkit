@@ -27,6 +27,7 @@ _DISK_RE = re.compile(r"^(sd[a-z]{1,2}|vd[a-z]{1,2}|xvd[a-z]{1,2}|hd[a-z]"
 # La partición extendida de MBR mide 1 KB y no tiene nada para elegir.
 MIN_PARTITION_BYTES = 1 << 20
 _OCTAL = re.compile(r"\\([0-7]{3})")
+OWN_DRIVE = "unidad Ventoy de MIIA"
 VENTOY_LABELS = {"Ventoy", "VTOYEFI"}
 # Para qué es cada partición, según su tipo en la tabla (ID_PART_ENTRY_TYPE de udev): GUID en
 # GPT, número en MBR. Es lo que dice la tabla, no lo que hay adentro. Martín eligió la EFI de
@@ -266,7 +267,7 @@ def _within(path: str, root: str) -> bool:
 def _os_name(probe: Probe, mountpoint: str) -> str | None:
     """Qué hay en un disco montado, por los archivos que tiene (no se ejecuta nada)."""
     if probe.exists(f"{mountpoint}/MIIA/miia.sh"):
-        return "unidad Ventoy de MIIA"
+        return OWN_DRIVE
     if probe.exists(f"{mountpoint}/Windows/System32"):
         return "Windows"
     osr = f"{mountpoint}/etc/os-release"
@@ -305,6 +306,9 @@ def mount_options(probe: Probe, roots: list[str], avoid: set[str] | None = None,
             parts.append(f"MISMO DISCO QUE {avoid_what}: elegí otro")
         elif writable and mounted_read_only(probe, mp):
             parts.append("SOLO LECTURA: no sirve para guardar")
+        elif writable and avoid_what and found == OWN_DRIVE:
+            # Guardar mucho acá la desconectó del USB en medio de PhotoRec (2026-12-13, equipo real).
+            parts.append("para guardar mucho, mejor otro disco")
         out.append(Option(mp, " · ".join(parts)))
     return out
 
@@ -347,6 +351,39 @@ def path_disks(probe: Probe, path: str) -> set[str]:
         if _within(path, mp) and (best is None or len(mp) >= len(best[1])):
             best = (src, mp)
     return source_disks(probe, best[0]) if best else set()
+
+
+def value_problem(param: dict, raw: object, values: dict[str, str], parameters: list[dict], probe: Probe) -> str | None:
+    """Lo que el tipo solo no detecta y se puede comprobar en este equipo. Se dice al elegirlo, no
+    después de pedir todo lo demás y la autorización (2026-12-13, equipo real)."""
+    value = values.get(param["name"])
+    if value is None:
+        return None
+    if param.get("suggest") == "interface":
+        cards = probe.listdir("/sys/class/net")
+        if cards and value not in cards:
+            return f"este equipo no tiene una placa «{value}»: elegí una de la lista"
+    if param["type"] == "ipv4_interface":
+        if param.get("suggest") != "gateway":
+            if isinstance(raw, str) and "/" not in raw:
+                return f"falta la máscara. Lo más común es {raw}/24"
+        else:
+            gateway = ipaddress.ip_interface(value).ip
+            for p in parameters:
+                if p["type"] == "ipv4_interface" and p.get("suggest") != "gateway" and p["name"] in values:
+                    own = ipaddress.ip_interface(values[p["name"]])
+                    if gateway not in own.network:
+                        return f"{gateway} no está en la red de {own} ({own.network}): no va a servir como salida"
+    return destination_problem(param, values, parameters, probe)
+
+
+def device_mountpoint(probe: Probe, device: str) -> str | None:
+    """Dónde está montado un disco o partición, o None."""
+    for disk in block_devices(probe):
+        for dev in (disk, *disk.partitions):
+            if f"/dev/{dev.name}" == device and dev.mountpoints:
+                return dev.mountpoints[0]
+    return None
 
 
 def destination_problem(param: dict, values: dict[str, str], parameters: list[dict], probe: Probe) -> str | None:
@@ -429,7 +466,7 @@ def interface_options(probe: Probe) -> list[Option]:
             kind = "virtual"
         state = (probe.read_text(f"{base}/operstate", limit=32) or "").strip()
         parts = [kind, {"up": "conectada", "down": "desconectada", "dormant": "sin conectar"}.get(state, "estado ?")]
-        nets = [str(n) for i, n, g in table if i == name and g is None and n.prefixlen]
+        nets = [str(n) for i, n, g in table if i == name and g is None and 0 < n.prefixlen < 32]
         gateways = [str(g) for i, n, g in table if i == name and g is not None and n.prefixlen == 0]
         if nets:
             parts.append("red " + ", ".join(nets))
@@ -442,7 +479,8 @@ def interface_options(probe: Probe) -> list[Option]:
 def network_options(probe: Probe) -> list[Option]:
     out, seen = [], set()
     for iface, net, gateway in routes(probe):
-        if gateway is not None or str(net) in seen or scannable_network(net) is not None:
+        # Una /31 o /32 es la ruta a un equipo, no una red para revisar (mostraba «-1 direcciones»).
+        if gateway is not None or net.prefixlen > 30 or str(net) in seen or scannable_network(net) is not None:
             continue
         seen.add(str(net))
         out.append(Option(str(net), f"red de {iface} ({net.num_addresses - 2} direcciones)"))

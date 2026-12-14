@@ -8,6 +8,8 @@ Garantías:
 - Entorno mínimo (no hereda variables del usuario), stdin cerrado y directorio de
   trabajo en la carpeta de la herramienta.
 - Timeout: mata al grupo de procesos completo, no solo al proceso hijo.
+- Ctrl+C corta la herramienta, no MIIA. Si la herramienta modifica algo, primero avisa y
+  hay que repetirlo: cortar una reparación a la mitad puede ser peor que esperarla.
 - Salida acotada: se lee en streaming hasta `max_bytes`; el resto se descarta pero
   entra en el hash, así el informe indica que hubo truncado.
 - Elevación solo con `sudo -n` y solo si la política lo indicó y el usuario aprobó.
@@ -17,6 +19,7 @@ Garantías:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -104,21 +107,32 @@ def _child_env(tool: Tool, tool_dir: Path | None = None) -> dict[str, str]:
 
 
 class _BoundedReader(threading.Thread):
-    def __init__(self, stream, limit: int):
+    def __init__(self, stream, limit: int, on_line=None):
         super().__init__(daemon=True)
+        self.on_line, self.partial = on_line, b""
         self.stream, self.limit = stream, limit
         self.buffer = bytearray()
         self.total = 0
         self.sha = hashlib.sha256()
 
     def run(self) -> None:
-        for chunk in iter(lambda: self.stream.read(65536), b""):
+        # read1: entrega lo que haya sin esperar a llenar el bloque (para mostrarlo mientras corre).
+        for chunk in iter(lambda: self.stream.read1(65536), b""):
             self.total += len(chunk)
             self.sha.update(chunk)
             room = self.limit - len(self.buffer)
             if room > 0:
                 self.buffer += chunk[:room]
+                if self.on_line is not None:
+                    self._show(chunk[:room])
+        if self.on_line is not None and self.partial:
+            self._show(b"\n")
         self.stream.close()
+
+    def _show(self, data: bytes) -> None:
+        *lines, self.partial = (self.partial + data).split(b"\n")
+        for line in lines:
+            self.on_line(line.decode("utf-8", errors="replace").rstrip("\r"))
 
 
 def _popen_kwargs(elevate: bool, posix: bool = os.name == "posix") -> dict:
@@ -140,18 +154,55 @@ def _status(returncode: int, err: bytes, elevate: bool) -> str:
     return _STATUS_BY_EXIT.get(returncode, "error")
 
 
-def _kill_tree(proc: subprocess.Popen) -> None:
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            proc.kill()
-    except (ProcessLookupError, PermissionError, OSError):
-        pass
+def _signal_tree(proc: subprocess.Popen, name: str, sudo: str | None) -> None:
+    if os.name != "posix":
+        proc.kill()
+        return
+    if sudo:
+        # Corre como root y MIIA no. Señalar desde acá no alcanza: sudo ignora el SIGTERM y con SIGKILL
+        # muere él y deja viva la herramienta (Arch en VM, 2026-12-14). Con la misma autorización que la
+        # lanzó, root corta el grupo entero. El grupo es el del hijo, que todavía no se recogió: su
+        # número no se pudo reutilizar.
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            if subprocess.run([sudo, "-n", "--", "kill", f"-{name[3:]}", "--", f"-{proc.pid}"], check=False,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              timeout=10).returncode == 0:
+                return
+    with contextlib.suppress(OSError):
+        os.killpg(proc.pid, getattr(signal, name))
+
+
+def _stop(proc: subprocess.Popen, sudo: str | None, gently: bool) -> None:
+    """Corta la herramienta y todo lo que lanzó. `gently`: primero deja que termine ella (SIGTERM)."""
+    for name, wait in ((("SIGTERM", 5),) if gently else ()) + (("SIGKILL", 10),):
+        _signal_tree(proc, name, sudo)
+        with contextlib.suppress(subprocess.TimeoutExpired, KeyboardInterrupt):
+            proc.wait(timeout=wait)
+            return
+
+
+def _wait(proc: subprocess.Popen, tool: Tool, notify) -> str | None:
+    """Espera a la herramienta. Devuelve None si terminó, "timeout" o "cancelled" (Ctrl+C)."""
+    end = time.monotonic() + tool.manifest["timeout_seconds"]
+    warned = tool.risk not in ("R3", "R4")
+    while True:
+        try:
+            proc.wait(timeout=max(0.0, end - time.monotonic()))
+            return None
+        except subprocess.TimeoutExpired:
+            return "timeout"
+        except KeyboardInterrupt:
+            if warned:
+                return "cancelled"
+            warned = True
+            notify(f"{tool.id} está modificando algo: cortarla a la mitad puede dejarlo mal. "
+                   "Si querés cortarla igual, apretá Ctrl+C otra vez.")
 
 
 def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elevate: bool,
-            interpreters: Interpreters, default_max_bytes: int, guard: RuntimeGuard | None = None) -> dict:
+            interpreters: Interpreters, default_max_bytes: int, guard: RuntimeGuard | None = None,
+            notify=lambda message: None, on_line=None) -> dict:
+    """`on_line` recibe cada línea a medida que sale, solo si el manifiesto declara `output.live`."""
     max_bytes = tool.manifest["output"].get("max_bytes", default_max_bytes)
     started = utc_now()
     t0 = time.monotonic()
@@ -174,7 +225,7 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
         return res
 
     if guard is None:
-        return _run(tool, values, elevate, interpreters, max_bytes, result, tool.script, tool.directory)
+        return _run(tool, values, elevate, interpreters, max_bytes, result, tool.script, tool.directory, notify, on_line)
     try:
         deps = tool.manifest["dependencies"]
         base, script, tool_dir = guard.stage(tool.directory, tool.script,
@@ -182,13 +233,13 @@ def execute(tool: Tool, values: dict[str, str], *, plan_id: str, step: int, elev
     except (IntegrityError, PortableError, OSError) as exc:
         return result("error", None, [], err=f"[MIIA] no se ejecuta: {exc}".encode())
     try:
-        return _run(tool, values, elevate, interpreters, max_bytes, result, script, tool_dir)
+        return _run(tool, values, elevate, interpreters, max_bytes, result, script, tool_dir, notify, on_line)
     finally:
         guard.cleanup(base)
 
 
 def _run(tool: Tool, values: dict[str, str], elevate: bool, interpreters: Interpreters, max_bytes: int,
-         result, script: Path, tool_dir: Path) -> dict:
+         result, script: Path, tool_dir: Path, notify, on_line) -> dict:
     try:
         argv = build_argv(tool, values, interpreters, elevate, script)
     except FileNotFoundError as exc:
@@ -202,23 +253,22 @@ def _run(tool: Tool, values: dict[str, str], elevate: bool, interpreters: Interp
     except OSError as exc:
         return result("error", None, argv, err=f"no se pudo iniciar: {exc}".encode())
 
-    out_r = _BoundedReader(proc.stdout, max_bytes)
+    live = on_line if tool.manifest["output"].get("live") else None
+    out_r = _BoundedReader(proc.stdout, max_bytes, live)
     err_r = _BoundedReader(proc.stderr, 65536)
     out_r.start()
     err_r.start()
-    try:
-        proc.wait(timeout=tool.manifest["timeout_seconds"])
-        timed_out = False
-    except subprocess.TimeoutExpired:
-        _kill_tree(proc)
-        proc.wait()
-        timed_out = True
+    ended = _wait(proc, tool, notify)
+    if ended is not None:
+        _stop(proc, interpreters.sudo if elevate else None, gently=ended == "cancelled")
     out_r.join(timeout=5)
     err_r.join(timeout=5)
 
     truncated = out_r.total > len(out_r.buffer)
     out, err = bytes(out_r.buffer), bytes(err_r.buffer)
     sha = out_r.sha.hexdigest()
-    if timed_out:
-        return result("timeout", None, argv, out, err, truncated, sha)
+    if ended == "cancelled":
+        err += "\n[MIIA] la cortaste con Ctrl+C".encode()
+    if ended is not None:
+        return result(ended, None, argv, out, err, truncated, sha)
     return result(_status(proc.returncode, err, elevate), proc.returncode, argv, out, err, truncated, sha)

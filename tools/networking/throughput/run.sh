@@ -55,6 +55,11 @@ case "$mode" in
                     *"etwork is unreachable"*|*"o route to host"*)
                         miia_die 1 "este equipo no llega a $host: revisá el cable y que tenga una IP de esa red" ;;
                 esac
+                case "$out" in
+                    *"onnection refused"*)
+                        miia_die 1 "$host contesta, pero no tiene iperf3 esperando. Esta prueba necesita otro equipo con MIIA en modo servidor o «iperf3 -s»; un router común no sirve" ;;
+                esac
+                [ "$rc" -ne 124 ] || miia_die 1 "$host no contestó: ¿es la IP correcta y está esperando con iperf3 -s?"
                 miia_die 1 "no se pudo hacer la prueba (código $rc): ¿el otro equipo está esperando con iperf3 -s?"
             fi
             printf '%s\n' "$out" | summary

@@ -509,7 +509,7 @@ class Release(unittest.TestCase):
                 hashes.append(make_release.write_zip(root, base / f"{n}.zip"))
         self.assertEqual(hashes[0], hashes[1])
         self.assertEqual(integrity.check(root / "MIIA/runtime", required=True).status, "ok")
-        for rel in ("Instalar-MIIA.cmd", "instalar.sh", "instalar.py", "python/python.exe", "installer/flow.py",
+        for rel in ("Instalar-MIIA.exe", "Instalar-alternativo.cmd", "instalar.sh", "instalar.py", "python/python.exe", "installer/flow.py",
                     "installer/gtk_ui.py", "installer/ventanas.ps1",
                     "installer/miia.ico", "installer/miia.png", "deploy/ventoy_config.py", "LICENSE", "LEEME.txt", package.INJECTION):
             self.assertIn(rel, pkg.files)
@@ -563,7 +563,7 @@ class Launchers(unittest.TestCase):
     LAUNCH = REPO / "installer" / "launch"
 
     def test_cmd(self):
-        data = (self.LAUNCH / "Instalar-MIIA.cmd").read_bytes()
+        data = (self.LAUNCH / "Instalar-alternativo.cmd").read_bytes()
         data.decode("ascii")
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
         self.assertIn(b"python\\pythonw.exe", data)          # sin consola negra atras

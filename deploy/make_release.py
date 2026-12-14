@@ -123,8 +123,9 @@ def assemble(root: Path, secret: bytes, python_zip: Path, injection: bytes, bin_
     (root / "ejemplos").mkdir()
     for src in sorted((launch / "ejemplos").iterdir()):
         (root / "ejemplos" / src.name).write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
-    cmd = (launch / "Instalar-MIIA.cmd").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-    (root / "Instalar-MIIA.cmd").write_bytes(cmd)
+    (root / "Instalar-MIIA.exe").write_bytes((REPO / "installer" / "lanzador" / "Instalar-MIIA.exe").read_bytes())
+    cmd = (launch / "Instalar-alternativo.cmd").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    (root / "Instalar-alternativo.cmd").write_bytes(cmd)
     (root / "LICENSE").write_bytes((REPO / "LICENSE").read_bytes().replace(b"\r\n", b"\n"))
     text = readme((launch / "LEEME.txt").read_text(encoding="utf-8"),
                   integrity.fingerprint(ed25519.public_key(secret)), models["models"])

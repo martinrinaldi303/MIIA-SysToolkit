@@ -122,6 +122,8 @@ Notas de esta prueba: en una VM nueva de VirtualBox 7, el NAT no deja llegar al 
 | 2026-12-13 | **Persistencia de Ventoy (M3)**, misma VM: Arch 2026.12.01 (`vtoycow`) y Kali 2026.3 (`persistence`), archivos `.dat` de 512 MB en ext4 | Los archivos de `/etc` y del usuario siguen después de reiniciar. MIIA la detecta por la capa de escritura de `/`, porque Ventoy no cambia la línea del kernel. |
 | 2026-12-13 | **Herramientas propias (ADR 0029) con la IA Medium**, misma VM, Arch 2026.12.01 | Qwen3-4B eligió las dos de prueba. Corrieron una como root y otra sobre la unidad. |
 | 2026-12-13 | **Hiren's BootCD PE vía Ventoy 1.1.19**, misma VM | La inyección M4 ejecuta `VentoyAutoRun.bat` antes del escritorio. El Python embebible 3.14.11 corre como SYSTEM. MIIA abre y verifica su firma, pero sus herramientas no corren: necesitan Bash. |
+| 2026-12-14 | **Equipo real de Martín** con el USB de 128 GB y Arch 7.3.6, con red | Bien: Windows apagado, equipos de la red, ruta y montaje. El pendrive se desconectó durante una recuperación con PhotoRec (`error -110`); después quedó sano. Detalle en la bitácora. |
+| 2026-12-14 | **Correcciones de esa prueba**, en `miia-ventoy` (inmutable), Arch 2026.12.01 | 585 tests. Ctrl+C corta las herramientas, también con `sudo`. PhotoRec con el destino lleno o desconectado se informa como error. |
 
 Notas de la prueba en 8 ISO (2026-12-10):
 

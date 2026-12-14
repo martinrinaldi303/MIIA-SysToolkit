@@ -13,7 +13,8 @@ Antes de usarlo
   Huella de la firma: {fingerprint}
 
 Windows
-  Descomprimí el zip completo y hacé doble clic en Instalar-MIIA.cmd.
+  Descomprimí el zip completo y hacé doble clic en Instalar-MIIA.
+  Si Windows o el antivirus no lo dejan abrir, usá Instalar-alternativo.cmd: hace lo mismo.
   Pide permiso de administrador, porque tiene que escribir en el disco, y abre
   un asistente: elegís el disco, la IA y las ISO con clics, sin escribir nada.
   No hace falta instalar Python: viene el oficial en la carpeta python.

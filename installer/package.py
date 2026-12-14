@@ -1,7 +1,7 @@
 """El paquete de release: qué trae y si está entero (ADR 0024).
 
     MIIA-SysToolkit-X.Y.Z/
-      Instalar-MIIA.cmd, instalar.sh, instalar.py, LEEME.txt, LICENSE
+      Instalar-MIIA.exe, Instalar-alternativo.cmd, instalar.sh, instalar.py, LEEME.txt, LICENSE
       MANIFEST.json, MANIFEST.sig, firma.pub     firma de todo lo demás
       python/                                    Python embebible oficial (Windows)
       installer/, deploy/ventoy_config.py        este instalador

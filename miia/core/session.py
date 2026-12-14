@@ -19,7 +19,7 @@ from miia.core.context_detector import Detection
 from miia.core.executor import Interpreters, execute
 from miia.core.integrity import RuntimeGuard
 from miia.core.inventory import (MORE_ACTION, MOUNT_ACTION, UP_ACTION, Option, browse_options,
-                                 destination_problem, mount_table, options_for)
+                                 device_mountpoint, mount_table, options_for, value_problem)
 from miia.core.planner import PlanError, plan_for_intent, plan_for_tool
 from miia.core.policy_engine import CONFIRM, CONFIRM_STRONG, DENY
 from miia.core.probe import Probe
@@ -181,7 +181,7 @@ class Session:
                                                 dir_exists=self._dir_exists,
                                                 file_exists=self._file_exists)
                 problems = [f"{p['name']}: {why}" for p in tool.parameters if p["name"] in raw
-                            and (why := destination_problem(p, values, tool.parameters, self.probe))]
+                            and (why := value_problem(p, raw[p["name"]], values, tool.parameters, self.probe))]
                 if problems:
                     raise ArgumentError(problems)
             except ArgumentError as exc:
@@ -213,7 +213,12 @@ class Session:
                 steps += 1
                 continue
             if answer == MOUNT_ACTION and param["type"] == "path" and self._can_mount(tool):
-                self._mount_for(param)
+                # La partición que se acaba de montar es la que se quería usar: se elige sola. Volver a
+                # mostrar la lista hacía montarla una y otra vez (2026-12-13, equipo real).
+                mounted = self._mount_for(param)
+                if mounted and not (param.get("path_kind") == "file" and self._browse(param, mounted, folder)):
+                    asked.add(name)
+                    raw[name] = mounted
                 continue
             asked.add(param["name"])
             if answer == "":
@@ -269,13 +274,17 @@ class Session:
         return (mount is not None and tool.id not in NO_MOUNT_OFFER and not self._mounting
                 and self.registry.availability(mount, self.context).status == "available")
 
-    def _mount_for(self, param: dict) -> None:
-        """Monta una partición en medio de otra operación y vuelve a preguntar la carpeta."""
+    def _mount_for(self, param: dict) -> str | None:
+        """Monta una partición en medio de otra operación. Devuelve dónde quedó, o None si no se montó."""
         self._mounting = True
         try:
-            self.handle_tool(MOUNT_TOOL, {"mode": param["mount_mode"]} if param.get("mount_mode") else {})
+            entry = self.handle_tool(MOUNT_TOOL, {"mode": param["mount_mode"]} if param.get("mount_mode") else {})
         finally:
             self._mounting = False
+        done = entry["results"][0] if entry and entry["results"] else None
+        if done is None or done["status"] != "ok" or "--device" not in done["argv"][:-1]:
+            return None
+        return device_mountpoint(self.probe, done["argv"][done["argv"].index("--device") + 1])
 
     def _run_plan(self, plan: dict, intent: dict, request: str | None, announce: str | None) -> dict:
         self.audit.record("plan", plan=plan)
@@ -293,7 +302,7 @@ class Session:
             else:
                 values = self._resolve_values(tool, step["args"])
                 if values is None:
-                    res = _not_run(pid, n, tool.id, "cancelled", "faltan parámetros o son inválidos")
+                    res = _not_run(pid, n, tool.id, "cancelled", "no se completaron los datos: no se ejecutó nada")
                 elif decision["verdict"] == CONFIRM and not self.ui.confirm(tool, values, decision["reason"]):
                     res = _not_run(pid, n, tool.id, "cancelled", "el usuario no autorizó el paso")
                 elif decision["verdict"] == CONFIRM_STRONG and not self.ui.confirm_strong(tool, values, decision["reason"]):
@@ -303,9 +312,11 @@ class Session:
                 else:
                     self.audit.record("approved", plan_id=pid, step=n, tool_id=tool.id, values=values,
                                       verdict=decision["verdict"])
+                    getattr(self.ui, "running", lambda _tool: None)(tool)
                     res = execute(tool, values, plan_id=pid, step=n, elevate=bool(decision.get("elevate")),
                                   interpreters=self._interpreters(), guard=self.guard,
-                                  default_max_bytes=self.config.default_max_bytes)
+                                  default_max_bytes=self.config.default_max_bytes, notify=self.ui.notify,
+                                  on_line=getattr(self.ui, "live_line", None))
             self.audit.record("result", plan_id=pid, step=n, tool_id=tool.id, status=res["status"],
                               exit_code=res["exit_code"], argv=res["argv"], elevated=res["elevated"],
                               stdout_sha256=res["stdout_sha256"], truncated=res["truncated"])

@@ -143,6 +143,13 @@ miia_require_other_disk() {  # miia_require_other_disk <dispositivo> <ruta desti
     done
 }
 
+# ¿Se sigue pudiendo escribir en la carpeta? Un disco USB que se desconecta puede no dar error
+# hasta que se fuerza la escritura: por eso el sync.
+miia_still_writable() {  # miia_still_writable <carpeta>
+    local probe="$1/.miia-prueba"
+    { echo ok > "$probe" && sync "$probe" && rm -f -- "$probe" && ls -- "$1"; } >/dev/null 2>&1
+}
+
 # La unidad desde la que corre MIIA: reparar su partición de arranque, escribirla o instalarle
 # GRUB la puede dejar sin arrancar (2026-12-13: fs_repair y mount aceptaban su VTOYEFI).
 miia_on_own_drive() {  # miia_on_own_drive <dispositivo>

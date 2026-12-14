@@ -138,7 +138,7 @@ Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregun
 
 ## Elegir herramientas, carpetas y archivos (2026-12-13)
 
-- **`/experto`** muestra las 50 herramientas la primera vez; después, `?` vuelve a mostrarlas. `/experto 37` va directo a la 37.
+- **`/experto`** muestra la lista de herramientas. `/experto 37` va directo a la 37. Ctrl+C corta la que esté corriendo.
 - **Cuando se pide un archivo** (firmware, ejecutable, volcado de memoria), elegir una carpeta la abre. Se avanza con números, hay una opción para subir y otra para ver más, y siempre se puede escribir la ruta. Las carpetas privadas (`.ssh`, claves) no aparecen.
 - **Cuando se pide una carpeta donde guardar**, las que están en el mismo disco o montadas en solo lectura aparecen marcadas. Si elegís una, MIIA dice por qué no sirve y vuelve a preguntar.
 - **La unidad de MIIA está protegida:** no se repara, no se monta con escritura y no se le instala GRUB. Si no arranca, se usa la reparación del instalador desde otra PC.

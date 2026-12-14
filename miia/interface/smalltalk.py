@@ -35,6 +35,10 @@ _AI_EXTRA = {"como", "la", "el", "de", "miia", "hago", "para", "puedo", "quiero"
 _COMMANDS_EXTRA = {"me", "das", "da", "dame", "los", "las", "tus", "lista", "de", "la", "que", "cuales", "son", "hay",
                    "tenes", "mostrame", "mostra", "decime", "pasame", "podes", "pasar", "dar", "ver", "quiero",
                    "miia", "disponibles", "todos", "por", "favor", "ayuda", "the", "show", "list", "what", "are"}
+# «Mostrame todas las herramientas» (2026-12-13): es /experto, no un pedido para la IA.
+_TOOLS = {"herramientas", "herramienta", "tools"}
+_TOOLS_EXTRA = _COMMANDS_EXTRA | {"todas", "mostrar", "mustrame", "muestrame", "muestra", "listar", "listame", "menu",
+                                  "completa", "otra", "vez", "el", "a", "all", "me", "elegir", "puedo", "usar"}
 # "¿Cómo salgo?" (Martín, 2026-12-10: que diga también /apagar y /reiniciar). Solo si todas las
 # palabras son de esta lista: "cómo cierro el puerto 22" sigue siendo un pedido.
 _EXIT_ACTIONS = {"salgo", "salir", "sale", "salis", "cierro", "cerrar", "cierra", "termino", "terminar",
@@ -111,7 +115,7 @@ def power_request(text: str) -> str | None:
 
 
 def classify(text: str) -> str | None:
-    """greeting | thanks | bye | exit_help | capabilities | limits | ai_help | commands | None (no es charla)."""
+    """greeting | thanks | bye | exit_help | capabilities | limits | ai_help | commands | tools | None (no es charla)."""
     tokens = normalize(text)
     if not tokens:
         return None
@@ -125,6 +129,8 @@ def classify(text: str) -> str | None:
         return "ai_help"
     if words & {"comandos", "commands"} and words <= {"comandos", "commands"} | _COMMANDS_EXTRA:
         return "commands"
+    if words & _TOOLS and words <= _TOOLS | _TOOLS_EXTRA:
+        return "tools"
     if len(tokens) <= MAX_EXIT_WORDS and words <= _EXIT_WORDS and words & _EXIT_ACTIONS and words & _EXIT_ASK:
         return "exit_help"
     if len(tokens) <= MAX_EXIT_WORDS and words & _HOW and _power_on_machine(tokens):

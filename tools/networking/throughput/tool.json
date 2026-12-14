@@ -59,6 +59,7 @@
   "timeout_seconds": 420,
   "output": {
     "format": "text",
+    "live": true,
     "max_bytes": 65536,
     "sensitive": true
   },

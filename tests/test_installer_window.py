@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from deploy import make_icon
+from deploy import make_icon, make_launcher
 from installer import (Cancelled, InstallerError, flow, gtk_ui, setup_drive, taskbar, ventoy, window, windows_ui,
                        wizard)
 from installer.disks import Partition
@@ -533,6 +533,14 @@ class Icon(unittest.TestCase):
                     self.assertEqual(struct.unpack_from("<Iii", image), (40, size, size * 2))
         png = (REPO / "installer" / "miia.png").read_bytes()
         self.assertEqual(struct.unpack_from(">II", png, 16), (256, 256))
+
+    def test_the_launcher_was_built_from_the_versioned_source(self):
+        exe = make_launcher.EXE.read_bytes()
+        self.assertTrue(exe.startswith(b"MZ"))
+        self.assertIn(f"fuente {make_launcher.source_hash()}".encode(), exe)     # ADR 0030
+        ico = (REPO / "installer" / "miia.ico").read_bytes()
+        length, offset = struct.unpack_from("<II", ico, 6 + 8)
+        self.assertIn(ico[offset:offset + length], exe)
 
     def test_the_versioned_icon_is_the_one_the_script_draws(self):
         data = (REPO / "installer" / "miia.ico").read_bytes()

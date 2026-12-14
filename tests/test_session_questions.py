@@ -9,13 +9,15 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from miia.adapters.linux import FALLBACK
+from miia.core.arguments import render_argv
 from miia.core.audit import AuditLog
 from miia.core.context_detector import Detection
 from miia.core.inventory import MOUNT_ACTION
 from miia.core.probe import Probe
-from miia.core.session import Session
+from miia.core.session import Session, _not_run
 from miia.core.tool_registry import Registry
 from tests.helpers import ROOTS, default_config, make_context, python_tool
 from tests.test_session_tui import ScriptedUI
@@ -125,6 +127,21 @@ class MountInTheMiddle(unittest.TestCase):
         self.assertIn("no existe la carpeta", ui.errors[1])
         self.assertEqual(entry["results"][0]["status"], "cancelled")
         self.assertEqual(ui.confirm_calls, [])
+
+    def test_the_partition_just_mounted_is_used(self):
+        # 2026-12-13, equipo real: se volvía a mostrar la lista y se montaba la misma una y otra vez.
+        ui = RecordingUI([MOUNT_ACTION, "/dev/sda"], confirms=[True, True])
+        tools = self.tools()
+
+        def fake(tool, values, *, plan_id, step, **_):
+            return {**_not_run(plan_id, step, tool.id, "ok", ""), "argv": render_argv(tool.manifest["argv"], values)}
+        with mock.patch("miia.core.session.device_mountpoint", return_value="/mnt") as where, \
+                mock.patch("miia.core.session.execute", side_effect=fake), \
+                mock.patch.object(Session, "_dir_exists", lambda self, path: True):
+            entry = self.session(ui, tools).handle_tool("demo.triage")
+        self.assertEqual(where.call_args.args[1], "/dev/sda")
+        self.assertEqual(ui.asked, [("demo.triage", "root"), ("storage.mount", "device")])
+        self.assertEqual(entry["results"][0]["status"], "ok")
 
     def test_mount_now_runs_the_mount_tool_and_asks_again(self):
         ui = RecordingUI([MOUNT_ACTION, "/dev/sda"], confirms=[True])

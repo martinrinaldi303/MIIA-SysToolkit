@@ -2,6 +2,36 @@
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
 
+## 2026-12-14: segunda vuelta en el equipo real, y correcciones
+
+Martín probó con el pendrive de 128 GB (Arch 7.3.6, Qwen3-8B), recién actualizado. Revisado con sus 16 fotos, la auditoría y la base del pendrive (íntegra). 585 tests. Paquete rearmado, sha256 `0b780243…0b6718a`.
+
+**Anduvo bien:** revisión de un Windows apagado (12), equipos de la red (20), ruta a 8.8.8.8 (24), montar particiones y la IA (lista en 275 s). Quedaron sin correr `buscar_archivos.sh`, la 42, la 48 y `/explicar`.
+
+### Fallas encontradas y corregidas
+
+1. **`/experto` mostraba la lista solo la primera vez.** Ahora sale siempre; con `/experto 27` se va directo. «Mostrame las herramientas» también la muestra.
+2. **El pendrive se desconectó del USB** (`error -110`) mientras PhotoRec guardaba en él, y MIIA informó «ok, 0 archivos». Había 17 011 guardados. Ahora es un error que lo explica, y la lista avisa que para guardar mucho conviene otro disco.
+3. **Ctrl+C cerraba MIIA** en lugar de cortar la herramienta. Ahora corta la herramienta y vuelve. Si está modificando algo, avisa y hay que repetirlo.
+4. **Montar una partición en medio de una pregunta** volvía a la misma lista, y se montaba una y otra vez. Ahora se usa la que se acaba de montar; si hace falta un archivo, se abre.
+5. **Un comando escrito en una pregunta** (`/experto`) se tomaba como una ruta. Ahora cancela y se atiende.
+6. **Poner una IP (19)** aceptaba «8.8.8.8» como placa, una IP sin máscara y una puerta de enlace de otra red. Ahora se rechazan al escribirlos.
+7. **Equipos de la red (20)** ofrecía una «red» de un solo equipo, con «-1 direcciones».
+8. **Velocidad (27):** la IP para el otro equipo aparecía recién al terminar los 5 minutos. Ahora se ve mientras espera (`output.live` en el manifiesto). También dice cuándo el otro equipo no tiene iperf3.
+
+### Encontradas al probar las correcciones en la VM
+
+- **Con `sudo`, cortar una herramienta la dejaba viva** (también al vencer el tiempo): `sudo` ignora la señal o muere solo. Ahora se corta el grupo entero con la misma autorización.
+- **Con el destino lleno, PhotoRec queda en un ciclo sin fin.** MIIA vigila el espacio, lo corta antes de los últimos 20 MB y lo dice.
+
+### Cómo se probó
+
+En `miia-ventoy`, con el disco inmutable (Arch 2026.12.01): los 585 tests; Ctrl+C como usuario y con `sudo`; PhotoRec con destino sano, lleno y desconectado (`scsi_debug`), y la interfaz con teclado real.
+
+### El pendrive
+
+Después de la desconexión, Windows pidió revisarlo. La revisión no encontró problemas, y los 1184 archivos de MIIA y los tres modelos coinciden con los originales. No se compararon las ISO. Quedó `recuperado-20261214-011740/` (2,2 GB), con archivos recuperados del disco de Windows.
+
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
 Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
@@ -12,6 +42,12 @@ Martín pidió que cada usuario pueda agregar sus herramientas desde el instalad
 - **Windows:** la página y el selector de archivos, recorridos con clics en la ventana real, en simulación (sin escribir). La copia a la unidad está probada solo con tests.
 - **Arch vía Ventoy con Qwen3-4B:** la IA eligió las dos herramientas de prueba con frases que no están en sus palabras («contame cuantos modulos del nucleo hay cargados», «quiero contar los archivos por tipo»). MIIA avisó que no las revisó, pidió la carpeta y la autorización, y corrió una como root y otra sobre la unidad.
 - **Hallazgo:** «que es un modulo del kernel?» también eligió la herramienta en lugar de conversar. No corrió porque no se autorizó. Es el mismo tema abierto de «¿qué es una partición?».
+
+- **Pendrive de 128 GB:** Martín lo actualizó con el asistente y agregó `buscar_archivos.sh`, un script de prueba. Revisado en solo lectura: runtime igual al paquete, firma válida y la herramienta registrada. Falta usarla en el equipo.
+
+### Ícono del instalador
+
+`Instalar-MIIA.exe` reemplaza al `.cmd`, que queda como `Instalar-alternativo.cmd` ([ADR 0030](adr/0030-lanzador-con-icono.md)). 572 tests. Paquete rearmado, sha256 `62bbf79b…e945ea`; el runtime es el mismo que tiene el pendrive. Probado: el ícono y el aviso cuando faltan archivos. Falta abrir el asistente con él y aceptar el permiso.
 
 ### Las tres pruebas, en `miia-ventoy` (modo inmutable; el pendrive no cambió)
 

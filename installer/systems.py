@@ -100,7 +100,7 @@ class System:
 class Windows(System):
     name = "Windows"
     ventoy_asset = ventoy.WINDOWS
-    admin_hint = "Abrilo con Instalar-MIIA.cmd y aceptá el permiso de administrador."
+    admin_hint = "Abrilo con Instalar-MIIA y aceptá el permiso de administrador."
 
     def __init__(self, installer_dir: Path, run=subprocess.run):
         self.installer_dir = installer_dir

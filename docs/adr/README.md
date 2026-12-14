@@ -33,3 +33,4 @@ Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada
 | [0027](0027-el-modelo-chico-solo-conversa.md) | Con el modelo del perfil Lite, la IA solo conversa: no ve la lista de tareas. Las reglas toleran errores de tipeo, y apagar o reiniciar se puede pedir con otras palabras. Cambia una parte del 0025 | Aceptada |
 | [0028](0028-doble-licencia-para-volatility.md) | La herramienta que lee resultados de Volatility 3 y su lanzador se ofrecen bajo la GPLv3 o la licencia de Volatility, a elección | Aceptada |
 | [0029](0029-herramientas-propias.md) | El usuario puede agregar sus scripts con el instalador y la IA los puede elegir; siempre piden autorización. |
+| [0030](0030-lanzador-con-icono.md) | En Windows el instalador se abre con un `.exe` chico que tiene el ícono de MIIA; el `.cmd` queda como alternativa. |

@@ -19,7 +19,7 @@
   ],
   "dependencies": {"binaries": ["photorec", "findmnt"]},
   "timeout_seconds": 43200,
-  "output": {"format": "text", "max_bytes": 65536, "sensitive": true},
+  "output": {"format": "text", "live": true, "max_bytes": 65536, "sensitive": true},
   "argv": ["--device", "{device}", "--destination", "{destination}", "--area", "{area}"],
   "docs": "PhotoRec en modo guionado (/cmd <dispositivo> partition_none,fileopt,everything,enable,wholespace|freespace,search, según cgsecurity.org/wiki/Scripted_run). Solo lee el origen; escribe en <destino>/recuperado-<fecha>/recup_dir.N. Rechaza un destino en el mismo disco físico o en RAM. Los archivos salen sin nombre original. testdisk (incluye photorec): Arch, Clonezilla, GParted y Kali (no Mint ni Ubuntu)."
 }
