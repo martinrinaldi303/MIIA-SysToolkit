@@ -1,23 +1,25 @@
-# ADR 0015: Memoria cifrada con LUKS
+**English** · [Español](0015-memoria-cifrada.es.md)
 
-## Contexto
+# ADR 0015: Memory encrypted with LUKS
 
-La memoria persistente (ADR 0009) guarda en el USB qué equipos se revisaron y qué se encontró. Si se pierde el USB, eso queda legible. La stdlib de Python no trae cifrado (auditoría §7.2). Martín eligió un contenedor de 1 GB y migrar la memoria actual.
+## Context
 
-## Decisión
+Persistent memory (ADR 0009) stores on the USB drive which computers were checked and what was found. If the USB drive is lost, that is readable. Python's standard library has no encryption (audit §7.2). Martín chose a 1 GB container and migrating the current memory.
 
-- **Contenedor.** `MIIA/data.luks`: un archivo de 1 GB con LUKS2 y ext4 adentro. Lo crea y lo abre `cryptsetup` (`miia/database/encrypted.py`), y se monta en `/run/miia-data` con `nodev,nosuid,noexec`.
-- **Contraseña.** La pide `cryptsetup` en la terminal: MIIA nunca la lee ni la guarda.
-- **Primera vez en Linux.** Si no hay contenedor, MIIA ofrece crearlo, por defecto que no.
-  - Si Martín acepta: escribe el archivo (exFAT no admite archivos dispersos), `luksFormat --verify-passphrase`, ext4, copia `data/` adentro (sin los candados de sesión) y deja la carpeta original como `data.sin-cifrar/`. MIIA no la borra.
-  - Si dice que no, deja `data/.sin-cifrado` y no vuelve a preguntar.
-- **Con contenedor:** lo abre al arrancar. Si la contraseña es incorrecta o falta `cryptsetup` o root, usa memoria temporal en RAM y nunca la carpeta sin cifrar.
-- **Al salir:** desmonta y cierra el contenedor. Si otra MIIA lo está usando, el desmontaje falla y queda abierto para ella.
-- **Sin oferta:** no se ofrece en Tails, con `data_dir` configurado, fuera de la unidad, mientras otra MIIA usa la memoria, ni si faltan `cryptsetup`, `mkfs.ext4` o `mount`.
+## Decision
 
-## Consecuencias
+- **Container.** `MIIA/data.luks`: a 1 GB file with LUKS2 and ext4 inside. `cryptsetup` creates and opens it (`miia/database/encrypted.py`), and it is mounted on `/run/miia-data` with `nodev,nosuid,noexec`.
+- **Password.** `cryptsetup` asks for it in the terminal: MIIA never reads or stores it.
+- **First time on Linux.** If there is no container, MIIA offers to create one, defaulting to no.
+  - If Martín accepts: it writes the file (exFAT does not support sparse files), runs `luksFormat --verify-passphrase`, creates ext4, copies `data/` inside (without the session locks) and leaves the original folder as `data.sin-cifrar/`. MIIA does not delete it.
+  - If he says no, it leaves `data/.sin-cifrado` and does not ask again.
+- **With a container:** it opens it at startup. If the password is wrong or `cryptsetup` or root are missing, it uses temporary memory in RAM and never the unencrypted folder.
+- **On exit:** it unmounts and closes the container. If another MIIA is using it, unmounting fails and it stays open for that one.
+- **Not offered:** on Tails, with a configured `data_dir`, outside the drive, while another MIIA is using the memory, or if `cryptsetup`, `mkfs.ext4` or `mount` are missing.
 
-- Si se olvida la contraseña, la memoria no se recupera.
-- Hace falta root (o `sudo` sin contraseña, como en los live) y `cryptsetup` en la distro. Sin eso, la memoria es temporal mientras exista el contenedor.
-- **Copia sin cifrar:** `data.sin-cifrar/` queda legible hasta que Martín la borre. Borrar un archivo en exFAT no lo sobrescribe, así que los datos podrían recuperarse del USB.
-- **Sin probar en Linux todavía:** los tests usan comandos falsos y prueban la orquestación (orden, recuperación ante errores, nada se pierde).
+## Consequences
+
+- If the password is forgotten, the memory cannot be recovered.
+- Root (or password-less `sudo`, as on live systems) and `cryptsetup` in the distro are required. Without them, memory is temporary for as long as the container exists.
+- **Unencrypted copy:** `data.sin-cifrar/` stays readable until Martín deletes it. Deleting a file on exFAT does not overwrite it, so the data could be recovered from the USB drive.
+- **Not yet tested on Linux:** the tests use fake commands and test the orchestration (order, recovery from errors, nothing is lost).

@@ -1,56 +1,58 @@
-# ADR 0024: El instalador también instala Ventoy
+**English** · [Español](0024-instalador-con-ventoy.es.md)
 
-Estado: **Aceptada** (decisiones de Martín, 2026-12-11). El [ADR 0026](0026-asistente-con-ventanas.md) cambia los puntos 3 y 6. Reemplaza el punto 1 y cierra las "Decisiones abiertas" del [ADR 0018](0018-instalador-de-la-unidad.md). El resto del 0018 sigue vigente.
+# ADR 0024: The installer also installs Ventoy
 
-## Contexto
+Status: **Accepted** (Martín's decisions, 2026-12-11). [ADR 0026](0026-asistente-con-ventanas.md) changes points 3 and 6. It replaces point 1 and closes the "Open decisions" of [ADR 0018](0018-instalador-de-la-unidad.md). The rest of 0018 still applies.
 
-El ADR 0018 proponía un instalador que trabaja sobre un USB que ya tiene Ventoy, y dejaba su instalación en manos del usuario. Martín pidió que cualquiera pueda preparar un pendrive, un SSD o un disco externo: el instalador prepara el entorno, instala Ventoy y todo lo de MIIA, y el usuario agrega las ISO que quiera.
+## Context
 
-## Decisión
+ADR 0018 proposed an installer that works on a USB drive that already has Ventoy, leaving its installation to the user. Martín asked for anyone to be able to prepare a USB stick, an SSD or an external disk: the installer prepares the environment, installs Ventoy and everything MIIA needs, and the user adds whatever ISOs they want.
 
-1. **Ventoy se instala con su herramienta oficial, sin reimplementarla ni distribuirla.**
-   - El instalador baja el release oficial de GitHub (1.1.19, la versión con la que se probó MIIA) y verifica su SHA-256, que está fijo en el código firmado.
-   - Windows: `Ventoy2Disk.exe VTOYCLI /I /PhyDrive:N /FS:EXFAT`. Nunca se usa `/NOUSBCheck`: así Ventoy también se niega si el disco no es USB.
-   - Linux: `Ventoy2Disk.sh -i` (o `-I` para empezar de cero en un disco que ya tenía Ventoy).
-   - MBR por defecto, como Ventoy. GPT solo si el disco supera los 2 TB, que MBR no puede direccionar.
-   - Los códigos de salida de Ventoy no están documentados como contrato. El éxito se confirma leyendo el disco de nuevo: tienen que estar la partición `Ventoy` y la `VTOYEFI`.
+## Decision
 
-2. **Qué discos se ofrecen: solo USB.** Pendrives, SSD y discos externos. Un disco interno no se ofrece nunca, aunque no sea el del sistema. Tampoco:
-   - el disco del sistema, aunque esté en un USB;
-   - el disco desde el que corre el instalador;
-   - un disco en uso (LVM, LUKS, swap o la sesión live que arrancó desde él);
-   - los de solo lectura, los de sectores de 4096 bytes (Ventoy no los admite) y los de menos de 4 GB.
+1. **Ventoy is installed with its official tool, without reimplementing or redistributing it.**
+   - The installer downloads the official GitHub release (1.1.19, the version MIIA was tested with) and checks its SHA-256, which is fixed in the signed code.
+   - Windows: `Ventoy2Disk.exe VTOYCLI /I /PhyDrive:N /FS:EXFAT`. `/NOUSBCheck` is never used: that way Ventoy itself also refuses if the disk is not USB.
+   - Linux: `Ventoy2Disk.sh -i` (or `-I` to start from scratch on a disk that already had Ventoy).
+   - MBR by default, like Ventoy. GPT only if the disk is larger than 2 TB, which MBR cannot address.
+   - Ventoy's exit codes are not documented as a contract. Success is confirmed by reading the disk again: the `Ventoy` and `VTOYEFI` partitions must be there.
 
-   Los que quedan afuera se listan con el motivo.
+2. **Which disks are offered: USB only.** USB sticks, SSDs and external disks. An internal disk is never offered, even if it is not the system disk. Nor are:
+   - the system disk, even if it is on USB;
+   - the disk the installer runs from;
+   - a disk in use (LVM, LUKS, swap or the live session that booted from it);
+   - read-only disks, disks with 4096-byte sectors (Ventoy does not support them) and disks smaller than 4 GB.
 
-3. **Borrar pide confirmación fuerte.** Se muestra qué tiene el disco y hay que escribir su modelo. Justo antes de borrar se vuelven a leer los discos: si el elegido cambió de número, modelo, tamaño o serie, se cancela.
+   The excluded ones are listed with the reason.
 
-4. **Si el disco ya tiene Ventoy, no se borra nada.** Por defecto se instala o actualiza MIIA conservando las ISO, la memoria (`data/`), `config/miia.toml` y el resto de los archivos. Actualizar Ventoy es una pregunta aparte, y empezar de cero es una opción explícita.
+3. **Erasing requires a strong confirmation.** The disk's contents are shown and its model has to be typed. Right before erasing, the disks are read again: if the chosen one changed number, model, size or serial, it is cancelled.
 
-5. **Windows: Python embebible oficial** de python.org, dentro del paquete. Linux: el `python3` de la distro (3.12 o superior, igual que MIIA). Una sola lógica y solo stdlib.
+4. **If the disk already has Ventoy, nothing is erased.** By default MIIA is installed or updated keeping the ISOs, the memory (`data/`), `config/miia.toml` and every other file. Updating Ventoy is a separate question, and starting from scratch is an explicit option.
 
-6. **Interfaz de texto,** como MIIA. El Python embebible no trae `tkinter`.
+5. **Windows: official embeddable Python** from python.org, inside the package. Linux: the distro's `python3` (3.12 or later, same as MIIA). A single logic and standard library only.
 
-7. **Paquete de release** (`deploy/make_release.py`): un zip con el instalador, el runtime firmado, `llama-server`, los programas portables y la inyección. Un manifiesto firmado cubre todos los archivos, y el instalador lo verifica antes de escribir nada.
-   - Se firma con la misma clave del runtime (ADR 0014). La clave pública está fija en el instalador.
-   - **Límite:** quien modifique el zip puede modificar también el instalador. Por eso hay que comparar el SHA-256 del zip con el publicado en la página del release.
+6. **Text interface,** like MIIA. Embeddable Python does not ship `tkinter`.
 
-8. **Se baja solo lo que falta:** Ventoy y el modelo de IA elegido, con reanudación y SHA-256. Si los archivos ya están en `descargas/`, junto al instalador, funciona sin Internet. La IA es opcional.
+7. **Release package** (`deploy/make_release.py`): a zip with the installer, the signed runtime, `llama-server`, the portable programs and the injection. A signed manifest covers every file, and the installer verifies it before writing anything.
+   - It is signed with the same key as the runtime (ADR 0014). The public key is fixed in the installer.
+   - **Limit:** anyone who modifies the zip can also modify the installer. That is why the zip's SHA-256 has to be compared with the one published on the release page.
 
-9. **ISO.** El instalador no baja ISO. Muestra qué dice la matriz de cada una que encuentra en la unidad y puede copiar las que el usuario tenga. `ventoy.json` lleva siempre los comodines de las familias probadas, aunque el disco esté vacío: una ISO agregada después recibe el comando `miia` sin volver a correr el instalador.
+8. **Only what is missing is downloaded:** Ventoy and the chosen AI model, with resume and SHA-256. If the files are already in `descargas/`, next to the installer, it works without Internet. The AI is optional.
 
-10. **La partición de arranque (`VTOYEFI`) queda protegida de un formateo por error** (2026-12-11: pasó con el USB real).
-    - Un disco se reconoce como de Ventoy por la posición y el tamaño de sus particiones, igual que lo hace Ventoy, **no por la etiqueta**. Si la partición de arranque fue formateada, el disco sigue siendo de Ventoy y tiene los archivos del usuario: se ofrece repararlo, no borrarlo.
-    - Actualizar Ventoy reescribe esa partición, pero en Windows no repone su tipo `EF`, y sin él Windows la muestra como si fuera otro pendrive. El instalador lo repone (`diskpart`, `set id=EF`; en Linux, `sfdisk --part-type`) y le quita la letra.
+9. **ISOs.** The installer does not download ISOs. It shows what the matrix says about each one it finds on the drive and can copy whatever the user has. `ventoy.json` always carries the wildcards of the tested families, even if the disk is empty: an ISO added later gets the `miia` command without running the installer again.
 
-## Fuera de esta decisión
+10. **The boot partition (`VTOYEFI`) is protected from an accidental format** (2026-12-11: it happened with the real USB drive).
+    - A disk is recognized as Ventoy's by the position and size of its partitions, the same way Ventoy does it, **not by the label**. If the boot partition was formatted, the disk is still Ventoy's and holds the user's files: repairing it is offered, not erasing it.
+    - Updating Ventoy rewrites that partition, but on Windows it does not restore its `EF` type, and without it Windows shows it as if it were another USB stick. The installer restores it (`diskpart`, `set id=EF`; on Linux, `sfdisk --part-type`) and removes its drive letter.
 
-- **M3 (persistencia):** para después. La memoria de MIIA no la necesita.
-- **Windows PE:** después del instalador, reusando el mismo Python embebible.
+## Out of scope
 
-## Consecuencias
+- **M3 (persistence):** later. MIIA's memory does not need it.
+- **Windows PE:** after the installer, reusing the same embeddable Python.
 
-- Hace falta ser administrador (Windows, con UAC) o root (Linux).
-- Al publicar una versión nueva de Ventoy hay que cambiar la versión y los dos SHA-256 en `installer/ventoy.py`, y volver a probar.
-- El paquete redistribuye programas GPL de Debian: los textos de las licencias y `FUENTES.txt` (ADR 0023) van adentro.
-- **Tests:** con listas de discos falsas, con un servidor HTTP local para las descargas y con un sistema falso para el flujo completo. La prueba real se hace en una VM con un disco virtual vacío, nunca en el disco 0 ni en el USB de uso diario.
+## Consequences
+
+- Administrator (Windows, with UAC) or root (Linux) rights are required.
+- When a new Ventoy version is published, the version and both SHA-256 in `installer/ventoy.py` have to be changed and tested again.
+- The package redistributes GPL programs from Debian: the license texts and `FUENTES.txt` (ADR 0023) go inside.
+- **Tests:** with fake disk lists, with a local HTTP server for downloads and with a fake system for the complete flow. The real test is done in a VM with an empty virtual disk, never on disk 0 or on the everyday USB drive.

@@ -1,19 +1,21 @@
-# ADR 0011: La IA explica los resultados (`/explicar`)
+**English** · [Español](0011-ia-explica-resultados.es.md)
 
-## Contexto
+# ADR 0011: The AI explains the results (`/explicar`)
 
-Hasta el ADR 0010 el modelo solo elegía la intención. Lo que más le sirve a un técnico es que alguien le interprete la salida: un informe SMART, un error del journal, el resultado de `fsck`. Esa salida es **dato no confiable**: puede traer texto armado para engañar al modelo (por ejemplo un nombre de archivo o una línea de log con instrucciones).
+## Context
 
-## Decisión
+Up to ADR 0010 the model only chose the intent. What helps a technician most is someone interpreting the output: a SMART report, a journal error, the result of `fsck`. That output is **untrusted data**: it may carry text crafted to trick the model (for example a file name or a log line with instructions).
 
-1. **A pedido.** El comando `/explicar` explica el resultado de la última operación. Con la IA activa, MIIA lo ofrece después de cada resultado; sin IA, avisa cómo activarla. No se explica nada automáticamente.
-2. **Mismo texto que ve el usuario.** Al modelo le llega el resumen o la vista legible de cada paso que corrió (no los cancelados ni denegados), sanitizado con `sanitize_text`, sin `<<<`/`>>>` para que no pueda cerrar el bloque, recortado según el contexto del perfil (unos 2,5 caracteres por token, descontando 1400 tokens para instrucciones y respuesta) y delimitado entre `<<<SALIDA` y `SALIDA>>>`. El pedido original va entre `<<<PEDIDO` y `PEDIDO>>>`. El prompt dice que lo de adentro son datos y no órdenes.
-3. **Respuesta restringida** por `json_schema`: `{"explanation": string, "next": [id, …]}`, sin otros campos. `next` solo admite ids de intenciones disponibles en el entorno y **nunca** las que tienen herramientas R4. Python vuelve a validar, descarta ids desconocidos o repetidos, sanitiza el texto y lo corta a 1500 caracteres.
-4. **Nada se ejecuta.** La explicación se muestra con la etiqueta "Explicación de la IA (puede equivocarse; no ejecuta nada)". Los próximos pasos se muestran como el resumen de la intención; el usuario decide si los pide, y pasan por el planificador y la política como cualquier pedido.
-5. **Registro.** La auditoría anota `explained` (herramientas y próximos pasos sugeridos), no el texto. Si el modelo falla, se anota `llm_error` y MIIA sigue.
+## Decision
 
-## Consecuencias
+1. **On request.** The `/explicar` command explains the result of the last operation. With the AI active, MIIA offers it after each result; without the AI, it says how to turn it on. Nothing is explained automatically.
+2. **The same text the user sees.** The model receives the summary or readable view of each step that ran (not cancelled or denied ones), sanitized with `sanitize_text`, without `<<<`/`>>>` so it cannot close the block, trimmed to the profile's context (about 2.5 characters per token, minus 1400 tokens for instructions and answer) and delimited between `<<<SALIDA` and `SALIDA>>>`. The original request goes between `<<<PEDIDO` and `PEDIDO>>>`. The prompt says that what is inside is data, not orders.
+3. **Constrained answer** with `json_schema`: `{"explanation": string, "next": [id, …]}`, with no other fields. `next` only accepts ids of intents available in the environment and **never** those whose tools are R4. Python validates again, drops unknown or repeated ids, sanitizes the text and cuts it to 1500 characters.
+4. **Nothing runs.** The explanation is shown with the label "AI explanation (may be wrong; runs nothing)". The next steps are shown as the intent's summary; the user decides whether to ask for them, and they go through the planner and the policy like any request.
+5. **Logging.** The audit log records `explained` (tools and suggested next steps), not the text. If the model fails, `llm_error` is recorded and MIIA carries on.
 
-- La explicación puede estar mal: el modelo es chico (1,5 a 8 B) y solo ve una parte de la salida si es larga.
-- Una salida hostil puede sesgar la explicación, pero no puede producir comandos ni acciones: el formato no lo permite y los próximos pasos son ids del catálogo.
-- Implementación: `miia/ai/explainer.py`, `AiView.explain` y `/explicar` en la TUI; tests en `tests/test_explainer.py` y `tests/test_llm.py` (`ExplainTui`).
+## Consequences
+
+- The explanation can be wrong: the model is small (1.5 to 8 B) and sees only part of the output if it is long.
+- Hostile output can bias the explanation, but it cannot produce commands or actions: the format does not allow it and the next steps are catalog ids.
+- Implementation: `miia/ai/explainer.py`, `AiView.explain` and `/explicar` in the TUI; tests in `tests/test_explainer.py` and `tests/test_llm.py` (`ExplainTui`).

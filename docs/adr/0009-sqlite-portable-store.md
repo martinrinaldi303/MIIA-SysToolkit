@@ -1,35 +1,37 @@
-# ADR 0009: SQLite en la unidad, con journal de rollback y degradación a memoria temporal
+**English** · [Español](0009-sqlite-portable-store.es.md)
 
-## Contexto
-La memoria tiene que estar en la unidad y sobrevivir a reinicios y cambios de distro (Kali hoy, Arch mañana). La unidad es un USB 2.0 con la partición de datos en exFAT. Se puede desenchufar en cualquier momento y puede montarse de solo lectura, o no montarse, según la ISO (ver `ventoy-integration.md`). Lo que dice la documentación oficial de SQLite, consultada el 2026-12-08:
+# ADR 0009: SQLite on the drive, with a rollback journal and fallback to temporary memory
 
-- **WAL** (sqlite.org/wal.html): todos los procesos tienen que estar en el mismo equipo. Usa un archivo `-shm` mapeado en memoria, en el directorio de la base. El `-wal` es parte del estado persistente: si se separa de la base, se pueden perder transacciones confirmadas o corromperse el archivo. Para medios de solo lectura se recomienda volver a `journal_mode=DELETE`.
-- **Journal de rollback** (sqlite.org/howtocorrupt.html): después de un corte, el journal "caliente" se aplica solo en el siguiente acceso. Si se borra o se renombra, la base se puede corromper. Copiar la base sin su journal mientras hay una escritura en curso da una copia inconsistente.
-- **Unidades USB** (howtocorrupt §3.1): muchas avisan que un sync terminó antes de que el dato esté en la flash. SQLite no lo puede detectar. Sacar la unidad mientras parpadea, justo después de un COMMIT, suele corromper la base.
-- **`synchronous`** (sqlite.org/pragma.html): en modo rollback, FULL es el valor por defecto. EXTRA además sincroniza el directorio después de borrar el journal, así que un commit no se revierte por un corte de luz posterior.
-- **`quick_check`** es O(N) y no revisa índices contra tablas. `integrity_check` es O(N log N). `foreign_keys` viene apagado y se activa por conexión. `user_version` es un entero libre en la cabecera.
-- **Backup online** (sqlite.org/backup.html): genera una instantánea consistente aunque haya escrituras de otras conexiones; en ese caso reinicia la copia. Python lo expone como `sqlite3.Connection.backup`.
+## Context
+Memory has to live on the drive and survive reboots and distro changes (Kali today, Arch tomorrow). The drive is USB 2.0 with an exFAT data partition. It can be unplugged at any moment and, depending on the ISO, it may be mounted read-only or not mounted at all (see `ventoy-integration.md`). What the official SQLite documentation says, checked on 2026-12-08:
 
-## Decisión
-- **SQLite** (`sqlite3` de la stdlib) en `MIIA/data/db/miia.sqlite3`, un solo archivo para todas las distros. El esquema no depende de la distro ni del modelo de IA.
-- **`journal_mode=DELETE` y `synchronous=EXTRA`, no WAL.** Motivos: no hace falta concurrencia entre procesos (se arranca una distro por vez); en reposo queda un solo archivo, sin `-wal` ni `-shm` que puedan separarse; y funciona igual si otra ISO monta la partición de solo lectura. El volumen de escritura es bajo (decenas de filas por sesión), así que el costo de EXTRA no importa.
-- **Cada conexión** activa `PRAGMA foreign_keys=ON` y `busy_timeout=5000`. Las escrituras son transacciones cortas con `BEGIN IMMEDIATE`; nunca se deja una transacción abierta esperando al usuario.
-- **Al abrir:** comprobar que se puede escribir en el directorio, correr `quick_check` y leer `user_version`.
-  - `quick_check` falla → no se toca el archivo (ni se borra ni se "repara"), se avisa y se sigue en **memoria temporal**.
-  - `user_version` mayor que el que conoce este MIIA (base de una versión más nueva) → no se escribe y se sigue en memoria temporal.
-  - `user_version` menor → **backup** con la API online en `data/db/backups/` y después cada migración en su propia transacción. Si una falla, se hace rollback y queda la versión anterior.
-- **Memoria temporal** (`:memory:`, mismo esquema y misma API) cuando no hay dónde escribir: Tails (que por defecto no escribe en la unidad), directorio sin permiso de escritura, base dañada o de otra versión. La interfaz muestra el estado y el motivo. Si `sqlite3` no se puede importar (Python sin el módulo), la persistencia queda **no disponible** y MIIA sigue funcionando sin ella.
-- **Desconexión durante la sesión:** cualquier `sqlite3.Error` u `OSError` al escribir pasa el almacén a **degradado**. Deja de escribir, avisa una sola vez y la sesión sigue: el informe en memoria no se pierde.
-- **Sesiones abiertas de un arranque anterior** se marcan como `interrupted` al abrir una sesión nueva. Si hubiera dos MIIA a la vez sobre la misma base, el segundo marcaría al primero como interrumpido. Eso no pierde datos: al cerrarse, el primero pasa a `closed`.
-- **Privacidad:** la base guarda el pedido del usuario y la salida de las herramientas siempre redactados (MAC y claves sensibles) y sanitizados, con un tamaño máximo. Las herramientas con `output.sensitive` (p. ej. SMART, con números de serie) guardan solo los campos de resumen del manifiesto. No se guardan contraseñas, tokens ni claves.
-- **Invariantes en la base, no solo en el código:**
-  - Un diagnóstico `observed` solo puede venir de una herramienta o del usuario, nunca del LLM.
-  - Una solución solo pasa a `verified` si existe feedback del usuario que diga que funcionó (lo controla un trigger).
-  - El conocimiento `validated` solo puede venir de una solución verificada.
-- Sin `STRICT` ni funciones JSON1 en las restricciones, para no depender de versiones recientes de SQLite en ISOs que todavía no se verificaron.
+- **WAL** (sqlite.org/wal.html): all processes must be on the same machine. It uses a memory-mapped `-shm` file in the database directory. The `-wal` file is part of the persistent state: if it gets separated from the database, committed transactions can be lost or the file can be corrupted. For read-only media, switching back to `journal_mode=DELETE` is recommended.
+- **Rollback journal** (sqlite.org/howtocorrupt.html): after a power loss, the "hot" journal is applied only on the next access. If it is deleted or renamed, the database can become corrupt. Copying the database without its journal while a write is in progress produces an inconsistent copy.
+- **USB drives** (howtocorrupt §3.1): many report a sync as finished before the data reaches the flash. SQLite cannot detect this. Removing the drive while it blinks, right after a COMMIT, often corrupts the database.
+- **`synchronous`** (sqlite.org/pragma.html): in rollback mode, FULL is the default. EXTRA also syncs the directory after deleting the journal, so a later power loss does not roll back a commit.
+- **`quick_check`** is O(N) and does not check indexes against tables. `integrity_check` is O(N log N). `foreign_keys` is off and is enabled per connection. `user_version` is a free integer in the header.
+- **Online backup** (sqlite.org/backup.html): produces a consistent snapshot even with writes from other connections; in that case it restarts the copy. Python exposes it as `sqlite3.Connection.backup`.
 
-## Consecuencias
-- **Sin verificar:** que el `python3` de cada ISO incluya el módulo `sqlite3`, la versión de SQLite que trae cada una, y que los locks POSIX funcionen sobre el exFAT montado por cada ISO. Se suma al checklist de la Fase 2 (`docs/usage.md`) y a `compatibility-matrix.md`.
-- **Riesgo residual:** sacar la unidad justo después de un commit puede corromper la base aunque se use EXTRA, porque los USB mienten sobre el sync. Lo mitigan `quick_check` al abrir, los backups antes de migrar y el backup a pedido. No se puede eliminar del todo.
-- **Cifrado:** la stdlib no trae cifrado de SQLite (SQLCipher es una dependencia externa). Queda para la Fase 7: o se cifra el volumen o se cifran campos con una clave del usuario. Mientras tanto se minimiza lo que se guarda.
-- Una base compartida por varios entornos a la vez (dos VMs sobre el mismo USB) **no** está soportada: los locks de SQLite solo valen dentro de un mismo sistema.
+## Decision
+- **SQLite** (the standard library's `sqlite3`) in `MIIA/data/db/miia.sqlite3`, a single file for every distro. The schema depends neither on the distro nor on the AI model.
+- **`journal_mode=DELETE` and `synchronous=EXTRA`, not WAL.** Reasons: there is no need for concurrency between processes (one distro boots at a time); at rest there is a single file, with no `-wal` or `-shm` that could be separated; and it works the same if another ISO mounts the partition read-only. Write volume is low (tens of rows per session), so the cost of EXTRA does not matter.
+- **Every connection** enables `PRAGMA foreign_keys=ON` and `busy_timeout=5000`. Writes are short transactions with `BEGIN IMMEDIATE`; a transaction is never left open waiting for the user.
+- **On open:** check that the directory is writable, run `quick_check` and read `user_version`.
+  - `quick_check` fails → the file is not touched (neither deleted nor "repaired"), the user is warned and MIIA continues in **temporary memory**.
+  - `user_version` higher than this MIIA knows (a database from a newer version) → nothing is written and MIIA continues in temporary memory.
+  - `user_version` lower → **backup** with the online API into `data/db/backups/`, then each migration in its own transaction. If one fails, it rolls back and the previous version remains.
+- **Temporary memory** (`:memory:`, same schema and same API) when there is nowhere to write: Tails (which by default does not write to the drive), a directory without write permission, a damaged database or one from another version. The interface shows the state and the reason. If `sqlite3` cannot be imported (Python without the module), persistence is **unavailable** and MIIA keeps working without it.
+- **Disconnection during the session:** any `sqlite3.Error` or `OSError` on write switches the store to **degraded**. It stops writing, warns once and the session continues: the in-memory report is not lost.
+- **Sessions left open by a previous boot** are marked `interrupted` when a new session opens. If two MIIA instances ran at once on the same database, the second would mark the first as interrupted. That loses no data: when the first one closes, it becomes `closed`.
+- **Privacy:** the database stores the user's request and the tools' output always redacted (MACs and sensitive keys) and sanitized, with a maximum size. Tools with `output.sensitive` (e.g. SMART, with serial numbers) store only the manifest's summary fields. No passwords, tokens or keys are stored.
+- **Invariants in the database, not only in the code:**
+  - An `observed` diagnosis can only come from a tool or the user, never from the LLM.
+  - A solution becomes `verified` only if there is user feedback saying it worked (enforced by a trigger).
+  - `validated` knowledge can only come from a verified solution.
+- No `STRICT` and no JSON1 functions in constraints, so as not to depend on recent SQLite versions on ISOs not yet verified.
+
+## Consequences
+- **Not yet verified:** that each ISO's `python3` includes the `sqlite3` module, the SQLite version each one ships, and that POSIX locks work on the exFAT as mounted by each ISO. This is added to the Phase 2 checklist (`docs/usage.md`) and to `compatibility-matrix.md`.
+- **Residual risk:** removing the drive right after a commit can corrupt the database even with EXTRA, because USB drives lie about sync. `quick_check` on open, backups before migrating and on-demand backups mitigate it. It cannot be eliminated entirely.
+- **Encryption:** the standard library has no SQLite encryption (SQLCipher is an external dependency). It is left for Phase 7: either the volume is encrypted or fields are encrypted with a user key. Meanwhile, what is stored is kept to a minimum.
+- A database shared by several environments at once (two VMs on the same USB drive) is **not** supported: SQLite locks only work within a single system.

@@ -1,39 +1,41 @@
-# ADR 0013: Instalar entornos gráficos
+**English** · [Español](0013-instalar-entornos-graficos.es.md)
 
-## Contexto
+# ADR 0013: Installing desktop environments
 
-Martín pidió (2026-12-10) que MIIA pueda instalar los distintos entornos gráficos en Linux, "como Arch": el live de Arch arranca sin escritorio. Eligió que sirva para la sesión live y para un Linux instalado, y que los paquetes salgan de Internet o del USB. Hasta ahora ninguna herramienta dependía de Internet ni instalaba paquetes.
+## Context
 
-## Decisión
+Martín asked (2026-12-10) for MIIA to be able to install the different Linux desktop environments, "like Arch": the Arch live image boots without a desktop. He chose to have it work both for the live session and for an installed Linux, with packages coming from the Internet or from the USB drive. Until then, no tool depended on the Internet or installed packages.
 
-Herramienta `system.desktop_install` (R3, root), intención `system.desktop_install`.
+## Decision
 
-- **Escritorios:** XFCE, KDE Plasma, GNOME, MATE y LXQt.
-- **Paquetes por familia:**
-  - Arch (pacman): `xfce4 xfce4-goodies`, `plasma-meta`, `gnome`, `mate mate-extra`, `lxqt`, más Xorg, `xorg-xinit` y la pantalla de inicio.
-  - Kali: `kali-desktop-*`; para LXQt, `task-lxqt-desktop`, porque Kali no tiene metapaquete propio.
+Tool `system.desktop_install` (R3, root), intent `system.desktop_install`.
+
+- **Desktops:** XFCE, KDE Plasma, GNOME, MATE and LXQt.
+- **Packages per family:**
+  - Arch (pacman): `xfce4 xfce4-goodies`, `plasma-meta`, `gnome`, `mate mate-extra`, `lxqt`, plus Xorg, `xorg-xinit` and the display manager.
+  - Kali: `kali-desktop-*`; for LXQt, `task-lxqt-desktop`, because Kali has no metapackage of its own.
   - Debian: `task-*-desktop`.
-  - Ubuntu y Mint: `xubuntu-desktop`, `kubuntu-desktop`, `ubuntu-desktop`, `ubuntu-mate-desktop`, `lubuntu-desktop`.
-  - Fedora (dnf): los grupos de entorno `@*-desktop-environment` y `@workstation-product-environment`.
-  - Los nombres de Kali, Debian y Ubuntu se verificaron en sus páginas oficiales; los de Arch y Fedora, todavía no (sus sitios bloquearon la consulta automática).
-- **Destino:**
-  - `live` instala en la sesión, en RAM, y se pierde al reiniciar. En el live de Arch se agranda el `cowspace` si hace falta, y solo se ofrecen XFCE, MATE y LXQt: corre como root sin pantalla de inicio y se abre con `startx`.
-  - `disco` instala dentro de un Linux montado en `/mnt`, `/media` o `/run/media`, con `chroot` y los `/dev`, `/proc`, `/sys` y `/run` del live. Después habilita la pantalla de inicio y `graphical.target`.
-- **Origen:**
-  - `internet` usa los repositorios oficiales: es la primera herramienta que necesita red, y lo avisa.
-  - `usb` usa los paquetes guardados en `MIIA/packages/<distro>/<escritorio>/`. Antes de instalar verifica `SHA256SUMS`, y si algo no coincide no instala.
-  - `auto` usa el USB si hay paquetes y, si no, Internet.
-- **`descargar`:** baja los paquetes al USB desde un live con Internet, primero en `.partial` y renombrando al terminar. Con pacman baja todas las dependencias, con una base vacía y un índice `repo-add`; los `:` de los nombres se cambian por `_` porque exFAT no los acepta. Con apt y dnf baja solo lo que le falta a ese live.
-- **Seguridad:**
-  - `os-release`, que puede venir de un disco no confiable, se lee como texto y se valida: nunca se ejecuta.
-  - La salida completa queda en `/tmp/miia-escritorio.*.log` y MIIA muestra un resumen.
-  - No está disponible en Tails (`supported_environments`).
+  - Ubuntu and Mint: `xubuntu-desktop`, `kubuntu-desktop`, `ubuntu-desktop`, `ubuntu-mate-desktop`, `lubuntu-desktop`.
+  - Fedora (dnf): the environment groups `@*-desktop-environment` and `@workstation-product-environment`.
+  - The Kali, Debian and Ubuntu names were verified on their official pages; the Arch and Fedora ones not yet (their sites blocked automated lookups).
+- **Target:**
+  - `live` installs into the session, in RAM, and is lost on reboot. On the Arch live image the `cowspace` is enlarged if needed, and only XFCE, MATE and LXQt are offered: it runs as root without a display manager and is opened with `startx`.
+  - `disco` (disk) installs inside a Linux mounted under `/mnt`, `/media` or `/run/media`, with `chroot` and the live system's `/dev`, `/proc`, `/sys` and `/run`. Afterwards it enables the display manager and `graphical.target`.
+- **Source:**
+  - `internet` uses the official repositories: it is the first tool that needs the network, and it says so.
+  - `usb` uses the packages saved in `MIIA/packages/<distro>/<desktop>/`. Before installing it checks `SHA256SUMS`, and if anything does not match it does not install.
+  - `auto` uses the USB drive if there are packages and the Internet otherwise.
+- **`descargar` (download):** downloads the packages to the USB drive from a live system with Internet, first as `.partial` and renaming when finished. With pacman it downloads every dependency, using an empty database and a `repo-add` index; the `:` in file names is replaced by `_` because exFAT does not accept it. With apt and dnf it downloads only what that live system is missing.
+- **Security:**
+  - `os-release`, which may come from an untrusted disk, is read as text and validated: it is never executed.
+  - The full output goes to `/tmp/miia-escritorio.*.log` and MIIA shows a summary.
+  - It is not available on Tails (`supported_environments`).
 
-## Consecuencias
+## Consequences
 
-- Es la primera excepción a "nada depende de Internet": se usa solo si el usuario la elige o si no hay paquetes en el USB.
-- El repositorio local de pacman no está firmado (`SigLevel = Never`) y los `.deb` y `.rpm` locales tampoco se verifican con GPG. La integridad depende de `SHA256SUMS`, que está en el mismo USB: la misma limitación que el runtime (auditoría §7, firma pendiente).
-- Instalar en el live de Arch sin actualizar todo el sistema puede chocar con versiones viejas de la ISO. Se actualiza primero `archlinux-keyring` y se instala con `--needed`.
-- Los paquetes de apt y dnf bajados en un live pueden no alcanzar para un sistema instalado con menos paquetes.
-- KDE y GNOME en un live necesitan unos 4,5 GB de RAM libre.
-- **Sin probar en Linux todavía:** los tests corren el script con `--dry-run` (plan por distro y validación de argumentos). La primera prueba real la hace Martín en su equipo.
+- It is the first exception to "nothing depends on the Internet": it is used only if the user chooses it or if there are no packages on the USB drive.
+- The local pacman repository is not signed (`SigLevel = Never`) and the local `.deb` and `.rpm` files are not verified with GPG either. Integrity depends on `SHA256SUMS`, which lives on the same USB drive: the same limitation as the runtime (audit §7, signing pending).
+- Installing on the Arch live system without updating the whole system can clash with the ISO's older versions. `archlinux-keyring` is updated first and installation uses `--needed`.
+- apt and dnf packages downloaded on a live system may not be enough for an installed system with fewer packages.
+- KDE and GNOME on a live system need about 4.5 GB of free RAM.
+- **Not yet tested on Linux:** the tests run the script with `--dry-run` (plan per distro and argument validation). Martín does the first real test on his computer.

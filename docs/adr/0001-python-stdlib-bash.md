@@ -1,15 +1,17 @@
-# ADR 0001: Núcleo Python solo con stdlib (≥ 3.12) + herramientas en Bash
+**English** · [Español](0001-python-stdlib-bash.es.md)
 
-## Contexto
-Las ISO live no tienen pip ni Internet y no se pueden modificar. Se verificó python3 en Arch (3.14.6), Clonezilla (3.14.6), GParted (3.13.9), Kali (3.14.7), Mint (3.12.3) y Ubuntu (3.14.3). Ver `docs/compatibility-matrix.md`.
+# ADR 0001: Python core with the standard library only (≥ 3.12) + tools in Bash
 
-## Decisión
-- Núcleo, IA, política, informes y TUI en Python **usando solo la stdlib**, con compatibilidad mínima **3.12** (el piso verificado). La configuración usa `tomllib`.
-- Los diagnósticos del sistema van en Bash cuando envuelven utilidades del sistema. Si el parseo es complejo, se usa Python con `-I`.
-- C++ no entra. Solo se reconsidera si una medición demuestra un cuello de botella.
-- Tests con `unittest` (stdlib), sin pytest.
+## Context
+Live ISOs have no pip and no Internet, and they cannot be modified. python3 was verified on Arch (3.14.6), Clonezilla (3.14.6), GParted (3.13.9), Kali (3.14.7), Mint (3.12.3) and Ubuntu (3.14.3). See `docs/compatibility-matrix.md`.
 
-## Consecuencias
-- No hay dependencias externas, así que no hay vendoring ni conflictos con el Python de la ISO.
-- Hay que escribir un validador mínimo de JSON Schema (`miia/core/schema.py`) en lugar de usar `jsonschema`.
-- La TUI no usa curses (falta o está limitado en algunas builds) ni `rich`: es un REPL con ANSI opcional.
+## Decision
+- Core, AI, policy, reports and TUI in Python **using only the standard library**, with **3.12** as the minimum version (the verified floor). Configuration uses `tomllib`.
+- System diagnostics are written in Bash when they wrap system utilities. When parsing is complex, Python with `-I` is used.
+- C++ is out. It will only be reconsidered if a measurement shows a bottleneck.
+- Tests use `unittest` (standard library), not pytest.
+
+## Consequences
+- There are no external dependencies, so there is no vendoring and no conflict with the ISO's Python.
+- A minimal JSON Schema validator (`miia/core/schema.py`) has to be written instead of using `jsonschema`.
+- The TUI uses neither curses (missing or limited in some builds) nor `rich`: it is a REPL with optional ANSI.

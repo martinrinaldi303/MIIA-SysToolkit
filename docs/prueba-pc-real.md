@@ -1,52 +1,54 @@
-# Pruebas en un equipo real
+**English** · [Español](prueba-pc-real.es.md)
 
-Dos pruebas que en VM no se pueden hacer bien. Se usa la unidad Ventoy con MIIA y un equipo real arrancado desde el USB. No hace falta Internet.
+# Tests on real hardware
 
-## 1. Pasar de una distro a otra con la memoria
+Two tests that cannot be done properly in a VM. They use the Ventoy drive with MIIA and a real computer booted from the USB drive. No Internet is needed.
 
-**Qué se busca.** Que dos distros distintas, en el mismo equipo, compartan la memoria y reconozcan que es el mismo equipo.
+## 1. Moving from one distro to another with the memory
 
-En VM ya funcionó: Arch, Kali y Fedora compartieron la base. Pero la huella del equipo (`host_fingerprint`) mezcla fabricante y modelo (DMI) con las MAC de las placas de red físicas, y en un equipo real puede cambiar entre distros:
+**Goal.** Two different distros, on the same computer, sharing the memory and recognizing that it is the same computer.
 
-- si una distro no carga el driver de la placa Wi-Fi (falta el firmware), esa MAC no aparece;
-- si NetworkManager usa una MAC aleatoria al buscar redes, la MAC que se lee es otra.
+It already worked in a VM: Arch, Kali and Fedora shared the database. But the computer's fingerprint (`host_fingerprint`) mixes manufacturer and model (DMI) with the MAC addresses of the physical network cards, and on a real computer it may change between distros:
 
-Pasos:
+- if a distro does not load the Wi-Fi card driver (missing firmware), that MAC does not show up;
+- if NetworkManager uses a random MAC when scanning for networks, the MAC that is read is a different one.
 
-1. Arrancar **Arch** desde Ventoy y abrir MIIA con `miia`.
-2. Pedir «chequeo general» y después «informe del equipo». Contestar el feedback cuando lo pregunte.
-3. Escribir `/persistencia` y anotar el **id del equipo** y la cantidad de sesiones. Salir con `salir`.
-4. Apagar. Arrancar **Kali** (o Ubuntu 26.10) desde Ventoy y abrir MIIA.
-5. Escribir `/persistencia`: el **id del equipo tiene que ser el mismo**, y tienen que aparecer las sesiones de Arch.
-6. Escribir `/memoria`: tienen que aparecer las experiencias del paso 2.
-7. Repetir los pasos 4 y 5 con el **Wi-Fi conectado** y con el **Wi-Fi apagado**.
+Steps:
 
-**Qué anotar.** Las distros probadas, si el id coincidió y, si no coincidió, en qué caso (Wi-Fi conectado o apagado, distro).
+1. Boot **Arch** from Ventoy and open MIIA with `miia`.
+2. Ask for «chequeo general» (general check) and then «informe del equipo» (computer report). Answer the feedback when asked.
+3. Type `/persistencia` and write down the **computer id** and the number of sessions. Leave with `salir`.
+4. Shut down. Boot **Kali** (or Ubuntu 26.10) from Ventoy and open MIIA.
+5. Type `/persistencia`: the **computer id must be the same**, and the Arch sessions must appear.
+6. Type `/memoria`: the experiences from step 2 must appear.
+7. Repeat steps 4 and 5 with **Wi-Fi connected** and with **Wi-Fi off**.
 
-## 2. Tiempos de la IA y aciertos por perfil
+**What to write down.** The distros tested, whether the id matched and, if it did not, in which case (Wi-Fi connected or off, distro).
 
-**Qué se busca.** Medir en hardware real cuánto tarda la IA y cuántos pedidos entiende bien, para fijar el umbral mínimo de aciertos de cada perfil (roadmap, Fase 4). El perfil (Lite, Medium o Advanced) lo elige MIIA según la memoria del equipo.
+## 2. AI timings and accuracy per profile
 
-En una terminal de la distro arrancada desde Ventoy:
+**Goal.** Measure on real hardware how long the AI takes and how many requests it understands correctly, to set the minimum accuracy threshold for each profile (roadmap, Phase 4). MIIA picks the profile (Lite, Medium or Advanced) according to the computer's memory.
+
+In a terminal of the distro booted from Ventoy:
 
 ```sh
 time miia --eval-intents rules | tail -n 3
 time miia --eval-intents llm
 ```
 
-El segundo comando:
+The second command:
 
-- verifica el modelo, lo carga y lo prepara;
-- pasa todas las frases de `eval/intents.eval.json`;
-- muestra el tiempo de cada etapa, el tiempo por pedido y el puntaje.
+- verifies the model, loads it and warms it up;
+- runs every phrase in `eval/intents.eval.json`;
+- shows the time of each stage, the time per request and the score.
 
-Tarda: la verificación lee el modelo entero desde el USB.
+It takes a while: verification reads the whole model from the USB drive.
 
-**Qué anotar, por cada equipo y distro:**
+**What to write down, for each computer and distro:**
 
-- el procesador, la memoria RAM y si tiene placa de video (`miia --detect | grep -A6 '"hardware"'`);
-- el modelo y el perfil que eligió, y el dispositivo (CPU o GPU);
-- los tiempos de verificación, carga y preparación, y los segundos por pedido;
-- el puntaje del backend de reglas y el de la IA, y qué frases fallaron.
+- the processor, the RAM and whether it has a graphics card (`miia --detect | grep -A6 '"hardware"'`);
+- the model and profile it chose, and the device (CPU or GPU);
+- the verification, load and warm-up times, and the seconds per request;
+- the score of the rules backend and the AI's, and which phrases failed.
 
-Con esos números se fija el umbral de cada perfil en `tests/test_evaluation.py` y se anota en `docs/compatibility-matrix.md`.
+With those numbers, each profile's threshold is set in `tests/test_evaluation.py` and recorded in `docs/compatibility-matrix.md`.

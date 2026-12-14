@@ -1,55 +1,57 @@
-# ADR 0018: Instalador de la unidad
+**English** · [Español](0018-instalador-de-la-unidad.es.md)
 
-Estado: **Propuesta**. Falta decidir el empaquetado en Windows (ver "Decisiones abiertas").
+# ADR 0018: Drive installer
 
-## Contexto
+Status: **Proposed**. The Windows packaging is still to be decided (see "Open decisions").
 
-Hoy preparar un USB con MIIA requiere varios pasos a mano: instalar Ventoy, copiar el bundle con `deploy/build_bundle.py`, escribir `ventoy.json` y la inyección, armar `llama-server` con `deploy/stage_llama.py` y bajar los modelos. Solo lo puede hacer Martín, con el repo y su clave.
+## Context
 
-Martín propuso (2026-12-10) un instalador "como el de Ventoy" que deje el pen listo para usar con las ISO que el usuario quiera. Es lo que convierte a MIIA en algo que otra persona puede usar.
+Today, preparing a USB drive with MIIA takes several manual steps: installing Ventoy, copying the bundle with `deploy/build_bundle.py`, writing `ventoy.json` and the injection, building `llama-server` with `deploy/stage_llama.py` and downloading the models. Only Martín can do it, with the repo and his key.
 
-## Decisión
+Martín proposed (2026-12-10) an installer "like Ventoy's" that leaves the drive ready to use with whatever ISOs the user wants. It is what turns MIIA into something another person can use.
 
-1. **No se reimplementa Ventoy.** Particionar el USB e instalar un gestor de arranque para BIOS, UEFI y Secure Boot es lo más riesgoso del proyecto, y Ventoy ya lo resuelve. Ventoy es GPLv3: no se empaqueta dentro de MIIA. El instalador de MIIA trabaja **encima de un USB con Ventoy**.
-   - Si el USB no tiene Ventoy, el instalador lo dice y guía al usuario al instalador oficial de Ventoy (`Ventoy2Disk`), que corre el propio usuario.
-   - Automatizarlo con el modo de línea de comandos de Ventoy queda para después de verificarlo en su documentación oficial.
+## Decision
 
-2. **Elección del USB.** Es la parte más peligrosa y sigue las mismas reglas que se usan en el desarrollo con el disco 1:
-   - lista solo discos extraíbles y **nunca ofrece el disco del sistema**: el que tiene `C:\` en Windows o `/` en Linux;
-   - muestra modelo, tamaño y particiones de cada uno;
-   - exige que la partición de datos tenga la etiqueta `Ventoy`;
-   - pide confirmación fuerte: escribir el modelo del disco, no solo responder "sí";
-   - no formatea, no particiona y no borra nada que no sea de MIIA.
+1. **Ventoy is not reimplemented.** Partitioning the USB drive and installing a boot loader for BIOS, UEFI and Secure Boot is the riskiest part of the project, and Ventoy already solves it. Ventoy is GPLv3: it is not bundled inside MIIA. MIIA's installer works **on top of a USB drive with Ventoy**.
+   - If the USB drive does not have Ventoy, the installer says so and points the user to Ventoy's official installer (`Ventoy2Disk`), which the user runs.
+   - Automating it with Ventoy's command-line mode is left until it is verified in its official documentation.
 
-3. **Qué instala:**
-   - `MIIA/` firmado (ADR 0014), desde un paquete de release, no desde el repo. El instalador verifica la firma antes de copiar y muestra la huella. La huella se publica también en el README y en la página de releases de GitHub: así el usuario la compara contra una fuente que no está en el USB, que es lo que faltaba para que la firma proteja de verdad.
-   - `llama-server` (asset Vulkan, ADR 0016) y un modelo a elección: Lite (~1 GB), Medium (~2,4 GB) o Advanced (~5 GB). Se bajan de las fuentes oficiales, con reanudación, y se verifican con los sha256 del catálogo firmado.
-   - La inyección `miia_injection.tar.gz` y las entradas de `ventoy.json`. **Si ya hay un `ventoy.json`, se combinan las entradas, no se pisa** la configuración del usuario.
+2. **Choosing the USB drive.** It is the most dangerous part and follows the same rules used in development with disk 1:
+   - it lists only removable disks and **never offers the system disk**: the one with `C:\` on Windows or `/` on Linux;
+   - it shows each one's model, size and partitions;
+   - it requires the data partition to be labeled `Ventoy`;
+   - it asks for a strong confirmation: typing the disk model, not just answering "yes";
+   - it does not format, partition or delete anything that is not MIIA's.
 
-4. **"La ISO que el usuario quiera".**
-   - El instalador puede copiar cualquier ISO, pero informa por cada una qué dice `docs/compatibility-matrix.md`: probada con MIIA, con Python 3.12 pero sin probar, o sin soporte (Windows, HBCD, Tails con sus límites).
-   - Como la inyección de Ventoy se declara por imagen, al agregar ISO hay que volver a correr el instalador en modo actualización, que regenera las entradas. Si Ventoy permite declararla por carpeta (`parent`), alcanzaría con una entrada; eso se verifica en su documentación antes de implementar.
+3. **What it installs:**
+   - The signed `MIIA/` (ADR 0014), from a release package, not from the repo. The installer verifies the signature before copying and shows the fingerprint. The fingerprint is also published in the README and on the GitHub releases page: that way the user compares it against a source that is not on the USB drive, which is what was missing for the signature to really protect.
+   - `llama-server` (Vulkan asset, ADR 0016) and a model of choice: Lite (~1 GB), Medium (~2.4 GB) or Advanced (~5 GB). They are downloaded from the official sources, with resume, and verified against the sha256 in the signed catalog.
+   - The `miia_injection.tar.gz` injection and the `ventoy.json` entries. **If a `ventoy.json` already exists, the entries are merged; the user's configuration is not overwritten.**
 
-5. **Modo actualización.** Si el USB ya tiene MIIA, reemplaza solo el runtime de forma atómica, como `build_bundle.py`. No toca las ISO, la memoria (`data/`) ni los modelos que ya coinciden con el catálogo.
+4. **"Whatever ISO the user wants".**
+   - The installer can copy any ISO, but reports for each one what `docs/compatibility-matrix.md` says: tested with MIIA, with Python 3.12 but untested, or unsupported (Windows, HBCD, Tails with its limits).
+   - Since Ventoy's injection is declared per image, adding ISOs requires running the installer again in update mode, which regenerates the entries. If Ventoy allows declaring it per folder (`parent`), one entry would be enough; that is checked in its documentation before implementing.
 
-6. **Internet solo al instalar.** El instalador baja el release, `llama-server` y los modelos. MIIA sigue sin depender de Internet al usarse. Con un paquete completo descargado aparte, el instalador funciona sin red.
+5. **Update mode.** If the USB drive already has MIIA, it replaces only the runtime, atomically, like `build_bundle.py`. It does not touch the ISOs, the memory (`data/`) or models that already match the catalog.
 
-## Decisiones abiertas
+6. **Internet only while installing.** The installer downloads the release, `llama-server` and the models. MIIA still does not depend on the Internet when in use. With a complete package downloaded separately, the installer works without a network.
 
-- **Cómo corre en Windows**, donde la mayoría de los usuarios no tiene Python:
-  - **A. Python embebible oficial** (zip de python.org, ~10 MB) junto al instalador. Reusa el código de `deploy/` y sigue siendo solo stdlib. Es la opción recomendada.
-  - **B. Script de PowerShell.** No necesita nada extra, pero duplica la lógica en otro lenguaje.
-  - **C. Ejecutable empaquetado** (PyInstaller o similar). Agrega una dependencia de build y los antivirus suelen marcarlo.
-- **Interfaz:** texto (como MIIA) o una ventana simple con `tkinter`. `tkinter` es parte de la stdlib, pero no siempre viene instalado en Linux.
-- **Clave de firma de los releases:** la de la PC de Martín o una aparte solo para releases.
+## Open decisions
 
-## Consecuencias
+- **How it runs on Windows**, where most users do not have Python:
+  - **A. Official embeddable Python** (python.org zip, ~10 MB) next to the installer. It reuses the `deploy/` code and stays standard-library only. This is the recommended option.
+  - **B. PowerShell script.** It needs nothing extra, but duplicates the logic in another language.
+  - **C. Packaged executable** (PyInstaller or similar). It adds a build dependency and antivirus software often flags it.
+- **Interface:** text (like MIIA) or a simple `tkinter` window. `tkinter` is part of the standard library, but it is not always installed on Linux.
+- **Release signing key:** the one on Martín's PC or a separate one just for releases.
 
-- Pasa a ser parte de la Fase 6 ("Ventoy y SSD"), no de después de la Fase 8: es lo que hace usable el proyecto para otros.
-- Hace falta un paso de release (`deploy/make_release.py`): un paquete firmado con el runtime, la inyección, la plantilla de `ventoy.json` y el catálogo.
+## Consequences
+
+- It becomes part of Phase 6 ("Ventoy and SSD"), not something after Phase 8: it is what makes the project usable by others.
+- A release step is needed (`deploy/make_release.py`): a signed package with the runtime, the injection, the `ventoy.json` template and the catalog.
 - **Tests:**
-  - con listas de discos falsas: el disco del sistema nunca aparece y sin la etiqueta `Ventoy` no se instala;
-  - combinación de `ventoy.json`;
-  - verificación de la firma del paquete;
-  - modo actualización sin tocar datos.
-- La prueba real se hace con el USB en la VM inmutable (como en `docs/vm-testing.md`) y después en un pen de prueba que no sea el de uso diario.
+  - with fake disk lists: the system disk never appears and without the `Ventoy` label nothing is installed;
+  - `ventoy.json` merging;
+  - package signature verification;
+  - update mode without touching data.
+- The real test is done with the USB drive in the immutable VM (as in `docs/vm-testing.md`) and then on a test drive that is not the everyday one.

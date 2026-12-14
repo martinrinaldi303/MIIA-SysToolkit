@@ -1,23 +1,25 @@
-# ADR 0012: Charla y conversación libre
+**English** · [Español](0012-charla-y-conversacion-libre.es.md)
 
-## Contexto
+# ADR 0012: Small talk and free conversation
 
-En la primera prueba en un equipo real (2026-12-10), "gracias" se interpretó como un pedido y MIIA contestó "no encontré una tarea que coincida". Martín pidió que MIIA pueda hablar de forma libre, que diga qué puede hacer y qué no, y que responda con cierta normalidad. El invariante de ADR 0002 sigue: el modelo nunca produce comandos que se ejecuten.
+## Context
 
-## Decisión
+In the first test on a real computer (2026-12-10), "gracias" ("thanks") was interpreted as a request and MIIA answered "I did not find a matching task". Martín asked for MIIA to be able to talk freely, to say what it can and cannot do, and to answer with some normality. The ADR 0002 invariant still holds: the model never produces commands that get executed.
 
-1. **Charla sin modelo** (`miia/interface/smalltalk.py`). Saludos, agradecimientos, despedidas, "¿qué podés hacer?" y "¿qué no podés hacer?" se reconocen antes de interpretar el pedido y se contestan al instante, con o sin IA.
-   - Solo se reconocen mensajes cortos (hasta 7 palabras) formados únicamente por palabras de charla. "Gracias, ahora revisá el disco" sigue siendo un pedido.
-   - "Qué podés hacer" se arma con las intenciones **disponibles en este entorno**, agrupadas por área: no promete herramientas que faltan.
-   - "Qué no podés hacer" es una lista fija de límites: sin comandos inventados, sin borrar ni formatear, R4 solo desde `/experto`, sin Internet, cambios solo en la sesión live, la IA puede equivocarse.
-2. **Conversación libre con la IA.** El schema de respuesta del modelo suma la intención `chat` con un campo `reply` (texto, hasta 800 caracteres). El prompt le indica usar `chat` para conversación o preguntas generales que no necesitan mirar el equipo, responder en rioplatense y breve, y elegir una intención del catálogo si hay que revisar algo.
-   - `chat` no lleva argumentos y no pasa por el planificador: no se ejecuta nada.
-   - Python sanitiza `reply` y lo corta; un `chat` sin texto es una respuesta inválida y se cae a reglas.
-   - La respuesta se muestra con la aclaración "respuesta de la IA: puede equivocarse; no ejecuta nada". La auditoría anota el evento `chat`, no el texto.
-   - `intent.schema.json` acepta `chat` y `reply`.
+## Decision
 
-## Consecuencias
+1. **Small talk without the model** (`miia/interface/smalltalk.py`). Greetings, thanks, goodbyes, "what can you do?" and "what can't you do?" are recognized before interpreting the request and answered instantly, with or without AI.
+   - Only short messages (up to 7 words) made solely of small-talk words are recognized. "Thanks, now check the disk" is still a request.
+   - "What can you do" is built from the intents **available in this environment**, grouped by area: it does not promise missing tools.
+   - "What can't you do" is a fixed list of limits: no invented commands, no deleting or formatting, R4 only from `/experto`, no Internet, changes only to the live session, the AI can be wrong.
+2. **Free conversation with the AI.** The model's answer schema adds the `chat` intent with a `reply` field (text, up to 800 characters). The prompt tells it to use `chat` for conversation or general questions that do not require looking at the computer, to answer briefly in Rioplatense Spanish, and to choose a catalog intent if something needs to be checked.
+   - `chat` takes no arguments and does not go through the planner: nothing runs.
+   - Python sanitizes and trims `reply`; a `chat` without text is an invalid answer and falls back to rules.
+   - The answer is shown with the note "AI answer: may be wrong; runs nothing". The audit log records the `chat` event, not the text.
+   - `intent.schema.json` accepts `chat` and `reply`.
 
-- La IA puede escribir en `reply` algo que parezca un comando. Es texto para leer, no se ejecuta; el prompt le pide no hacerlo, pero un modelo chico puede no cumplir. Queda documentado como limitación.
-- Sin IA, la conversación libre no existe: solo la charla fija y las reglas.
-- Tests: `tests/test_audit_fixes.py` (`SmallTalk`, `Chat`) y `tests/test_llm.py` (`TalkTui`).
+## Consequences
+
+- The AI may write something in `reply` that looks like a command. It is text to read and it does not run; the prompt asks it not to, but a small model may not comply. This is documented as a limitation.
+- Without the AI, free conversation does not exist: only fixed small talk and the rules.
+- Tests: `tests/test_audit_fixes.py` (`SmallTalk`, `Chat`) and `tests/test_llm.py` (`TalkTui`).

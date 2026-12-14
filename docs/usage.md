@@ -1,154 +1,158 @@
-# Uso y prueba en las ISO (Fase 2)
+**English** · [Español](usage.es.md)
 
-## 1. Armar el bundle en la unidad
+# Usage and testing on the ISOs (Phase 2)
 
-En Windows, desde la raíz del repo:
+MIIA's commands are shown here with their Spanish names, as used inside the program; each one has an English equivalent (see the table in "Language" below). Example requests are quoted in Spanish with their translation, since both languages are understood.
+
+## 1. Building the bundle on the drive
+
+On Windows, from the root of the repo:
 
 ```powershell
 python deploy/build_bundle.py D:\MIIA
 ```
 
-Crea `D:\MIIA\miia.sh`, `D:\MIIA\runtime\` y `D:\MIIA\config\miia.example.toml`. No toca `ventoy.json`, las ISO ni otras carpetas. Los informes y la auditoría se escriben después en `D:\MIIA\data\`.
+It creates `D:\MIIA\miia.sh`, `D:\MIIA\runtime\` and `D:\MIIA\config\miia.example.toml`. It does not touch `ventoy.json`, the ISOs or other folders. Reports and the audit log are written later in `D:\MIIA\data\`.
 
-## 2. Arrancar MIIA dentro de una ISO
+## 2. Starting MIIA inside an ISO
 
-1. Arrancá la ISO desde Ventoy y abrí una terminal.
-2. Ubicá la partición de Ventoy. En la mayoría de los escritorios aparece montada en el administrador de archivos; en la terminal la encontrás con:
+1. Boot the ISO from Ventoy and open a terminal.
+2. Find the Ventoy partition. On most desktops it shows up mounted in the file manager; in the terminal you find it with:
    ```sh
    findmnt -rn -S LABEL=Ventoy -o TARGET
    ```
-   Si no está montada o aparece "busy", seguí la secuencia de `docs/ventoy-integration.md`: montá el dispositivo `/dev/mapper/...` que devuelva `blkid -t LABEL=Ventoy -o device` (en Arch con Ventoy 1.1.17 es `/dev/mapper/sda1`; en Kali es `/dev/dm-1`, y solo aparece con `sudo blkid`). Si montás con `sudo mount`, agregá `-o uid=$(id -u),gid=$(id -g)`, o MIIA no va a poder escribir en la unidad.
-3. Ejecutá el lanzador, siempre con `sh` (exFAT no guarda permisos de ejecución):
+   If it is not mounted or shows up as "busy", follow the sequence in `docs/ventoy-integration.md`: mount the `/dev/mapper/...` device returned by `blkid -t LABEL=Ventoy -o device` (on Arch with Ventoy 1.1.17 it is `/dev/mapper/sda1`; on Kali it is `/dev/dm-1`, and it only appears with `sudo blkid`). If you mount with `sudo mount`, add `-o uid=$(id -u),gid=$(id -g)`, or MIIA will not be able to write to the drive.
+3. Run the launcher, always with `sh` (exFAT does not keep execute permissions):
    ```sh
-   sh /ruta/del/montaje/MIIA/miia.sh
+   sh /path/to/mount/MIIA/miia.sh
    ```
 
-Opciones útiles: `--detect` (entorno en JSON), `--list-tools`, `--capture-fixture DIR`, `--no-color`.
+Useful options: `--detect` (environment as JSON), `--list-tools`, `--capture-fixture DIR`, `--no-color`.
 
-## 3. Checklist del criterio de salida de la Fase 2
+## 3. Checklist for the Phase 2 exit criterion
 
-Para cada una de **Kali 2026.3, Ubuntu 26.04 y Clonezilla 3.3.3**:
+For each of **Kali 2026.3, Ubuntu 26.04 and Clonezilla 3.3.3**:
 
-- [ ] `sh .../MIIA/miia.sh --detect` muestra el adaptador esperado (`debian_live`, `casper`, `debian_live`) y `boot.ventoy: true`.
-- [ ] `sh .../MIIA/miia.sh --list-tools` coincide con `docs/compatibility-matrix.md` (por ejemplo, `storage.smart_health` como `missing_deps` en Ubuntu).
-- [ ] En la TUI: "quiero diagnosticar el almacenamiento" → plan con `storage.block_devices` (automático) y `storage.smart_health` (pide confirmación y el disco).
-- [ ] Ejecutar cada herramienta disponible desde `/experto` y anotar cualquier status distinto de `ok`.
-- [ ] `/informe` genera `.md` y `.json` en `MIIA/data/reports/`, y las MAC aparecen redactadas.
-- [ ] El banner dice "Memoria persistente: disponible" y `/persistencia` muestra la sesión actual con sus pasos. Anotar la versión de SQLite en `compatibility-matrix.md`. Si dice "temporal" o "no disponible", anotar el motivo que muestra.
-- [ ] Después de probar una ISO, arrancar otra: `/persistencia` tiene que listar la sesión anterior (otra distro) como `closed`.
-- [ ] Memoria entre distros (Fase 3): en la primera ISO, pedir "quiero diagnosticar el almacenamiento", después `/memoria solucion N` y `/memoria funciono S`. En la segunda ISO, hacer el mismo pedido: MIIA tiene que ofrecer la experiencia anterior con la solución verificada, y `/memoria conocimiento` tiene que mostrarla como `[validado]`.
-- [ ] Capturar los archivos de detección reales para reemplazar los fixtures sintéticos:
+- [ ] `sh .../MIIA/miia.sh --detect` shows the expected adapter (`debian_live`, `casper`, `debian_live`) and `boot.ventoy: true`.
+- [ ] `sh .../MIIA/miia.sh --list-tools` matches `docs/compatibility-matrix.md` (for example, `storage.smart_health` as `missing_deps` on Ubuntu).
+- [ ] In the TUI: "quiero diagnosticar el almacenamiento" ("I want to diagnose the storage") → a plan with `storage.block_devices` (automatic) and `storage.smart_health` (asks for confirmation and the disk).
+- [ ] Run every available tool from `/experto` and write down any status other than `ok`.
+- [ ] `/informe` generates `.md` and `.json` in `MIIA/data/reports/`, and MAC addresses appear redacted.
+- [ ] The banner says "Persistent memory: available" and `/persistencia` shows the current session with its steps. Write down the SQLite version in `compatibility-matrix.md`. If it says "temporary" or "unavailable", write down the reason it shows.
+- [ ] After testing one ISO, boot another: `/persistencia` must list the previous session (another distro) as `closed`.
+- [ ] Memory across distros (Phase 3): on the first ISO, ask "quiero diagnosticar el almacenamiento", then `/memoria solucion N` and `/memoria funciono S`. On the second ISO, make the same request: MIIA must offer the previous experience with the verified solution, and `/memoria conocimiento` must show it as `[validado]` (validated).
+- [ ] Capture the real detection files to replace the synthetic fixtures:
   ```sh
   sh .../MIIA/miia.sh --capture-fixture /tmp/fixture-kali
   cp -r /tmp/fixture-kali .../MIIA/data/
   ```
 
-Traé de vuelta los informes `.json` y las capturas: con eso se ajustan los adaptadores y se actualiza la matriz de compatibilidad.
+Bring back the `.json` reports and the captures: they are used to tune the adapters and update the compatibility matrix.
 
-## Prueba en una VM de VirtualBox (sin tocar la unidad)
+## Testing in a VirtualBox VM (without touching the drive)
 
-Método usado el 2026-12-07 con la VM `archilinu`:
+Method used on 2026-12-07 with the `archilinu` VM:
 
-1. Arrancar la VM desde la ISO live (cambiando temporalmente el orden con `VBoxManage modifyvm <vm> --boot1 dvd --boot2 disk`, y restaurándolo al final).
-2. En el host, servir el bundle y el repo con un servidor HTTP escuchando **solo en 127.0.0.1**. Con NAT, la VM lo alcanza en `10.0.2.2`, sin abrir el firewall de Windows.
-3. Escribir en la consola de la VM con `VBoxManage controlvm <vm> keyboardputstring "curl -fsS http://10.0.2.2:PUERTO/vmrun.sh | bash"`. El script corre los tests, `--detect`, `--list-tools`, una sesión guionada de la TUI y `--capture-fixture`, y sube los resultados por `PUT` al mismo servidor.
-4. Ver la pantalla con `VBoxManage controlvm <vm> screenshotpng archivo.png`.
+1. Boot the VM from the live ISO (temporarily changing the boot order with `VBoxManage modifyvm <vm> --boot1 dvd --boot2 disk`, and restoring it at the end).
+2. On the host, serve the bundle and the repo with an HTTP server listening **only on 127.0.0.1**. With NAT, the VM reaches it at `10.0.2.2`, without opening the Windows firewall.
+3. Type into the VM's console with `VBoxManage controlvm <vm> keyboardputstring "curl -fsS http://10.0.2.2:PORT/vmrun.sh | bash"`. The script runs the tests, `--detect`, `--list-tools`, a scripted TUI session and `--capture-fixture`, and uploads the results with `PUT` to the same server.
+4. See the screen with `VBoxManage controlvm <vm> screenshotpng file.png`.
 
-Todo corre en `/tmp` (RAM) de la sesión live; el disco de la VM no se monta.
+Everything runs in the live session's `/tmp` (RAM); the VM's disk is not mounted.
 
-El procedimiento completo, incluida la prueba con el USB Ventoy real, sus problemas conocidos y los scripts, está en `vm-testing.md`.
+The complete procedure, including the test with the real Ventoy USB drive, its known problems and the scripts, is in `vm-testing.md`.
 
-### Memoria compartida entre ISO (Fase 3, 2026-12-08)
+### Memory shared across ISOs (Phase 3, 2026-12-08)
 
-Para probar que la base se comparte entre distros sin tocar `D:`:
+To test that the database is shared across distros without touching `D:`:
 
-1. Crear un VDI chico (2 GiB) y particionarlo **como la unidad de Ventoy**: MBR con una partición 1 exFAT. Un exFAT ocupando el disco entero, sin tabla de particiones, no lo monta udisks.
-2. Conectarlo a cada VM con un **controlador de almacenamiento USB** (`VBoxManage storagectl <vm> --name USB --add usb`). Si va por SATA, el disco no figura como removible y udisks pide contraseña para montarlo, por ejemplo en Fedora live, que no tiene `sudo -n`.
-3. Arrancar una ISO por vez: monta la partición (con `sudo`, o con `udisksctl` reusando el automontaje del escritorio), corre MIIA y desmonta limpio antes de pasar a la siguiente.
-4. Desenchufar a mitad de sesión: `VBoxManage storageattach <vm> --storagectl USB --port 0 --device 0 --medium none`, y volver a conectarlo sin `--hotpluggable`, porque esa opción no se puede cambiar con la VM encendida.
-5. Al terminar, quitar el controlador USB, restaurar el orden de arranque y borrar el VDI (`closemedium disk ... --delete`).
+1. Create a small VDI (2 GiB) and partition it **like the Ventoy drive**: MBR with an exFAT partition 1. udisks does not mount an exFAT taking the whole disk without a partition table.
+2. Attach it to each VM through a **USB storage controller** (`VBoxManage storagectl <vm> --name USB --add usb`). On SATA, the disk is not listed as removable and udisks asks for a password to mount it, for example on the Fedora live system, which has no `sudo -n`.
+3. Boot one ISO at a time: it mounts the partition (with `sudo`, or with `udisksctl` reusing the desktop's automount), runs MIIA and unmounts cleanly before moving on to the next.
+4. Unplug in the middle of a session: `VBoxManage storageattach <vm> --storagectl USB --port 0 --device 0 --medium none`, and reattach it without `--hotpluggable`, because that option cannot be changed with the VM running.
+5. When finished, remove the USB controller, restore the boot order and delete the VDI (`closemedium disk ... --delete`).
 
-Las VM corren sin ventana (`--type headless`) para ahorrar RAM. Ubuntu 26.04 desktop no llegó a arrancar así en este host (bloqueos de CPU en el guest), ver `compatibility-matrix.md`.
+The VMs run without a window (`--type headless`) to save RAM. Ubuntu 26.04 desktop did not manage to boot like that on this host (CPU lockups in the guest), see `compatibility-matrix.md`.
 
-## IA local (Fase 4)
+## Local AI (Phase 4)
 
-Es opcional: sin binario ni modelo, MIIA usa reglas, igual que el MVP. El banner dice si está disponible y, si no, por qué.
+It is optional: without the binary or a model, MIIA uses rules, just like the MVP. The banner says whether it is available and, if not, why.
 
-- `/ia`: muestra el estado.
-- `/ia iniciar`: verifica los hashes del catálogo, que lee el modelo entero (lento desde USB 2.0), y arranca `llama-server` en 127.0.0.1.
-- `/ia detener`: lo apaga. Al salir de MIIA se detiene siempre.
+- `/ia`: shows the status.
+- `/ia iniciar`: verifies the catalog hashes, which reads the whole model (slow over USB 2.0), and starts `llama-server` on 127.0.0.1.
+- `/ia detener`: stops it. It always stops when leaving MIIA.
 
-Con el modelo chico (perfil Lite), la IA no elige tareas: conversa y hace `/explicar`. Las tareas las eligen las reglas, que entienden errores de tipeo y muestran lo que interpretaron (ADR 0025 y 0027).
+With the small model (Lite profile), the AI does not choose tasks: it chats and does `/explicar`. Tasks are chosen by the rules, which understand typos and show what they interpreted (ADR 0025 and 0027).
 
-Si el modelo responde algo inválido, MIIA avisa y usa reglas para ese pedido. Lo que el modelo devuelve pasa por la misma política que las reglas: nunca R4 y con argumentos revalidados.
+If the model answers something invalid, MIIA says so and uses the rules for that request. What the model returns goes through the same policy as the rules: never R4, and with arguments validated again.
 
-Para medir un intérprete sin abrir la TUI:
+To measure an interpreter without opening the TUI:
 
 ```sh
-python3 -I run_miia.py --eval-intents rules   # línea de base
-python3 -I run_miia.py --eval-intents llm     # arranca el modelo del perfil detectado
+python3 -I run_miia.py --eval-intents rules   # baseline
+python3 -I run_miia.py --eval-intents llm     # starts the model of the detected profile
 ```
 
-El catálogo ya fija el binario oficial `b12977`, pero todavía no hay modelos.
+The catalog already pins the official `b12977` binary, but there are no models yet.
 
-El binario se arma desde el release, sin tocar la unidad:
+The binary is built from the release, without touching the drive:
 
 ```sh
 python deploy/stage_llama.py llama-b12977-bin-ubuntu-x64.tar.gz \
     --sha256 59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b \
-    --release b12977 --dest <carpeta vacía>
+    --release b12977 --dest <empty folder>
 ```
 
-Después, con aprobación, se copia a `MIIA/bin/linux-x86_64/`.
+Then, with approval, it is copied to `MIIA/bin/linux-x86_64/`.
 
-## Arrancar con el comando `miia` (Ventoy LiveInjection)
+## Starting with the `miia` command (Ventoy LiveInjection)
 
-Si la unidad tiene `D:\ventoy\ventoy.json` con la inyección (ver `ventoy-integration.md`), en Kali, Arch, Fedora y Mint alcanza con abrir una terminal y escribir:
+If the drive has `D:\ventoy\ventoy.json` with the injection (see `ventoy-integration.md`), on Kali, Arch, Fedora and Mint it is enough to open a terminal and type:
 
 ```sh
 miia
 ```
 
-El lanzador busca la unidad, la monta si hace falta y arranca MIIA. En Kali sirve también cuando el ícono "Ventoy" del escritorio falla. También hay un ícono "MIIA SysToolkit" en el menú de aplicaciones, que todavía no se probó. Para rearmar el paquete:
+The launcher finds the drive, mounts it if needed and starts MIIA. On Kali it also works when the desktop's "Ventoy" icon fails. There is also a "MIIA SysToolkit" icon in the applications menu, not yet tested. To rebuild the package:
 
 ```sh
 python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122989341f5b3a2ef9047c119206ad5abb576ca9c12fd750f6a4b54 --dest miia_injection.tar.gz
 ```
 
-Al arrancar MIIA con la IA disponible, pregunta si la activa ([S/n]). Con Enter verifica el modelo, lo carga y lo prepara, mostrando el avance. Desde la unidad tarda unos minutos y mientras tanto no se puede escribir.
+When MIIA starts with the AI available, it asks whether to turn it on ([Y/n]). With Enter it verifies the model, loads it and warms it up, showing the progress. From the drive it takes a few minutes, and meanwhile you cannot type.
 
-## Conversación (2026-12-10)
+## Conversation (2026-12-10)
 
-- Podés saludar, agradecer o preguntar «¿qué podés hacer?» y «¿qué no podés hacer?»: MIIA contesta al instante, con o sin IA. Lo que dice que puede hacer depende de las herramientas disponibles en ese equipo.
-- Con la IA activa también podés conversar o hacer preguntas generales. La respuesta es solo texto: para revisar el equipo, la IA elige una tarea del catálogo y MIIA te muestra el plan como siempre.
-- Si abrís MIIA en dos terminales, la segunda te avisa que ya hay una IA cargada y cuánta RAM usa, y por defecto no carga otra.
+- You can greet, thank, or ask "what can you do?" and "what can't you do?": MIIA answers instantly, with or without AI. What it says it can do depends on the tools available on that computer.
+- With the AI active you can also chat or ask general questions. The answer is text only: to check the computer, the AI chooses a task from the catalog and MIIA shows you the plan as always.
+- If you open MIIA in two terminals, the second one tells you an AI is already loaded and how much RAM it uses, and by default does not load another one.
 
-## Firma y GPU (2026-12-10)
+## Signature and GPU (2026-12-10)
 
-- **Firma:** al arrancar, MIIA muestra «Firma del runtime: verificada · huella …». Tiene que ser `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. Si no coincide, o si dice «NO VERIFICADA», no uses ese USB para nada que pida root.
-- **GPU:** al activar la IA, MIIA dice si corre «en CPU» o «en GPU: …». Si la GPU falla, vuelve sola a la CPU y lo avisa.
+- **Signature:** at startup, MIIA shows "Runtime signature: verified · fingerprint …". It must be `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. If it does not match, or if it says "NOT VERIFIED", do not use that USB drive for anything that requires root.
+- **GPU:** when the AI is turned on, MIIA says whether it runs "on CPU" or "on GPU: …". If the GPU fails, it falls back to the CPU on its own and says so.
 
-## Instalar un entorno gráfico (2026-12-10)
+## Installing a desktop environment (2026-12-10)
 
-Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregunta el escritorio (xfce, kde, gnome, mate o lxqt) y usa estos valores por defecto: en este live, con los paquetes del USB si están o, si no, de Internet.
+Type, for example, "instalá un escritorio" ("install a desktop") or "quiero xfce" ("I want xfce"). MIIA asks for the desktop (xfce, kde, gnome, mate or lxqt) and uses these defaults: on this live system, with the packages on the USB drive if they are there or, otherwise, from the Internet.
 
-- **En el live** se instala en RAM y se pierde al reiniciar. En el live de Arch, al terminar, salí de MIIA y escribí `startx /usr/bin/startxfce4` (MATE: `mate-session`, LXQt: `startlxqt`).
-- **En un Linux instalado:** montá su raíz en `/mnt/...` y elegí destino `disco` con esa ruta. Queda instalado con la pantalla de inicio habilitada.
-- **Para usarlo sin Internet:** primero, en un live de la misma distro con red, elegí la acción `descargar`. Los paquetes quedan en `MIIA/packages/` del USB.
+- **On the live system** it installs into RAM and is lost on reboot. On the Arch live system, when it finishes, leave MIIA and type `startx /usr/bin/startxfce4` (MATE: `mate-session`, LXQt: `startlxqt`).
+- **On an installed Linux:** mount its root under `/mnt/...` and choose the `disco` (disk) target with that path. It is left installed with the display manager enabled.
+- **To use it without Internet:** first, on a live system of the same distro with network, choose the `descargar` (download) action. The packages are stored in `MIIA/packages/` on the USB drive.
 
-## Elegir herramientas, carpetas y archivos (2026-12-13)
+## Choosing tools, folders and files (2026-12-13)
 
-- **`/experto`** muestra la lista de herramientas. `/experto 37` va directo a la 37. Ctrl+C corta la que esté corriendo.
-- **Cuando se pide un archivo** (firmware, ejecutable, volcado de memoria), elegir una carpeta la abre. Se avanza con números, hay una opción para subir y otra para ver más, y siempre se puede escribir la ruta. Las carpetas privadas (`.ssh`, claves) no aparecen.
-- **Cuando se pide una carpeta donde guardar**, las que están en el mismo disco o montadas en solo lectura aparecen marcadas. Si elegís una, MIIA dice por qué no sirve y vuelve a preguntar.
-- **La unidad de MIIA está protegida:** no se repara, no se monta con escritura y no se le instala GRUB. Si no arranca, se usa la reparación del instalador desde otra PC.
-- **YARA:** la unidad no trae reglas. Hay que copiar archivos `.yar` o `.yara` a una carpeta del USB; sin ellas no se puede buscar malware.
+- **`/experto`** shows the list of tools. `/experto 37` goes straight to number 37. Ctrl+C stops the one that is running.
+- **When a file is requested** (firmware, executable, memory dump), choosing a folder opens it. You move forward with numbers, there is an option to go up and another to see more, and you can always type the path. Private folders (`.ssh`, keys) do not appear.
+- **When a folder to save into is requested**, those on the same disk or mounted read-only appear flagged. If you choose one, MIIA says why it does not work and asks again.
+- **MIIA's drive is protected:** it is not repaired, not mounted read-write and GRUB is not installed on it. If it does not boot, use the installer's repair from another PC.
+- **YARA:** the drive carries no rules. `.yar` or `.yara` files have to be copied to a folder on the USB drive; without them, malware cannot be searched for.
 
-## Idioma / Language (ADR 0031)
+## Language / Idioma (ADR 0031)
 
-- Se elige en la primera página del instalador. Dentro de MIIA: `/idioma en` o `/language es`. Queda guardado en la unidad.
-- Los comandos y los pedidos en inglés funcionan con cualquier idioma: `/help`, `/expert`, `/report`, «check the disk health».
-- In English: type `/language en`. Commands and requests in English always work.
+- It is chosen on the installer's first page. Inside MIIA: `/language es` or `/idioma en`. It is saved on the drive.
+- Commands and requests in English work with either language: `/help`, `/expert`, `/report`, "check the disk health".
+- En español: escribí `/idioma es`. Los comandos en español funcionan siempre.
 
 | Español | English |
 |---|---|
@@ -159,75 +163,77 @@ Escribí, por ejemplo, «instalá un escritorio» o «quiero xfce». MIIA pregun
 | `/informe`, `/idioma` | `/report`, `/language` |
 | `/apagar`, `/reiniciar`, `salir` | `/shutdown`, `/restart`, `exit` |
 
-## Tus propias herramientas (ADR 0029)
+## Your own tools (ADR 0029)
 
-Podés sumar scripts tuyos (`.sh` o `.py`) y pedírselos a MIIA o a la IA como a cualquier otra herramienta. Cada archivo empieza con unas líneas que dicen qué hace:
+You can add your own scripts (`.sh` or `.py`) and ask MIIA or the AI for them like any other tool. Each file starts with a few lines that say what it does:
 
 ```sh
 #!/usr/bin/env bash
-# miia-descripcion: Contar archivos por tipo en una carpeta
-# miia-palabras: contar archivos, archivos por tipo
-# miia-pide: carpeta donde Carpeta a revisar
+# miia-descripcion: Count files by type in a folder
+# miia-palabras: count files, files by type
+# miia-pide: carpeta donde Folder to check
 
 find "$1" -type f | wc -l
 ```
 
-| Línea | Para qué | Obligatoria |
+The header keys and type names are fixed words in Spanish; the descriptions and words can be in any language.
+
+| Line | What for | Required |
 |---|---|---|
-| `miia-descripcion` | Qué hace, en una línea. La ven el usuario y la IA. | Sí |
-| `miia-palabras` | Cómo se la vas a pedir, separado por comas. | Sí |
-| `miia-root` | `si` para que corra como administrador. | No (`no`) |
-| `miia-usa` | Programas que necesita, separados por comas. | No |
-| `miia-minutos` | Cuánto puede tardar, de 1 a 720. | No (10) |
-| `miia-pide` | Un dato por línea: tipo, nombre y descripción. | No |
+| `miia-descripcion` | What it does, in one line. The user and the AI see it. | Yes |
+| `miia-palabras` | How you will ask for it, separated by commas. | Yes |
+| `miia-root` | `si` (yes) for it to run as administrator. | No (`no`) |
+| `miia-usa` | Programs it needs, separated by commas. | No |
+| `miia-minutos` | How long it may take, from 1 to 720 minutes. | No (10) |
+| `miia-pide` | One value per line: type, name and description. | No |
 
-Tipos para `miia-pide`: `disco`, `particion`, `carpeta`, `archivo`, `placa`, `equipo` y `texto`. MIIA los pregunta y los valida antes de empezar, y llegan al script en ese orden como `$1`, `$2`… El script no puede hacer preguntas.
+Types for `miia-pide`: `disco` (disk), `particion` (partition), `carpeta` (folder), `archivo` (file), `placa` (network card), `equipo` (host) and `texto` (text). MIIA asks for them and validates them before starting, and they reach the script in that order as `$1`, `$2`… The script cannot ask questions.
 
-1. Copiá el ejemplo de la carpeta `ejemplos/` del instalador y adaptalo.
-2. Abrí el instalador, elegí «Instalar o actualizar MIIA» y agregalo en la página «¿Agregamos herramientas tuyas?».
-3. En MIIA, pedila con tus palabras o buscala al final de `/experto`.
+1. Copy the example from the installer's `ejemplos/` folder and adapt it.
+2. Open the installer, choose "Install or update MIIA" and add it on the "Shall we add your own tools?" page.
+3. In MIIA, ask for it in your own words or find it at the end of `/experto`.
 
-Para cambiarla, editá el original y agregalo de nuevo: si se modifica en la unidad, MIIA no la usa. Para sacarla, destildala en la misma página. Se pueden tener hasta 12.
+To change it, edit the original and add it again: if it is modified on the drive, MIIA does not use it. To remove it, untick it on the same page. You can have up to 12.
 
-**MIIA no revisa qué hace un script ajeno.** Agregá solo los tuyos o los de alguien de confianza. Siempre pide autorización antes de usarlos. En Tails no se usan.
+**MIIA does not review what someone else's script does.** Add only your own or those of someone you trust. It always asks for authorization before using them. They are not used on Tails.
 
-## Herramientas por área (2026-12-09)
+## Tools by area (2026-12-09)
 
-`/intenciones` las muestra agrupadas, con frases de ejemplo y si piden autorización. Las que escriben (R3) piden siempre una carpeta en **otro** disco y nunca sobreescriben.
+`/intenciones` shows them grouped, with example phrases and whether they ask for authorization. Those that write (R3) always ask for a folder on **another** disk and never overwrite.
 
-- **Red:**
-  - a qué switch y puerto estás conectado (LLDP/CDP, escucha sin enviar nada);
-  - consola serie para configurar un switch (MIIA te dice cómo abrirla; los comandos los escribís vos);
-  - latencia y pérdida;
-  - redes Wi-Fi;
-  - equipos en la red (nmap, solo redes privadas ≥ /22).
-- **Forense:**
-  - hash de un disco;
-  - copia forense con sha256 y verificación (Python, sin `dd`);
-  - revisión rápida de un Linux o un Windows montado;
-  - línea de tiempo con Sleuth Kit (solo Kali).
+- **Network:**
+  - which switch and port you are connected to (LLDP/CDP, it listens without sending anything);
+  - serial console to configure a switch (MIIA tells you how to open it; you type the commands);
+  - latency and packet loss;
+  - Wi-Fi networks;
+  - devices on the network (nmap, private networks ≥ /22 only).
+- **Forensics:**
+  - hash of a disk;
+  - forensic copy with sha256 and verification (Python, without `dd`);
+  - quick examination of a mounted Linux or Windows;
+  - timeline with Sleuth Kit (Kali only).
 
-  Para evidencia, montá el disco en solo lectura: las herramientas avisan si está con escritura.
-- **Recuperación:**
-  - archivos borrados con PhotoRec;
-  - respaldo de una carpeta con rsync (sin `--delete`, sin `.ssh` ni claves);
-  - reinstalar GRUB: R4, solo desde `/experto` y con `policy.allow_destructive`. No toca la NVRAM ni un `BOOTX64.EFI` existente.
-- **Discos:**
-  - revisar el sistema de archivos de una partición sin modificar nada (NTFS, ext4, FAT, exFAT, btrfs, XFS);
-  - repararlo solo con las correcciones automáticas seguras (R3: `ntfsfix -d`, `e2fsck -p`, `fsck.vfat -a`, `fsck.exfat -p`). Nunca repara btrfs ni XFS, nunca fuerza `e2fsck -y` y se niega si la partición está montada. Para NTFS, después conviene `chkdsk /f` desde Windows;
-  - qué ocupa el espacio de un disco montado: carpetas y archivos grandes, temporales, papelera, cachés. Solo informa: MIIA no borra.
-- **Red:** poner o quitar una IP fija (solo privada) o pedir DHCP en la placa, por ejemplo para entrar a la gestión de un switch (R3). Vale solo para la sesión live; denegado en Tails.
-- **Hardware:** batería (salud y ciclos).
+  For evidence, mount the disk read-only: the tools warn if it is read-write.
+- **Recovery:**
+  - deleted files with PhotoRec;
+  - backup of a folder with rsync (without `--delete`, without `.ssh` or keys);
+  - reinstalling GRUB: R4, only from `/experto` and with `policy.allow_destructive`. It does not touch the NVRAM or an existing `BOOTX64.EFI`.
+- **Disks:**
+  - check a partition's file system without modifying anything (NTFS, ext4, FAT, exFAT, btrfs, XFS);
+  - repair it only with the safe automatic corrections (R3: `ntfsfix -d`, `e2fsck -p`, `fsck.vfat -a`, `fsck.exfat -p`). It never repairs btrfs or XFS, never forces `e2fsck -y` and refuses if the partition is mounted. For NTFS, running `chkdsk /f` from Windows afterwards is recommended;
+  - what takes up space on a mounted disk: large folders and files, temporary files, trash, caches. It only reports: MIIA does not delete.
+- **Network:** set or remove a static IP (private only) or request DHCP on the card, for example to reach a switch's management interface (R3). It applies only to the live session; denied on Tails.
+- **Hardware:** battery (health and cycles).
 
-Con la IA activa, `/explicar` le pide al modelo que explique el último resultado en lenguaje claro y sugiera hasta tres próximos pasos del catálogo. La explicación puede equivocarse y nunca ejecuta nada (ADR 0011).
+With the AI active, `/explicar` asks the model to explain the last result in plain language and suggest up to three next steps from the catalog. The explanation may be wrong and never runs anything (ADR 0011).
 
-Las rutas que piden estas herramientas tienen que estar bajo `/mnt`, `/media` o `/run/media`.
+The paths these tools ask for must be under `/mnt`, `/media` or `/run/media`.
 
-## Limitaciones conocidas del MVP
+## Known limitations of the MVP
 
-- La memoria registra hechos (`observed`) y lo que el usuario confirma. Sin IA no hay diagnósticos `proposed` ni soluciones sugeridas: las soluciones las anota el usuario con `/memoria solucion`.
-- "Usar como referencia" una experiencia anterior, por ahora, solo la muestra. En la Fase 4 se le pasa al modelo como contexto no confiable.
+- Memory records facts (`observed`) and what the user confirms. Without AI there are no `proposed` diagnoses or suggested solutions: the user records solutions with `/memoria solucion`.
+- "Using as a reference" a previous experience, for now, only shows it. In Phase 4 it is passed to the model as untrusted context.
 
-- Sin IA local: la conversación usa palabras clave (`/intenciones` muestra cuáles). La IA llega en la Fase 4.
-- Solo herramientas de lectura (R0/R1). Nada modifica el sistema ni los discos.
-- Rocky boot y HBCD PE no están soportados (ver `compatibility-matrix.md`).
+- Without local AI: conversation uses keywords (`/intenciones` shows which). The AI arrives in Phase 4.
+- Read-only tools only (R0/R1). Nothing modifies the system or the disks.
+- Rocky boot and HBCD PE are not supported (see `compatibility-matrix.md`).

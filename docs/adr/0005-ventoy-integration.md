@@ -1,13 +1,15 @@
-# ADR 0005: Lanzamiento manual primero; inyección y persistencia después
+**English** · [Español](0005-ventoy-integration.es.md)
 
-## Contexto
-Ventoy no ejecuta nada dentro de las ISO. Para Linux ofrece LiveInjection (probado oficialmente en versiones viejas de cada distro) y persistencia; para WinPE, inyección con `VentoyAutoRun.bat`. La partición de datos puede estar "busy" (device-mapper).
+# ADR 0005: Manual launch first; injection and persistence later
 
-## Decisión
-- MVP: el usuario ejecuta `sh <montaje>/MIIA/miia.sh`. Funciona en todas las ISO Linux con python3 y no toca `ventoy.json`.
-- Fase 5: LiveInjection por imagen, **solo después de probarla en la ISO real**, y persistencia opcional con selección manual en el menú.
-- El lanzador sigue la secuencia oficial de remontaje (`/dev/mapper/VentoyPart`, udevadm, dmsetup) y nunca escribe en la tabla de particiones.
+## Context
+Ventoy does not run anything inside the ISOs. For Linux it offers LiveInjection (officially tested on old versions of each distro) and persistence; for WinPE, injection with `VentoyAutoRun.bat`. The data partition may be "busy" (device-mapper).
 
-## Consecuencias
-- En el MVP el usuario tiene que abrir una terminal. Se acepta a cambio de no depender de mecanismos sin verificar.
-- `ventoy.json` se versiona como plantilla en `deploy/`, y se escribe en la unidad solo con aprobación del usuario.
+## Decision
+- MVP: the user runs `sh <mount point>/MIIA/miia.sh`. It works on every Linux ISO with python3 and does not touch `ventoy.json`.
+- Phase 5: per-image LiveInjection, **only after testing it on the real ISO**, and optional persistence chosen by hand in the menu.
+- The launcher follows the official remount sequence (`/dev/mapper/VentoyPart`, udevadm, dmsetup) and never writes to the partition table.
+
+## Consequences
+- In the MVP the user has to open a terminal. This is accepted in exchange for not depending on unverified mechanisms.
+- `ventoy.json` is versioned as a template in `deploy/`, and written to the drive only with the user's approval.

@@ -1,69 +1,71 @@
-# Integración con Ventoy
+**English** · [Español](ventoy-integration.es.md)
 
-Fuente: documentación oficial de Ventoy (consultada el 2026-12-07): `plugin_injection`, `plugin_persistence`, `plugin_control`, `plugin_entry`, `doc_linux_remount` y `doc_live_injection` en ventoy.net.
+# Ventoy integration
 
-## Lo que Ventoy hace y lo que no
+Source: Ventoy's official documentation (checked on 2026-12-07): `plugin_injection`, `plugin_persistence`, `plugin_control`, `plugin_entry`, `doc_linux_remount` and `doc_live_injection` on ventoy.net.
 
-- Ventoy **arranca** la imagen. No ejecuta programas propios dentro del sistema arrancado.
-- La imagen se mapea con device-mapper, así que la partición de datos (exFAT, `D:` en Windows) puede figurar como "busy" dentro de la ISO.
-- La configuración se lee de `ventoy/ventoy.json` en la partición 1. Es UTF-8, sensible a mayúsculas y no admite comentarios. En la unidad existe desde el 2026-12-09 y lo arma `deploy/ventoy_config.py` (ADR 0021).
+## What Ventoy does and does not do
 
-## Acceso a la partición de datos desde Linux
+- Ventoy **boots** the image. It does not run programs of its own inside the booted system.
+- The image is mapped with device-mapper, so the data partition (exFAT, `D:` on Windows) may show up as "busy" inside the ISO.
+- The configuration is read from `ventoy/ventoy.json` on partition 1. It is UTF-8, case-sensitive and does not allow comments. It has existed on the drive since 2026-12-09 and is built by `deploy/ventoy_config.py` (ADR 0021).
 
-Según la documentación, desde Ventoy 1.1.18 la mayoría de los escritorios la muestran en el administrador de archivos. La lista de probados incluye Fedora 44, Ubuntu 26.04 y Mint 22.3. Cuando no aparece, el lanzador aplica esta secuencia **en orden y deteniéndose en el primer éxito**:
+## Accessing the data partition from Linux
 
-1. Buscar un montaje existente con etiqueta `Ventoy` (`findmnt -rn -S LABEL=Ventoy`, o recorrer `/proc/mounts` buscando `MIIA/miia.sh`).
-2. Montar el dispositivo device-mapper que tenga `LABEL=Ventoy` (`blkid -t LABEL=Ventoy -o device`), con `udisksctl mount -b` si hay sesión de escritorio o con `mount` si es root. La documentación de Ventoy lo llama `/dev/mapper/VentoyPart`, pero **Ventoy 1.1.17 en Arch lo crea como `/dev/mapper/sda1`** (verificado el 2026-12-08), y en ese caso `/dev/sda1` da "Can't open blockdev". En Kali (misma versión) el mapeo existe como `/dev/dm-1`, pero udev no crea el enlace en `/dev/mapper`, y como usuario `blkid` no lo lista: hay que buscarlo con `sudo blkid -t LABEL=Ventoy -o device`. El nombre no se asume: se busca por etiqueta. Si se monta con `mount` (root), hay que pasar `uid=$(id -u),gid=$(id -g)`, porque si no el exFAT queda de root y MIIA no puede escribir.
-3. Si el nodo no existe: `udevadm trigger` + `udevadm settle` y reintentar.
-4. Si sigue sin existir: crear el mapeo lineal documentado (`dmsetup create VentoyPart` sobre la partición real). Este paso **requiere confirmación**: crea un dispositivo, aunque no escribe en el disco.
+According to the documentation, since Ventoy 1.1.18 most desktops show it in the file manager. The tested list includes Fedora 44, Ubuntu 26.04 and Mint 22.3. When it does not show up, the launcher applies this sequence **in order, stopping at the first success**:
 
-El lanzador nunca formatea, repara ni ejecuta `fsck` sobre la partición.
+1. Look for an existing mount labeled `Ventoy` (`findmnt -rn -S LABEL=Ventoy`, or walk `/proc/mounts` looking for `MIIA/miia.sh`).
+2. Mount the device-mapper device that has `LABEL=Ventoy` (`blkid -t LABEL=Ventoy -o device`), with `udisksctl mount -b` if there is a desktop session or with `mount` if running as root. Ventoy's documentation calls it `/dev/mapper/VentoyPart`, but **Ventoy 1.1.17 on Arch creates it as `/dev/mapper/sda1`** (verified on 2026-12-08), and in that case `/dev/sda1` gives "Can't open blockdev". On Kali (same version) the mapping exists as `/dev/dm-1`, but udev does not create the link in `/dev/mapper`, and as a regular user `blkid` does not list it: it has to be found with `sudo blkid -t LABEL=Ventoy -o device`. The name is not assumed: it is looked up by label. If mounted with `mount` (root), `uid=$(id -u),gid=$(id -g)` has to be passed, otherwise the exFAT is owned by root and MIIA cannot write.
+3. If the node does not exist: `udevadm trigger` + `udevadm settle` and retry.
+4. If it still does not exist: create the documented linear mapping (`dmsetup create VentoyPart` on the real partition). This step **requires confirmation**: it creates a device, although it does not write to the disk.
 
-## Mecanismos de integración por entorno
+The launcher never formats, repairs or runs `fsck` on the partition.
 
-| Mecanismo | Cómo | Entornos | Fase |
+## Integration mechanisms per environment
+
+| Mechanism | How | Environments | Phase |
 |---|---|---|---|
-| **M1. Lanzamiento manual** | El usuario abre una terminal y ejecuta `sh /ruta/a/Ventoy/MIIA/miia.sh`. | Cualquier Linux con python3: las 6 ISO verificadas. | MVP (2) |
-| **M2. LiveInjection** | Archivo `live_injection.tar.gz` (herramienta oficial `ventoy/LiveInjection`, `sysroot/` → `/`) con un comando `miia` y un acceso `.desktop`. Se declara en `ventoy.json` → `"injection"` por imagen. | Ubuntu, Mint, Fedora, Kali y Arch figuran en la lista de probados de Ventoy, pero con versiones viejas: **hay que probar cada ISO actual**. | 5 |
-| **M3. Persistencia** | `.dat` creados con `CreatePersistentImg.sh` y declarados en `"persistence"`. Etiquetas: Ubuntu/Mint `casper-rw`; Kali y Clonezilla `persistence` con `-c persistence.conf`; Arch y Fedora `vtoycow` (Fedora con `selinux=0`). | Opcional, para instalar dependencias faltantes una sola vez. **Nunca en Tails.** | 5 |
-| **M4. Inyección WinPE** | El plugin `injection` descomprime `.zip`/`.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. | HBCD PE. Probado en VM el 2026-12-13: corre antes del escritorio y el Python embebible funciona. Faltan las herramientas para Windows. | 4 |
-| **M5. Sin integración** | Se documentan las limitaciones. | Win11 (instalador) y Rocky boot (instalador de red). | n/a |
+| **M1. Manual launch** | The user opens a terminal and runs `sh /path/to/Ventoy/MIIA/miia.sh`. | Any Linux with python3: the 6 verified ISOs. | MVP (2) |
+| **M2. LiveInjection** | A `live_injection.tar.gz` file (official `ventoy/LiveInjection` tool, `sysroot/` → `/`) with a `miia` command and a `.desktop` shortcut. Declared per image in `ventoy.json` → `"injection"`. | Ubuntu, Mint, Fedora, Kali and Arch are on Ventoy's tested list, but with old versions: **every current ISO has to be tested**. | 5 |
+| **M3. Persistence** | `.dat` files created with `CreatePersistentImg.sh` and declared in `"persistence"`. Labels: Ubuntu/Mint `casper-rw`; Kali and Clonezilla `persistence` with `-c persistence.conf`; Arch and Fedora `vtoycow` (Fedora with `selinux=0`). | Optional, to install missing dependencies just once. **Never on Tails.** | 5 |
+| **M4. WinPE injection** | The `injection` plugin extracts a `.zip`/`.7z` into `X:` and runs `X:\VentoyAutoRun.bat`. | HBCD PE. Tested in a VM on 2026-12-13: it runs before the desktop and the embeddable Python works. Tools for Windows are still missing. | 4 |
+| **M5. No integration** | The limitations are documented. | Win11 (installer) and Rocky boot (network installer). | n/a |
 
-## M2 en práctica: el comando `miia` (2026-12-09)
+## M2 in practice: the `miia` command (2026-12-09)
 
-Se arma con `python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122989341f5b3a2ef9047c119206ad5abb576ca9c12fd750f6a4b54 --dest miia_injection.tar.gz`. El script parte del release oficial v1.2 de LiveInjection (GPL-3.0, no se guarda en el repositorio), verifica el hash y deja todo igual salvo un cambio: quita el `chmod -R 777` de `hook.sh`. Ese chmod, junto con el `cp -a` sobre carpetas existentes, podía dejar `/usr` y `/usr/local` escribibles por cualquiera. Los permisos se fijan al empaquetar: 755/644, dueño root. El paquete incluye un `NOTICE` con la licencia y el cambio.
+It is built with `python deploy/build_injection.py live-injection-1.2.tar.gz --sha256 60127db8c122989341f5b3a2ef9047c119206ad5abb576ca9c12fd750f6a4b54 --dest miia_injection.tar.gz`. The script starts from LiveInjection's official v1.2 release (GPL-3.0, not stored in the repository), verifies the hash and leaves everything as is except for one change: it removes the `chmod -R 777` from `hook.sh`. That chmod, together with the `cp -a` over existing folders, could leave `/usr` and `/usr/local` writable by anyone. Permissions are fixed at packaging time: 755/644, owned by root. The package includes a `NOTICE` with the license and the change.
 
-Inyecta dos archivos:
+It injects two files:
 
-- `/usr/local/bin/miia` (`deploy/live_injection/miia`): busca una unidad montada con `MIIA/miia.sh`. Si no la encuentra, monta la partición con etiqueta `Ventoy` probando primero los dispositivos `dm`, porque Ventoy toma `/dev/sda1` y el ícono del escritorio de Kali falla con `Can't open blockdev`. Monta con `mount` si es root, con `udisksctl` sin contraseña o con `sudo`, y después ejecuta `miia.sh`.
-- `/usr/share/applications/miia.desktop`: el ícono "MIIA SysToolkit" en el menú.
+- `/usr/local/bin/miia` (`deploy/live_injection/miia`): looks for a mounted drive with `MIIA/miia.sh`. If it does not find one, it mounts the partition labeled `Ventoy`, trying the `dm` devices first, because Ventoy takes `/dev/sda1` and the Kali desktop icon fails with `Can't open blockdev`. It mounts with `mount` if running as root, with `udisksctl` without a password or with `sudo`, and then runs `miia.sh`.
+- `/usr/share/applications/miia.desktop`: the "MIIA SysToolkit" icon in the menu.
 
-Al copiar, LiveInjection pone como dueño de los archivos nuevos al usuario live si hay uno solo en `/home`. Es su comportamiento original y se deja así.
+When copying, LiveInjection makes the live user the owner of the new files if there is only one in `/home`. It is its original behavior and it is left as is.
 
-`ventoy.json` declara la inyección por imagen. Desde el 2026-12-10 (ADR 0021) cada ISO de Kali, Arch, Fedora Workstation, Mint y Ubuntu desktop tiene tres entradas: el nombre exacto, un comodín que cubre las versiones nuevas y la carpeta `/MIIA-ISO`. Se arman con `python deploy/ventoy_config.py <unidad>` (agregando `--escribir` para guardar). **Estado:** probado en **Kali** vía Ventoy (VM con el USB real, 2026-12-09):
+`ventoy.json` declares the injection per image. Since 2026-12-10 (ADR 0021) each Kali, Arch, Fedora Workstation, Mint and Ubuntu desktop ISO has three entries: the exact name, a wildcard that covers new versions and the `/MIIA-ISO` folder. They are built with `python deploy/ventoy_config.py <drive>` (adding `--escribir` to save). **Status:** tested on **Kali** via Ventoy (VM with the real USB drive, 2026-12-09):
 
-- Los dos archivos aparecen con dueño root, 755/644, y `/usr` queda en 755.
-- La primera versión del lanzador falló: sin root, `lsblk` solo ve la etiqueta `Ventoy` en `/dev/sda1` (ocupada) y no en el `dm`. Ahora busca en `/sys/class/block/dm-*` el `dm` que toma la partición entera. Con eso `miia` montó `/dev/dm-1` con sudo y arrancó MIIA desde la unidad.
+- Both files appear owned by root, 755/644, and `/usr` stays at 755.
+- The first version of the launcher failed: without root, `lsblk` only sees the `Ventoy` label on `/dev/sda1` (busy) and not on the `dm`. Now it looks in `/sys/class/block/dm-*` for the `dm` that takes the whole partition. With that, `miia` mounted `/dev/dm-1` with sudo and started MIIA from the drive.
 
-Con el paquete final en la unidad (sha256 `5061e05c…`), `miia` funcionó arrancando desde Ventoy:
+With the final package on the drive (sha256 `5061e05c…`), `miia` worked booting from Ventoy:
 
-- **Arch:** como root, montó la unidad y arrancó MIIA.
-- **Kali:** montó `/dev/dm-1` con sudo y arrancó MIIA.
+- **Arch:** as root, it mounted the drive and started MIIA.
+- **Kali:** it mounted `/dev/dm-1` with sudo and started MIIA.
 
-- **Ubuntu 26.10** (2026-12-10): con la entrada nueva de `ventoy.json`, montó `/dev/dm-1` con sudo y arrancó MIIA.
+- **Ubuntu 26.10** (2026-12-10): with the new `ventoy.json` entry, it mounted `/dev/dm-1` with sudo and started MIIA.
 
-Mint 22.3 (2026-12-10) y Fedora 45 (2026-12-11, con Ventoy 1.1.19) también tienen `miia` y el ícono en el menú. Para Fedora, `build_injection.py` corrige `distro/rhel7/hook.sh` de LiveInjection v1.2, que copiaba su hook a `/lib/dracut/hooks`, una ruta que dracut 111 ya no tiene. En Fedora, `udisksctl --no-user-interaction` no tiene permiso y el lanzador monta con `sudo`, que autoriza sin preguntar porque `liveuser` no tiene contraseña. Clonezilla no tiene entrada en `ventoy.json`. Para desactivar la inyección alcanza con borrar `ventoy/ventoy.json` de la unidad. HBCD necesita M4 (Windows PE). Tails, Puppy, GParted y Clonezilla quedan afuera hasta probarlas.
+Mint 22.3 (2026-12-10) and Fedora 45 (2026-12-11, with Ventoy 1.1.19) also have `miia` and the menu icon. For Fedora, `build_injection.py` fixes LiveInjection v1.2's `distro/rhel7/hook.sh`, which copied its hook to `/lib/dracut/hooks`, a path dracut 111 no longer has. On Fedora, `udisksctl --no-user-interaction` lacks permission and the launcher mounts with `sudo`, which authorizes without asking because `liveuser` has no password. Clonezilla has no entry in `ventoy.json`. To turn the injection off, deleting `ventoy/ventoy.json` from the drive is enough. HBCD needs M4 (Windows PE). Tails, Puppy, GParted and Clonezilla stay out until tested.
 
-## Consideraciones por imagen
+## Per-image considerations
 
-- **Tails:** no montar la unidad por defecto, no escribir y no usar persistencia de Ventoy (Tails tiene la suya). MIIA solo corre si el usuario monta la unidad a mano. Informes en RAM.
-- **Puppy (TrixiePup64):** corre como root. El policy engine trata a root igual que a un usuario sin privilegios a efectos de confirmación.
-- **Clonezilla:** consola de texto. La TUI no debe depender de un escritorio ni de colores ANSI obligatorios.
-- **GParted Live:** escritorio mínimo con terminal y python3 3.13.
+- **Tails:** do not mount the drive by default, do not write and do not use Ventoy persistence (Tails has its own). MIIA only runs if the user mounts the drive by hand. Reports in RAM.
+- **Puppy (TrixiePup64):** runs as root. For confirmation purposes, the policy engine treats root the same as an unprivileged user.
+- **Clonezilla:** text console. The TUI must depend neither on a desktop nor on mandatory ANSI colors.
+- **GParted Live:** minimal desktop with a terminal and python3 3.13.
 
-## ventoy.json en la unidad
+## ventoy.json on the drive
 
-Lo arma `deploy/ventoy_config.py` (ADR 0021). Estas son las entradas de una ISO de Arch; las de la carpeta van una sola vez:
+It is built by `deploy/ventoy_config.py` (ADR 0021). These are the entries for an Arch ISO; the folder entry appears only once:
 
 ```json
 {
@@ -75,4 +77,4 @@ Lo arma `deploy/ventoy_config.py` (ADR 0021). Estas son las entradas de una ISO 
 }
 ```
 
-La persistencia (M3) todavía no se declara en la unidad. Probada en VM el 2026-12-13 con Arch (`vtoycow`) y Kali (`persistence`): Ventoy la activa sin cambiar la línea del kernel, así que MIIA la detecta por los montajes. Cuando se agregue, hay que tener en cuenta que sin `autosel` Ventoy pregunta al usuario en cada arranque si quiere usar la persistencia. Según la documentación, `autosel` sin `timeout` elige sin preguntar (`0` = sin persistencia), así que no se usa.
+Persistence (M3) is not declared on the drive yet. Tested in a VM on 2026-12-13 with Arch (`vtoycow`) and Kali (`persistence`): Ventoy enables it without changing the kernel command line, so MIIA detects it through the mounts. When it is added, keep in mind that without `autosel` Ventoy asks the user on every boot whether to use persistence. According to the documentation, `autosel` without `timeout` chooses without asking (`0` = no persistence), so it is not used.

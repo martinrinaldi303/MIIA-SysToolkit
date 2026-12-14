@@ -1,30 +1,32 @@
-# ADR 0026: Asistente con ventanas para el instalador
+**English** · [Español](0026-asistente-con-ventanas.es.md)
 
-Estado: **Aceptada** (pedido de Martín, 2026-12-12). Cambia los puntos 3 y 6 del [ADR 0024](0024-instalador-con-ventoy.md): la confirmación para borrar y la interfaz de texto. El resto sigue vigente.
+# ADR 0026: A windowed wizard for the installer
 
-## Contexto
+Status: **Accepted** (Martín's request, 2026-12-12). It changes points 3 and 6 of [ADR 0024](0024-instalador-con-ventoy.md): the confirmation to erase and the text interface. The rest still applies.
 
-Después de usar el instalador en modo texto, Martín pidió un asistente gráfico, en Windows y en Linux con escritorio: elegir el disco, la carpeta y las ISO con clics, apretar «Siguiente» y no escribir nada.
+## Context
 
-## Decisión
+After using the installer in text mode, Martín asked for a graphical wizard, on Windows and on Linux with a desktop: choose the disk, the folder and the ISOs with clicks, press «Next» and type nothing.
 
-1. **Las mismas reglas, otra cara.** Los pasos están en `flow.Engine`; el modo texto (`flow.Installer`) y el asistente (`wizard.Wizard`) solo cambian cómo se pregunta. Se siguen ofreciendo solo discos USB, se baja todo antes de borrar y se relee el disco justo antes.
+## Decision
 
-2. **Páginas y dibujo, separados.** `wizard.py` arma cada página y decide qué sigue. Las ventanas solo la dibujan y devuelven lo elegido, en otro proceso y con una línea JSON por mensaje (`window.py`). El motor acepta únicamente opciones que ofreció: un número de disco inventado, una opción deshabilitada o un borrado sin confirmar se rechazan.
+1. **Same rules, another face.** The steps are in `flow.Engine`; the text mode (`flow.Installer`) and the wizard (`wizard.Wizard`) only change how questions are asked. Only USB disks are offered, everything is downloaded before erasing and the disk is read again right before.
 
-3. **Windows: PowerShell con Windows Forms** (`ventanas.ps1`), que ya vienen con el sistema. El Python embebible no trae `tkinter`, y agregarlo sumaba binarios al paquete. `Instalar-MIIA.cmd` pide el permiso de administrador y abre el asistente sin consola.
+2. **Pages and drawing, kept apart.** `wizard.py` builds each page and decides what comes next. The windows only draw it and return what was chosen, in another process and with one JSON line per message (`window.py`). The engine accepts only options it offered: an invented disk number, a disabled option or an unconfirmed erase are rejected.
 
-4. **Linux: GTK 3 con `python3-gi`** (`gtk_ui.py`), que Ubuntu, Mint y Kali traen en su ISO. Las ventanas corren como el usuario, porque Wayland no deja abrirlas como root, y el motor corre aparte: `sudo` si no pide contraseña, como en las sesiones live, y si no `pkexec`.
+3. **Windows: PowerShell with Windows Forms** (`ventanas.ps1`), which already ship with the system. Embeddable Python does not ship `tkinter`, and adding it meant more binaries in the package. `Instalar-MIIA.cmd` asks for administrator permission and opens the wizard without a console.
 
-5. **Borrar se confirma sin escribir.** Antes había que escribir el nombre del disco. En el asistente se muestra en rojo qué tiene el disco, hay que tildar «Entiendo: se borra todo lo que hay en…» con su nombre, y recién ahí se habilita el botón «Borrar e instalar». Enter no confirma en esa página. El modo texto sigue pidiendo el nombre.
+4. **Linux: GTK 3 with `python3-gi`** (`gtk_ui.py`), which Ubuntu, Mint and Kali ship on their ISO. The windows run as the user, because Wayland does not allow opening them as root, and the engine runs separately: `sudo` if it asks for no password, as in live sessions, and otherwise `pkexec`.
 
-6. **Nada se toca hasta confirmar.** Todas las preguntas van antes, se puede volver atrás, y la lista de discos se actualiza sola al conectar uno. Mientras Ventoy particiona no se puede cancelar; en los demás pasos, sí.
+5. **Erasing is confirmed without typing.** Before, the disk name had to be typed. The wizard shows in red what the disk holds; the user has to tick «I understand: everything on … will be erased» with its name, and only then is the «Erase and install» button enabled. Enter does not confirm on that page. The text mode still asks for the name.
 
-7. **El modo texto queda** para equipos sin escritorio (`--texto`) y como plan B: si las ventanas no abren, el instalador sigue en una consola.
+6. **Nothing is touched until confirmed.** Every question comes first, the user can go back, and the disk list refreshes by itself when one is plugged in. While Ventoy partitions, it cannot be cancelled; in every other step, it can.
 
-## Consecuencias
+7. **The text mode stays** for computers without a desktop (`--texto`) and as plan B: if the windows do not open, the installer continues in a console.
 
-- Hay dos dibujos (PowerShell y GTK) para las mismas páginas. Una página nueva se escribe una sola vez en `wizard.py`; un tipo de control nuevo hay que agregarlo en los dos.
-- Las ISO que están en el disco que se va a borrar se rechazan: se perderían antes de copiarlas.
-- En un Windows con las políticas de scripts bloqueadas por la organización, las ventanas no abren y se usa la consola.
-- Tests: `tests/test_installer_window.py` recorre el asistente con una ventana simulada y un disco falso. El dibujo se prueba a mano: ver `docs/vm-testing.md`, sección 6.
+## Consequences
+
+- There are two drawings (PowerShell and GTK) of the same pages. A new page is written once in `wizard.py`; a new type of control has to be added to both.
+- ISOs located on the disk about to be erased are rejected: they would be lost before being copied.
+- On a Windows with script policies blocked by the organization, the windows do not open and the console is used.
+- Tests: `tests/test_installer_window.py` walks through the wizard with a simulated window and a fake disk. The drawing is tested by hand: see `docs/vm-testing.md`, section 6.

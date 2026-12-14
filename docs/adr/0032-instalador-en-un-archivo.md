@@ -1,25 +1,27 @@
-# ADR 0032: el instalador en un solo archivo
+**English** · [Español](0032-instalador-en-un-archivo.es.md)
 
-- Estado: aceptado
-- Fecha: 2026-12-14
-- Completa el ADR 0024 y el 0030
+# ADR 0032: The installer in a single file
 
-## Contexto
+- Status: accepted
+- Date: 2026-12-14
+- Completes ADR 0024 and 0030
 
-La página daba un zip: había que descomprimirlo entero y abrir el archivo correcto. Martín pidió que se baje solo el instalador.
+## Context
 
-## Decisión
+The page offered a zip: it had to be fully extracted and the right file opened. Martín asked for the installer alone to be downloaded.
 
-`deploy/make_single.py` arma, a partir del zip firmado del release y sin cambiarlo:
+## Decision
 
-- **`Instalar-MIIA-<versión>.exe`**: pide permiso de administrador, descomprime en una carpeta nueva de `Windows\\Temp` a la que solo acceden los administradores, abre el asistente y la borra al terminar.
-- **`instalar-miia-<versión>.sh`**: un script con el zip pegado atrás. Descomprime en una carpeta temporal del usuario y la borra al terminar.
+`deploy/make_single.py` builds, from the release's signed zip and without changing it:
 
-El asistente verifica la firma del paquete, igual que antes. Si al lado hay una carpeta `descargas`, se usa para instalar sin Internet.
+- **`Instalar-MIIA-<version>.exe`**: asks for administrator permission, extracts into a new folder under `Windows\\Temp` that only administrators can access, opens the wizard and deletes the folder when done.
+- **`instalar-miia-<version>.sh`**: a script with the zip appended at the end. It extracts into a temporary folder of the user and deletes it when done.
 
-## Consecuencias
+The wizard verifies the package signature, as before. If there is a `descargas` folder next to it, it is used to install without Internet.
 
-- La página y el release dan un archivo por sistema, más las fuentes de terceros. El zip no se publica aparte: el `.sh` también se abre como un zip.
-- El `.exe` no tiene firma de Microsoft y trae todo adentro: SmartScreen o un antivirus pueden avisar más que con el lanzador chico.
-- El `.exe` no sale idéntico byte a byte al recompilarlo: lo reproducible es el zip que lleva adentro.
-- Sin carpeta `descargas`, el modelo de IA se vuelve a bajar en cada instalación.
+## Consequences
+
+- The page and the release offer one file per system, plus the third-party sources. The zip is not published separately: the `.sh` also opens as a zip.
+- The `.exe` has no Microsoft-trusted signature and carries everything inside: SmartScreen or an antivirus may warn more than with the small launcher.
+- The `.exe` does not come out byte-for-byte identical when rebuilt: what is reproducible is the zip it carries.
+- Without a `descargas` folder, the AI model is downloaded again on every installation.

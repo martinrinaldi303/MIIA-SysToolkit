@@ -1,41 +1,43 @@
-# Seguridad
+**English** · [Español](SECURITY.es.md)
 
-MIIA SysToolkit corre herramientas con privilegios de root sobre equipos ajenos, así que los problemas de seguridad se toman en serio. Gracias por avisar.
+# Security
 
-## Cómo reportar una vulnerabilidad
+MIIA SysToolkit runs tools with root privileges on other people's computers, so security issues are taken seriously. Thank you for reporting them.
 
-**No abras un issue público.** Reportala en privado desde la pestaña **Security → Report a vulnerability** del repositorio en GitHub (aviso privado de vulnerabilidades).
+## How to report a vulnerability
 
-Incluí, si podés:
+**Do not open a public issue.** Report it privately from the repository's **Security → Report a vulnerability** tab on GitHub (private vulnerability reporting).
 
-- qué parte afecta (archivo o herramienta) y en qué versión o commit;
-- cómo reproducirla, en qué distro live y si fue vía Ventoy o con la ISO directa;
-- qué permite hacer (ejecutar comandos, saltear una confirmación, leer datos, etc.).
+If you can, include:
 
-Es un proyecto de una sola persona: la respuesta puede tardar algunos días. Cuando esté corregida, se publica el aviso con el crédito para quien la reportó, si quiere figurar.
+- which part it affects (file or tool) and in which version or commit;
+- how to reproduce it, on which live distro, and whether it was via Ventoy or with the ISO booted directly;
+- what it allows (running commands, skipping a confirmation, reading data, etc.).
 
-## Qué se considera vulnerabilidad
+This is a one-person project: the answer may take a few days. Once it is fixed, the advisory is published with credit to the reporter, if they want to be named.
 
-- Que el texto de la IA, la salida de una herramienta, un archivo del equipo revisado o un nombre de archivo termine ejecutando un comando, o cambie los argumentos de uno (inyección).
-- Saltear la política de riesgos (R0-R4) o la confirmación: por ejemplo, que la IA dispare una operación R4 o que algo se ejecute sin el permiso pedido.
-- Que una herramienta escriba, borre o modifique algo fuera de lo que declara su manifiesto.
-- Saltear la verificación de la firma del runtime sin reemplazar la clave pública (ver abajo).
-- Que datos del equipo revisado (números de serie, MAC, rutas excluidas) aparezcan en informes o registros cuando deberían ocultarse.
+## What counts as a vulnerability
 
-## Limitaciones conocidas (no son vulnerabilidades nuevas)
+- AI text, a tool's output, a file on the computer being checked or a file name ending up running a command, or changing the arguments of one (injection).
+- Bypassing the risk policy (R0-R4) or the confirmation: for example, the AI triggering an R4 operation, or something running without the requested permission.
+- A tool writing, deleting or modifying anything beyond what its manifest declares.
+- Bypassing the runtime signature check without replacing the public key (see below).
+- Data from the computer being checked (serial numbers, MAC addresses, excluded paths) appearing in reports or logs when it should be hidden.
 
-Están documentadas en [`docs/auditoria-2026-12-10.md`](docs/auditoria-2026-12-10.md) y en los ADR:
+## Known limitations (not new vulnerabilities)
 
-- Quien puede escribir en el USB puede reemplazar el runtime, la clave pública y el verificador (ADR 0014). La protección es comparar la huella que muestra MIIA al arrancar con la publicada acá.
-- La memoria persistente del USB no está cifrada (ADR 0017).
-- Los modelos chicos de IA pueden elegir mal la tarea. Por eso la IA nunca ejecuta: solo propone, y MIIA muestra el plan y pide confirmación.
+They are documented in [`docs/auditoria-2026-12-10.md`](docs/auditoria-2026-12-10.md) and in the ADRs:
 
-## Firma de las versiones
+- Anyone who can write to the USB drive can replace the runtime, the public key and the verifier (ADR 0014). The protection is comparing the fingerprint MIIA shows at startup with the one published here.
+- The persistent memory on the USB drive is not encrypted (ADR 0017).
+- Small AI models may pick the wrong task. That is why the AI never executes: it only proposes, and MIIA shows the plan and asks for confirmation.
 
-Las versiones del runtime se firman con Ed25519 (ADR 0014). Huella de la clave pública:
+## Release signatures
+
+Runtime releases are signed with Ed25519 (ADR 0014). Public key fingerprint:
 
 ```
 8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1
 ```
 
-Si MIIA muestra otra huella al arrancar, o dice "NO VERIFICADA", no uses ese USB para nada que pida root.
+If MIIA shows a different fingerprint at startup, or says "NOT VERIFIED", do not use that USB drive for anything that requires root.

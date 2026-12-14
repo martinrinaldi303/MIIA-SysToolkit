@@ -1,14 +1,16 @@
-# ADR 0007: Capacidades por sondeo; los adaptadores solo aportan heurísticas
+**English** · [Español](0007-capability-probing.es.md)
 
-## Contexto
-La misma distro varía según la edición (Ubuntu no trae smartmontools; Kali no trae lshw). El requisito es no inferir capacidades por el nombre.
+# ADR 0007: Capabilities by probing; adapters only contribute heuristics
 
-## Decisión
-- `EnvironmentContext.capabilities.binaries` se construye con `shutil.which` sobre la unión de las dependencias declaradas en los manifiestos.
-- Los adaptadores se eligen por evidencia (`/etc/os-release`, `/proc/cmdline` con `boot=casper`, `boot=live`, `archisobasedir`, `rd.live.image`, presencia de `/dev/mapper/ventoy`) y aportan solo lo que no se puede sondear de forma genérica: cómo detectar el modo live, dónde montar Ventoy, el gestor de paquetes y las limitaciones documentadas.
-- Siempre existe un adaptador `generic` de respaldo.
-- Las heurísticas de cada adaptador se prueban con fixtures reales (os-release y cmdline capturados de cada ISO).
+## Context
+The same distro varies by edition (Ubuntu does not ship smartmontools; Kali does not ship lshw). The requirement is not to infer capabilities from the name.
 
-## Consecuencias
-- Una ISO nueva funciona con `generic` sin escribir código.
-- Hay que capturar fixtures arrancando cada ISO (Fase 4).
+## Decision
+- `EnvironmentContext.capabilities.binaries` is built with `shutil.which` over the union of the dependencies declared in the manifests.
+- Adapters are chosen by evidence (`/etc/os-release`, `/proc/cmdline` with `boot=casper`, `boot=live`, `archisobasedir`, `rd.live.image`, the presence of `/dev/mapper/ventoy`) and contribute only what cannot be probed generically: how to detect live mode, where to mount Ventoy, the package manager and the documented limitations.
+- A `generic` fallback adapter always exists.
+- Each adapter's heuristics are tested with real fixtures (os-release and cmdline captured from each ISO).
+
+## Consequences
+- A new ISO works with `generic` without writing code.
+- Fixtures have to be captured by booting each ISO (Phase 4).

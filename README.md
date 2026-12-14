@@ -1,93 +1,97 @@
+**English** · [Español](README.es.md)
+
 # MIIA SysToolkit
 
-Asistente técnico portátil y **offline** que corre desde un pendrive con Ventoy. Arrancás una distro Linux, escribís `miia` y describís lo que necesitás: «revisá el disco», «no tengo internet», «quiero recuperar archivos». MIIA detecta el equipo, elige entre sus 50 herramientas, te pide autorización, las ejecuta y guarda un informe.
+A portable, **offline** technical assistant that runs from a USB drive with Ventoy. You boot a Linux distro, type `miia` and describe what you need: "check the disk", "I have no Internet", "I want to recover files". MIIA detects the computer, picks from its 50 tools, asks for your authorization, runs them and saves a report.
 
-La IA es local y opcional. Sin ella, MIIA funciona con reglas. El programa y el instalador están en español y en inglés (the program and the installer are available in English: `/language en`).
+The AI is local and optional. Without it, MIIA works with rules. The program and the installer are available in Spanish and English (`/language en`).
 
-**Descarga y explicación: [toolkit.miiaia.com](https://toolkit.miiaia.com/)** · **English: [toolkit.miiaia.com/en](https://toolkit.miiaia.com/en/)**
+**Download and overview: [toolkit.miiaia.com/en](https://toolkit.miiaia.com/en/)** · **Español: [toolkit.miiaia.com](https://toolkit.miiaia.com/)**
 
-> **Estado: versión 0.1.1, beta.** Puede fallar. Qué está probado y qué no, en [docs/estado.md](docs/estado.md).
+> **Status: version 0.1.1, beta.** It may fail. What is tested and what is not, in [docs/estado.md](docs/estado.md).
 
-## Qué hace
+## What it does
 
-También podés [sumar tus propios scripts](docs/usage.md) y pedírselos igual que a las demás.
+You can also [add your own scripts](docs/usage.md) and ask for them just like the others.
 
-50 herramientas para discos, red, análisis forense, recuperación, hardware, seguridad, sistema y administración. Por ejemplo:
+50 tools for disks, networking, forensics, recovery, hardware, security, system and administration. For example:
 
-- **Discos:** salud SMART y NVMe, espacio, revisión y reparación segura, prueba de superficie.
-- **Red:** diagnóstico, latencia, Wi-Fi, equipos conectados, captura de paquetes, IP fija o DHCP.
-- **Recuperación:** archivos borrados con PhotoRec, respaldos, copia de discos con sectores dañados.
-- **Forense:** copia e imagen E01 con verificación, revisión de un Windows o un Linux apagado.
+- **Disks:** SMART and NVMe health, space, safe checking and repair, surface test.
+- **Network:** diagnostics, latency, Wi-Fi, connected devices, packet capture, static IP or DHCP.
+- **Recovery:** deleted files with PhotoRec, backups, copying disks with bad sectors.
+- **Forensics:** copy and E01 image with verification, examining a powered-off Windows or Linux.
 
-Recuerda lo hecho en una base guardada en el pendrive, que comparten todas las distros.
+It remembers what was done in a database stored on the USB drive, shared by every distro.
 
-## Dónde se probó
+## Where it was tested
 
-Arrancando desde Ventoy, al 2026-12-13:
+Booting from Ventoy, as of 2026-12-13:
 
-| Entorno | En VM | En equipo real | Notas |
+| Environment | In a VM | On real hardware | Notes |
 |---|---|---|---|
-| Arch (2026.08.01 y 2026.12.01) | Sí | Sí | La más probada, con y sin IA. |
-| Kali 2026.3 | Sí | Sí | Con y sin IA. |
-| Fedora 45 Workstation | Sí | Falta | Necesita Ventoy 1.1.19 o posterior. |
-| Ubuntu 26.10 | Sí | Falta | |
-| Linux Mint 22.3 | Sí | Falta | |
-| Clonezilla 3.3.3 | Sí | Falta | Desde la consola. La red se levanta a mano. |
-| GParted Live 1.8.1 | Sí | Falta | Sin el comando `miia`: se abre con `miia.sh`. |
-| Puppy (TrixiePup64 2606) | Sí | Falta | Sin el comando `miia`. Trae menos programas. |
-| Tails 7.11 | En parte | Falta | Probada sin contraseña de administrador. Red activa y herramientas propias, bloqueadas. |
-| Hiren's BootCD PE (Windows PE) | No sirve todavía | — | MIIA abre, pero sus herramientas son para Linux. |
-| Rocky 10.3 Workstation | No arrancó | Falta | Exige un procesador x86-64-v3, que la VM no ofrece (ISO directa, sin Ventoy). |
-| Rocky **boot** | No | No | Es un instalador de red. |
+| Arch (2026.08.01 and 2026.12.01) | Yes | Yes | The most tested, with and without AI. |
+| Kali 2026.3 | Yes | Yes | With and without AI. |
+| Fedora 45 Workstation | Yes | Pending | Needs Ventoy 1.1.19 or later. |
+| Ubuntu 26.10 | Yes | Pending | |
+| Linux Mint 22.3 | Yes | Pending | |
+| Clonezilla 3.3.3 | Yes | Pending | From the console. The network is brought up by hand. |
+| GParted Live 1.8.1 | Yes | Pending | No `miia` command: it opens with `miia.sh`. |
+| Puppy (TrixiePup64 2606) | Yes | Pending | No `miia` command. It ships fewer programs. |
+| Tails 7.11 | Partly | Pending | Tested without an administrator password. Active network tools and user tools are blocked. |
+| Hiren's BootCD PE (Windows PE) | Not usable yet | — | MIIA opens, but its tools are for Linux. |
+| Rocky 10.3 Workstation | Did not boot | Pending | Requires an x86-64-v3 processor, which the VM does not offer (direct ISO, without Ventoy). |
+| Rocky **boot** | No | No | It is a network installer. |
 
-- **Persistencia de Ventoy:** probada en VM con Arch y Kali. Por ahora se configura a mano.
-- **Equipo:** x86-64. Para la IA, la RAM libre decide qué modelo se puede usar.
-- «Sí» quiere decir que MIIA arranca, detecta el entorno y corre herramientas ahí, no que se hayan probado las 50. El detalle está en la [matriz de compatibilidad](docs/compatibility-matrix.md).
+- **Ventoy persistence:** tested in a VM with Arch and Kali. For now it is configured by hand.
+- **Hardware:** x86-64. For the AI, the free RAM decides which model can be used.
+- "Yes" means MIIA starts, detects the environment and runs tools there, not that all 50 were tested. The details are in the [compatibility matrix](docs/compatibility-matrix.md).
 
-## Instalarlo en un pendrive
+## Installing it on a USB drive
 
-> **Instalar Ventoy borra todo el disco elegido.** Solo se ofrecen discos USB y siempre se pide confirmación. Si el disco ya tiene Ventoy, MIIA se instala o se actualiza sin borrar nada.
+> **Installing Ventoy erases the whole chosen disk.** Only USB disks are offered and confirmation is always required. If the disk already has Ventoy, MIIA is installed or updated without erasing anything.
 
-El instalador tiene un asistente con ventanas para Windows y Linux. Para instalarlo:
+The installer has a windowed wizard for Windows and Linux. To install:
 
-1. Bajá el instalador para tu sistema desde [la página](https://toolkit.miiaia.com/) y compará su SHA-256 con el publicado.
-2. En Windows, abrilo y aceptá el permiso. En Linux, `sh instalar-miia-<versión>.sh`.
-3. Elegí el disco, el modelo de IA y las ISO.
-4. Arrancá el equipo desde el pendrive, elegí una distro, abrí una terminal y escribí `miia`.
+1. Download the installer for your system from [the website](https://toolkit.miiaia.com/en/) and compare its SHA-256 with the published one.
+2. On Windows, open it and accept the permission prompt. On Linux, `sh instalar-miia-<version>.sh`.
+3. Choose the disk, the AI model and the ISOs.
+4. Boot the computer from the USB drive, pick a distro, open a terminal and type `miia`.
 
-Huella de la firma: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. MIIA la muestra al arrancar: si no coincide, no la uses.
+Signature fingerprint: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. MIIA shows it at startup: if it does not match, do not use that drive.
 
-## Seguridad
+## Security
 
-- El modelo **nunca** genera comandos: propone una tarea de una lista cerrada y el núcleo la valida ([ADR 0002](docs/adr/0002-structured-intents.md)).
-- Cada operación sensible pide autorización. Las destructivas están deshabilitadas por defecto y nunca se le ofrecen a la IA ([ADR 0004](docs/adr/0004-risk-levels-policy.md)).
-- El programa va firmado y se verifica al arrancar ([ADR 0014](docs/adr/0014-firma-del-runtime.md)).
-- MIIA no repara, no monta con escritura ni le instala GRUB a su propia unidad.
+- The model **never** generates commands: it proposes a task from a closed list and the core validates it ([ADR 0002](docs/adr/0002-structured-intents.md)).
+- Every sensitive operation asks for authorization. Destructive ones are disabled by default and never offered to the AI ([ADR 0004](docs/adr/0004-risk-levels-policy.md)).
+- The program is signed and verified at startup ([ADR 0014](docs/adr/0014-firma-del-runtime.md)).
+- MIIA does not repair, mount read-write or install GRUB on its own drive.
 
-Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.md). No abras un issue público.
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue.
 
-## Desarrollo
+## Development
 
-Solo la biblioteca estándar de Python (3.12 o posterior) y Bash, sin dependencias ni compilación ([ADR 0001](docs/adr/0001-python-stdlib-bash.md)).
+Only the Python standard library (3.12 or later) and Bash, with no dependencies and no build step ([ADR 0001](docs/adr/0001-python-stdlib-bash.md)).
 
 ```sh
 python -m unittest discover -s tests -t .
 python run_miia.py --list-tools
 ```
 
-## Documentación
+## Documentation
 
-- [Uso](docs/usage.md)
-- [Estado](docs/estado.md): implementado, experimental y planificado.
-- [Compatibilidad de las ISO](docs/compatibility-matrix.md)
-- [Arquitectura](docs/architecture.md)
-- [Integración con Ventoy](docs/ventoy-integration.md)
-- [Pruebas en VM](docs/vm-testing.md)
-- [Decisiones (ADR)](docs/adr/README.md)
-- [Roadmap](docs/roadmap.md) y [pedido original](docs/requirements.md)
-- [Pendientes](docs/pendientes.md)
-- [Bitácora](docs/bitacora.md): lo hecho por fecha, hallazgos y pendientes.
+Every document is available in English (`*.md`) and Spanish (`*.es.md`). Some file names keep their original Spanish wording.
 
-## Licencia
+- [Usage](docs/usage.md)
+- [Status](docs/estado.md): implemented, experimental and planned.
+- [ISO compatibility](docs/compatibility-matrix.md)
+- [Architecture](docs/architecture.md)
+- [Ventoy integration](docs/ventoy-integration.md)
+- [VM testing](docs/vm-testing.md)
+- [Decisions (ADR)](docs/adr/README.md)
+- [Roadmap](docs/roadmap.md) and [original request](docs/requirements.md)
+- [To-do list](docs/pendientes.md)
+- [Logbook](docs/bitacora.md): what was done by date, findings and pending items.
 
-MIIA SysToolkit es software libre bajo la [GNU General Public License versión 3](LICENSE). Los programas de terceros que acompañan al paquete tienen sus propias licencias: ver [docs/licencias.md](docs/licencias.md).
+## License
+
+MIIA SysToolkit is free software under the [GNU General Public License version 3](LICENSE). The third-party programs that come with the package have their own licenses: see [docs/licencias.md](docs/licencias.md).

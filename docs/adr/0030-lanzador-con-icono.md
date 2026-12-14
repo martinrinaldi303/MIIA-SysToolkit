@@ -1,20 +1,22 @@
-# ADR 0030: Un `.exe` con ícono para abrir el instalador en Windows
+**English** · [Español](0030-lanzador-con-icono.es.md)
 
-Estado: **Aceptada** (Martín, 2026-12-13: «agregá el ícono al instalador»).
+# ADR 0030: A `.exe` with an icon to open the installer on Windows
 
-## Contexto
+Status: **Accepted** (Martín, 2026-12-13: «add the icon to the installer»).
 
-En el Explorador, `Instalar-MIIA.cmd` se ve con el ícono genérico de los scripts. Windows no permite darle otro a un `.cmd`, y un acceso directo guarda rutas absolutas: se rompe al descomprimir el paquete en otra carpeta.
+## Context
 
-## Decisión
+In Explorer, `Instalar-MIIA.cmd` shows the generic script icon. Windows does not allow giving a `.cmd` another one, and a shortcut stores absolute paths: it breaks when the package is extracted into another folder.
 
-- **`Instalar-MIIA.exe`**, un lanzador chico en C# (`installer/lanzador/lanzador.cs`) con el ícono de MIIA. Solo pide el permiso de administrador y abre el Python oficial de la carpeta `python`, igual que el `.cmd`.
-- **Se compila con lo que trae Windows** (.NET Framework 4), sin bajar nada: `python deploy/make_launcher.py`.
-- **El `.exe` se versiona**, así el paquete se arma igual en cualquier sistema. Lleva adentro el hash de su código, y un test comprueba que sea el del repo.
-- **El `.cmd` queda** como `Instalar-alternativo.cmd`, por si el antivirus o una política del equipo no dejan abrir el `.exe`.
+## Decision
 
-## Consecuencias
+- **`Instalar-MIIA.exe`**, a small C# launcher (`installer/lanzador/lanzador.cs`) with MIIA's icon. It only asks for administrator permission and opens the official Python in the `python` folder, just like the `.cmd`.
+- **It is compiled with what Windows ships** (.NET Framework 4), without downloading anything: `python deploy/make_launcher.py`.
+- **The `.exe` is versioned**, so the package builds the same on any system. It carries the hash of its source code, and a test checks that it matches the repo's.
+- **The `.cmd` stays** as `Instalar-alternativo.cmd`, in case an antivirus or a computer policy does not allow opening the `.exe`.
 
-- El `.exe` no tiene firma de Microsoft (los certificados son pagos). Descargado de Internet, SmartScreen puede mostrar «Windows protegió su PC», y algún antivirus puede desconfiar. Hay que explicarlo en la página de descarga.
-- La ventana de permiso sigue mostrando Python, que sí está firmado.
-- El hash guardado prueba que se compiló después del último cambio del código, no que el binario sea ese código. Quien desconfíe puede compilarlo o usar el `.cmd`.
+## Consequences
+
+- The `.exe` has no Microsoft-trusted signature (certificates cost money). Downloaded from the Internet, SmartScreen may show «Windows protected your PC», and some antivirus may distrust it. This has to be explained on the download page.
+- The permission window still shows Python, which is signed.
+- The stored hash proves it was compiled after the last code change, not that the binary is that code. Anyone who distrusts it can compile it or use the `.cmd`.

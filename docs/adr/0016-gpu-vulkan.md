@@ -1,21 +1,23 @@
-# ADR 0016: GPU con Vulkan
+**English** · [Español](0016-gpu-vulkan.es.md)
 
-## Contexto
+# ADR 0016: GPU with Vulkan
 
-Martín pidió que, si hay GPU, el modelo se cargue en la VRAM. El `llama-server` del USB era la compilación solo CPU. Martín aprobó bajar el asset Vulkan del mismo release, `llama-b12977-bin-ubuntu-vulkan-x64.tar.gz` (36,5 MB). Su sha256 (`0c594d39…381a`) coincide con el que informa GitHub.
+## Context
 
-## Decisión
+Martín asked for the model to be loaded into VRAM when there is a GPU. The `llama-server` on the USB drive was the CPU-only build. Martín approved downloading the Vulkan asset from the same release, `llama-b12977-bin-ubuntu-vulkan-x64.tar.gz` (36.5 MB). Its sha256 (`0c594d39…381a`) matches the one GitHub reports.
 
-- **Catálogo.** Pasa a usar el asset Vulkan.
-  - Los 21 archivos de la compilación CPU son idénticos byte a byte (mismos sha256); el asset Vulkan solo suma `libggml-vulkan.so`.
-  - Ese backend se carga con `dlopen` y necesita `libvulkan.so.1` de la distro. Va en `gpu_libs` y no en `system_libs`: si falta, la IA corre en CPU igual que antes.
-- **Elección del dispositivo.** Con `libvulkan` presente, `LlamaServer` corre `llama-server --list-devices` y elige la GPU con más memoria libre. Descarta Vulkan por software (llvmpipe, lavapipe, SwiftShader), que es más lento que la CPU, y las GPU con menos de 1 GB libre.
-- **Arranque.** Con GPU: `--device VulkanN -ngl auto` (llama.cpp sube las capas que entran). Sin GPU: `--device none -ngl 0`. Las opciones se verificaron en el texto de ayuda del binario.
-- **Si falla.** Si la carga en GPU falla (driver, memoria), se reintenta en CPU con el mismo binario y se avisa el motivo.
-- **Información.** `/ia`, el arranque y la auditoría dicen si la IA corre en CPU o en qué GPU.
+## Decision
 
-## Consecuencias
+- **Catalog.** It switches to the Vulkan asset.
+  - The 21 files of the CPU build are byte-for-byte identical (same sha256); the Vulkan asset only adds `libggml-vulkan.so`.
+  - That backend is loaded with `dlopen` and needs the distro's `libvulkan.so.1`. It goes in `gpu_libs` and not in `system_libs`: if it is missing, the AI runs on the CPU as before.
+- **Device choice.** With `libvulkan` present, `LlamaServer` runs `llama-server --list-devices` and picks the GPU with the most free memory. It discards software Vulkan (llvmpipe, lavapipe, SwiftShader), which is slower than the CPU, and GPUs with less than 1 GB free.
+- **Startup.** With a GPU: `--device VulkanN -ngl auto` (llama.cpp offloads the layers that fit). Without a GPU: `--device none -ngl 0`. The options were checked against the binary's help text.
+- **On failure.** If loading on the GPU fails (driver, memory), it retries on the CPU with the same binary and reports why.
+- **Information.** `/ia`, startup and the audit log say whether the AI runs on the CPU or on which GPU.
 
-- **Distros:** Kali y Mint traen `libvulkan1` y `mesa-vulkan-drivers` (matriz); Arch live no trae `libvulkan`, así que ahí la IA queda en CPU.
-- **GPU integradas** (como la del Ryzen 5600GT de Martín): comparten la RAM. La ganancia es incierta y puede usar más memoria que en CPU. Hay que medirlo en el equipo real.
-- **Sin probar todavía con una GPU real:** los tests usan un servidor falso con dispositivos simulados.
+## Consequences
+
+- **Distros:** Kali and Mint ship `libvulkan1` and `mesa-vulkan-drivers` (matrix); the Arch live image does not ship `libvulkan`, so there the AI stays on the CPU.
+- **Integrated GPUs** (like the one in Martín's Ryzen 5600GT): they share system RAM. The gain is uncertain and it may use more memory than the CPU. It has to be measured on the real computer.
+- **Not yet tested with a real GPU:** the tests use a fake server with simulated devices.

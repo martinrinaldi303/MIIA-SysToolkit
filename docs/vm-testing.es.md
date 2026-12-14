@@ -1,3 +1,5 @@
+[English](vm-testing.md) · **Español**
+
 # Pruebas en VirtualBox
 
 Cómo se probó MIIA en máquinas virtuales el 2026-12-07 y el 2026-12-08, para poder repetirlo. Los resultados están en `compatibility-matrix.md`. Acá va el **método**: los pasos, los problemas que aparecieron y los scripts completos, que antes vivían en una carpeta temporal.

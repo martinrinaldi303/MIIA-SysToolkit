@@ -1,38 +1,42 @@
-# Registro de decisiones de arquitectura (ADR)
+**English** · [Español](README.es.md)
 
-Formato: contexto, decisión, consecuencias. Para cambiar una decisión aceptada se escribe un ADR nuevo que la reemplace; no se edita la original.
+# Architecture Decision Records (ADR)
 
-| ADR | Título | Estado |
+Format: context, decision, consequences. To change an accepted decision, a new ADR is written that supersedes it; the original is not edited.
+
+File names keep their original Spanish wording so that existing references stay valid. Each ADR has an English version (`NNNN-….md`) and a Spanish one (`NNNN-….es.md`).
+
+| ADR | Title | Status |
 |---|---|---|
-| [0001](0001-python-stdlib-bash.md) | Núcleo Python solo con stdlib (≥ 3.12) + herramientas en Bash | Aceptada |
-| [0002](0002-structured-intents.md) | El modelo produce intenciones estructuradas, nunca comandos | Aceptada |
-| [0003](0003-tool-manifests.md) | Herramientas como manifiesto + script invocado por intérprete | Aceptada |
-| [0004](0004-risk-levels-policy.md) | Niveles de riesgo R0-R4 y confirmación propia de MIIA | Aceptada |
-| [0005](0005-ventoy-integration.md) | Lanzamiento manual primero; inyección y persistencia después | Aceptada |
-| [0006](0006-llama-server-local.md) | llama.cpp como `llama-server` local con salida restringida | Aceptada (se verifica en la Fase 4; numeración según 0008) |
-| [0007](0007-capability-probing.md) | Capacidades por sondeo; los adaptadores solo aportan heurísticas | Aceptada |
-| [0008](0008-roadmap-aligned-with-requirements.md) | El roadmap sigue las fases del pedido original | Aceptada |
-| [0009](0009-sqlite-portable-store.md) | SQLite en la unidad, journal de rollback y degradación a memoria temporal | Aceptada |
-| [0010](0010-fase4-runtime-ia.md) | Runtime de la IA local: release oficial, modelos en la unidad, `/completion` con `json_schema` | Aceptada |
-| [0011](0011-ia-explica-resultados.md) | La IA explica los resultados (`/explicar`): salida como dato delimitado, respuesta con texto e ids de intenciones, nada se ejecuta | Aceptada |
-| [0012](0012-charla-y-conversacion-libre.md) | Charla sin modelo (saludos, qué puede y qué no puede hacer) y conversación libre con la IA (`chat` + `reply`), sin ejecutar nada | Aceptada |
-| [0013](0013-instalar-entornos-graficos.md) | Instalar entornos gráficos en el live o en un Linux instalado, desde Internet o desde paquetes verificados en el USB | Aceptada |
-| [0014](0014-firma-del-runtime.md) | Runtime firmado con Ed25519, huella al arrancar y herramientas ejecutadas desde una copia verificada en RAM | Aceptada |
-| [0015](0015-memoria-cifrada.md) | Memoria en un contenedor LUKS de 1 GB que abre cryptsetup; sin contraseña, memoria temporal | Reemplazada por 0017 |
-| [0016](0016-gpu-vulkan.md) | Asset Vulkan de llama.cpp: GPU si hay libvulkan y una GPU real, si no CPU | Aceptada |
-| [0017](0017-se-retira-la-memoria-cifrada.md) | Se retira la memoria cifrada: tarda mucho en un USB 2.0 y aporta poco | Aceptada |
-| [0018](0018-instalador-de-la-unidad.md) | Instalador que deja un USB con Ventoy listo para MIIA, sin reimplementar Ventoy | Aceptada; el punto 1 lo reemplaza el 0024 |
-| [0019](0019-abrir-el-escritorio-al-salir.md) | Salir con o sin barra; tras instalar un escritorio, MIIA se cierra y lo abre (startx o reinicio de la pantalla de inicio) | Aceptada |
-| [0020](0020-montar-y-desmontar.md) | Montar (por defecto en solo lectura, sin reproducir el journal) y desmontar sin forzar; montar en el momento cuando una herramienta pide una carpeta | Aceptada |
-| [0021](0021-inyeccion-por-comodin-y-carpeta.md) | `ventoy.json` con el nombre exacto, un comodín por familia probada y la carpeta `/MIIA-ISO`, para que una ISO nueva no pierda `miia` | Aceptada |
-| [0022](0022-openssl-de-respaldo.md) | OpenSSL 3 de Debian en la unidad para `llama-server`, usado solo si la distro no lo trae (Ubuntu 26.10 tiene OpenSSL 4) | Aceptada |
-| [0023](0023-programas-portables.md) | Programas portables en la unidad (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) desde paquetes oficiales verificados, usados solo si la distro no los trae | Aceptada |
-| [0024](0024-instalador-con-ventoy.md) | El instalador también instala Ventoy (con su herramienta oficial) en un pendrive, SSD o disco externo USB, desde Windows o Linux | Aceptada |
-| [0025](0025-reglas-primero-con-el-modelo-chico.md) | Con el modelo del perfil Lite, la tarea la eligen las reglas y la IA contesta lo que no reconocen; cambia una parte del 0010 | Aceptada |
-| [0026](0026-asistente-con-ventanas.md) | Asistente con ventanas para el instalador (Windows Forms y GTK 3), sin escribir nada; el modo texto queda como alternativa. Cambia los puntos 3 y 6 del 0024 | Aceptada |
-| [0027](0027-el-modelo-chico-solo-conversa.md) | Con el modelo del perfil Lite, la IA solo conversa: no ve la lista de tareas. Las reglas toleran errores de tipeo, y apagar o reiniciar se puede pedir con otras palabras. Cambia una parte del 0025 | Aceptada |
-| [0028](0028-doble-licencia-para-volatility.md) | La herramienta que lee resultados de Volatility 3 y su lanzador se ofrecen bajo la GPLv3 o la licencia de Volatility, a elección | Aceptada |
-| [0029](0029-herramientas-propias.md) | El usuario puede agregar sus scripts con el instalador y la IA los puede elegir; siempre piden autorización. |
-| [0030](0030-lanzador-con-icono.md) | En Windows el instalador se abre con un `.exe` chico que tiene el ícono de MIIA; el `.cmd` queda como alternativa. |
-| [0031](0031-idiomas.md) | Español e inglés: MIIA trabaja en español por dentro y se traduce al mostrar; los comandos y pedidos en inglés se entienden siempre. |
-| [0032](0032-instalador-en-un-archivo.md) | El instalador se baja en un solo archivo (`.exe` o `.sh`), con el zip firmado adentro. |
+| [0001](0001-python-stdlib-bash.md) | Python core with the standard library only (≥ 3.12) + tools in Bash | Accepted |
+| [0002](0002-structured-intents.md) | The model produces structured intents, never commands | Accepted |
+| [0003](0003-tool-manifests.md) | Tools as a manifest + a script invoked through its interpreter | Accepted |
+| [0004](0004-risk-levels-policy.md) | Risk levels R0-R4 and MIIA's own confirmation | Accepted |
+| [0005](0005-ventoy-integration.md) | Manual launch first; injection and persistence later | Accepted |
+| [0006](0006-llama-server-local.md) | llama.cpp as a local `llama-server` with constrained output | Accepted (verified in Phase 4; numbering per 0008) |
+| [0007](0007-capability-probing.md) | Capabilities by probing; adapters only contribute heuristics | Accepted |
+| [0008](0008-roadmap-aligned-with-requirements.md) | The roadmap follows the phases of the original request | Accepted |
+| [0009](0009-sqlite-portable-store.md) | SQLite on the drive, rollback journal and fallback to temporary memory | Accepted |
+| [0010](0010-fase4-runtime-ia.md) | Local AI runtime: official release, models on the drive, `/completion` with `json_schema` | Accepted |
+| [0011](0011-ia-explica-resultados.md) | The AI explains the results (`/explicar`): output as delimited data, an answer with text and intent ids, nothing runs | Accepted |
+| [0012](0012-charla-y-conversacion-libre.md) | Small talk without the model (greetings, what it can and cannot do) and free conversation with the AI (`chat` + `reply`), without running anything | Accepted |
+| [0013](0013-instalar-entornos-graficos.md) | Installing desktop environments on the live system or on an installed Linux, from the Internet or from verified packages on the USB drive | Accepted |
+| [0014](0014-firma-del-runtime.md) | Runtime signed with Ed25519, fingerprint at startup and tools run from a verified copy in RAM | Accepted |
+| [0015](0015-memoria-cifrada.md) | Memory in a 1 GB LUKS container opened by cryptsetup; without a password, temporary memory | Superseded by 0017 |
+| [0016](0016-gpu-vulkan.md) | llama.cpp's Vulkan asset: GPU if there is libvulkan and a real GPU, otherwise CPU | Accepted |
+| [0017](0017-se-retira-la-memoria-cifrada.md) | Encrypted memory is withdrawn: it takes too long on a USB 2.0 drive and adds little | Accepted |
+| [0018](0018-instalador-de-la-unidad.md) | An installer that leaves a USB drive with Ventoy ready for MIIA, without reimplementing Ventoy | Accepted; point 1 superseded by 0024 |
+| [0019](0019-abrir-el-escritorio-al-salir.md) | Exit with or without a slash; after installing a desktop, MIIA closes and opens it (startx or restarting the display manager) | Accepted |
+| [0020](0020-montar-y-desmontar.md) | Mount (read-only by default, without replaying the journal) and unmount without forcing; mount on the spot when a tool asks for a folder | Accepted |
+| [0021](0021-inyeccion-por-comodin-y-carpeta.md) | `ventoy.json` with the exact name, a wildcard per tested family and the `/MIIA-ISO` folder, so a new ISO does not lose `miia` | Accepted |
+| [0022](0022-openssl-de-respaldo.md) | Debian's OpenSSL 3 on the drive for `llama-server`, used only if the distro does not ship it (Ubuntu 26.10 has OpenSSL 4) | Accepted |
+| [0023](0023-programas-portables.md) | Portable programs on the drive (ddrescue, ewf-tools, smartctl, PhotoRec, Sleuth Kit, mtr, iperf3, YARA, lshw, tcpdump, nvme-cli, Rizin, binwalk, Volatility 3) from verified official packages, used only if the distro does not ship them | Accepted |
+| [0024](0024-instalador-con-ventoy.md) | The installer also installs Ventoy (with its official tool) on a USB stick, SSD or external USB disk, from Windows or Linux | Accepted |
+| [0025](0025-reglas-primero-con-el-modelo-chico.md) | With the Lite profile model, the rules choose the task and the AI answers what they do not recognize; changes part of 0010 | Accepted |
+| [0026](0026-asistente-con-ventanas.md) | A windowed wizard for the installer (Windows Forms and GTK 3), without typing anything; text mode remains as an alternative. Changes points 3 and 6 of 0024 | Accepted |
+| [0027](0027-el-modelo-chico-solo-conversa.md) | With the Lite profile model, the AI only chats: it does not see the task list. The rules tolerate typos, and shutting down or restarting can be asked for in other words. Changes part of 0025 | Accepted |
+| [0028](0028-doble-licencia-para-volatility.md) | The tool that reads Volatility 3 results and its launcher are offered under the GPLv3 or the Volatility license, at the recipient's choice | Accepted |
+| [0029](0029-herramientas-propias.md) | The user can add their own scripts with the installer and the AI can choose them; they always ask for authorization. | Accepted |
+| [0030](0030-lanzador-con-icono.md) | On Windows the installer opens with a small `.exe` that has MIIA's icon; the `.cmd` remains as an alternative. | Accepted |
+| [0031](0031-idiomas.md) | Spanish and English: MIIA works in Spanish internally and is translated on display; commands and requests in English are always understood. | Accepted |
+| [0032](0032-instalador-en-un-archivo.md) | The installer is downloaded as a single file (`.exe` or `.sh`), with the signed zip inside. | Accepted |

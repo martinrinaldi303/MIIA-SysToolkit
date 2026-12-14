@@ -1,66 +1,68 @@
-# La página web, paso a paso
+**English** · [Español](pagina-web.es.md)
 
-Cómo se hizo y se publicó `https://toolkit.miiaia.com/` el 2026-12-14, y cómo actualizarla.
+# The website, step by step
 
-| Qué | Dónde |
+How `https://toolkit.miiaia.com/` was built and published on 2026-12-14, and how to update it.
+
+| What | Where |
 |---|---|
-| Archivos de la página | `web/` en este repositorio |
-| Alojamiento | Cloudflare Pages, proyecto `miia-systoolkit` (también responde en `miia-systoolkit.pages.dev`) |
-| Dirección | `toolkit.miiaia.com`, un subdominio de `miiaia.com` |
-| Archivo que se descarga | El release de GitHub, no Cloudflare |
+| Page files | `web/` in this repository |
+| Hosting | Cloudflare Pages, project `miia-systoolkit` (it also answers at `miia-systoolkit.pages.dev`) |
+| Address | `toolkit.miiaia.com`, a subdomain of `miiaia.com` |
+| Downloaded file | The GitHub release, not Cloudflare |
 
-`miiaia.com` es **otro sitio** y también recibe correo: no se toca. Solo se agregó el registro de `toolkit`.
+`miiaia.com` is **another site** and also receives email: it is not touched. Only the `toolkit` record was added.
 
-## Cómo se hizo
+## How it was built
 
-1. **Boceto.** Se partió de un diseño de Stitch: de ahí salen el orden de las secciones y el fondo oscuro. Los datos inventados del boceto (distros, estados) se reemplazaron por los del proyecto.
-2. **HTML y CSS a mano.** `web/index.html` y `web/estilo.css`, sin scripts, sin fuentes externas y sin pedidos a otros sitios.
-3. **Imagen del pendrive.** Es un render 3D propio, con el logo de MIIA. Hay dos tamaños: `pendrive.webp` (escritorio) y `pendrive-chico.webp` (celular y tablet).
-4. **Captura del instalador.** `instalador.webp`, recortada para que se vea solo la ventana.
-5. **Prueba local.** Se miró en escritorio, tablet y celular:
+1. **Mockup.** It started from a Stitch design: that is where the order of the sections and the dark background come from. The mockup's made-up data (distros, statuses) was replaced with the project's.
+2. **Hand-written HTML and CSS.** `web/index.html` and `web/estilo.css`, with no scripts, no external fonts and no requests to other sites.
+3. **USB drive image.** It is an original 3D render, with MIIA's logo. There are two sizes: `pendrive.webp` (desktop) and `pendrive-chico.webp` (phone and tablet).
+4. **Installer screenshot.** `instalador.webp`, cropped so only the window shows.
+5. **Local test.** It was checked on desktop, tablet and phone:
 
    ```sh
    python -I -m http.server 8792 --bind 127.0.0.1 -d web
    ```
 
-   y se abre `http://127.0.0.1:8792/`.
+   and `http://127.0.0.1:8792/` is opened.
 
-## Cómo se publicó
+## How it was published
 
-El orden importa: si la página sale antes que el release, el botón de descarga da error 404.
+The order matters: if the page goes out before the release, the download button returns a 404 error.
 
-1. **Armar el paquete** con `deploy/make_release.py`, los instaladores de un solo archivo con `deploy/make_single.py` y las fuentes con `deploy/stage_sources.py`.
-2. **Subir los cambios** a `main` y esperar la CI en verde.
-3. **Crear el release en GitHub** (Releases → Draft a new release): etiqueta `v0.1.0`, rama `main`, marcado como versión preliminar, con las notas, los archivos y sus `.sha256`.
-4. **Comprobar la descarga:** bajar cada archivo desde el enlace que usa la página y comparar su SHA-256 con el original.
-5. **Crear el proyecto en Cloudflare:** Workers & Pages → Create → Pages → Upload assets, nombre `miia-systoolkit`. Se sube un zip con el contenido de `web/` (los archivos en la raíz del zip, sin la carpeta) y se toca *Deploy site*.
-6. **Conectar el dominio:** en el proyecto, Custom domains → Set up a custom domain → `toolkit.miiaia.com`. Cloudflare propone un registro `CNAME` de `toolkit` a `miia-systoolkit.pages.dev`: se confirma con *Activate domain*. Tardó alrededor de un minuto.
-7. **Probar desde afuera:** que abra con `https`, que carguen las imágenes, que el botón baje el archivo correcto y que `miiaia.com` siga igual.
-8. **Activar los avisos privados** en GitHub (Settings → Advanced Security → Private vulnerability reporting): la página manda ahí.
+1. **Build the package** with `deploy/make_release.py`, the single-file installers with `deploy/make_single.py` and the sources with `deploy/stage_sources.py`.
+2. **Push the changes** to `main` and wait for CI to go green.
+3. **Create the release on GitHub** (Releases → Draft a new release): tag `v0.1.0`, branch `main`, marked as a pre-release, with the notes, the files and their `.sha256`.
+4. **Check the download:** download each file from the link the page uses and compare its SHA-256 with the original.
+5. **Create the Cloudflare project:** Workers & Pages → Create → Pages → Upload assets, name `miia-systoolkit`. A zip with the contents of `web/` is uploaded (the files at the root of the zip, without the folder) and *Deploy site* is clicked.
+6. **Connect the domain:** in the project, Custom domains → Set up a custom domain → `toolkit.miiaia.com`. Cloudflare proposes a `CNAME` record from `toolkit` to `miia-systoolkit.pages.dev`: it is confirmed with *Activate domain*. It took about a minute.
+7. **Test from outside:** that it opens over `https`, the images load, the button downloads the right file and `miiaia.com` stays the same.
+8. **Turn on private reports** on GitHub (Settings → Advanced Security → Private vulnerability reporting): the page points there.
 
-## Cómo actualizarla
+## How to update it
 
-La página **no se actualiza sola** al subir cambios a GitHub.
+The page **does not update by itself** when changes are pushed to GitHub.
 
-1. Editar `web/` y mirarla en local.
-2. Si cambió la versión: `python deploy/update_page.py <carpeta con los instaladores>` pone la versión, los tamaños y los SHA-256 en los dos idiomas. Tienen que ser los mismos archivos que se suben al release.
-   Los textos están en `web/index.html` (español) y `web/en/index.html` (inglés): un cambio va en los dos.
-   Si cambió `estilo.css`, subir el número de `estilo.css?v=3` en los dos HTML: si no, quien ya entró ve la página con el estilo viejo.
-3. Armar el zip:
+1. Edit `web/` and check it locally.
+2. If the version changed: `python deploy/update_page.py <folder with the installers>` sets the version, sizes and SHA-256 in both languages. They have to be the same files that are uploaded to the release.
+   The texts are in `web/index.html` (Spanish) and `web/en/index.html` (English): a change goes into both.
+   If `estilo.css` changed, bump the number in `estilo.css?v=3` in both HTML files: otherwise, anyone who has already visited sees the page with the old style.
+3. Build the zip:
 
    ```sh
    python -I -c "import zipfile,pathlib; z=zipfile.ZipFile('dist/pagina/pagina.zip','w',8); [z.write(p,p.relative_to('web')) for p in sorted(pathlib.Path('web').rglob('*')) if p.is_file()]; z.close()"
    ```
 
-4. En Cloudflare: Workers & Pages → `miia-systoolkit` → Create deployment → Production → subir el zip → Deploy.
-5. Recargar `https://toolkit.miiaia.com/` sin caché (Ctrl+Shift+R) y probar la descarga.
-6. Subir el cambio de `web/` a GitHub.
+4. On Cloudflare: Workers & Pages → `miia-systoolkit` → Create deployment → Production → upload the zip → Deploy.
+5. Reload `https://toolkit.miiaia.com/` without cache (Ctrl+Shift+R) and test the download.
+6. Push the `web/` change to GitHub.
 
-Si algo sale mal, en la pestaña *Deployments* se puede volver a una publicación anterior con *Rollback*.
+If something goes wrong, the *Deployments* tab can roll back to an earlier deployment with *Rollback*.
 
-## Cosas para saber
+## Good to know
 
-- **Cloudflare agrega un script propio** contra bots antes de `</body>`. No está en `web/`.
-- **Recién conectado el dominio**, alguna imagen puede no cargar durante un par de minutos, mientras se propaga.
-- **No cambiar el nombre de los archivos del release:** la página los busca por ese nombre.
-- **La extensión de Chrome adjunta hasta 10 MB:** los archivos grandes del release se arrastran a mano.
+- **Cloudflare adds its own anti-bot script** before `</body>`. It is not in `web/`.
+- **Right after connecting the domain**, an image may fail to load for a couple of minutes while it propagates.
+- **Do not rename the release files:** the page looks them up by that name.
+- **The Chrome extension attaches up to 10 MB:** the release's large files are dragged in by hand.

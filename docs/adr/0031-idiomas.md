@@ -1,30 +1,32 @@
-# ADR 0031: español e inglés, traducidos al mostrar
+**English** · [Español](0031-idiomas.es.md)
 
-- Estado: aceptado
-- Fecha: 2026-12-14
+# ADR 0031: Spanish and English, translated on display
 
-## Contexto
+- Status: accepted
+- Date: 2026-12-14
 
-MIIA estaba solo en español. Son unos 1500 textos: 560 en el programa, 245 en el instalador y 720 en los scripts Bash de las herramientas, ya probados en equipos reales.
+## Context
 
-## Decisión
+MIIA was Spanish-only. There are about 1500 texts: 560 in the program, 245 in the installer and 720 in the tools' Bash scripts, already tested on real computers.
 
-1. MIIA sigue trabajando en español por dentro. El inglés se aplica **al mostrar**: pantalla, ventanas del instalador e informe en Markdown.
-2. Los catálogos son archivos de texto `español ⇒ english` en `miia/i18n/en/`: `core.txt`, `tools.txt` e `installer.txt`. `{}` es una parte variable.
-3. La salida de las herramientas usa solo su catálogo, sin mensajes genéricos, para no cambiar nombres de archivos ni datos del equipo.
-4. Los comandos y pedidos en inglés (`miia/i18n/english.py`) se entienden **siempre**, con cualquier idioma elegido. Se convierten a los de MIIA antes de atenderlos.
-5. El idioma se elige en la primera página del instalador o con `/idioma` y queda en `MIIA/config/idioma`. Sin elección, MIIA abre en español y ofrece `/language en`.
-6. La IA recibe la indicación de contestar en inglés.
+## Decision
 
-## Consecuencias
+1. MIIA keeps working in Spanish internally. English is applied **on display**: the screen, the installer windows and the Markdown report.
+2. The catalogs are `español ⇒ english` text files in `miia/i18n/en/`: `core.txt`, `tools.txt` and `installer.txt`. `{}` is a variable part.
+3. Tool output uses only its own catalog, without generic messages, so that file names and data from the computer are not changed.
+4. Commands and requests in English (`miia/i18n/english.py`) are **always** understood, whatever language is chosen. They are converted to MIIA's before being handled.
+5. The language is chosen on the installer's first page or with `/idioma` and is stored in `MIIA/config/idioma`. Without a choice, MIIA opens in Spanish and offers `/language en`.
+6. The AI is told to answer in English.
 
-- Los scripts, la política y los argumentos no cambian: un texto traducido nunca llega a la lógica.
-- Un texto sin traducción se muestra en español. `tests/test_i18n.py` falla si un mensaje nuevo no está en el catálogo.
-- La auditoría, la base y el JSON del informe guardan el original en español.
-- El emparejamiento es lineal y sin expresiones regulares: el texto puede venir de una herramienta.
-- Los valores de las opciones (`rapida`, `completa`) no cambian; en inglés se muestran con su traducción y se puede escribir cualquiera de las dos.
+## Consequences
 
-## Alternativas descartadas
+- The scripts, the policy and the arguments do not change: a translated text never reaches the logic.
+- An untranslated text is shown in Spanish. `tests/test_i18n.py` fails if a new message is not in the catalog.
+- The audit log, the database and the report's JSON keep the Spanish original.
+- Matching is linear and without regular expressions: the text may come from a tool.
+- Option values (`rapida`, `completa`) do not change; in English they are shown with their translation and either one can be typed.
 
-- **gettext**: obliga a tocar los 800 mensajes de Python y no cubre los scripts Bash sin dependencias.
-- **Scripts duplicados por idioma**: duplican lo que hay que probar en cada distro.
+## Rejected alternatives
+
+- **gettext**: it requires touching the 800 Python messages and does not cover the dependency-free Bash scripts.
+- **Duplicated scripts per language**: they double what has to be tested on each distro.

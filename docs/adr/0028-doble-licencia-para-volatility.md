@@ -1,25 +1,27 @@
-# ADR 0028: Doble licencia para la herramienta que usa Volatility
+**English** · [Español](0028-doble-licencia-para-volatility.es.md)
 
-Estado: **Aceptada** (Martín, 2026-12-13).
+# ADR 0028: Dual license for the tool that uses Volatility
 
-## Contexto
+Status: **Accepted** (Martín, 2026-12-13).
 
-La unidad lleva Volatility 3 (ADR 0023). Su licencia, la Volatility Software License 1.0, no es la GPL. Cuenta como agregado a «any software designed to execute the software and parse its results», y pide publicarlo bajo esa misma licencia.
+## Context
 
-`forensics.memory_info` ejecuta Volatility y filtra su salida, y `miia-run-vol` es su lanzador. MIIA está bajo la GPLv3.
+The drive carries Volatility 3 (ADR 0023). Its license, the Volatility Software License 1.0, is not the GPL. It counts as an addition «any software designed to execute the software and parse its results», and asks for it to be published under that same license.
 
-## Decisión
+`forensics.memory_info` runs Volatility and filters its output, and `miia-run-vol` is its launcher. MIIA is under the GPLv3.
 
-1. `tools/forensics/memory_info/` (`run.sh` y `tool.json`) y el lanzador `miia-run-vol` se ofrecen bajo la GPLv3 **o** la Volatility Software License 1.0, a elección de quien los recibe.
-2. El aviso y el texto completo van en `tools/forensics/memory_info/LICENCIA.txt`, dentro del runtime firmado.
-3. El resto de MIIA sigue solo bajo la GPLv3.
+## Decision
 
-Se descartó sacar Volatility del paquete: la herramienta solo andaría en las distros que lo traen.
+1. `tools/forensics/memory_info/` (`run.sh` and `tool.json`) and the `miia-run-vol` launcher are offered under the GPLv3 **or** the Volatility Software License 1.0, at the recipient's choice.
+2. The notice and the full text go in `tools/forensics/memory_info/LICENCIA.txt`, inside the signed runtime.
+3. The rest of MIIA stays under the GPLv3 only.
 
-## Consecuencias
+Removing Volatility from the package was rejected: the tool would only work on distros that ship it.
 
-- Quien aporte cambios a esos archivos tiene que aceptar las dos licencias.
-- `run.sh` carga `tools/_lib/common.sh`, que sigue en GPLv3. No lee resultados de Volatility: son funciones generales de todas las herramientas.
-- Si otra herramienta pasa a leer resultados de Volatility, le corresponde lo mismo.
-- El código se tiene que publicar en un sitio de acceso libre: se cumple cuando el repositorio sea público, y tiene que pasar antes o junto con el primer release.
-- Es una lectura técnica de la licencia, no asesoramiento legal.
+## Consequences
+
+- Whoever contributes changes to those files has to accept both licenses.
+- `run.sh` loads `tools/_lib/common.sh`, which stays under GPLv3. It does not read Volatility results: it holds general functions shared by every tool.
+- If another tool starts reading Volatility results, the same applies to it.
+- The code has to be published on a freely accessible site: this is met when the repository is public, and it has to happen before or together with the first release.
+- This is a technical reading of the license, not legal advice.

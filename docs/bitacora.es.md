@@ -1,3 +1,5 @@
+[English](bitacora.md) · **Español**
+
 # Bitácora
 
 Registro de lo hecho, por fecha, con lo que se probó, lo que se encontró y lo que quedó pendiente. Los detalles técnicos están en los documentos enlazados; acá queda el hilo.
@@ -83,11 +85,11 @@ Primera prueba en un equipo con batería, Wi-Fi y tan poca RAM. Revisado con las
 
 ## 2026-12-13 (noche): herramientas propias, Tails, persistencia y Windows PE
 
-Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
+Martín pidió que cada usuario pueda agregar sus herramientas desde el instalador y que la IA las pueda llamar ([ADR 0029](adr/0029-herramientas-propias.es.md)), y probar los tres entornos pendientes. 571 tests. Instalador rearmado, sha256 `9d20347f…c54e31`.
 
 ### Herramientas propias
 
-- Un archivo `.sh` o `.py` con un encabezado (formato en [usage.md](usage.md)), en `MIIA/herramientas-propias/`. Página nueva en el asistente y paso nuevo en el modo texto. El paquete trae un ejemplo en `ejemplos/`.
+- Un archivo `.sh` o `.py` con un encabezado (formato en [usage.md](usage.es.md)), en `MIIA/herramientas-propias/`. Página nueva en el asistente y paso nuevo en el modo texto. El paquete trae un ejemplo en `ejemplos/`.
 - **Windows:** la página y el selector de archivos, recorridos con clics en la ventana real, en simulación (sin escribir). La copia a la unidad está probada solo con tests.
 - **Arch vía Ventoy con Qwen3-4B:** la IA eligió las dos herramientas de prueba con frases que no están en sus palabras («contame cuantos modulos del nucleo hay cargados», «quiero contar los archivos por tipo»). MIIA avisó que no las revisó, pidió la carpeta y la autorización, y corrió una como root y otra sobre la unidad.
 - **Hallazgo:** «que es un modulo del kernel?» también eligió la herramienta en lugar de conversar. No corrió porque no se autorizó. Es el mismo tema abierto de «¿qué es una partición?».
@@ -96,7 +98,7 @@ Martín pidió que cada usuario pueda agregar sus herramientas desde el instalad
 
 ### Ícono del instalador
 
-`Instalar-MIIA.exe` reemplaza al `.cmd`, que queda como `Instalar-alternativo.cmd` ([ADR 0030](adr/0030-lanzador-con-icono.md)). 572 tests. Paquete rearmado, sha256 `62bbf79b…e945ea`; el runtime es el mismo que tiene el pendrive. Probado: el ícono y el aviso cuando faltan archivos. Falta abrir el asistente con él y aceptar el permiso.
+`Instalar-MIIA.exe` reemplaza al `.cmd`, que queda como `Instalar-alternativo.cmd` ([ADR 0030](adr/0030-lanzador-con-icono.es.md)). 572 tests. Paquete rearmado, sha256 `62bbf79b…e945ea`; el runtime es el mismo que tiene el pendrive. Probado: el ícono y el aviso cuando faltan archivos. Falta abrir el asistente con él y aceptar el permiso.
 
 ### Las tres pruebas, en `miia-ventoy` (modo inmutable; el pendrive no cambió)
 

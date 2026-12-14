@@ -1,54 +1,56 @@
-# Licencias
+**English** · [Español](licencias.es.md)
 
-Revisión del 2026-12-13 del paquete que se va a publicar. Es una revisión técnica hecha leyendo los textos incluidos, no asesoramiento legal.
+# Licenses
 
-MIIA SysToolkit es GPLv3, salvo una herramienta con doble licencia (abajo). Los programas de terceros son programas separados: MIIA los ejecuta, no se enlaza con ellos.
+Review from 2026-12-13 of the package about to be published. It is a technical review done by reading the included texts, not legal advice.
 
-## Qué lleva el paquete
+MIIA SysToolkit is GPLv3, except for one tool with a dual license (below). Third-party programs are separate programs: MIIA runs them, it does not link with them.
 
-| Componente | Licencia | Cómo se cumple | Estado |
+## What the package carries
+
+| Component | License | How it is complied with | Status |
 |---|---|---|---|
-| MIIA (`miia/`, `tools/`, `installer/`) | GPLv3 | `LICENSE` en el paquete; el código es el propio paquete y este repo | Bien |
-| `llama-server` b12977 | MIT (y las de lo que incluye) | `MIIA/bin/linux-x86_64/LICENCIAS.txt` | Bien |
-| OpenSSL 3 de respaldo | Apache 2.0 | Texto y copyright en `compat/` | Bien |
-| Python embebible (Windows) | PSF | `python/LICENSE.txt` | Bien |
-| LiveInjection de Ventoy, modificado | GPLv3 | Son scripts (la fuente misma); `NOTICE` con los cambios | Bien |
-| Programas y bibliotecas de Debian (58 fuentes) | GPL-2, GPL-3, LGPL, BSD, MIT y otras | Copyright de cada paquete y textos completos en `licenses/` | Fuentes en el release, en `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
-| nvme-cli 3.3, binario estático oficial | GPL-2 | Texto y enlace a la fuente | Fuentes en el release, en `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
-| Rizin 0.9.1, binario estático oficial | LGPL-3 | Texto y enlace a la fuente | Fuentes en el release, en `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
-| Volatility 3 | Volatility Software License 1.0 | Texto completo; el script que la usa tiene doble licencia (abajo) | Bien, con el repo público |
+| MIIA (`miia/`, `tools/`, `installer/`) | GPLv3 | `LICENSE` in the package; the source is the package itself and this repo | Fine |
+| `llama-server` b12977 | MIT (and those of what it includes) | `MIIA/bin/linux-x86_64/LICENCIAS.txt` | Fine |
+| Fallback OpenSSL 3 | Apache 2.0 | Text and copyright in `compat/` | Fine |
+| Embeddable Python (Windows) | PSF | `python/LICENSE.txt` | Fine |
+| Ventoy's LiveInjection, modified | GPLv3 | They are scripts (the source itself); `NOTICE` with the changes | Fine |
+| Debian programs and libraries (58 sources) | GPL-2, GPL-3, LGPL, BSD, MIT and others | Each package's copyright and the full texts in `licenses/` | Sources in the release, in `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
+| nvme-cli 3.3, official static binary | GPL-2 | Text and link to the source | Sources in the release, in `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
+| Rizin 0.9.1, official static binary | LGPL-3 | Text and link to the source | Sources in the release, in `MIIA-SysToolkit-X.Y.Z-fuentes.zip` |
+| Volatility 3 | Volatility Software License 1.0 | Full text; the script that uses it has a dual license (below) | Fine, with the repo public |
 
-Ventoy y los modelos Qwen (Apache 2.0) no van en el paquete: el instalador los baja de su origen.
+Ventoy and the Qwen models (Apache 2.0) are not in the package: the installer downloads them from their origin.
 
-## Lo que falta antes de publicar
+## What was missing before publishing
 
-### 1. Las fuentes de los programas GPL
+### 1. The sources of the GPL programs
 
-`licenses/FUENTES.txt` dice de dónde sale cada programa, pero un enlace a otro sitio no alcanza con seguridad para la GPL versión 2 (nvme-cli, TestDisk/PhotoRec), que pide ofrecer las fuentes desde el mismo lugar que los binarios.
+`licenses/FUENTES.txt` says where each program comes from, but a link to another site is not reliably enough for GPL version 2 (nvme-cli, TestDisk/PhotoRec), which asks for the sources to be offered from the same place as the binaries.
 
-Solución: publicar, en el mismo release, un segundo archivo con las fuentes exactas. Lo arma `deploy/stage_sources.py` a partir del catálogo. El 2026-12-13 las 58 fuentes de Debian estaban disponibles en la versión exacta: 211 MB, más tres de GitHub. Ese día se bajaron y verificaron (206 archivos, 258 MB con las de abajo) y después se borraron del disco; sus hashes quedaron en `deploy/licenses/FUENTES.sha256`.
+Solution: publish, in the same release, a second file with the exact sources. `deploy/stage_sources.py` builds it from the catalog. On 2026-12-13 all 58 Debian sources were available at the exact version: 211 MB, plus three from GitHub. That day they were downloaded and verified (206 files, 258 MB with the ones below) and then deleted from disk; their hashes were kept in `deploy/licenses/FUENTES.sha256`.
 
-### 2. Los binarios estáticos
+### 2. The static binaries
 
-nvme-cli y Rizin se toman ya compilados de su release oficial e incluyen otras bibliotecas. Sus avisos tienen que acompañar al binario, y sus fuentes, al release. Revisado el 2026-12-13 mirando los binarios y cómo los arma cada proyecto:
+nvme-cli and Rizin are taken already compiled from their official release and include other libraries. Their notices have to go with the binary, and their sources, with the release. Reviewed on 2026-12-13 by looking at the binaries and at how each project builds them:
 
-| Binario | Qué trae adentro | Fuente |
+| Binary | What it carries inside | Source |
 |---|---|---|
-| Rizin 0.9.1 | Unas 25 bibliotecas (capstone, tree-sitter, pcre2, zstd y otras) | Dentro de su propio archivo de fuentes |
-| Rizin 0.9.1 | musl, de Alpine | Aparte: musl 1.2.5 |
-| nvme-cli 3.3 | json-c 0.18, libarchive 3.8.9 y zlib 1.3.2 | Aparte, con el hash que declara nvme-cli |
-| nvme-cli 3.3 | glibc, de Debian 13 | Aparte: glibc 2.41 |
+| Rizin 0.9.1 | About 25 libraries (capstone, tree-sitter, pcre2, zstd and others) | Inside its own source archive |
+| Rizin 0.9.1 | musl, from Alpine | Separately: musl 1.2.5 |
+| nvme-cli 3.3 | json-c 0.18, libarchive 3.8.9 and zlib 1.3.2 | Separately, with the hash nvme-cli declares |
+| nvme-cli 3.3 | glibc, from Debian 13 | Separately: glibc 2.41 |
 
-La revisión exacta de glibc y de musl no figura en los binarios: se toma la última de la versión que corresponde a la distro donde se compilaron.
+The exact revision of glibc and musl is not recorded in the binaries: the latest one of the version matching the distro they were built on is used.
 
-`deploy/stage_sources.py` baja esas fuentes y `deploy/stage_notices.py` arma los avisos. Los avisos van en el paquete desde el 2026-12-13: `licenses/nvme-cli.incluye.txt` y `licenses/rizin.incluye.txt`.
+`deploy/stage_sources.py` downloads those sources and `deploy/stage_notices.py` builds the notices. The notices have been in the package since 2026-12-13: `licenses/nvme-cli.incluye.txt` and `licenses/rizin.incluye.txt`.
 
-## Volatility 3: doble licencia
+## Volatility 3: dual license
 
-Su licencia no es GPL: un programa hecho para ejecutar Volatility **y leer sus resultados** se tiene que publicar bajo esa misma licencia. Desde el [ADR 0028](adr/0028-doble-licencia-para-volatility.md), `tools/forensics/memory_info/` y el lanzador `miia-run-vol` se ofrecen bajo la GPLv3 o la Volatility Software License 1.0, a elección. El resto de MIIA sigue en GPLv3.
+Its license is not the GPL: a program designed to run Volatility **and read its results** has to be published under that same license. Since [ADR 0028](adr/0028-doble-licencia-para-volatility.md), `tools/forensics/memory_info/` and the `miia-run-vol` launcher are offered under the GPLv3 or the Volatility Software License 1.0, at the recipient's choice. The rest of MIIA stays under the GPLv3.
 
-Para cumplirla, ese código tiene que estar en un sitio de acceso libre: el repositorio tiene que ser público cuando salga el release.
+To comply with it, that code has to be on a freely accessible site: the repository has to be public when the release comes out.
 
-## Al cambiar un programa portátil
+## When changing a portable program
 
-Volver a correr `deploy/stage_sources.py` y publicar las fuentes nuevas junto con el paquete nuevo.
+Run `deploy/stage_sources.py` again and publish the new sources together with the new package.

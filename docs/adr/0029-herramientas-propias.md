@@ -1,27 +1,29 @@
-# ADR 0029: Herramientas propias del usuario
+**English** · [Español](0029-herramientas-propias.es.md)
 
-Estado: **Aceptada** (Martín, 2026-12-13: «que el usuario pueda agregar sus propias herramientas, llamarlas desde el modelo»).
+# ADR 0029: The user's own tools
 
-## Contexto
+Status: **Accepted** (Martín, 2026-12-13: «that the user can add their own tools and call them from the model»).
 
-Hasta ahora MIIA solo ejecutaba las herramientas del runtime firmado (ADR 0014). Martín quiere que cada uno pueda sumar las suyas desde el instalador, y que la IA las pueda elegir como a las demás.
+## Context
 
-Un script ajeno puede hacer cualquier cosa, y algunos necesitan root. MIIA no puede revisar qué hace: ni un análisis del texto ni la IA alcanzan para asegurarlo.
+Until now MIIA only ran the tools in the signed runtime (ADR 0014). Martín wants everyone to be able to add their own from the installer, and the AI to be able to choose them like the rest.
 
-## Decisión
+Someone else's script can do anything, and some need root. MIIA cannot check what it does: neither text analysis nor the AI is enough to guarantee it.
 
-1. **Un archivo por herramienta**, `.sh` o `.py`, con un encabezado de comentarios `# miia-…` que dice qué hace, con qué palabras se pide y qué datos necesita. Formato y ejemplo en `usage.md`. No hay manifiesto que escribir: MIIA lo arma en memoria.
-2. **Se agregan con el instalador**, en una página del asistente o en el modo texto. El instalador lee el archivo pero no lo ejecuta, rechaza el que tiene el encabezado mal y pasa los fines de línea a LF.
-3. **Van aparte del runtime firmado**, en `MIIA/herramientas-propias/`, con un `indice.json` que guarda el SHA-256 de cada una. Al arrancar, MIIA usa solo las que figuran ahí y no cambiaron. Las lee una vez y ejecuta esa copia, desde RAM.
-4. **Siempre piden autorización.** Se tratan como R3 sin importar lo que diga el archivo, y la pregunta aclara que MIIA no las revisó. Si el runtime no pasa la firma, no se usan.
-5. **La IA las puede elegir**, con las mismas reglas que las demás: devuelve el id y, como mucho, valores que el usuario escribió. No ve el código ni escribe comandos. Con el modelo Lite las eligen las reglas, por las palabras del encabezado (ADR 0025).
-6. **En Tails no se usan:** un script cualquiera puede sacar tráfico por fuera de Tor.
-7. **Una herramienta propia con problemas no frena a MIIA:** se avisa y se sigue sin ella. Nunca reemplaza a una de las 50.
+## Decision
 
-## Consecuencias
+1. **One file per tool**, `.sh` or `.py`, with a `# miia-…` comment header that says what it does, which words ask for it and what data it needs. Format and example in `usage.md`. There is no manifest to write: MIIA builds it in memory.
+2. **They are added with the installer**, on a wizard page or in text mode. The installer reads the file but does not run it, rejects one with a malformed header and converts line endings to LF.
+3. **They are kept apart from the signed runtime**, in `MIIA/herramientas-propias/`, with an `indice.json` that stores each one's SHA-256. At startup, MIIA uses only the ones listed there that have not changed. It reads them once and runs that copy, from RAM.
+4. **They always ask for authorization.** They are treated as R3 regardless of what the file says, and the question makes clear that MIIA did not review them. If the runtime fails the signature check, they are not used.
+5. **The AI can choose them**, under the same rules as the others: it returns the id and, at most, values the user typed. It does not see the code or write commands. With the Lite model the rules choose them, through the header's words (ADR 0025).
+6. **They are not used on Tails:** an arbitrary script could send traffic outside Tor.
+7. **A broken user tool does not stop MIIA:** it warns and carries on without it. It never replaces one of the 50.
 
-- **El índice detecta cambios y copias cortadas, no a un atacante:** quien puede escribir en la unidad puede cambiar también el índice. Es el mismo límite del ADR 0014, y lo que queda es la autorización de cada ejecución.
-- Quien agrega una herramienta es responsable de lo que hace. El instalador lo dice en la página.
-- Las órdenes de borrar o formatear se siguen rechazando antes de elegir una tarea: una herramienta propia que limpia algo se tiene que pedir con otras palabras o desde `/experto`.
-- La descripción y las palabras van al prompt del modelo: se limitan en largo y en caracteres. Lo peor que puede lograr un texto malicioso es que el modelo proponga otra tarea, que igual pide autorización.
-- Hasta 12 herramientas, para no ocupar el contexto del modelo.
+## Consequences
+
+- **The index detects changes and interrupted copies, not an attacker:** anyone who can write to the drive can also change the index. It is the same limit as ADR 0014, and what remains is the authorization for each run.
+- Whoever adds a tool is responsible for what it does. The installer says so on the page.
+- Orders to delete or format are still rejected before choosing a task: a user tool that cleans something has to be requested in other words or from `/experto`.
+- The description and the words go into the model's prompt: their length and characters are limited. The worst a malicious text can achieve is the model proposing another task, which still asks for authorization.
+- Up to 12 tools, so as not to fill the model's context.

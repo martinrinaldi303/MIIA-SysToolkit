@@ -1,111 +1,113 @@
-# Requisitos originales del proyecto
+**English** · [Español](requirements.es.md)
 
-> Este es el pedido original del usuario, copiado sin cambios (guardado el 2026-12-08). Manda sobre todo lo demás en cuanto a **qué** construir. El **cómo** está en `architecture.md` y `adr/`.
+# Original project requirements
+
+> This is the user's original request, saved on 2026-12-08. The original is in Spanish ([requirements.es.md](requirements.es.md)); this is a translation. It overrides everything else as to **what** to build. The **how** is in `architecture.md` and `adr/`.
 >
-> **Ojo con la numeración de fases.** `roadmap.md` las numeró distinto: la "Fase 3: IA local" del roadmap corresponde a la Fase 4 de este pedido, y la "Fase 3: Memoria persistente" de acá no está en el roadmap. Además el MVP (Fase 2) pedía SQLite, registro de sesiones y registro de ejecuciones, y el código actual no usa SQLite.
+> **Watch the phase numbering.** `roadmap.md` numbered them differently: the roadmap's "Phase 3: Local AI" corresponds to Phase 4 of this request, and this request's "Phase 3: Persistent memory" is not in the roadmap. Besides, the MVP (Phase 2) asked for SQLite, a session log and an execution log, and the current code does not use SQLite.
 
 ---
 
-PROYECTO: MIIA SysToolkit
-Plataforma portátil de asistencia técnica, administración de sistemas, diagnóstico y recuperación mediante IA local
+PROJECT: MIIA SysToolkit
+A portable platform for technical assistance, system administration, diagnosis and recovery using local AI
 
-Quiero desarrollar un proyecto de software open source llamado MIIA SysToolkit.
-Necesito que trabajes como arquitecto de software senior, ingeniero especializado en Linux, DevOps, ciberseguridad, automatización, bases de datos e inteligencia artificial local.
-Tu objetivo es diseñar y desarrollar el proyecto desde cero, priorizando una arquitectura modular, segura, extensible y multidistribución.
-No quiero una colección desorganizada de scripts. Quiero construir una plataforma profesional.
+I want to develop an open source software project called MIIA SysToolkit.
+I need you to work as a senior software architect, an engineer specialized in Linux, DevOps, cybersecurity, automation, databases and local artificial intelligence.
+Your goal is to design and develop the project from scratch, prioritizing a modular, secure, extensible and multi-distro architecture.
+I do not want a disorganized collection of scripts. I want to build a professional platform.
 
-## 1. CONCEPTO GENERAL
+## 1. GENERAL CONCEPT
 
-MIIA SysToolkit será un entorno portátil de asistencia técnica que funcionará desde un SSD externo.
-Utilizará Ventoy para arrancar distintas distribuciones Linux e imágenes especializadas.
-El usuario podrá arrancar una distribución, iniciar MIIA y describir mediante lenguaje natural qué necesita realizar.
-La IA analizará el entorno, detectará las herramientas disponibles, seleccionará los scripts apropiados y asistirá al usuario desde la terminal correspondiente.
+MIIA SysToolkit will be a portable technical assistance environment that runs from an external SSD.
+It will use Ventoy to boot different Linux distributions and specialized images.
+The user will be able to boot a distribution, start MIIA and describe in natural language what they need to do.
+The AI will analyze the environment, detect the available tools, select the appropriate scripts and assist the user from the corresponding terminal.
 
-Ejemplo:
-El usuario arranca Kali Linux y escribe:
-"Necesito revisar la seguridad de una red local".
-MIIA deberá:
+Example:
+The user boots Kali Linux and types:
+"I need to check the security of a local network".
+MIIA must:
 
-* Detectar que está ejecutándose en Kali Linux.
-* Identificar hardware, interfaces de red y permisos.
-* Comprobar qué herramientas están disponibles.
-* Reconocer si Nmap y otras utilidades están instaladas.
-* Seleccionar las herramientas adecuadas.
-* Preparar los comandos y scripts necesarios.
-* Solicitar autorización antes de ejecutar operaciones sensibles.
-* Ejecutar las operaciones permitidas.
-* Analizar los resultados.
-* Consultar experiencias anteriores relacionadas.
-* Guardar el diagnóstico y los resultados.
-* Generar un informe técnico.
+* Detect that it is running on Kali Linux.
+* Identify hardware, network interfaces and permissions.
+* Check which tools are available.
+* Recognize whether Nmap and other utilities are installed.
+* Select the appropriate tools.
+* Prepare the necessary commands and scripts.
+* Request authorization before running sensitive operations.
+* Run the permitted operations.
+* Analyze the results.
+* Look up related previous experiences.
+* Save the diagnosis and the results.
+* Generate a technical report.
 
-Si el usuario reinicia y arranca Arch Linux, MIIA deberá reconocer el nuevo entorno, adaptar sus operaciones y recuperar la memoria persistente del SSD.
-Importante: Ventoy arranca las imágenes ISO, pero no ejecuta automáticamente aplicaciones externas dentro de todas ellas. Diseñá mecanismos de integración específicos para cada entorno. No supongas que un único ejecutable funcionará en todas las ISO.
+If the user reboots into Arch Linux, MIIA must recognize the new environment, adapt its operations and recover the persistent memory from the SSD.
+Important: Ventoy boots the ISO images, but it does not automatically run external applications inside all of them. Design specific integration mechanisms for each environment. Do not assume that a single executable will work on every ISO.
 
-## 2. TECNOLOGÍAS
+## 2. TECHNOLOGIES
 
-Utilizar las siguientes tecnologías:
+Use the following technologies:
 
 ### Python
 
-Lenguaje principal para:
+Main language for:
 
-* Núcleo de la aplicación.
-* Agente inteligente.
-* Detección del entorno.
-* Administración de módulos.
-* Planificación de tareas.
-* Sistema de permisos.
-* Administración de memoria.
-* Acceso a la base de datos.
-* Generación de informes.
-* Administración de herramientas.
+* The application core.
+* The intelligent agent.
+* Environment detection.
+* Module management.
+* Task planning.
+* The permission system.
+* Memory management.
+* Database access.
+* Report generation.
+* Tool management.
 
 ### Bash
 
-Para:
+For:
 
-* Scripts de diagnóstico.
-* Administración de sistemas.
-* Automatización.
-* Recuperación.
-* Administración de paquetes.
-* Auditorías.
-* Operaciones específicas de cada distribución.
+* Diagnostic scripts.
+* System administration.
+* Automation.
+* Recovery.
+* Package management.
+* Audits.
+* Distribution-specific operations.
 
-### C++ (opcional)
+### C++ (optional)
 
-Para componentes que requieran mayor rendimiento o integración de bajo nivel.
-No incorporar complejidad innecesaria. Python y Bash serán suficientes para el primer MVP.
+For components that need higher performance or low-level integration.
+Do not add unnecessary complexity. Python and Bash will be enough for the first MVP.
 
-### Base de datos
+### Database
 
-Utilizar inicialmente:
+Initially use:
 
-* SQLite como base de datos principal.
-* Python sqlite3 para la integración.
-* JSON para configuraciones e intercambio de datos.
-* JSONL para registros estructurados cuando corresponda.
+* SQLite as the main database.
+* Python sqlite3 for the integration.
+* JSON for configuration and data exchange.
+* JSONL for structured logs where appropriate.
 
-Evaluar una base vectorial local y embeddings para búsqueda semántica en futuras versiones.
+Evaluate a local vector database and embeddings for semantic search in future versions.
 
-### Inteligencia artificial local
+### Local artificial intelligence
 
-Utilizar:
+Use:
 
-* llama.cpp como motor de inferencia local.
-* Modelos GGUF cuantizados.
-* Familia Qwen como candidata inicial.
-* Selección automática de modelos según RAM, CPU y GPU disponibles.
+* llama.cpp as the local inference engine.
+* Quantized GGUF models.
+* The Qwen family as the initial candidate.
+* Automatic model selection according to the available RAM, CPU and GPU.
 
-La plataforma debe funcionar completamente offline, sin depender de APIs externas, servicios cloud ni suscripciones.
-La IA no debe ejecutar comandos arbitrarios. Debe interpretar solicitudes y producir acciones estructuradas que el sistema valide antes de ejecutarlas.
+The platform must work completely offline, without depending on external APIs, cloud services or subscriptions.
+The AI must not run arbitrary commands. It must interpret requests and produce structured actions that the system validates before running them.
 
-## 3. ARQUITECTURA MULTIDISTRIBUCIÓN
+## 3. MULTI-DISTRO ARCHITECTURE
 
-Diseñar un núcleo común y adaptadores independientes.
+Design a common core and independent adapters.
 
-Distribuciones objetivo:
+Target distributions:
 
 * Arch Linux.
 * Kali Linux.
@@ -115,49 +117,49 @@ Distribuciones objetivo:
 * Rocky Linux.
 * Tails.
 
-Entornos especializados:
+Specialized environments:
 
 * Clonezilla.
 * GParted Live.
 * Hiren's BootCD PE.
 * SystemRescue.
 
-Cada adaptador deberá detectar:
+Each adapter must detect:
 
-* Distribución y versión.
-* Kernel y arquitectura.
-* Si se trata de un sistema instalado o Live.
-* Disponibilidad de persistencia.
-* Gestor de paquetes.
-* Herramientas disponibles.
-* Permisos actuales.
-* Hardware y recursos disponibles.
-* Acceso al SSD externo.
-* Disponibilidad de escritura en el almacenamiento persistente.
+* Distribution and version.
+* Kernel and architecture.
+* Whether it is an installed or a Live system.
+* Persistence availability.
+* Package manager.
+* Available tools.
+* Current permissions.
+* Available hardware and resources.
+* Access to the external SSD.
+* Write availability on the persistent storage.
 
-No identificar capacidades únicamente por el nombre de la distribución: comprobar qué herramientas y servicios están realmente presentes.
-Cuando un entorno no admita ejecutar MIIA directamente, ofrecer un modo de asistencia compatible o explicar sus limitaciones.
-Respetar especialmente las restricciones de seguridad y persistencia de Tails.
+Do not identify capabilities solely by the distribution name: check which tools and services are actually present.
+When an environment does not allow running MIIA directly, offer a compatible assistance mode or explain its limitations.
+Especially respect Tails' security and persistence restrictions.
 
-## 4. INTELIGENCIA ARTIFICIAL
+## 4. ARTIFICIAL INTELLIGENCE
 
-Crear un agente local con capacidad para:
+Create a local agent able to:
 
-1. Interpretar solicitudes en lenguaje natural.
-2. Detectar qué problema quiere resolver el usuario.
-3. Consultar las capacidades del entorno.
-4. Recuperar experiencias y conocimiento anterior.
-5. Seleccionar herramientas.
-6. Elaborar un plan de ejecución.
-7. Solicitar confirmaciones.
-8. Ejecutar scripts autorizados.
-9. Interpretar resultados.
-10. Recomendar soluciones.
-11. Registrar nuevas experiencias.
-12. Generar informes.
+1. Interpret natural-language requests.
+2. Detect what problem the user wants to solve.
+3. Look up the environment's capabilities.
+4. Retrieve previous experiences and knowledge.
+5. Select tools.
+6. Draw up an execution plan.
+7. Request confirmations.
+8. Run authorized scripts.
+9. Interpret results.
+10. Recommend solutions.
+11. Record new experiences.
+12. Generate reports.
 
-La IA debe trabajar mediante herramientas registradas y contratos estructurados.
-Diseñar inicialmente estos componentes:
+The AI must work through registered tools and structured contracts.
+Initially design these components:
 
 * intent_parser.py
 * planner.py
@@ -170,215 +172,215 @@ Diseñar inicialmente estos componentes:
 * knowledge_manager.py
 * retrieval_engine.py
 
-Implementar una interfaz entre el modelo y los scripts mediante intenciones estructuradas, por ejemplo:
+Implement an interface between the model and the scripts through structured intents, for example:
 
 * storage.health_check
 * network.interface_diagnostic
 * system.hardware_report
 * security.firewall_status
 
-Nunca ejecutar directamente texto generado por el modelo como si fuera un comando de terminal.
-La memoria debe proporcionar contexto relevante a la IA, sin modificar automáticamente sus parámetros.
+Never directly run text generated by the model as if it were a terminal command.
+Memory must provide relevant context to the AI, without automatically modifying its parameters.
 
-## 5. SEGURIDAD
+## 5. SECURITY
 
-La seguridad es un requisito fundamental.
-Implementar:
+Security is a fundamental requirement.
+Implement:
 
-* Lista blanca de scripts y operaciones.
-* Validación estricta de argumentos.
-* Ejecución sin privilegios elevados por defecto.
-* Solicitud explícita de autorización para modificaciones.
-* Protección contra inyección de comandos.
-* Prohibición de eval y ejecución arbitraria del texto del modelo.
-* Registro de operaciones.
-* Informes de ejecución.
-* Protección de datos sensibles.
-* Manejo seguro de rutas y archivos.
-* Detección de operaciones destructivas.
+* An allowlist of scripts and operations.
+* Strict argument validation.
+* Running without elevated privileges by default.
+* Explicit authorization requests for modifications.
+* Protection against command injection.
+* A ban on eval and on arbitrary execution of the model's text.
+* Operation logging.
+* Execution reports.
+* Protection of sensitive data.
+* Safe handling of paths and files.
+* Detection of destructive operations.
 
-Las operaciones de particionado, formateo, borrado y modificación de discos deben estar deshabilitadas por defecto y requerir confirmaciones adicionales.
-La IA nunca debe decidir por sí sola borrar, formatear o modificar discos.
-Los resultados de archivos, registros y comandos deben considerarse datos no confiables.
-La base de datos no debe almacenar contraseñas, tokens, claves privadas ni información sensible innecesaria.
-Implementar mecanismos para redactar datos sensibles antes de guardar registros.
+Partitioning, formatting, deleting and disk-modifying operations must be disabled by default and require additional confirmations.
+The AI must never decide on its own to delete, format or modify disks.
+Results from files, logs and commands must be considered untrusted data.
+The database must not store passwords, tokens, private keys or unnecessary sensitive information.
+Implement mechanisms to redact sensitive data before saving logs.
 
-## 6. SISTEMA DE HERRAMIENTAS
+## 6. TOOL SYSTEM
 
-Crear módulos independientes:
+Create independent modules:
 
 ### Hardware
 
-* Información del sistema.
-* CPU y memoria.
+* System information.
+* CPU and memory.
 * GPU.
-* Temperaturas.
-* Dispositivos PCI y USB.
+* Temperatures.
+* PCI and USB devices.
 
-### Almacenamiento
+### Storage
 
-* Estado de discos.
+* Disk status.
 * SMART.
-* Espacio disponible.
-* Particiones.
-* Diagnóstico de archivos.
-* Copias de seguridad.
+* Available space.
+* Partitions.
+* File diagnosis.
+* Backups.
 
-### Redes
+### Networking
 
 * Interfaces.
 * DNS.
-* Conectividad.
-* Puertos.
-* Diagnóstico de red.
-* Auditoría autorizada.
+* Connectivity.
+* Ports.
+* Network diagnosis.
+* Authorized auditing.
 
-### Seguridad
+### Security
 
 * Firewall.
-* Servicios expuestos.
-* Permisos.
-* Actualizaciones.
-* Auditorías locales.
+* Exposed services.
+* Permissions.
+* Updates.
+* Local audits.
 
-### Administración
+### Administration
 
-* Servicios.
-* Procesos.
-* Registros.
-* Paquetes.
-* Usuarios.
-* Rendimiento.
-
-### Recuperación
-
-* Diagnóstico de discos.
-* Recuperación de archivos.
-* Verificación de imágenes.
-* Integración con Clonezilla, GParted y SystemRescue.
-
-Cada herramienta debe tener:
-
-* Identificador único.
-* Nombre.
-* Descripción.
-* Dependencias.
-* Requisitos.
-* Distribuciones compatibles.
-* Nivel de riesgo.
-* Permisos requeridos.
-* Argumentos admitidos.
-* Formato de resultados.
-* Pruebas automatizadas.
-
-## 7. HARDWARE Y MODELOS
-
-El proyecto debe adaptarse a computadoras de diferentes capacidades.
-Crear perfiles:
-
-* Lite: equipos modestos.
-* Medium: equipos intermedios.
-* Advanced: equipos modernos.
-
-Detectar RAM disponible, CPU, arquitectura y aceleración GPU.
-Seleccionar automáticamente un modelo GGUF compatible, sin asumir que todos los equipos pueden ejecutar modelos grandes.
-Priorizar CPU como mecanismo de compatibilidad y permitir aceleración GPU cuando sea compatible.
-Los modelos deben almacenarse en el SSD externo, pero permitir utilizar modelos instalados localmente si corresponde.
-El sistema base de diagnóstico debe seguir funcionando aunque no haya ningún modelo de IA disponible.
-La memoria persistente no debe depender del modelo utilizado. Si MIIA cambia de modelo, debe conservar su historial y conocimiento.
-
-## 8. SSD PORTÁTIL Y VENTOY
-
-El proyecto estará diseñado para funcionar desde un SSD externo de gran capacidad.
-Ventoy será el gestor de arranque de las ISO.
-Organizar el almacenamiento para incluir:
-
-* Imágenes ISO.
-* Núcleo de MIIA.
-* Modelos GGUF.
-* Scripts.
-* Adaptadores.
-* Configuraciones.
-* Base de datos.
-* Memoria persistente.
-* Biblioteca de conocimiento.
-* Informes.
+* Services.
+* Processes.
 * Logs.
-* Documentación.
-* Pruebas.
+* Packages.
+* Users.
+* Performance.
 
-No asumir que todas las ISO pueden acceder a la partición de datos de Ventoy de la misma manera.
-Estudiar las posibilidades de persistencia de Ventoy, las rutas de acceso y los mecanismos específicos de integración.
-Evitar depender de una instalación permanente en el equipo del usuario.
-La base de datos debe poder ser utilizada desde distintas distribuciones compatibles sin perder información ni provocar corrupción.
-Implementar mecanismos de bloqueo, transacciones y detección de desconexiones.
-Evaluar si SQLite es suficiente para el acceso previsto y documentar sus limitaciones cuando varios entornos intenten acceder al mismo almacenamiento.
+### Recovery
 
-## 9. INTERFAZ
+* Disk diagnosis.
+* File recovery.
+* Image verification.
+* Integration with Clonezilla, GParted and SystemRescue.
 
-Desarrollar una interfaz de terminal propia.
-Ejemplo conceptual:
+Each tool must have:
+
+* A unique identifier.
+* A name.
+* A description.
+* Dependencies.
+* Requirements.
+* Compatible distributions.
+* A risk level.
+* Required permissions.
+* Accepted arguments.
+* An output format.
+* Automated tests.
+
+## 7. HARDWARE AND MODELS
+
+The project must adapt to computers of different capabilities.
+Create profiles:
+
+* Lite: modest computers.
+* Medium: mid-range computers.
+* Advanced: modern computers.
+
+Detect available RAM, CPU, architecture and GPU acceleration.
+Automatically select a compatible GGUF model, without assuming every computer can run large models.
+Prioritize the CPU as the compatibility mechanism and allow GPU acceleration when supported.
+Models must be stored on the external SSD, but allow using locally installed models where appropriate.
+The base diagnostic system must keep working even if no AI model is available.
+Persistent memory must not depend on the model used. If MIIA changes models, it must keep its history and knowledge.
+
+## 8. PORTABLE SSD AND VENTOY
+
+The project will be designed to work from a large external SSD.
+Ventoy will be the boot manager for the ISOs.
+Organize the storage to include:
+
+* ISO images.
+* The MIIA core.
+* GGUF models.
+* Scripts.
+* Adapters.
+* Configuration.
+* The database.
+* Persistent memory.
+* A knowledge library.
+* Reports.
+* Logs.
+* Documentation.
+* Tests.
+
+Do not assume every ISO can access Ventoy's data partition the same way.
+Study Ventoy's persistence options, access paths and specific integration mechanisms.
+Avoid depending on a permanent installation on the user's computer.
+The database must be usable from different compatible distributions without losing information or causing corruption.
+Implement locking mechanisms, transactions and disconnection detection.
+Evaluate whether SQLite is enough for the expected access and document its limitations when several environments try to access the same storage.
+
+## 9. INTERFACE
+
+Develop a dedicated terminal interface.
+Conceptual example:
 
 ```
 MIIA SysToolkit v0.1
-[+] Sistema detectado: Kali Linux
-[+] Kernel: detectado
-[+] CPU: detectada
-[+] RAM: detectada
-[+] Herramientas disponibles: 24
-[+] IA local: disponible
-[+] Base de datos: conectada
-[+] Memoria persistente: disponible
-[+] Estado: operativo
+[+] System detected: Kali Linux
+[+] Kernel: detected
+[+] CPU: detected
+[+] RAM: detected
+[+] Available tools: 24
+[+] Local AI: available
+[+] Database: connected
+[+] Persistent memory: available
+[+] Status: operational
 
 MIIA:
-¿Qué necesitás hacer?
+What do you need to do?
 
-Usuario:
-Quiero diagnosticar el almacenamiento.
+User:
+I want to diagnose the storage.
 
 MIIA:
-Voy a revisar los discos conectados, sus particiones y el estado SMART.
-Encontré un diagnóstico anterior relacionado con un problema similar.
-¿Querés que lo utilice como referencia?
+I am going to check the connected disks, their partitions and their SMART status.
+I found a previous diagnosis related to a similar problem.
+Do you want me to use it as a reference?
 ```
 
-La interfaz debe permitir:
+The interface must allow:
 
-* Conversación con la IA.
-* Modo experto con selección manual.
-* Visualización de herramientas disponibles.
-* Seguimiento de operaciones.
-* Informes.
-* Historial.
-* Consulta de experiencias anteriores.
-* Administración de memoria.
-* Visualización del estado de persistencia.
+* Conversation with the AI.
+* Expert mode with manual selection.
+* Viewing the available tools.
+* Following operations.
+* Reports.
+* History.
+* Looking up previous experiences.
+* Memory management.
+* Viewing the persistence status.
 
-La plataforma debe poder utilizarse sin IA.
+The platform must be usable without AI.
 
-## 10. BASE DE DATOS, MEMORIA PERSISTENTE Y APRENDIZAJE
+## 10. DATABASE, PERSISTENT MEMORY AND LEARNING
 
-Este componente es fundamental para el proyecto.
-No quiero que MIIA pierda todas sus experiencias cuando se cierra una sesión o se reinicia el equipo.
-La IA debe disponer de memoria persistente y capacidad de recuperar conocimiento de experiencias anteriores.
-Diferenciar claramente inferencia, memoria y entrenamiento.
-El modelo GGUF utilizado con llama.cpp realiza inferencia. Guardar conversaciones no modifica automáticamente sus parámetros.
-El aprendizaje inicial se realizará mediante memoria persistente, recuperación de conocimiento y validación de experiencias.
+This component is fundamental to the project.
+I do not want MIIA to lose all its experiences when a session closes or the computer reboots.
+The AI must have persistent memory and the ability to retrieve knowledge from previous experiences.
+Clearly distinguish inference, memory and training.
+The GGUF model used with llama.cpp performs inference. Saving conversations does not automatically modify its parameters.
+Initial learning will happen through persistent memory, knowledge retrieval and experience validation.
 
-### Tecnologías
+### Technologies
 
 * SQLite.
 * Python sqlite3.
 * JSON.
 * JSONL.
-* Embeddings locales.
+* Local embeddings.
 * RAG.
-* Base vectorial local en futuras versiones, si resulta necesaria.
+* A local vector database in future versions, if needed.
 
-### Módulos
+### Modules
 
-Desarrollar:
+Develop:
 
 * database_manager.py
 * memory_manager.py
@@ -388,26 +390,26 @@ Desarrollar:
 * retrieval_engine.py
 * database_migrations.py
 
-### Información que debe persistir
+### Information that must persist
 
-* Historial de sesiones.
-* Distribuciones utilizadas.
-* Hardware detectado.
-* Herramientas disponibles.
-* Diagnósticos realizados.
-* Scripts ejecutados.
-* Resultados obtenidos.
-* Errores detectados.
-* Soluciones propuestas.
-* Soluciones confirmadas como efectivas.
-* Correcciones del usuario.
-* Documentación técnica incorporada.
-* Versiones de modelos y módulos.
-* Fecha y contexto de las operaciones.
+* Session history.
+* Distributions used.
+* Detected hardware.
+* Available tools.
+* Diagnoses performed.
+* Scripts run.
+* Results obtained.
+* Errors detected.
+* Proposed solutions.
+* Solutions confirmed as effective.
+* User corrections.
+* Incorporated technical documentation.
+* Model and module versions.
+* Date and context of operations.
 
-### Diseño inicial de tablas
+### Initial table design
 
-Evaluar e implementar un esquema relacional que contemple:
+Evaluate and implement a relational schema covering:
 
 * sessions
 * environments
@@ -420,83 +422,83 @@ Evaluar e implementar un esquema relacional que contemple:
 * models
 * system_events
 
-Establecer claves primarias, relaciones, índices, restricciones y migraciones de esquema.
+Establish primary keys, relationships, indexes, constraints and schema migrations.
 
-### Ciclo de aprendizaje
+### Learning cycle
 
-1. Registrar una experiencia.
-2. Identificar el problema.
-3. Registrar el entorno y sus características.
-4. Registrar las herramientas utilizadas.
-5. Almacenar los resultados.
-6. Proponer una solución.
-7. Solicitar feedback al usuario cuando corresponda.
-8. Clasificar la experiencia según su confiabilidad.
-9. Incorporar soluciones verificadas a la base de conocimiento.
-10. Recuperar experiencias relevantes en futuras sesiones.
+1. Record an experience.
+2. Identify the problem.
+3. Record the environment and its characteristics.
+4. Record the tools used.
+5. Store the results.
+6. Propose a solution.
+7. Request feedback from the user where appropriate.
+8. Classify the experience by its reliability.
+9. Add verified solutions to the knowledge base.
+10. Retrieve relevant experiences in future sessions.
 
-No incorporar automáticamente como conocimiento confiable cualquier respuesta generada por la IA o cualquier salida de una terminal.
-Diferenciar entre:
+Do not automatically add any AI-generated answer or any terminal output as reliable knowledge.
+Distinguish between:
 
-* Experiencia observada.
-* Diagnóstico propuesto.
-* Solución recomendada.
-* Solución ejecutada.
-* Solución verificada.
-* Solución rechazada.
+* Observed experience.
+* Proposed diagnosis.
+* Recommended solution.
+* Executed solution.
+* Verified solution.
+* Rejected solution.
 
-La IA debe poder aprender de correcciones del usuario y de resultados reales, pero sin convertir información incorrecta en conocimiento validado.
+The AI must be able to learn from user corrections and real results, without turning incorrect information into validated knowledge.
 
-### Memoria compartida entre distribuciones
+### Memory shared across distributions
 
-La base de datos debe estar en el SSD externo y ser independiente de la distribución que se esté ejecutando.
-Si el usuario utiliza Kali, guarda una experiencia, reinicia y luego arranca Arch Linux, MIIA debe recuperar la memoria anterior.
-Separar:
+The database must be on the external SSD and independent of the distribution being run.
+If the user uses Kali, saves an experience, reboots and then boots Arch Linux, MIIA must recover the previous memory.
+Separate:
 
-* Memoria de sesión: contexto temporal.
-* Memoria episódica: experiencias anteriores.
-* Memoria semántica: conocimiento técnico consolidado.
-* Contexto del entorno: características de la distribución actual.
+* Session memory: temporary context.
+* Episodic memory: previous experiences.
+* Semantic memory: consolidated technical knowledge.
+* Environment context: characteristics of the current distribution.
 
-### Persistencia portátil
+### Portable persistence
 
-Implementar:
+Implement:
 
-* Detección del almacenamiento.
-* Comprobación de permisos de escritura.
-* Detección de desconexiones.
-* Transacciones seguras.
-* Copias de seguridad.
-* Migraciones de esquema.
-* Recuperación ante cierres inesperados.
-* Protección contra corrupción de datos.
-* Modo de memoria temporal si el almacenamiento no está disponible.
+* Storage detection.
+* Write permission checks.
+* Disconnection detection.
+* Safe transactions.
+* Backups.
+* Schema migrations.
+* Recovery from unexpected shutdowns.
+* Protection against data corruption.
+* A temporary memory mode if storage is unavailable.
 
-No asumir que todas las ISO permiten persistencia.
+Do not assume every ISO allows persistence.
 
-### Seguridad y privacidad
+### Security and privacy
 
-* No almacenar contraseñas, tokens ni claves privadas.
-* Redactar datos sensibles de registros.
-* Permitir eliminar sesiones y experiencias.
-* Incorporar opciones de cifrado de la base de datos.
-* Evitar guardar datos de terceros sin necesidad.
-* Diferenciar experiencias observadas, soluciones propuestas y soluciones verificadas.
+* Do not store passwords, tokens or private keys.
+* Redact sensitive data from logs.
+* Allow deleting sessions and experiences.
+* Add database encryption options.
+* Avoid saving third-party data unnecessarily.
+* Distinguish observed experiences, proposed solutions and verified solutions.
 
-### Adaptación del modelo
+### Model adaptation
 
-En una etapa avanzada, estudiar técnicas de ajuste local como LoRA para entrenar modelos con ejemplos seleccionados y validados.
-No implementar entrenamiento automático continuo en el MVP.
-La memoria debe funcionar independientemente del modelo utilizado.
+At an advanced stage, study local fine-tuning techniques such as LoRA to train models with selected and validated examples.
+Do not implement continuous automatic training in the MVP.
+Memory must work independently of the model used.
 
-### Objetivo
+### Goal
 
-MIIA SysToolkit debe convertirse progresivamente en un asistente técnico que acumula conocimiento operativo, recuerda experiencias anteriores y mejora la calidad de sus diagnósticos sin depender de servicios externos.
-La persistencia debe ser un componente central de la arquitectura, no una funcionalidad agregada al final del desarrollo.
+MIIA SysToolkit must progressively become a technical assistant that accumulates operational knowledge, remembers previous experiences and improves the quality of its diagnoses without depending on external services.
+Persistence must be a central component of the architecture, not a feature added at the end of development.
 
-## 11. ORGANIZACIÓN DEL PROYECTO
+## 11. PROJECT ORGANIZATION
 
-Proponer una estructura modular similar a:
+Propose a modular structure similar to:
 
 ```
 MIIA-SysToolkit/
@@ -535,111 +537,111 @@ MIIA-SysToolkit/
 └── docs/
 ```
 
-Podés mejorar esta estructura si encontrás una arquitectura más apropiada.
+You can improve this structure if you find a more appropriate architecture.
 
-## 12. METODOLOGÍA DE DESARROLLO
+## 12. DEVELOPMENT METHODOLOGY
 
-No intentes desarrollar todo de una vez.
-Quiero un desarrollo por etapas.
+Do not try to develop everything at once.
+I want development in stages.
 
-### Fase 1: Arquitectura
+### Phase 1: Architecture
 
-* Analizar requisitos.
-* Definir componentes.
-* Definir contratos entre módulos.
-* Identificar limitaciones de Ventoy.
-* Definir mecanismos de integración.
-* Diseñar la base de datos.
-* Definir el sistema de memoria.
-* Documentar decisiones arquitectónicas.
+* Analyze requirements.
+* Define components.
+* Define contracts between modules.
+* Identify Ventoy's limitations.
+* Define integration mechanisms.
+* Design the database.
+* Define the memory system.
+* Document architectural decisions.
 
-### Fase 2: MVP
+### Phase 2: MVP
 
-Implementar:
+Implement:
 
-* Detección de distribución.
-* Detección de hardware.
-* Registro de herramientas.
-* Ejecutor seguro.
-* Interfaz de terminal.
-* Primeros scripts de diagnóstico.
+* Distribution detection.
+* Hardware detection.
+* Tool registry.
+* Safe executor.
+* Terminal interface.
+* First diagnostic scripts.
 * SQLite.
-* Registro de sesiones.
-* Registro de ejecuciones.
-* Generación de informes.
+* Session log.
+* Execution log.
+* Report generation.
 
-### Fase 3: Memoria persistente
+### Phase 3: Persistent memory
 
-* Implementar memory_manager.
-* Implementar knowledge_manager.
-* Guardar diagnósticos.
-* Registrar feedback.
-* Recuperar experiencias anteriores.
-* Comprobar persistencia entre reinicios.
-* Comprobar acceso desde distintas distribuciones.
+* Implement memory_manager.
+* Implement knowledge_manager.
+* Save diagnoses.
+* Record feedback.
+* Retrieve previous experiences.
+* Check persistence across reboots.
+* Check access from different distributions.
 
-### Fase 4: IA local
+### Phase 4: Local AI
 
-* Integrar llama.cpp.
-* Descargar y administrar modelos GGUF.
-* Implementar interpretación de lenguaje natural.
-* Integrar el sistema de herramientas.
-* Implementar RAG local.
-* Validar acciones antes de ejecutarlas.
+* Integrate llama.cpp.
+* Download and manage GGUF models.
+* Implement natural-language interpretation.
+* Integrate the tool system.
+* Implement local RAG.
+* Validate actions before running them.
 
-### Fase 5: Adaptadores
+### Phase 5: Adapters
 
-Incorporar progresivamente las distribuciones y entornos especializados.
+Progressively add the distributions and specialized environments.
 
-### Fase 6: Ventoy y SSD
+### Phase 6: Ventoy and SSD
 
-Preparar el despliegue portátil y comprobar la integración real en cada ISO.
+Prepare the portable deployment and check the real integration on each ISO.
 
-### Fase 7: Seguridad y pruebas
+### Phase 7: Security and testing
 
-Realizar pruebas de funcionamiento, aislamiento, permisos, errores, persistencia y operaciones destructivas.
+Test functionality, isolation, permissions, errors, persistence and destructive operations.
 
-### Fase 8: Evolución del aprendizaje
+### Phase 8: Learning evolution
 
-Investigar la posibilidad de ajustar modelos localmente con ejemplos validados mediante LoRA.
+Research the possibility of fine-tuning models locally with validated examples using LoRA.
 
-## 13. REGLAS DE TRABAJO
+## 13. WORKING RULES
 
-1. No inventes compatibilidad que no hayas comprobado.
-2. No desarrolles funcionalidades ficticias.
-3. No utilices dependencias innecesarias.
-4. Prioriza código modular, mantenible y documentado.
-5. Escribe comentarios técnicos útiles.
-6. Cada módulo debe tener pruebas.
-7. Documenta las limitaciones de cada distribución.
-8. No ejecutes operaciones destructivas automáticamente.
-9. No dependas de Internet para el funcionamiento normal.
-10. No sacrifiques seguridad por comodidad.
-11. No confundas memoria persistente con entrenamiento del modelo.
-12. No guardes información sensible innecesaria.
-13. Mantén la base de datos independiente de la distribución y del modelo de IA.
-14. Documenta las decisiones arquitectónicas.
-15. Evita implementar características avanzadas antes de validar el MVP.
+1. Do not invent compatibility you have not checked.
+2. Do not develop fictitious features.
+3. Do not use unnecessary dependencies.
+4. Prioritize modular, maintainable and documented code.
+5. Write useful technical comments.
+6. Every module must have tests.
+7. Document each distribution's limitations.
+8. Do not run destructive operations automatically.
+9. Do not depend on the Internet for normal operation.
+10. Do not sacrifice security for convenience.
+11. Do not confuse persistent memory with model training.
+12. Do not store unnecessary sensitive information.
+13. Keep the database independent of the distribution and of the AI model.
+14. Document architectural decisions.
+15. Avoid implementing advanced features before validating the MVP.
 
-Cuando necesites información actualizada sobre Ventoy, SQLite, llama.cpp, modelos GGUF o distribuciones, consulta su documentación oficial.
+When you need up-to-date information about Ventoy, SQLite, llama.cpp, GGUF models or distributions, check their official documentation.
 
-## 14. PRIMERA TAREA
+## 14. FIRST TASK
 
-Antes de escribir una gran cantidad de código:
+Before writing a large amount of code:
 
-1. Analiza todo el proyecto.
-2. Propone una arquitectura técnica definitiva.
-3. Identifica riesgos y limitaciones.
-4. Define el MVP.
-5. Diseña la estructura de directorios.
-6. Define las interfaces entre módulos.
-7. Diseña el esquema inicial de SQLite.
-8. Define el ciclo de persistencia y recuperación de memoria.
-9. Identifica las limitaciones reales de Ventoy.
-10. Crea un roadmap realista.
-11. Comienza implementando la Fase 1.
+1. Analyze the whole project.
+2. Propose a final technical architecture.
+3. Identify risks and limitations.
+4. Define the MVP.
+5. Design the directory structure.
+6. Define the interfaces between modules.
+7. Design the initial SQLite schema.
+8. Define the memory persistence and retrieval cycle.
+9. Identify Ventoy's real limitations.
+10. Create a realistic roadmap.
+11. Start by implementing Phase 1.
 
-Quiero que tomes decisiones técnicas justificadas, señales los problemas antes de implementarlos y construyas un proyecto real, ejecutable y verificable.
-No quiero que solamente me expliques cómo hacerlo: cuando la arquitectura esté definida, quiero que implementes los componentes progresivamente en el repositorio de trabajo.
-Antes de modificar archivos existentes, inspeccioná su contenido y respetá el código que ya esté implementado.
-El objetivo final es crear un asistente técnico portátil, inteligente, offline, multidistribución y seguro, capaz de aprovechar las herramientas especializadas de cada entorno arrancado desde Ventoy, conservar sus experiencias y construir progresivamente una base de conocimiento técnico propia.
+I want you to make justified technical decisions, point out problems before implementing them and build a real, runnable and verifiable project.
+I do not want you to only explain how to do it: once the architecture is defined, I want you to implement the components progressively in the working repository.
+Before modifying existing files, inspect their contents and respect the code that is already implemented.
+The final goal is to create a portable, intelligent, offline, multi-distro and secure technical assistant, able to make use of the specialized tools of each environment booted from Ventoy, keep its experiences and progressively build its own technical knowledge base.

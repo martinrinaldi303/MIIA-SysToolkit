@@ -1,60 +1,62 @@
-# Pendientes
+**English** · [Español](pendientes.es.md)
 
-Lista al cierre del 2026-12-14, en el orden sugerido. Lo hecho está en la [bitácora](bitacora.md).
+# To-do list
 
-## 1. Probar en el equipo real
+List as of the end of 2026-12-14, in the suggested order. What is done is in the [logbook](bitacora.md).
 
-- [ ] Herramientas de red: 19 (IP), 27 (velocidad, necesita otro equipo) y 48 (escritorio). La 20 y la 24 anduvieron.
-- [ ] Saber por qué se desconectó el pendrive: repetir una copia grande en otro puerto USB, o usar otro disco.
-- [ ] Salud del NVMe (42): tiene que ofrecer solo el NVMe y mostrar la conclusión.
-- [ ] Elegir un archivo entrando a las carpetas: 2, 7, 8 y 10.
-- [ ] 31 (recuperar borrados) hasta el final, con un disco de destino aparte. 32 (GRUB), solo en una VM.
-- [ ] `/explicar` con la IA activa: en la notebook no terminó en 5 minutos. Medir GPU integrada contra CPU.
-- [x] Ver en el equipo las correcciones del 2026-12-14: `/experto` y Ctrl+C, en una notebook con Kali.
-- [x] Abrir `Instalar-MIIA.exe` y aceptar el permiso: terminó bien en Windows (2026-12-14).
-- [ ] Actualizar el pendrive de 8 GB con el instalador nuevo y conversar con la IA Lite.
+## 1. Test on real hardware
 
-## 2. Para publicar
+- [ ] Network tools: 19 (IP), 27 (throughput, needs another computer) and 48 (desktop). 20 and 24 worked.
+- [ ] Find out why the USB drive disconnected: repeat a large copy on another USB port, or use another disk.
+- [ ] NVMe health (42): it should offer only the NVMe and show the conclusion.
+- [ ] Choosing a file by browsing into folders: 2, 7, 8 and 10.
+- [ ] 31 (recover deleted files) to the end, with a separate destination disk. 32 (GRUB), only in a VM.
+- [ ] `/explicar` with the AI active: on the notebook it did not finish within 5 minutes. Measure integrated GPU against CPU.
+- [x] Check the 2026-12-14 fixes on hardware: `/experto` and Ctrl+C, on a notebook with Kali.
+- [x] Open `Instalar-MIIA.exe` and accept the permission prompt: it finished fine on Windows (2026-12-14).
+- [ ] Update the 8 GB USB drive with the new installer and chat with the Lite AI.
 
-- [x] Versión: 0.1.0, beta (2026-12-14).
-- [x] Revisar la CI en la pestaña Actions de GitHub: en verde hasta `1572aaf` (2026-12-14).
-- [x] Hacer público el repo (2026-12-14).
-- [x] Activar *Private vulnerability reporting* (2026-12-14).
-- [x] Volver a bajar las fuentes (206 archivos, 258 MB): iguales a `deploy/licenses/FUENTES.sha256` (2026-12-14).
-- [x] Release [`v0.1.0`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.0) publicado como beta, con las fuentes y los SHA-256 (2026-12-14).
-- [x] Página de descarga en [toolkit.miiaia.com](https://toolkit.miiaia.com/) (2026-12-14).
-- [ ] En cada versión nueva, actualizar `web/index.html` (enlace, tamaño y SHA-256) y volver a subir `web/` a Cloudflare Pages, proyecto `miia-systoolkit`: se sube a mano.
-- [ ] Que lo instale alguien ajeno al proyecto.
+## 2. For publishing
 
-## 2b. Inglés e instalador en un solo archivo
+- [x] Version: 0.1.0, beta (2026-12-14).
+- [x] Check CI in GitHub's Actions tab: green up to `1572aaf` (2026-12-14).
+- [x] Make the repo public (2026-12-14).
+- [x] Turn on *Private vulnerability reporting* (2026-12-14).
+- [x] Download the sources again (206 files, 258 MB): identical to `deploy/licenses/FUENTES.sha256` (2026-12-14).
+- [x] Release [`v0.1.0`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.0) published as a beta, with the sources and SHA-256 (2026-12-14).
+- [x] Download page at [toolkit.miiaia.com](https://toolkit.miiaia.com/) (2026-12-14).
+- [ ] With each new version, update `web/index.html` (link, size and SHA-256) and upload `web/` again to Cloudflare Pages, project `miia-systoolkit`: it is uploaded by hand.
+- [ ] Have someone outside the project install it.
 
-- [x] Abrir `Instalar-MIIA-<versión>.exe` en Windows: instaló bien en inglés (2026-12-14). Falta ver que borre su carpeta temporal al cerrar.
-- [x] Instalar en inglés en un pendrive y usar MIIA en un equipo real (notebook con Arch, 2026-12-14).
-- [ ] Ver a la IA contestando en inglés: en la notebook no alcanzó la RAM.
-- [x] Publicado: release [`v0.1.1`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.1) (beta) y página en los dos idiomas (2026-12-14).
-- [ ] Probar la 0.1.1 en un pendrive: que «y» muestre las experiencias anteriores y que el aviso de root salga en inglés.
+## 2b. English and single-file installer
 
-## 3. Arreglos chicos
+- [x] Open `Instalar-MIIA-<version>.exe` on Windows: it installed fine in English (2026-12-14). Still to check that it deletes its temporary folder on close.
+- [x] Install in English on a USB drive and use MIIA on real hardware (notebook with Arch, 2026-12-14).
+- [ ] See the AI answering in English: the notebook did not have enough RAM.
+- [x] Published: release [`v0.1.1`](https://github.com/martinrinaldi303/MIIA-SysToolkit/releases/tag/v0.1.1) (beta) and the page in both languages (2026-12-14).
+- [ ] Test 0.1.1 on a USB drive: that «y» shows the previous experiences and that the root warning appears in English.
 
-- [ ] El instalador tiene que avisar que la Rocky **boot** es un instalador de red, donde MIIA no corre.
-- [ ] Ícono de MIIA en el menú de las distros (hoy usa el de una terminal).
-- [ ] `ai/evaluation.py` cuenta mal algunas charlas; después, medir el modelo Lite.
-- [ ] Decidir si «¿qué es una partición?» conversa en lugar de revisar el disco.
-- [ ] Probar Fedora desde el ícono con un paso de root, y `miia` en Clonezilla.
+## 3. Small fixes
 
-## 4. Herramientas propias
+- [ ] The installer should warn that Rocky **boot** is a network installer, where MIIA does not run.
+- [ ] MIIA icon in the distros' menu (today it uses a terminal's).
+- [ ] `ai/evaluation.py` miscounts some small talk; afterwards, measure the Lite model.
+- [ ] Decide whether «¿qué es una partición?» ("what is a partition?") should chat instead of checking the disk.
+- [ ] Test Fedora from the icon with a root step, and `miia` on Clonezilla.
 
-Hechas el 2026-12-13 ([ADR 0029](adr/0029-herramientas-propias.md)). Falta:
+## 4. User tools
 
-- [x] Usar `buscar_archivos.sh` en un equipo: anduvo en Arch, y la actualización siguiente la conservó (2026-12-14).
-- [ ] Probar la página en la ventana de Linux.
-- [ ] Paquetes opcionales oficiales (por ejemplo, reglas YARA), firmados por MIIA. Sin empezar.
+Done on 2026-12-13 ([ADR 0029](adr/0029-herramientas-propias.md)). Still to do:
 
-## 5. Más adelante
+- [x] Use `buscar_archivos.sh` on a computer: it worked on Arch, and the next update kept it (2026-12-14).
+- [ ] Test the page in the Linux window.
+- [ ] Optional official packages (for example, YARA rules), signed by MIIA. Not started.
 
-- [ ] Asistente de Windows instalando desde cero en un disco real; asistente en Ubuntu y Kali.
-- [ ] Secure Boot, SSD, discos externos y de más de 2 TB.
-- [ ] Tails con contraseña de administrador (la define Martín).
-- [ ] Persistencia como opción del instalador: en la VM funciona en Arch y Kali, pero hoy hay que armarla a mano. Faltan Fedora, Ubuntu y Mint.
-- [ ] Windows PE: adaptador y herramientas para Windows (pasos 3, 5 y 6 del [roadmap](roadmap.md)). Python y la inyección ya funcionan.
-- [ ] Fase 7 (seguridad) y Fase 8 (aprendizaje): ver [roadmap](roadmap.md).
+## 5. Later
+
+- [ ] Windows wizard installing from scratch on a real disk; wizard on Ubuntu and Kali.
+- [ ] Secure Boot, SSDs, external disks and disks larger than 2 TB.
+- [ ] Tails with an administrator password (Martín sets it).
+- [ ] Persistence as an installer option: in the VM it works on Arch and Kali, but today it has to be set up by hand. Fedora, Ubuntu and Mint are pending.
+- [ ] Windows PE: adapter and tools for Windows (steps 3, 5 and 6 of the [roadmap](roadmap.md)). Python and the injection already work.
+- [ ] Phase 7 (security) and Phase 8 (learning): see the [roadmap](roadmap.md).

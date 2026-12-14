@@ -1,40 +1,42 @@
-# ADR 0021: Inyección por comodín y por carpeta en ventoy.json
+**English** · [Español](0021-inyeccion-por-comodin-y-carpeta.es.md)
 
-Estado: **Aceptada**. Ventoy 1.1.17 reconoce las 17 entradas (F5, verificación del plugin, 2026-12-10). Falta arrancar una ISO que entre solo por comodín o solo por carpeta.
+# ADR 0021: Injection by wildcard and by folder in ventoy.json
 
-## Contexto
+Status: **Accepted**. Ventoy 1.1.17 recognizes all 17 entries (F5, plugin check, 2026-12-10). Booting an ISO that matches only by wildcard or only by folder is still pending.
 
-La inyección de Ventoy (mecanismo M2, comando `miia`) se declaraba por imagen, con la ruta exacta. Martín preguntó qué pasa si el usuario cambia una ISO por una versión nueva y no actualiza `ventoy.json`. Pasa esto:
+## Context
 
-- la ISO arranca normal, pero sin el comando `miia` ni el ícono, y nada avisa;
-- MIIA se puede seguir abriendo a mano (M1).
+Ventoy's injection (mechanism M2, the `miia` command) was declared per image, with the exact path. Martín asked what happens if the user replaces an ISO with a new version and does not update `ventoy.json`. This happens:
 
-Según la documentación oficial de Ventoy (`plugin_injection`):
+- the ISO boots normally, but without the `miia` command or the icon, and nothing warns about it;
+- MIIA can still be opened by hand (M1).
 
-- `image` admite `*` en el nombre del archivo, no en la carpeta, y cada `*` vale **exactamente un carácter**;
-- `parent` aplica el archivo a todas las imágenes de una carpeta, escrita sin barra final.
+According to Ventoy's official documentation (`plugin_injection`):
 
-La documentación no dice qué hace Ventoy si el JSON tiene un error de sintaxis, ni si falta el archivo que se inyecta.
+- `image` accepts `*` in the file name, not in the folder, and each `*` matches **exactly one character**;
+- `parent` applies the file to every image in a folder, written without a trailing slash.
 
-## Decisión
+The documentation does not say what Ventoy does if the JSON has a syntax error, or if the injected file is missing.
 
-1. **`deploy/ventoy_config.py`** arma las entradas para las familias en las que MIIA se probó: Kali, Arch, Fedora Workstation, Mint y Ubuntu desktop. Cada familia se reconoce por una expresión regular sobre el nombre de la ISO. Para cada ISO de esas familias que hay en la unidad agrega:
-   - **el nombre exacto**, primero;
-   - **un comodín**, con cada dígito del nombre cambiado por `*`. Por ejemplo, `archlinux-****.**.**-x**_**.iso` cubre cualquier Arch mensual. En Ubuntu se suma la variante con versión de punto, porque 26.04 y 26.04.1 tienen largos distintos.
-   
-   Además agrega **una carpeta**, `/MIIA-ISO`: toda ISO que se ponga ahí recibe la inyección.
-2. **Una ISO de otra familia no recibe nada.** No se declara un `*.iso` general: en una ISO no probada no se sabe qué hace la inyección.
-3. **Combina con lo que ya hay.**
-   - Conserva las entradas que no usan el archivo de MIIA y el resto de los plugins.
-   - Guarda el archivo anterior en `ventoy/ventoy.json.anterior`.
-   - Si `injection` no es una lista, se niega.
-   - Antes de escribir valida que no haya `*` en la parte de la carpeta y que `parent` no termine en `/`.
-4. **Sin `--escribir`,** solo muestra qué entrada cubre cada ISO de la unidad.
+## Decision
 
-## Consecuencias
+1. **`deploy/ventoy_config.py`** builds the entries for the families MIIA was tested on: Kali, Arch, Fedora Workstation, Mint and Ubuntu desktop. Each family is recognized by a regular expression on the ISO name. For each ISO of those families on the drive it adds:
+   - **the exact name**, first;
+   - **a wildcard**, with every digit in the name replaced by `*`. For example, `archlinux-****.**.**-x**_**.iso` covers any monthly Arch. For Ubuntu the point-release variant is added, because 26.04 and 26.04.1 have different lengths.
 
-- Una versión nueva de esas cinco familias, con el mismo formato de nombre, recibe `miia` sin tocar nada. Si cambia el formato (otra cantidad de dígitos, otro sufijo), no. Hay dos salidas: volver a correr el script o poner la ISO en `/MIIA-ISO`.
-- El comodín también cubre versiones de esas familias en las que MIIA no se probó. El riesgo es acotado: la inyección solo agrega un comando y un ícono, y si MIIA falla la distro sigue andando.
-- `/MIIA-ISO` inyecta en **cualquier** ISO que se ponga ahí, sea de la familia que sea. Es para las ISO probadas, y así se documenta.
-- El instalador de la unidad (ADR 0018, punto 4) usa este módulo para regenerar las entradas: ya no hace falta volver a correrlo por cada ISO nueva de una familia conocida.
-- Verificado con Ventoy 1.1.17 (F5 → *Check injection plugin configuration*): los 9 nombres exactos y la carpeta dan `[OK]`, y los 7 comodines aparecen como `[*]`.
+   It also adds **one folder**, `/MIIA-ISO`: every ISO placed there gets the injection.
+2. **An ISO from another family gets nothing.** No general `*.iso` is declared: on an untested ISO it is unknown what the injection does.
+3. **It merges with what is already there.**
+   - It keeps the entries that do not use MIIA's file and the rest of the plugins.
+   - It saves the previous file as `ventoy/ventoy.json.anterior`.
+   - If `injection` is not a list, it refuses.
+   - Before writing it checks that there is no `*` in the folder part and that `parent` does not end in `/`.
+4. **Without `--escribir`,** it only shows which entry covers each ISO on the drive.
+
+## Consequences
+
+- A new version of those five families, with the same name format, gets `miia` without touching anything. If the format changes (a different number of digits, another suffix), it does not. There are two ways out: run the script again or put the ISO in `/MIIA-ISO`.
+- The wildcard also covers versions of those families MIIA was not tested on. The risk is limited: the injection only adds a command and an icon, and if MIIA fails the distro keeps working.
+- `/MIIA-ISO` injects into **any** ISO placed there, whatever its family. It is meant for the tested ISOs, and it is documented that way.
+- The drive installer (ADR 0018, point 4) uses this module to regenerate the entries: it no longer has to be rerun for each new ISO of a known family.
+- Verified with Ventoy 1.1.17 (F5 → *Check injection plugin configuration*): the 9 exact names and the folder show `[OK]`, and the 7 wildcards appear as `[*]`.

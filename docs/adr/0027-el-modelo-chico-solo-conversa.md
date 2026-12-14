@@ -1,35 +1,37 @@
-# ADR 0027: El modelo chico solo conversa
+**English** · [Español](0027-el-modelo-chico-solo-conversa.es.md)
 
-Estado: **Aceptada** (Martín, 2026-12-12). Cambia el segundo caso del punto 1 del [ADR 0025](0025-reglas-primero-con-el-modelo-chico.md): qué hace la IA cuando las reglas no encuentran una tarea. El resto sigue vigente.
+# ADR 0027: The small model only chats
 
-## Contexto
+Status: **Accepted** (Martín, 2026-12-12). It changes the second case of point 1 of [ADR 0025](0025-reglas-primero-con-el-modelo-chico.md): what the AI does when the rules find no task. The rest still applies.
 
-Martín probó MIIA en su PC con el modelo del perfil Lite (Qwen2.5-1.5B). Las tareas que reconocen las reglas salieron bien. Lo que no reconocen llegaba al modelo con las 50 intenciones, y el modelo elegía una en lugar de conversar:
+## Context
 
-| Pedido | Qué hizo el modelo |
+Martín tried MIIA on his PC with the Lite profile model (Qwen2.5-1.5B). The tasks the rules recognize went well. What they did not recognize reached the model along with the 50 intents, and the model picked one instead of chatting:
+
+| Request | What the model did |
 |---|---|
-| «para que sirve linux» | `administration.failed_services` |
-| «que comando de lixuz uso para resetear la compu» | `administration.failed_services` |
-| «que harwared tiene esta compu» | `hardware.inventory` (aceptable) |
+| «para que sirve linux» ("what is Linux for") | `administration.failed_services` |
+| «que comando de lixuz uso para resetear la compu» ("which lixuz command do I use to reset the computer") | `administration.failed_services` |
+| «que harwared tiene esta compu» ("what harwared does this computer have") | `hardware.inventory` (acceptable) |
 
-Además, esas elecciones quedaban en la memoria como experiencias y volvían al modelo como contexto del próximo pedido parecido.
+Besides, those choices stayed in memory as experiences and came back to the model as context for the next similar request.
 
-## Decisión
+## Decision
 
-1. **Con un modelo del perfil Lite, la IA no elige tareas.** Lo que las reglas no reconocen se contesta en texto. El modelo no recibe la lista de intenciones ni los recuerdos, y el JSON Schema de la respuesta solo tiene `reply`: no puede pedir una tarea aunque quiera.
-2. Después de cada respuesta, MIIA agrega cómo pedir una revisión («pedímelo con otras palabras o mirá /intenciones»).
-3. **Las reglas toleran errores de tipeo,** porque la IA ya no los resuelve. Solo si el pedido no coincide con nada tal como está escrito:
-   - se compara cada palabra de 5 letras o más con las palabras clave: misma inicial y un cambio de diferencia (dos desde 8 letras);
-   - un plural no cuenta como error, y una palabra parecida a «formateá» o «borrá» anula la corrección;
-   - MIIA muestra lo que entendió: «entendí «hardware» donde escribiste «harwared»».
-4. **Apagar o reiniciar con otras palabras** («resetear la compu», «apagá el equipo») es lo mismo que `/reiniciar` y `/apagar`, y también pide confirmación. Solo cuando el mensaje no dice nada más. Si es una pregunta («¿cómo reseteo la compu?»), MIIA explica cómo salir.
-5. Con Medium y Advanced, el modelo sigue eligiendo la tarea. Los puntos 3 y 4 valen siempre que interpreten las reglas o la charla fija, con o sin IA.
+1. **With a Lite profile model, the AI does not choose tasks.** What the rules do not recognize gets a text answer. The model receives neither the intent list nor the memories, and the answer's JSON Schema only has `reply`: it cannot ask for a task even if it wanted to.
+2. After each answer, MIIA adds how to ask for a check («ask me in other words or look at /intenciones»).
+3. **The rules tolerate typos,** because the AI no longer resolves them. Only if the request matches nothing as written:
+   - each word of 5 letters or more is compared with the keywords: same first letter and one change of difference (two from 8 letters);
+   - a plural does not count as a typo, and a word resembling «formateá» (format) or «borrá» (delete) cancels the correction;
+   - MIIA shows what it understood: «I understood "hardware" where you wrote "harwared"».
+4. **Shutting down or restarting in other words** («resetear la compu», «apagá el equipo») is the same as `/reiniciar` and `/apagar`, and also asks for confirmation. Only when the message says nothing else. If it is a question («¿cómo reseteo la compu?», "how do I reset the computer?"), MIIA explains how to leave.
+5. With Medium and Advanced, the model still chooses the task. Points 3 and 4 apply whenever the rules or the fixed small talk interpret, with or without AI.
 
-## Consecuencias
+## Consequences
 
-- Un pedido que las reglas no entienden recibe texto y no una revisión, aunque hubiera una herramienta para eso («mi compu hace un ruido raro»). Las palabras clave del catálogo pasan a ser la única puerta a las tareas con el Lite.
-- Una pregunta general que nombra algo del catálogo («¿qué es una partición?») sigue ejecutando la revisión, como ya decía el ADR 0025.
-- El modelo chico se equivoca al explicar y a veces escribe un comando en el texto, aunque tiene la orden de no hacerlo. Nada de eso se ejecuta, y MIIA lo avisa en cada respuesta (ADR 0012).
-- La IA queda lista antes: las instrucciones son mucho más cortas.
-- `--eval-intents llm` sigue midiendo el modelo eligiendo tareas, para saber si un modelo chico nuevo merece salir de `RULES_FIRST`.
-- Probado con el modelo real en Arch (VM), ver `compatibility-matrix.md`. Tests: `tests/test_llm.py` (`RulesFirst`, `Backend`), `tests/test_intent_parser.py`, `tests/test_audit_fixes.py` (`SmallTalk`) y `tests/test_handoff.py`.
+- A request the rules do not understand gets text and not a check, even if there was a tool for it («mi compu hace un ruido raro», "my computer makes a strange noise"). With the Lite model, the catalog keywords become the only door to tasks.
+- A general question that names something in the catalog («¿qué es una partición?», "what is a partition?") still runs the check, as ADR 0025 already said.
+- The small model makes mistakes when explaining and sometimes writes a command in the text, although it is told not to. None of that runs, and MIIA says so in every answer (ADR 0012).
+- The AI is ready sooner: the instructions are much shorter.
+- `--eval-intents llm` still measures the model choosing tasks, to know whether a new small model deserves to leave `RULES_FIRST`.
+- Tested with the real model on Arch (VM), see `compatibility-matrix.md`. Tests: `tests/test_llm.py` (`RulesFirst`, `Backend`), `tests/test_intent_parser.py`, `tests/test_audit_fixes.py` (`SmallTalk`) and `tests/test_handoff.py`.

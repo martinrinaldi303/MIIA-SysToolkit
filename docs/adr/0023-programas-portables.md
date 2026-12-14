@@ -1,52 +1,54 @@
-# ADR 0023: Programas portables en la unidad
+**English** · [Español](0023-programas-portables.es.md)
 
-Estado: **Aceptada**.
+# ADR 0023: Portable programs on the drive
 
-## Contexto
+Status: **Accepted**.
 
-Las herramientas de MIIA envuelven programas de la distro: `smartctl`, `photorec`, `fls`, `nmap`, etcétera. La prueba en 8 ISO (2026-12-10) mostró que faltan mucho:
+## Context
 
-- Sleuth Kit falta en 7 de 8;
-- smartctl, PhotoRec y nmap faltan en Ubuntu, Mint, Fedora y Puppy.
+MIIA's tools wrap the distro's programs: `smartctl`, `photorec`, `fls`, `nmap` and so on. The test on 8 ISOs (2026-12-10) showed they are often missing:
 
-Martín pidió sumar al catálogo herramientas conocidas (ddrescue, ewf-tools, nvme-cli, lshw, mtr, iperf3, ethtool, YARA, Volatility 3) y otras de ingeniería inversa (Rizin, binwalk, GDB). Eligió dos cosas:
+- Sleuth Kit is missing on 7 out of 8;
+- smartctl, PhotoRec and nmap are missing on Ubuntu, Mint, Fedora and Puppy.
 
-- llevarlas en la unidad, desde paquetes oficiales verificados, igual que el OpenSSL del ADR 0022;
-- dejar afuera los programas gráficos o muy pesados (Ghidra, Cutter, Guymager, Wireshark y Plaso), cubriéndolos con equivalentes de consola.
+Martín asked to add well-known tools to the catalog (ddrescue, ewf-tools, nvme-cli, lshw, mtr, iperf3, ethtool, YARA, Volatility 3) and some reverse-engineering ones (Rizin, binwalk, GDB). He chose two things:
 
-Restricciones:
+- carry them on the drive, from verified official packages, just like the OpenSSL in ADR 0022;
+- leave out graphical or very heavy programs (Ghidra, Cutter, Guymager, Wireshark and Plaso), covering them with console equivalents.
 
-- **Sin bit de ejecución.** La unidad es exFAT y no tiene ese bit, y puede estar montada `noexec`.
-- **`sudo` limpia el entorno.** Las herramientas de root corren con `sudo -n bash run.sh`, que borra las variables y reemplaza el `PATH` por `secure_path`.
-- **El runtime está firmado (ADR 0014).** Cada herramienta se copia verificada a una carpeta privada en RAM antes de ejecutarse.
-- **Sin Internet** y solo con lo que trae Python 3.12.
+Constraints:
 
-## Decisión
+- **No execute bit.** The drive is exFAT, which has no such bit, and it may be mounted `noexec`.
+- **`sudo` clears the environment.** Root tools run with `sudo -n bash run.sh`, which wipes the variables and replaces `PATH` with `secure_path`.
+- **The runtime is signed (ADR 0014).** Each tool is copied, verified, to a private folder in RAM before running.
+- **No Internet**, and only what Python 3.12 ships.
 
-1. **Dónde.** Los programas van en `MIIA/portable/linux-x86_64/`, fuera del runtime, porque pesan. Su lista está en `config/portable.catalog.json`, que sí está dentro del runtime firmado. El catálogo tiene:
-   - el hash de cada archivo;
-   - la procedencia: paquete, versión, URL y hash del paquete;
-   - qué programas da cada paquete.
-2. **Origen.**
-   - **Paquetes de Debian 12.** Se verifica la cadena completa: firma de `InRelease` → hash de `Packages.xz` → hash del `.deb`. Debian comprime con xz, que Python 3.12 lee. Glibc 2.36 alcanza para todas las ISO probadas: la más vieja es Mint 22.3, con 2.39.
-   - **Programas en Python puro.** Pueden venir de Debian 13, porque no dependen de glibc.
-   - **Binarios oficiales de GitHub**, verificados con el hash que publica el release: nvme-cli estático, Rizin estático y la wheel de Volatility 3.
-   - **Wheels de PyPI**, verificadas con el hash que publica PyPI.
-3. **Armado (`deploy/stage_portable.py`).** Lee una receta con los archivos ya bajados y sus hashes, y extrae solo los programas pedidos. Calcula las bibliotecas que piden (DT_NEEDED, de forma transitiva) y las incluye todas, salvo glibc, `libstdc++` y `libgcc_s`, que ya son bibliotecas del sistema para `llama-server`. Si falta una biblioteca, se niega. Copia los archivos de licencia de cada paquete.
-4. **Uso (`miia/core/portable.py`).**
-   - Al detectar el entorno, `capabilities.portable` lista los programas que la distro no tiene y la unidad sí. `capabilities.binaries` sigue siendo solo lo de la distro.
-   - Una herramienta está disponible si cada binario que pide lo tiene la distro o la unidad.
-   - Al ejecutarla, `RuntimeGuard` copia a la carpeta privada en RAM solo los programas portables que esa herramienta declara y que la distro no tiene, verificados con el hash del catálogo. Para cada uno escribe en `portable/path/` un lanzador de una línea, que fija `LD_LIBRARY_PATH` (o el camino de los paquetes de Python) solo para ese programa.
-   - `common.sh` agrega `portable/path` **al final** del `PATH`, buscándolo por la ruta del script, porque `sudo` limpia el entorno. Si la distro tiene el programa, siempre gana el suyo.
-5. **Licencias.** Debian distribuye las fuentes de cada versión en su archivo. `portable/licenses/` lleva:
-   - el copyright de cada paquete;
-   - `FUENTES.txt`, con el paquete fuente y la versión exactos, y dónde bajarlos.
+## Decision
 
-## Consecuencias
+1. **Where.** The programs go in `MIIA/portable/linux-x86_64/`, outside the runtime, because they are large. Their list is in `config/portable.catalog.json`, which is inside the signed runtime. The catalog has:
+   - each file's hash;
+   - its provenance: package, version, URL and package hash;
+   - which programs each package provides.
+2. **Origin.**
+   - **Debian 12 packages.** The whole chain is verified: `InRelease` signature → `Packages.xz` hash → `.deb` hash. Debian compresses with xz, which Python 3.12 reads. Glibc 2.36 is enough for every tested ISO: the oldest is Mint 22.3, with 2.39.
+   - **Pure Python programs.** They may come from Debian 13, because they do not depend on glibc.
+   - **Official GitHub binaries**, verified against the hash the release publishes: static nvme-cli, static Rizin and the Volatility 3 wheel.
+   - **PyPI wheels**, verified against the hash PyPI publishes.
+3. **Staging (`deploy/stage_portable.py`).** It reads a recipe with the already downloaded files and their hashes, and extracts only the requested programs. It works out the libraries they need (DT_NEEDED, transitively) and includes all of them except glibc, `libstdc++` and `libgcc_s`, which are already system libraries for `llama-server`. If a library is missing, it refuses. It copies each package's license files.
+4. **Use (`miia/core/portable.py`).**
+   - When the environment is detected, `capabilities.portable` lists the programs the distro lacks and the drive has. `capabilities.binaries` still lists only the distro's.
+   - A tool is available if every binary it needs is provided by the distro or the drive.
+   - When it runs, `RuntimeGuard` copies to the private RAM folder only the portable programs that tool declares and the distro lacks, verified with the catalog hash. For each one it writes a one-line launcher in `portable/path/`, which sets `LD_LIBRARY_PATH` (or the Python package path) only for that program.
+   - `common.sh` adds `portable/path` **at the end** of the `PATH`, finding it through the script's path, because `sudo` clears the environment. If the distro has the program, its own always wins.
+5. **Licenses.** Debian distributes the sources of every version in its archive. `portable/licenses/` carries:
+   - each package's copyright file;
+   - `FUENTES.txt`, with the exact source package and version, and where to download them.
 
-- Las herramientas que dependían de programas ausentes (SMART, PhotoRec, línea de tiempo) y las nuevas andan en todas las distros probadas.
-- La unidad lleva unos cientos de MB más. Copiar a RAM un programa por ejecución cuesta segundos en USB 2.0; se copia solo lo que esa herramienta usa.
-- Las copias no reciben parches solas. Hay que volver a armar el paquete con versiones nuevas. Los programas que leen archivos no confiables (YARA, Rizin, binwalk, Volatility) corren sin red y sin root cuando la herramienta no lo necesita.
-- GDB no se lleva: el paquete de Debian depende de `libpython3.11`. Su herramienta anda solo si la distro lo trae.
-- Lynis no se incluye: audita el sistema que está corriendo, y en un live eso no dice nada del equipo.
-- Memtest86+ no es un programa de Linux: ya está en el menú de arranque de GParted.
+## Consequences
+
+- The tools that depended on missing programs (SMART, PhotoRec, timeline) and the new ones work on every tested distro.
+- The drive carries a few hundred MB more. Copying a program to RAM for each run costs seconds over USB 2.0; only what that tool uses is copied.
+- The copies do not get patches on their own. The package has to be rebuilt with new versions. Programs that read untrusted files (YARA, Rizin, binwalk, Volatility) run without network and without root when the tool does not need it.
+- GDB is not carried: the Debian package depends on `libpython3.11`. Its tool only works if the distro ships it.
+- Lynis is not included: it audits the running system, and on a live system that says nothing about the computer.
+- Memtest86+ is not a Linux program: it is already in GParted's boot menu.

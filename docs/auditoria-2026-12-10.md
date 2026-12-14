@@ -1,92 +1,94 @@
-# Auditoría correctiva (2026-12-10)
+**English** · [Español](auditoria-2026-12-10.es.md)
 
-Diagnóstico hecho leyendo el código **actual** (commit `6bfba04` más la bitácora sin commitear), antes de modificar nada. Cada punto dice qué se encontró, con la evidencia, y qué se hace. "Ahora" significa en esta jornada; "Decisión" significa que hace falta que Martín elija algo (o aprobar una descarga) antes de implementarlo.
+# Corrective audit (2026-12-10)
 
-Estados: **Falla** = el código no hace lo que se espera o lo que dice la documentación. **Parcial** = existe pero tiene huecos. **Bien** = verificado que ya está. **No existe** = falta.
+Diagnosis made by reading the **current** code (commit `6bfba04` plus the uncommitted logbook), before changing anything. Each point says what was found, with the evidence, and what is done about it. "Now" means during this working day; "Decision" means Martín has to choose something (or approve a download) before it is implemented.
 
-## 1. Seguridad e integridad
+Statuses: **Fails** = the code does not do what is expected or what the documentation says. **Partial** = it exists but has gaps. **Fine** = verified that it is already in place. **Missing** = it does not exist.
 
-| Punto | Estado | Evidencia | Qué se hace |
+## 1. Security and integrity
+
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| Verificación criptográfica del runtime | **No existe** | Solo los modelos y `llama-server` tienen sha256 en el catálogo. Los scripts de `tools/` y el código Python se ejecutan desde la unidad sin verificar, y las herramientas `root` corren con `sudo`. | Decisión (ver §7). |
-| Manifiestos firmados con clave pública | **No existe** | La stdlib de Python no trae firmas asimétricas (Ed25519, RSA). | Decisión (ver §7). |
-| Unidad modificada que sustituye scripts | **Falla de diseño** | Quien modifique la unidad puede cambiar `run.sh` de una herramienta `root` y MIIA lo ejecuta con `sudo -n bash`. Además hay una ventana entre leer y ejecutar el script (la unidad sigue montada con escritura). | Decisión (ver §7). |
-| Entorno heredado por `llama-server` | **Parcial** | `server_env` quita `LLAMA_*`, `GGML_*` y `HF_*`, pero hereda todo lo demás (incluye `LD_PRELOAD`, variables de proxy, etc.). | **Ahora:** lista blanca mínima (`PATH`, `HOME`, `LANG`, `LC_*`, `TMPDIR`) más `LD_LIBRARY_PATH`. |
-| Credenciales visibles en `/proc` | **Falla** | `--api-key <clave>` va en argv: cualquier usuario del sistema la lee en `/proc/<pid>/cmdline` y puede usar el servidor. | **Ahora:** `--api-key-file` dentro del directorio privado (modo 700). Verificado que el binario `b12977` trae esa opción. |
-| Separación de privilegios núcleo/herramientas | **Parcial** | El núcleo corre como usuario y solo se eleva la herramienta que lo declara (`privilege: root`, `sudo -n`). En entornos donde el usuario ya es root (Arch live, Puppy) todo corre como root, incluido `llama-server`. | Documentado; bajar `llama-server` a un usuario sin privilegios cuando MIIA es root queda para después. |
+| Cryptographic verification of the runtime | **Missing** | Only the models and `llama-server` have a sha256 in the catalog. The `tools/` scripts and the Python code run from the drive unverified, and `root` tools run with `sudo`. | Decision (see §7). |
+| Manifests signed with a public key | **Missing** | Python's standard library has no asymmetric signatures (Ed25519, RSA). | Decision (see §7). |
+| A modified drive that replaces scripts | **Design flaw** | Whoever modifies the drive can change a `root` tool's `run.sh` and MIIA runs it with `sudo -n bash`. There is also a window between reading and running the script (the drive stays mounted read-write). | Decision (see §7). |
+| Environment inherited by `llama-server` | **Partial** | `server_env` removes `LLAMA_*`, `GGML_*` and `HF_*`, but inherits everything else (including `LD_PRELOAD`, proxy variables, etc.). | **Now:** a minimal allowlist (`PATH`, `HOME`, `LANG`, `LC_*`, `TMPDIR`) plus `LD_LIBRARY_PATH`. |
+| Credentials visible in `/proc` | **Fails** | `--api-key <key>` goes in argv: any user on the system can read it in `/proc/<pid>/cmdline` and use the server. | **Now:** `--api-key-file` inside the private directory (mode 700). Verified that the `b12977` binary has that option. |
+| Core/tool privilege separation | **Partial** | The core runs as the user and only the tool that declares it gets elevated (`privilege: root`, `sudo -n`). In environments where the user is already root (Arch live, Puppy) everything runs as root, including `llama-server`. | Documented; dropping `llama-server` to an unprivileged user when MIIA is root is left for later. |
 
-## 2. Privilegios y políticas
+## 2. Privileges and policies
 
-| Punto | Estado | Evidencia | Qué se hace |
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| Núcleo sin root cuando se puede | **Bien** | El lanzador y `miia.sh` no piden root; la elevación es por herramienta. | — |
-| Elevación controlada por herramienta | **Bien** | `decision.elevate` sale del manifiesto y la política; `sudo -n` con preautorización interactiva. | — |
-| Confirmación fuerte de R4 | **Falla** | `confirm_strong` pide escribir `values["device"]`, pero `grub_repair` usa el parámetro `disk`: termina pidiendo el id de la herramienta, no el disco. | **Ahora:** pedir el dispositivo de cualquier parámetro `block_device` y mostrar modelo, tamaño y si está montado antes de confirmar. |
-| Identificación inequívoca del destino | **Parcial** | Las confirmaciones muestran `/dev/sdX`, que puede cambiar entre arranques. | **Ahora:** mostrar modelo y tamaño (desde sysfs) junto al nombre. |
+| Core without root when possible | **Fine** | The launcher and `miia.sh` do not ask for root; elevation is per tool. | — |
+| Controlled elevation per tool | **Fine** | `decision.elevate` comes from the manifest and the policy; `sudo -n` with interactive pre-authorization. | — |
+| Strong confirmation for R4 | **Fails** | `confirm_strong` asks to type `values["device"]`, but `grub_repair` uses the `disk` parameter: it ends up asking for the tool id, not the disk. | **Now:** ask for the device from any `block_device` parameter and show model, size and whether it is mounted before confirming. |
+| Unambiguous identification of the target | **Partial** | Confirmations show `/dev/sdX`, which can change between boots. | **Now:** show model and size (from sysfs) next to the name. |
 
-## 3. Recuperación y almacenamiento
+## 3. Recovery and storage
 
-| Punto | Estado | Evidencia | Qué se hace |
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| Código de salida de `fs_repair` | **Falla** | Termina siempre con `exit 0`, aunque `e2fsck` deje errores (4) o `ntfsfix` falle. MIIA lo muestra como `ok`. | **Ahora:** salir con error cuando la reparación falla o deja errores. |
-| Código de salida de `deleted_files` | **Falla** | `photorec … \|\| true` y `exit 0`: si PhotoRec falla, se informa éxito con 0 archivos. | **Ahora:** guardar el código; error si PhotoRec falla. |
-| Respaldo en otro disco físico | **Falla** | `backup_files` verifica que el destino no esté en RAM ni dentro del origen, pero **no** que esté en otro disco físico. | **Ahora:** `miia_require_other_disk` entre origen y destino. |
-| Imagen forense de un disco montado | **Falla** | `disk_image` no mira si el origen está montado; con escritura, la imagen sale inconsistente. | **Ahora:** se niega si alguna partición del origen está montada con escritura. |
-| GRUB en UEFI | **Parcial** | Exige `--efi` con una carpeta `EFI/`, pero no comprueba que sea un punto de montaje FAT ni que esté en el disco indicado. | **Ahora:** `--efi` debe ser un montaje `vfat` de una partición de `--disk`. |
-| Archivos incompletos | **Parcial** | Si `disk_image` se corta, queda un `.img` parcial con el mismo nombre que uno completo. | **Ahora:** se escribe como `.img.partial` y se renombra al verificar. |
+| `fs_repair` exit code | **Fails** | It always ends with `exit 0`, even if `e2fsck` leaves errors (4) or `ntfsfix` fails. MIIA shows it as `ok`. | **Now:** exit with an error when the repair fails or leaves errors. |
+| `deleted_files` exit code | **Fails** | `photorec … \|\| true` and `exit 0`: if PhotoRec fails, success with 0 files is reported. | **Now:** keep the code; error if PhotoRec fails. |
+| Backup on another physical disk | **Fails** | `backup_files` checks that the destination is not in RAM nor inside the source, but **not** that it is on another physical disk. | **Now:** `miia_require_other_disk` between source and destination. |
+| Forensic image of a mounted disk | **Fails** | `disk_image` does not check whether the source is mounted; if read-write, the image comes out inconsistent. | **Now:** it refuses if any partition of the source is mounted read-write. |
+| GRUB on UEFI | **Partial** | It requires `--efi` with an `EFI/` folder, but does not check that it is a FAT mount point or that it is on the given disk. | **Now:** `--efi` must be a `vfat` mount of a partition of `--disk`. |
+| Incomplete files | **Partial** | If `disk_image` is interrupted, a partial `.img` is left with the same name as a complete one. | **Now:** it is written as `.img.partial` and renamed once verified. |
 
-## 4. Privacidad
+## 4. Privacy
 
-| Punto | Estado | Evidencia | Qué se hace |
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| Redacción en informes y auditoría | **Parcial** | `redact` cubre claves JSON (`serial`, `wwn`, `uuid`…) y MAC, pero no el **texto**: `smartctl` ("Serial Number:"), `disk_hash` ("serie:") y `lsblk` en texto pasan sin redactar a la memoria y al informe. | **Ahora:** patrones de texto para número de serie, WWN, LU WWN y UUID. |
-| Argumentos sensibles en la auditoría | **Parcial** | `audit.jsonl` guarda `values` y `argv` tal cual. | **Ahora:** pasan por `redact`. |
-| Rutas, usuarios y red | **Parcial** | Las IP privadas y las rutas quedan en el informe porque son el diagnóstico. | Documentado como limitación; se revisa con el cifrado. |
-| Cifrado de lo persistente | **No existe** | La stdlib no trae cifrado simétrico (AES): no se puede cifrar la base sin dependencias. | Decisión (ver §7). |
+| Redaction in reports and the audit log | **Partial** | `redact` covers JSON keys (`serial`, `wwn`, `uuid`…) and MACs, but not **text**: `smartctl` ("Serial Number:"), `disk_hash` ("serie:") and text-mode `lsblk` reach memory and the report unredacted. | **Now:** text patterns for serial number, WWN, LU WWN and UUID. |
+| Sensitive arguments in the audit log | **Partial** | `audit.jsonl` stores `values` and `argv` as is. | **Now:** they go through `redact`. |
+| Paths, users and network | **Partial** | Private IPs and paths stay in the report because they are the diagnosis. | Documented as a limitation; reviewed together with encryption. |
+| Encryption of persistent data | **Missing** | The standard library has no symmetric encryption (AES): the database cannot be encrypted without dependencies. | Decision (see §7). |
 
-## 5. Estabilidad
+## 5. Stability
 
-| Punto | Estado | Evidencia | Qué se hace |
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| Despliegue atómico | **Falla** | `build_bundle.py` borra `runtime/` y copia encima: un corte a mitad deja la unidad sin runtime. | **Ahora:** copiar a `runtime.new`, renombrar y guardar el anterior como `runtime.old` (rollback). |
-| Sesiones simultáneas en SQLite | **Falla** | `begin_session` marca **todas** las sesiones abiertas como `interrupted`: al abrir la segunda MIIA (como pasó el 2026-12-10), la primera, que seguía viva, quedó como interrumpida. | **Ahora:** cada sesión tiene un candado (`flock`) mientras está abierta; solo se marcan las que no tienen dueño vivo. |
-| Dos IA a la vez | **Falta** | Dos MIIA cargaron dos modelos (14 GB entre los dos). | **Ahora:** antes de iniciar la IA, avisar si hay otro `llama-server` de MIIA y pedir confirmación. |
+| Atomic deployment | **Fails** | `build_bundle.py` deletes `runtime/` and copies over it: an interruption halfway leaves the drive without a runtime. | **Now:** copy to `runtime.new`, rename, and keep the previous one as `runtime.old` (rollback). |
+| Concurrent sessions in SQLite | **Fails** | `begin_session` marks **all** open sessions as `interrupted`: when the second MIIA opened (as happened on 2026-12-10), the first one, still alive, was marked as interrupted. | **Now:** each session holds a lock (`flock`) while open; only those without a live owner are marked. |
+| Two AIs at once | **Missing** | Two MIIA instances loaded two models (14 GB between them). | **Now:** before starting the AI, warn if there is another MIIA `llama-server` and ask for confirmation. |
 
-## 6. Calidad y documentación
+## 6. Quality and documentation
 
-| Punto | Estado | Evidencia | Qué se hace |
+| Item | Status | Evidence | What is done |
 |---|---|---|---|
-| CI | **No existe** | No hay `.github/workflows`. | **Ahora:** workflow con `unittest` (Python 3.12 y la última), `bash -n` y ShellCheck. No se publica nada hasta que lo apruebes. |
-| Pruebas de políticas | **Bien** | `tests/test_policy.py` cubre R0-R4, Tails, origen `llm` y la lista revisada de R2+. | Se agregan las de esta auditoría. |
-| Implementado / experimental / planificado | **Parcial** | Está repartido entre `roadmap.md`, la bitácora y la matriz. | **Ahora:** tabla única en `docs/estado.md`. |
+| CI | **Missing** | There is no `.github/workflows`. | **Now:** a workflow with `unittest` (Python 3.12 and the latest), `bash -n` and ShellCheck. Nothing is published until you approve it. |
+| Policy tests | **Fine** | `tests/test_policy.py` covers R0-R4, Tails, the `llm` source and the reviewed R2+ list. | The ones from this audit are added. |
+| Implemented / experimental / planned | **Partial** | It is spread across `roadmap.md`, the logbook and the matrix. | **Now:** a single table in `docs/estado.md`. |
 
-## Hecho el 2026-12-10
+## Done on 2026-12-10
 
-Todo lo marcado **Ahora** está implementado, con tests nuevos en `tests/test_audit_fixes.py`, `tests/test_database.py`, `tests/test_bundle.py` y `tests/test_llm.py`. Pasan los 250 tests en Windows (4 salteados) y `bash -n` en todos los scripts.
+Everything marked **Now** is implemented, with new tests in `tests/test_audit_fixes.py`, `tests/test_database.py`, `tests/test_bundle.py` and `tests/test_llm.py`. All 250 tests pass on Windows (4 skipped), and `bash -n` passes on every script.
 
-**Probado en Kali vía Ventoy (VM `miia-ventoy`, USB real inmutable), 2026-12-10:**
-- los 250 tests pasan en Linux (Python 3.14.7);
-- `llama-server` real (Lite): la clave no aparece en `/proc/<pid>/cmdline`, el servidor responde con la clave del archivo y rechaza una incorrecta (401); su entorno solo tiene `HOME`, `LANG`, `LANGUAGE`, `LD_LIBRARY_PATH` y `PATH`; `other_servers` lo encuentra con su RAM, y después de `stop` ya no;
-- dos MIIA a la vez sobre la unidad exFAT: la segunda contestó la charla sin modelo y la sesión de la primera quedó `open` con su candado (`flock` anda en exFAT);
-- con `scsi_debug` y un loop: el respaldo al mismo disco físico se niega y a otro disco anda; la copia forense se niega con el origen montado con escritura (código 5) y desmontado termina verificada, sin `.partial`; `fs_repair` con el inodo raíz dañado termina con error (código 1) y con un sistema sano, bien.
+**Tested on Kali via Ventoy (VM `miia-ventoy`, real immutable USB drive), 2026-12-10:**
+- the 250 tests pass on Linux (Python 3.14.7);
+- real `llama-server` (Lite): the key does not appear in `/proc/<pid>/cmdline`, the server answers with the key from the file and rejects a wrong one (401); its environment only has `HOME`, `LANG`, `LANGUAGE`, `LD_LIBRARY_PATH` and `PATH`; `other_servers` finds it with its RAM, and after `stop` it no longer does;
+- two MIIA instances at once on the exFAT drive: the second one answered the small talk without the model and the first one's session stayed `open` with its lock (`flock` works on exFAT);
+- with `scsi_debug` and a loop device: the backup to the same physical disk is refused and to another disk it works; the forensic copy is refused with the source mounted read-write (code 5) and, unmounted, it finishes verified, without `.partial`; `fs_repair` with a damaged root inode ends with an error (code 1) and on a healthy file system, fine.
 
-**Sin probar todavía:** `deleted_files` con un PhotoRec que falla, `grub_repair` en UEFI y el CI (corre al subirlo).
+**Not tested yet:** `deleted_files` with a failing PhotoRec, `grub_repair` on UEFI and the CI (it runs once pushed).
 
-## 7. Decisiones pendientes
+## 7. Pending decisions
 
-1. **Integridad del runtime.** Sin un ancla de confianza fuera de la unidad, una firma no protege contra alguien que cambia la unidad: puede cambiar también la clave y el verificador. Propuesta:
-   - un manifiesto con el sha256 de cada archivo del runtime, generado al armar el bundle;
-   - firma Ed25519 con un verificador en Python puro (RFC 8032; lento pero suficiente para un archivo);
-   - la huella de la clave pública se muestra al arrancar, para compararla con la que Martín tiene anotada fuera de la unidad;
-   - antes de elevar, la herramienta se copia a RAM (directorio 700), se verifica ahí y se ejecuta esa copia. Eso cierra la ventana entre verificar y ejecutar.
-2. **Cifrado de la memoria.** Opciones: un contenedor LUKS en la unidad (lo abre el sistema con `cryptsetup`, no MIIA), o aceptar la limitación y redactar más. Sin dependencias externas no hay cifrado dentro de Python.
-3. **GPU.** El `llama-server` de la unidad es la compilación **solo CPU** (no trae bibliotecas Vulkan ni CUDA). Para cargar el modelo en VRAM hace falta el asset Vulkan del mismo release `b12977` (descarga: requiere tu aprobación). La matriz dice que Kali y Mint traen `mesa-vulkan-drivers` y `libvulkan1`; Arch no. En tu equipo la GPU es la integrada del Ryzen 5600GT, que comparte la RAM: la ganancia esperada es moderada, no se puede afirmar sin medirla.
+1. **Runtime integrity.** Without a trust anchor outside the drive, a signature does not protect against someone who changes the drive: they can also change the key and the verifier. Proposal:
+   - a manifest with the sha256 of every runtime file, generated when building the bundle;
+   - an Ed25519 signature with a pure-Python verifier (RFC 8032; slow but enough for one file);
+   - the public key's fingerprint shown at startup, to compare it with the one Martín has written down outside the drive;
+   - before elevating, the tool is copied to RAM (directory 700), verified there, and that copy is run. That closes the window between verifying and running.
+2. **Memory encryption.** Options: a LUKS container on the drive (opened by the system with `cryptsetup`, not by MIIA), or accept the limitation and redact more. Without external dependencies there is no encryption inside Python.
+3. **GPU.** The `llama-server` on the drive is the **CPU-only** build (it carries no Vulkan or CUDA libraries). Loading the model into VRAM needs the Vulkan asset of the same `b12977` release (download: requires your approval). The matrix says Kali and Mint ship `mesa-vulkan-drivers` and `libvulkan1`; Arch does not. On your computer the GPU is the Ryzen 5600GT's integrated one, which shares RAM: the expected gain is moderate and cannot be asserted without measuring it.
 
-## Decisiones tomadas (2026-12-10)
+## Decisions taken (2026-12-10)
 
-Martín pidió implementar las tres:
-1. Firma del runtime: ADR 0014 (clave en su PC, huella `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`).
-2. Cifrado: ADR 0015 (contenedor LUKS de 1 GB), retirado por el ADR 0017 después de probarlo: tardaba mucho y aportaba poco. Se acepta la limitación.
-3. GPU: ADR 0016 (asset Vulkan del mismo release, con vuelta automática a CPU).
+Martín asked for all three to be implemented:
+1. Runtime signature: ADR 0014 (key on his PC, fingerprint `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`).
+2. Encryption: ADR 0015 (1 GB LUKS container), withdrawn by ADR 0017 after trying it: it took too long and added little. The limitation is accepted.
+3. GPU: ADR 0016 (Vulkan asset from the same release, with automatic fallback to the CPU).
 
-Las tres tienen tests y falta probarlas en Linux.
+All three have tests and still need to be tested on Linux.

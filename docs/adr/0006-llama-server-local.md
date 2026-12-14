@@ -1,15 +1,17 @@
-# ADR 0006: llama.cpp como `llama-server` local con salida restringida
+**English** · [Español](0006-llama-server-local.es.md)
 
-## Contexto
-Se necesita inferencia offline en CPU de distintas generaciones, con GPU opcional, desde Python sin dependencias. La unidad es USB 2.0, así que cargar modelos es lento.
+# ADR 0006: llama.cpp as a local `llama-server` with constrained output
 
-## Decisión
-- Se distribuye el binario `llama-server` de llama.cpp en `MIIA/bin/linux-x86_64/`. Se copia a tmpfs antes de ejecutarlo (exFAT/noexec) y escucha **solo en 127.0.0.1** con un puerto efímero.
-- Python habla por HTTP con `urllib` (stdlib) y pide salida restringida por gramática o JSON Schema derivada de `schemas/intent.schema.json`.
-- Compilado con selección de variantes de CPU en runtime y glibc ≤ 2.39 (Mint 22.3 / Ubuntu 24.04 son la base más antigua). **Las opciones exactas de build y de la API se verifican contra la documentación oficial de llama.cpp en la Fase 3.**
-- Perfiles por RAM disponible (`MemAvailable`, no total): Lite, Medium y Advanced, con límites de tamaño de archivo y contexto. Los modelos concretos (familia Qwen) se eligen en la Fase 3 con su licencia y hash en `config/models.catalog.json`.
-- El modelo se arranca a pedido, no al iniciar MIIA.
+## Context
+Offline inference is needed on CPUs of different generations, with an optional GPU, from Python without dependencies. The drive is USB 2.0, so loading models is slow.
 
-## Consecuencias
-- Si no hay binario, modelo o RAM suficiente, MIIA sigue con `rules` y `manual`.
-- Mantener un binario por arquitectura (por ahora solo x86_64).
+## Decision
+- The llama.cpp `llama-server` binary ships in `MIIA/bin/linux-x86_64/`. It is copied to tmpfs before running (exFAT/noexec) and listens **only on 127.0.0.1** on an ephemeral port.
+- Python talks to it over HTTP with `urllib` (standard library) and asks for output constrained by a grammar or a JSON Schema derived from `schemas/intent.schema.json`.
+- Built with runtime CPU variant selection and glibc ≤ 2.39 (Mint 22.3 / Ubuntu 24.04 are the oldest base). **The exact build options and API are checked against the official llama.cpp documentation in Phase 3.**
+- Profiles by available RAM (`MemAvailable`, not total): Lite, Medium and Advanced, with file size and context limits. The specific models (Qwen family) are chosen in Phase 3, with their license and hash in `config/models.catalog.json`.
+- The model starts on request, not when MIIA starts.
+
+## Consequences
+- Without the binary, a model or enough RAM, MIIA carries on with `rules` and `manual`.
+- One binary per architecture has to be maintained (only x86_64 for now).

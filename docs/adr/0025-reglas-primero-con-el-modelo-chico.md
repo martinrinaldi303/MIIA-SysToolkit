@@ -1,32 +1,34 @@
-# ADR 0025: Con el modelo chico, la tarea la eligen las reglas
+**English** · [Español](0025-reglas-primero-con-el-modelo-chico.es.md)
 
-Estado: **Aceptada** (Martín, 2026-12-12). Cambia una parte del [ADR 0010](0010-fase4-runtime-ia.md): que con la IA activa siempre interprete el modelo.
+# ADR 0025: With the small model, the rules choose the task
 
-## Contexto
+Status: **Accepted** (Martín, 2026-12-12). It changes part of [ADR 0010](0010-fase4-runtime-ia.md): that the model always interprets when the AI is active.
 
-Al probar una unidad hecha con el instalador (Arch vía Ventoy, VM), el modelo del perfil Lite (Qwen2.5-1.5B) eligió mal la tarea en pedidos simples:
+## Context
 
-| Pedido | Modelo Lite | Reglas |
+While testing a drive made with the installer (Arch via Ventoy, VM), the Lite profile model (Qwen2.5-1.5B) picked the wrong task for simple requests:
+
+| Request | Lite model | Rules |
 |---|---|---|
-| «cuanta memoria ram libre tiene este equipo?» | `administration.failed_services` | `system.performance` |
-| «no tengo internet» | ninguna | `network.interface_diagnostic` |
-| «revisa el estado smart del disco» | `storage.health_check` | `storage.health_check` |
+| «cuanta memoria ram libre tiene este equipo?» ("how much free RAM does this computer have?") | `administration.failed_services` | `system.performance` |
+| «no tengo internet» ("I have no Internet") | none | `network.interface_diagnostic` |
+| «revisa el estado smart del disco» ("check the disk's SMART status") | `storage.health_check` | `storage.health_check` |
 
-El catálogo tiene 50 intenciones, y con cada una el pedido al modelo crece (unos 3400 tokens). En el set de evaluación las reglas aciertan 137 de 138. Ese set se usó para ajustar las palabras clave, así que el número es optimista, pero en los pedidos comunes las reglas contestan al instante y mejor que el Lite.
+The catalog has 50 intents, and the request to the model grows with each one (about 3400 tokens). On the evaluation set, the rules get 137 out of 138 right. That set was used to tune the keywords, so the number is optimistic, but for common requests the rules answer instantly and better than the Lite model.
 
-## Decisión
+## Decision
 
-1. Si el **modelo en uso** es del perfil Lite, el pedido pasa primero por las reglas:
-   - si encuentran una tarea, o un empate que hay que aclarar, se usa eso y no se consulta al modelo;
-   - si no encuentran nada, contesta el modelo (charla o tarea), como hasta ahora.
-2. Cuenta el modelo y no la RAM: un equipo con mucha memoria y solo el Lite instalado también usa el Lite.
-3. Con los modelos Medium y Advanced no cambia nada: interpreta el modelo y, si falla, las reglas.
-4. `/explicar` no cambia: usa el modelo activo, sea cual sea.
-5. Al activarse, MIIA avisa que la tarea la eligen las reglas.
+1. If the **model in use** belongs to the Lite profile, the request goes through the rules first:
+   - if they find a task, or a tie that needs clarifying, that is used and the model is not consulted;
+   - if they find nothing, the model answers (chat or task), as before.
+2. What counts is the model, not the RAM: a computer with plenty of memory and only the Lite model installed also uses the Lite model.
+3. Nothing changes with the Medium and Advanced models: the model interprets and, if it fails, the rules do.
+4. `/explicar` does not change: it uses the active model, whichever it is.
+5. When the AI is turned on, MIIA says that the rules choose the task.
 
-## Consecuencias
+## Consequences
 
-- Los pedidos comunes salen al instante aunque la IA esté activa, también en equipos lentos.
-- Una pregunta general que nombra algo del catálogo («¿qué es SMART?») ejecuta la revisión en lugar de conversar. Las herramientas R0 solo leen, y de R1 en adelante MIIA pide confirmación.
-- `--eval-intents llm` sigue midiendo el modelo solo. **Pendiente:** correrlo con el Lite y las 138 frases. Si un modelo chico nuevo acierta más que las reglas, se saca de `RULES_FIRST` (`miia/interface/ai_view.py`).
-- Tests: `RulesFirst` en `tests/test_llm.py`.
+- Common requests come out instantly even with the AI active, also on slow computers.
+- A general question that names something in the catalog («¿qué es SMART?», "what is SMART?") runs the check instead of chatting. R0 tools only read, and from R1 upwards MIIA asks for confirmation.
+- `--eval-intents llm` still measures the model alone. **Pending:** running it with the Lite model and the 138 phrases. If a new small model does better than the rules, it is removed from `RULES_FIRST` (`miia/interface/ai_view.py`).
+- Tests: `RulesFirst` in `tests/test_llm.py`.

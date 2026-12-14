@@ -1,14 +1,16 @@
-# ADR 0004: Niveles de riesgo R0-R4 y confirmación propia de MIIA
+**English** · [Español](0004-risk-levels-policy.es.md)
 
-## Contexto
-En las ISO live, `sudo` suele no pedir contraseña y Puppy corre como root, así que los privilegios del sistema no sirven como barrera de autorización. El usuario exige que las operaciones destructivas estén deshabilitadas por defecto y que la IA nunca las decida.
+# ADR 0004: Risk levels R0-R4 and MIIA's own confirmation
 
-## Decisión
-- Niveles R0 (lectura) a R4 (destructivo), definidos en `docs/architecture.md` §5.
-- El `policy_engine` es una función pura `(PlanStep, ToolManifest, EnvironmentContext, Config, IntentSource) → Decision`, con decisiones `allow | confirm | confirm_strong | deny` y un motivo legible.
-- R4: `deny` salvo `allow_destructive = true` en la configuración **y** origen `manual`. Aun así exige `confirm_strong` (tipear el dispositivo y su número de serie).
-- La elevación (`sudo -n`) ocurre solo después de la confirmación y solo para manifiestos con `privilege: root`.
+## Context
+On live ISOs, `sudo` usually asks for no password and Puppy runs as root, so system privileges are useless as an authorization barrier. The user requires destructive operations to be disabled by default and never decided by the AI.
 
-## Consecuencias
-- La política se prueba exhaustivamente con tablas de casos.
-- Un error del modelo o de las reglas nunca alcanza R4.
+## Decision
+- Levels R0 (read) to R4 (destructive), defined in `docs/architecture.md` §5.
+- The `policy_engine` is a pure function `(PlanStep, ToolManifest, EnvironmentContext, Config, IntentSource) → Decision`, with the decisions `allow | confirm | confirm_strong | deny` and a readable reason.
+- R4: `deny` unless the configuration has `allow_destructive = true` **and** the source is `manual`. Even then it requires `confirm_strong` (typing the device and its serial number).
+- Elevation (`sudo -n`) happens only after confirmation, and only for manifests with `privilege: root`.
+
+## Consequences
+- The policy is tested exhaustively with case tables.
+- A mistake by the model or the rules never reaches R4.

@@ -1,21 +1,23 @@
-# ADR 0017: Se retira la memoria cifrada
+**English** · [Español](0017-se-retira-la-memoria-cifrada.es.md)
 
-Reemplaza al ADR 0015.
+# ADR 0017: Encrypted memory is withdrawn
 
-## Contexto
+Supersedes ADR 0015.
 
-El 2026-12-10 Martín probó la memoria cifrada en su equipo. Crear el contenedor tardó mucho: escribir 1 GB en el USB 2.0 (exFAT no admite archivos dispersos), más `luksFormat`. En medio hubo un corte de luz y quedó `MIIA/data.luks.partial` (1 GB) sin terminar. La memoria original no se tocó: la base pasó `integrity_check` y `chkdsk` no encontró problemas en la unidad.
+## Context
 
-Su conclusión: tarda mucho y aporta muy poco. Pidió sacarlo.
+On 2026-12-10 Martín tried the encrypted memory on his computer. Creating the container took a long time: writing 1 GB to the USB 2.0 drive (exFAT does not support sparse files), plus `luksFormat`. Halfway through there was a power cut and an unfinished `MIIA/data.luks.partial` (1 GB) was left behind. The original memory was not touched: the database passed `integrity_check` and `chkdsk` found no problems on the drive.
 
-## Decisión
+His conclusion: it takes too long and adds very little. He asked for it to be removed.
 
-- Se borran `miia/database/encrypted.py`, sus tests y la oferta al arrancar. La memoria vuelve a ser la carpeta `MIIA/data/` sin cifrar (ADR 0009).
-- El `data.luks.partial` que quedó en la unidad se borra a mano, con aprobación de Martín.
+## Decision
 
-## Consecuencias
+- `miia/database/encrypted.py`, its tests and the offer at startup are deleted. Memory is once again the unencrypted `MIIA/data/` folder (ADR 0009).
+- The `data.luks.partial` left on the drive is deleted by hand, with Martín's approval.
 
-- La memoria (equipos revisados y hallazgos) es legible si se pierde el USB. Queda como limitación documentada (auditoría §7.2).
-- Mitigaciones que siguen vigentes:
-  - redacción de números de serie, WWN, UUID y MAC en informes y en la auditoría;
-  - en Tails no se escribe nada en la unidad.
+## Consequences
+
+- The memory (computers checked and findings) is readable if the USB drive is lost. It remains a documented limitation (audit §7.2).
+- Mitigations still in place:
+  - redaction of serial numbers, WWN, UUID and MAC addresses in reports and in the audit log;
+  - on Tails, nothing is written to the drive.

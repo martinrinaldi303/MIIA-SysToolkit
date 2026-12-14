@@ -1,230 +1,232 @@
+**English** · [Español](roadmap.es.md)
+
 # Roadmap
 
-Cada fase termina con un **criterio de salida verificable**. No se pasa a la siguiente sin cumplirlo.
-Las estimaciones suponen una persona a tiempo parcial y son orientativas.
-La numeración de fases es la del pedido original (`docs/requirements.md`), según el ADR 0008.
+Each phase ends with a **verifiable exit criterion**. The next phase does not start until it is met.
+Estimates assume one person part-time and are approximate.
+The phase numbering is the one in the original request (`docs/requirements.md`), per ADR 0008.
 
-## Fase 1: Arquitectura ✅ (2026-12-07)
+## Phase 1: Architecture ✅ (2026-12-07)
 
-- [x] Requisitos, componentes y flujo (`docs/architecture.md`)
-- [x] Decisiones justificadas (`docs/adr/`)
-- [x] Compatibilidad verificada de las ISO de la unidad (`docs/compatibility-matrix.md`)
-- [x] Limitaciones y mecanismos de Ventoy (`docs/ventoy-integration.md`)
-- [x] Contratos como JSON Schema + validador stdlib + tests (`schemas/`, `miia/core/schema.py`)
+- [x] Requirements, components and flow (`docs/architecture.md`)
+- [x] Justified decisions (`docs/adr/`)
+- [x] Verified compatibility of the ISOs on the drive (`docs/compatibility-matrix.md`)
+- [x] Ventoy limitations and mechanisms (`docs/ventoy-integration.md`)
+- [x] Contracts as JSON Schema + standard-library validator + tests (`schemas/`, `miia/core/schema.py`)
 
-**Salida:** `python -m unittest discover -s tests -t .` pasa.
+**Exit:** `python -m unittest discover -s tests -t .` passes.
 
-## Fase 2: MVP sin IA (código 2026-12-07; SQLite agregado al alinear con el pedido; falta la verificación en ISO reales)
+## Phase 2: MVP without AI (code 2026-12-07; SQLite added when aligning with the request; verification on real ISOs pending)
 
-- [x] `core/config`, `core/audit`, `core/paths` (exclusión de rutas sensibles)
-- [x] `core/context_detector` + adaptadores `tails`, `debian_live`, `casper`, `archiso`, `generic` (fixtures **sintéticos**)
-- [x] `core/tool_registry` + catálogo `tools/intents.json` con chequeos semánticos
-- [x] `core/policy_engine` (tabla de casos), `core/planner`, `core/arguments` (validación tipada)
-- [x] `core/executor`: sin shell, entorno mínimo, timeout por grupo de procesos, salida acotada
-- [x] 12 herramientas R0/R1 en Bash, más chequeos estáticos (sin eval, sin comandos destructivos, LF)
-- [x] `ai/intent_parser` (reglas + manual), `core/session`, `core/reporting` (JSON + Markdown con redacción), `interface/tui`
-- [x] `launcher/miia.sh`, `run_miia.py` (`python3 -I`) y `deploy/build_bundle.py`
-- [x] Prueba en Arch live (VirtualBox, 2026-12-07): 3 bugs encontrados y corregidos; primera fixture real (`tests/fixtures/roots/archiso_vbox_real`)
-- [x] Prueba en Kali live (VirtualBox, 2026-12-07), como usuario no root: elevación con `sudo -n` verificada, sin bugs nuevos; fixture real `kali_vbox_real`
-- [x] SQLite (ADR 0009): `database/database_manager`, `database/database_migrations`, registro de sesiones, entornos, herramientas disponibles y ejecuciones; estado de persistencia en la TUI
-- [ ] **Prueba real en Ubuntu 26.04 y Clonezilla** (checklist en `docs/usage.md`) y reemplazo de los fixtures sintéticos por capturas reales. Kali y Arch vía Ventoy, desde el USB real en VM: hechas el 2026-12-08 (`docs/vm-testing.md`).
+- [x] `core/config`, `core/audit`, `core/paths` (exclusion of sensitive paths)
+- [x] `core/context_detector` + adapters `tails`, `debian_live`, `casper`, `archiso`, `generic` (**synthetic** fixtures)
+- [x] `core/tool_registry` + `tools/intents.json` catalog with semantic checks
+- [x] `core/policy_engine` (case table), `core/planner`, `core/arguments` (typed validation)
+- [x] `core/executor`: no shell, minimal environment, timeout per process group, bounded output
+- [x] 12 R0/R1 tools in Bash, plus static checks (no eval, no destructive commands, LF)
+- [x] `ai/intent_parser` (rules + manual), `core/session`, `core/reporting` (JSON + Markdown with redaction), `interface/tui`
+- [x] `launcher/miia.sh`, `run_miia.py` (`python3 -I`) and `deploy/build_bundle.py`
+- [x] Test on the Arch live system (VirtualBox, 2026-12-07): 3 bugs found and fixed; first real fixture (`tests/fixtures/roots/archiso_vbox_real`)
+- [x] Test on the Kali live system (VirtualBox, 2026-12-07), as a non-root user: elevation with `sudo -n` verified, no new bugs; real fixture `kali_vbox_real`
+- [x] SQLite (ADR 0009): `database/database_manager`, `database/database_migrations`, log of sessions, environments, available tools and executions; persistence status in the TUI
+- [ ] **Real test on Ubuntu 26.04 and Clonezilla** (checklist in `docs/usage.md`) and replacement of the synthetic fixtures with real captures. Kali and Arch via Ventoy, from the real USB drive in a VM: done on 2026-12-08 (`docs/vm-testing.md`).
 
-**Salida:** tests en el host + MIIA arrancado a mano desde la unidad en **Kali, Ubuntu 26.04 y Clonezilla reales**, con un informe que valida contra el schema y la sesión registrada en SQLite (`import sqlite3` y versión de SQLite anotados en `compatibility-matrix.md`).
+**Exit:** tests on the host + MIIA started by hand from the drive on **real Kali, Ubuntu 26.04 and Clonezilla**, with a report that validates against the schema and the session logged in SQLite (`import sqlite3` and the SQLite version recorded in `compatibility-matrix.md`).
 
-## Fase 3: Memoria persistente (en curso desde 2026-12-08; 1-6 completos, 7 probada en VM con Arch, Kali y Fedora; faltan Ubuntu y la unidad real vía Ventoy)
+## Phase 3: Persistent memory (in progress since 2026-12-08; 1-6 complete, 7 tested in VMs with Arch, Kali and Fedora; Ubuntu and the real drive via Ventoy pending)
 
-1. `memory/memory_manager`: memoria de sesión (RAM), episódica (sesiones, diagnósticos, ejecuciones) y semántica (conocimiento consolidado), más el contexto del entorno. Ninguna depende del modelo.
-2. `memory/experience_collector`: arma un diagnóstico `observed` desde las ejecuciones de una sesión (problema, entorno, herramientas y resultados).
-3. `memory/feedback_manager`: el usuario confirma, rechaza o corrige diagnósticos y soluciones. Solo su feedback lleva una solución a `verified` (lo controla un trigger en la base).
-4. `memory/knowledge_manager`: pasa al conocimiento `validated` solo lo que vino de soluciones verificadas. La documentación que importa el usuario entra como `reference` y las notas como `unvalidated`.
-5. `memory/retrieval_engine`: busca experiencias anteriores por intención, texto, sistema, equipo, soluciones verificadas y confirmación del usuario, con un puntaje explicable calculado en Python. No usa FTS5, porque no está verificado que el SQLite de cada ISO lo traiga, ni embeddings todavía. Las experiencias rechazadas no se recuperan.
-6. TUI: `/memoria` (experiencias anteriores, eliminar sesiones), `/persistencia` y la pregunta "encontré un diagnóstico anterior, ¿lo uso de referencia?".
-7. Prueba real: guardar en Kali, reiniciar en Arch y recuperar lo guardado. Desenchufar a mitad de sesión y comprobar `quick_check` al volver.
+1. `memory/memory_manager`: session memory (RAM), episodic memory (sessions, diagnoses, executions) and semantic memory (consolidated knowledge), plus the environment context. None of them depends on the model.
+2. `memory/experience_collector`: builds an `observed` diagnosis from a session's executions (problem, environment, tools and results).
+3. `memory/feedback_manager`: the user confirms, rejects or corrects diagnoses and solutions. Only their feedback takes a solution to `verified` (enforced by a trigger in the database).
+4. `memory/knowledge_manager`: only what came from verified solutions becomes `validated` knowledge. Documentation imported by the user goes in as `reference` and notes as `unvalidated`.
+5. `memory/retrieval_engine`: looks for previous experiences by intent, text, system, computer, verified solutions and user confirmation, with an explainable score computed in Python. It does not use FTS5, because it is not verified that each ISO's SQLite ships it, nor embeddings yet. Rejected experiences are not retrieved.
+6. TUI: `/memoria` (previous experiences, deleting sessions), `/persistencia` and the question "I found a previous diagnosis, use it as a reference?".
+7. Real test: save on Kali, reboot into Arch and retrieve what was saved. Unplug in the middle of a session and check `quick_check` on return.
 
-**Salida:** una experiencia guardada en una ISO se recupera desde otra distinta. Un corte a mitad de sesión deja la base íntegra o la pasa a memoria temporal con aviso. Nada generado por la IA ni por una terminal queda como conocimiento validado sin feedback.
+**Exit:** an experience saved on one ISO is retrieved from a different one. An interruption in the middle of a session leaves the database intact or switches it to temporary memory with a warning. Nothing generated by the AI or by a terminal becomes validated knowledge without feedback.
 
-## Fase 4: IA local (~3 semanas)
+## Phase 4: Local AI (~3 weeks)
 
-1. Verificar en la documentación oficial de llama.cpp: flags de build portable, API de `llama-server` y salida restringida por JSON Schema o gramática.
-2. Compilar `llama-server` en base glibc 2.39 y probarlo en las ISO de la Fase 2.
-3. `ai/model_manager`: perfiles Lite/Medium/Advanced según RAM, CPU y GPU, catálogo con hash y licencia, arranque a pedido. Registro del modelo usado en la tabla `models`.
-4. Elegir modelos Qwen concretos por perfil y medir el tiempo de carga desde la unidad USB 2.0.
-5. Backend `llm` del intent_parser con gramática generada desde el registry, sin R4.
-6. RAG local: el `retrieval_engine` de la Fase 3 entrega contexto (marcado como dato no confiable) al modelo. Evaluar embeddings locales solo si la búsqueda por texto no alcanza.
-7. Conjunto de evaluación de frases en español e inglés → intención esperada; umbral mínimo de acierto por perfil.
+1. Check llama.cpp's official documentation: portable build flags, the `llama-server` API and output constrained by JSON Schema or grammar.
+2. Build `llama-server` on a glibc 2.39 base and test it on the Phase 2 ISOs.
+3. `ai/model_manager`: Lite/Medium/Advanced profiles by RAM, CPU and GPU, a catalog with hash and license, start on request. Record the model used in the `models` table.
+4. Choose specific Qwen models per profile and measure the load time from the USB 2.0 drive.
+5. The intent_parser's `llm` backend with a grammar generated from the registry, without R4.
+6. Local RAG: Phase 3's `retrieval_engine` hands context (marked as untrusted data) to the model. Evaluate local embeddings only if text search is not enough.
+7. An evaluation set of Spanish and English phrases → expected intent; a minimum accuracy threshold per profile.
 
-**Salida:** el set de evaluación alcanza el umbral, y si el modelo falla o no está presente, MIIA sigue funcionando. Cambiar de modelo conserva toda la memoria.
+**Exit:** the evaluation set reaches the threshold, and if the model fails or is missing, MIIA keeps working. Changing models keeps all the memory.
 
-Avance (2026-12-08, ADR 0010). Ítem 2: en vez de compilar se usa el binario del release oficial (decisión del usuario). Hecho y probado contra un servidor falso, sin binario ni modelo reales:
+Progress (2026-12-08, ADR 0010). Item 2: instead of building, the official release binary is used (the user's decision). Done and tested against a fake server, without a real binary or model:
 
-- catálogo `config/models.catalog.json` con su schema;
-- `ai/model_manager` (perfiles por RAM, verificación de hashes, `llama-server` solo en 127.0.0.1 con clave aleatoria);
-- `ai/llm_backend` (JSON Schema con las intenciones disponibles y sin R4; argumentos revalidados);
-- `/ia` en la TUI, con caída a reglas si el modelo falla y registro del modelo en `models`/`sessions`;
-- experiencias anteriores como datos no confiables (ítem 6, por búsqueda de texto);
-- set `eval/intents.eval.json` (32 frases) y `--eval-intents rules|llm`. Línea de base de reglas: 29/32.
+- the `config/models.catalog.json` catalog with its schema;
+- `ai/model_manager` (profiles by RAM, hash verification, `llama-server` only on 127.0.0.1 with a random key);
+- `ai/llm_backend` (JSON Schema with the available intents and without R4; arguments validated again);
+- `/ia` in the TUI, with fallback to rules if the model fails and the model recorded in `models`/`sessions`;
+- previous experiences as untrusted data (item 6, through text search);
+- the `eval/intents.eval.json` set (32 phrases) and `--eval-intents rules|llm`. Rules baseline: 29/32.
 
-Probado el 2026-12-08/09 desde el USB real vía Ventoy (VM, ver `compatibility-matrix.md`): Arch y Kali con Qwen3-4B, **31/32** en las dos (reglas 29/32), con el binario y el modelo leídos desde la unidad.
+Tested on 2026-12-08/09 from the real USB drive via Ventoy (VM, see `compatibility-matrix.md`): Arch and Kali with Qwen3-4B, **31/32** on both (rules 29/32), with the binary and the model read from the drive.
 
-Avance (2026-12-09):
+Progress (2026-12-09):
 
-- Qwen3-8B (Advanced) bajado y verificado: los tres modelos están en `D:\MIIA`.
-- Calentamiento probado en Kali, sin cortes.
-- Al arrancar, MIIA ofrece activar la IA, muestra el progreso y avisa "pensando…".
-- `llama-server` deja un hilo libre, corre con prioridad baja y no queda huérfano. Ver `bitacora.md`.
+- Qwen3-8B (Advanced) downloaded and verified: the three models are in `D:\MIIA`.
+- Warm-up tested on Kali, without interruptions.
+- At startup, MIIA offers to turn on the AI, shows progress and says "thinking…".
+- `llama-server` leaves one thread free, runs at low priority and is not left orphaned. See `bitacora.md`.
 
-Falta:
+Still to do:
 
-- en cada ISO: glibc ≥ 2.34, `GLIBCXX_3.4.30`, libgomp y OpenSSL 3. Ya verificado en Arch y Kali;
-- el tiempo de carga desde USB 2.0 en hardware real; la VM no expone AVX;
-- el umbral por perfil, que se fija con mediciones reales.
+- on each ISO: glibc ≥ 2.34, `GLIBCXX_3.4.30`, libgomp and OpenSSL 3. Already verified on Arch and Kali;
+- the load time from USB 2.0 on real hardware; the VM does not expose AVX;
+- the threshold per profile, set with real measurements.
 
-## Fase 5: Adaptadores ✅ (cerrada el 2026-12-10, con pendientes)
+## Phase 5: Adapters ✅ (closed on 2026-12-10, with pending items)
 
-Fedora Live, Tails (sin escritura ni red por defecto), Puppy (root), GParted, SystemRescue, Rocky, R2 de red (nmap acotado a RFC1918) y R3. Modo asistencia WinPE para HBCD. Para cada entorno: capturar fixtures reales y actualizar `compatibility-matrix.md`.
+Fedora Live, Tails (no writing and no network by default), Puppy (root), GParted, SystemRescue, Rocky, network R2 (nmap limited to RFC1918) and R3. WinPE assistance mode for HBCD. For each environment: capture real fixtures and update `compatibility-matrix.md`.
 
-**Salida:** cada adaptador tiene fixtures reales y las limitaciones documentadas.
+**Exit:** every adapter has real fixtures and documented limitations.
 
-Avance (2026-12-09):
+Progress (2026-12-09):
 
-- **Fedora:** adaptador `dracut_live`, que sigue a `dracut.cmdline(7)` para detectar si la sesión es live y si tiene persistencia. Probado con una captura real de Fedora 44 en VM (`fedora_vbox_real`).
-- **Captura de fixtures:** `--capture-fixture` ahora incluye `/proc/mounts`.
-- **GParted:** fixture real `gparted_vbox_real` (`debian_live`, root, sin curl ni firewall).
-- **Clonezilla:** captura empezada en la VM `miia-cap`.
+- **Fedora:** `dracut_live` adapter, which follows `dracut.cmdline(7)` to detect whether the session is live and has persistence. Tested with a real Fedora 44 capture in a VM (`fedora_vbox_real`).
+- **Fixture capture:** `--capture-fixture` now includes `/proc/mounts`.
+- **GParted:** real fixture `gparted_vbox_real` (`debian_live`, root, no curl or firewall).
+- **Clonezilla:** capture started in the `miia-cap` VM.
 
-- **Herramientas R2/R3 y forense (2026-12-09):** 14 nuevas.
-  - Red: switch por LLDP/CDP, consola serie, latencia, Wi-Fi y escaneo nmap.
-  - Forense: hash, copia, revisión de Linux y de Windows, línea de tiempo.
-  - Recuperación: PhotoRec, respaldo y GRUB (R4).
-  - Batería.
+- **R2/R3 and forensic tools (2026-12-09):** 14 new ones.
+  - Network: switch via LLDP/CDP, serial console, latency, Wi-Fi and nmap scan.
+  - Forensics: hash, copy, Linux and Windows examination, timeline.
+  - Recovery: PhotoRec, backup and GRUB (R4).
+  - Battery.
 
-  Probadas en Kali y Arch vía Ventoy; ver `bitacora.md`.
+  Tested on Kali and Arch via Ventoy; see `bitacora.md`.
 
-Sigue, en este orden: Clonezilla (`debian_live`), Puppy, Tails, Mint y Ubuntu (`casper`), R2/R3 y HBCD (WinPE).
+Next, in this order: Clonezilla (`debian_live`), Puppy, Tails, Mint and Ubuntu (`casper`), R2/R3 and HBCD (WinPE).
 
-**Cierre (2026-12-10).** Martín dio la fase por terminada.
+**Closing (2026-12-10).** Martín declared the phase finished.
 
-Hecho:
+Done:
 
-- adaptadores `debian_live`, `archiso`, `dracut_live` y genérico, con fixtures reales de Arch, Kali, Fedora y GParted;
-- las 36 herramientas (R0 a R4) probadas en VM en Kali, Arch, Fedora 45, Mint 22.3, Ubuntu 26.10, Puppy, GParted y Clonezilla, sin falsos positivos en los casos armados;
-- Hiren's (Windows PE) relevado: trae PowerShell 5.1 y no trae Python.
+- `debian_live`, `archiso`, `dracut_live` and generic adapters, with real fixtures from Arch, Kali, Fedora and GParted;
+- all 36 tools (R0 to R4) tested in VMs on Kali, Arch, Fedora 45, Mint 22.3, Ubuntu 26.10, Puppy, GParted and Clonezilla, with no false positives in the prepared cases;
+- Hiren's (Windows PE) surveyed: it ships PowerShell 5.1 and no Python.
 
-**Quedó sin hacer:**
+**Left undone:**
 
-- Adaptador para casper: Ubuntu 26.10 y Mint entran por el genérico, con live y persistencia `?`. El fixture `ubuntu_casper` es sintético y no coincide con el Ubuntu real.
-- Fixtures reales de Clonezilla y Puppy.
-- Tails: probada en VM sin contraseña de administrador (2026-12-13). Falta con contraseña.
-- SystemRescue, que no está en la unidad.
-- Rocky 10: no arranca sin un procesador x86-64-v3. Es una limitación documentada, no algo pendiente de MIIA.
-- Windows PE: los pasos 3, 5 y 6 del plan de abajo (ADR, herramientas e IA). Python embebible e inyección M4: funcionan (VM, 2026-12-13).
+- A casper adapter: Ubuntu 26.10 and Mint go through the generic one, with live and persistence `?`. The `ubuntu_casper` fixture is synthetic and does not match the real Ubuntu.
+- Real fixtures for Clonezilla and Puppy.
+- Tails: tested in a VM without an administrator password (2026-12-13). Still to test with a password.
+- SystemRescue, which is not on the drive.
+- Rocky 10: it does not boot without an x86-64-v3 processor. It is a documented limitation, not something pending for MIIA.
+- Windows PE: steps 3, 5 and 6 of the plan below (ADR, tools and AI). Embeddable Python and M4 injection: working (VM, 2026-12-13).
 
-### Compatibilidad con Windows PE (HBCD), planificada el 2026-12-10
+### Windows PE (HBCD) compatibility, planned on 2026-12-10
 
-Martín pidió sumar Windows PE en las próximas fases. En la unidad está `HBCD_PE_x64.iso`. Según la matriz, es WinPE y no trae Python, así que MIIA no corre ahí tal como está.
+Martín asked to add Windows PE in the next phases. `HBCD_PE_x64.iso` is on the drive. According to the matrix, it is WinPE and ships no Python, so MIIA does not run there as it is.
 
-Ventoy ofrece la inyección para WinPE (mecanismo M4 de `ventoy-integration.md`): descomprime un `.zip` o `.7z` en `X:` y ejecuta `X:\VentoyAutoRun.bat`. Probado en VM el 2026-12-13.
+Ventoy offers injection for WinPE (mechanism M4 in `ventoy-integration.md`): it extracts a `.zip` or `.7z` into `X:` and runs `X:\VentoyAutoRun.bat`. Tested in a VM on 2026-12-13.
 
-Orden previsto:
+Planned order:
 
-1. **Relevar HBCD de verdad.** Arrancarlo en una VM con la ISO directa y anotar qué trae:
-   - la versión de Windows PE;
-   - `cmd`, `wmic`, `reg`, `chkdsk`, `bcdboot`, `robocopy`, `diskpart`, `sfc` y `dism`;
-   - drivers de red y de almacenamiento.
+1. **Survey HBCD for real.** Boot it in a VM with the direct ISO and write down what it ships:
+   - the Windows PE version;
+   - `cmd`, `wmic`, `reg`, `chkdsk`, `bcdboot`, `robocopy`, `diskpart`, `sfc` and `dism`;
+   - network and storage drivers.
 
-   Actualizar `compatibility-matrix.md` con lo verificado.
-2. **Python en WinPE.** ✅ Corre (VM, 2026-12-13). Probar si el Python embebible oficial corre en ese WinPE. Sería el mismo que usaría el instalador de la unidad (ADR 0018).
-   - Si corre, MIIA puede funcionar con su código de siempre (solo stdlib).
-   - Si no corre, el modo queda en "asistencia limitada": solo scripts de lectura, y se documenta como limitación.
-3. **ADR de diseño.** Antes de escribir código, un ADR que defina:
-   - el adaptador `winpe`: `X:` como sistema, discos con letra y BitLocker;
-   - cómo se ejecutan las herramientas en Windows sin `shell=True` y sin pasar texto por `cmd`: argv directo a los ejecutables y nada de `.bat` con parámetros;
-   - el manejo de privilegios: WinPE ya corre como SYSTEM, pero la confirmación sigue siendo de MIIA;
-   - el candado de sesión de la memoria compartida en exFAT: `session_lock.py` ya usa `msvcrt.locking` en Windows, pero falta probarlo con la unidad.
-4. **Inyección M4 vía Ventoy.** ✅ Funciona en la VM (2026-12-13); falta que la arme `deploy/`. `VentoyAutoRun.bat` solo lanza MIIA y no cambia nada del equipo.
-5. **Herramientas para Windows, primero de solo lectura (R0/R1):**
-   - informe del equipo;
-   - discos y particiones;
-   - estado de BitLocker;
-   - registro de eventos de un Windows apagado.
+   Update `compatibility-matrix.md` with what is verified.
+2. **Python on WinPE.** ✅ It runs (VM, 2026-12-13). Test whether the official embeddable Python runs on that WinPE. It would be the same one the drive installer uses (ADR 0018).
+   - If it runs, MIIA can work with its usual code (standard library only).
+   - If it does not, the mode stays as "limited assistance": read-only scripts only, documented as a limitation.
+3. **Design ADR.** Before writing code, an ADR defining:
+   - the `winpe` adapter: `X:` as the system, disks with letters and BitLocker;
+   - how tools run on Windows without `shell=True` and without passing text through `cmd`: direct argv to the executables and no `.bat` files with parameters;
+   - privilege handling: WinPE already runs as SYSTEM, but the confirmation is still MIIA's;
+   - the session lock of the memory shared on exFAT: `session_lock.py` already uses `msvcrt.locking` on Windows, but it has not been tested with the drive.
+4. **M4 injection via Ventoy.** ✅ It works in the VM (2026-12-13); `deploy/` still has to build it. `VentoyAutoRun.bat` only launches MIIA and changes nothing on the computer.
+5. **Tools for Windows, read-only first (R0/R1):**
+   - computer report;
+   - disks and partitions;
+   - BitLocker status;
+   - event log of a powered-off Windows.
 
-   Después las que escriben:
-   - R3: `chkdsk` con reparación y respaldo con `robocopy`;
-   - R4: reparación del arranque con `bcdboot`, igual que `grub_repair`.
-6. **IA en WinPE.** `llama-server` para Windows, con el asset CPU del mismo release (descarga con aprobación), si la RAM y el WinPE lo permiten. Sin IA, MIIA sigue con reglas.
+   Then the ones that write:
+   - R3: `chkdsk` with repair and backup with `robocopy`;
+   - R4: boot repair with `bcdboot`, like `grub_repair`.
+6. **AI on WinPE.** `llama-server` for Windows, with the CPU asset of the same release (download with approval), if the RAM and WinPE allow it. Without AI, MIIA carries on with rules.
 
-**Salida:** en HBCD vía Ventoy, MIIA arranca, detecta el entorno, corre las herramientas de lectura y comparte la memoria con las distros Linux. Las limitaciones quedan documentadas.
+**Exit:** on HBCD via Ventoy, MIIA starts, detects the environment, runs the read-only tools and shares the memory with the Linux distros. The limitations are documented.
 
-## Fase 6: Ventoy y SSD ✅ (cerrada el 2026-12-10, con pendientes)
+## Phase 6: Ventoy and SSD ✅ (closed on 2026-12-10, with pending items)
 
-`deploy/` arma el bundle `MIIA/`, verifica la versión de Ventoy instalada, prueba LiveInjection ISO por ISO, aplica la plantilla de `ventoy.json` **con aprobación** y la persistencia opcional.
+`deploy/` builds the `MIIA/` bundle, checks the installed Ventoy version, tests LiveInjection ISO by ISO, applies the `ventoy.json` template **with approval** and optional persistence.
 
-**Salida:** checklist de arranque real completado por cada ISO, con la base SQLite compartida entre todas.
+**Exit:** real boot checklist completed for each ISO, with the SQLite database shared among all of them.
 
-Avance (2026-12-08, USB real en VM con disco inmutable): Arch y Kali arrancan vía Ventoy 1.1.17 y MIIA detecta la partición. Hallazgos de device-mapper en `ventoy-integration.md` y `vm-testing.md`. Faltan Fedora, Ubuntu, Clonezilla y Mint, y verificar en hardware real.
+Progress (2026-12-08, real USB drive in a VM with an immutable disk): Arch and Kali boot via Ventoy 1.1.17 and MIIA detects the partition. device-mapper findings in `ventoy-integration.md` and `vm-testing.md`. Fedora, Ubuntu, Clonezilla and Mint are pending, as is verification on real hardware.
 
-Avance (2026-12-09):
+Progress (2026-12-09):
 
-- **LiveInjection probado:** el comando `miia` (`deploy/build_injection.py`) funciona en Arch y Kali desde el USB real.
-- **`D:\ventoy\ventoy.json`:** escrito con aprobación, declara la inyección para Kali, Arch, Fedora y Mint.
-- **Falta:** probar en Fedora y Mint, y probar el ícono del menú. Ver `ventoy-integration.md`.
+- **LiveInjection tested:** the `miia` command (`deploy/build_injection.py`) works on Arch and Kali from the real USB drive.
+- **`D:\ventoy\ventoy.json`:** written with approval, it declares the injection for Kali, Arch, Fedora and Mint.
+- **Still to do:** test on Fedora and Mint, and test the menu icon. See `ventoy-integration.md`.
 
-Avance y cierre (2026-12-10). Martín dio la fase por terminada.
+Progress and closing (2026-12-10). Martín declared the phase finished.
 
-Hecho:
+Done:
 
-- **Bundle firmado** (ADR 0014) en la unidad, verificado contra el repo.
-- **El comando `miia`** probado vía Ventoy en Arch, Kali y Ubuntu 26.10.
-- **`ventoy.json`** con nombre exacto, comodín por familia y carpeta `/MIIA-ISO` (ADR 0021), validado por el propio Ventoy.
-- **OpenSSL 3 de respaldo** para la IA en distros con OpenSSL 4 (ADR 0022), probado en Ubuntu 26.10 vía Ventoy con Qwen3 4B.
-- **Memoria SQLite compartida** entre distros en la unidad.
+- **Signed bundle** (ADR 0014) on the drive, verified against the repo.
+- **The `miia` command** tested via Ventoy on Arch, Kali and Ubuntu 26.10.
+- **`ventoy.json`** with exact name, wildcard per family and the `/MIIA-ISO` folder (ADR 0021), validated by Ventoy itself.
+- **Fallback OpenSSL 3** for the AI on distros with OpenSSL 4 (ADR 0022), tested on Ubuntu 26.10 via Ventoy with Qwen3 4B.
+- **SQLite memory shared** between distros on the drive.
 
-**Quedó sin hacer:**
+**Left undone:**
 
-- Fedora vía Ventoy: con Ventoy 1.1.17 no arrancaba. Con Ventoy 1.1.19 y el parche de `rhel7` de la inyección arranca, con `miia` y el ícono (2026-12-11); falta que las herramientas de root anden (`sudo` por terminal, ver la bitácora). Mint, Clonezilla y el ícono del menú (en Mint) quedaron probados el 2026-12-10, después del cierre.
-- Clonezilla sin entrada en `ventoy.json` (no tiene `miia`; se monta `/dev/dm-1` a mano).
-- Una ISO que entre solo por comodín o solo por carpeta.
-- La persistencia opcional (M3).
-- Una prueba que escriba de verdad en la unidad (todas usaron el disco inmutable).
-- Lo que falta del instalador de la unidad (abajo).
+- Fedora via Ventoy: with Ventoy 1.1.17 it did not boot. With Ventoy 1.1.19 and the injection's `rhel7` patch it boots, with `miia` and the icon (2026-12-11); the root tools still have to work (`sudo` per terminal, see the logbook). Mint, Clonezilla and the menu icon (on Mint) were tested on 2026-12-10, after closing.
+- Clonezilla without an entry in `ventoy.json` (it has no `miia`; `/dev/dm-1` is mounted by hand).
+- An ISO that matches only by wildcard or only by folder.
+- Optional persistence (M3).
+- A test that really writes to the drive (all of them used the immutable disk).
+- What is left of the drive installer (below).
 
-### Instalador de la unidad (ADR 0018, 0024 y 0026)
+### Drive installer (ADR 0018, 0024 and 0026)
 
-Deja un pendrive, un SSD o un disco externo USB listo: instala Ventoy con su herramienta oficial, copia MIIA y el modelo elegido, y el usuario agrega las ISO que quiera. Va acá y no después de la Fase 8, porque es lo que hace usable el proyecto para otros.
+It leaves a USB stick, an SSD or an external USB disk ready: it installs Ventoy with its official tool, copies MIIA and the chosen model, and the user adds whatever ISOs they want. It belongs here and not after Phase 8, because it is what makes the project usable by others.
 
-Hecho (2026-12-11/12):
+Done (2026-12-11/12):
 
-- El instalador (`installer/`) y el paquete de release firmado (`deploy/make_release.py`), con tests.
-- Windows 11, con el Python embebible: Martín instaló en un pendrive de 8 GB sin usar el repo, con el modelo Lite y una ISO de Arch. El pendrive arranca en BIOS y en UEFI (VM), el comando `miia` aparece y MIIA funciona.
-- Reparación de una unidad a la que se le formateó la partición de arranque, sin perder archivos.
-- Actualización de MIIA sobre una unidad ya instalada, sin borrar nada.
-- Asistente con ventanas en Windows y Linux, sin escribir nada (ADR 0026).
-- Linux, en VM con un disco USB virtual vacío: Mint 22.3 y Fedora 44.
+- The installer (`installer/`) and the signed release package (`deploy/make_release.py`), with tests.
+- Windows 11, with the embeddable Python: Martín installed onto an 8 GB USB stick without using the repo, with the Lite model and an Arch ISO. The USB stick boots on BIOS and UEFI (VM), the `miia` command appears and MIIA works.
+- Repair of a drive whose boot partition had been formatted, without losing files.
+- Updating MIIA on an already installed drive, without erasing anything.
+- Windowed wizard on Windows and Linux, without typing anything (ADR 0026).
+- Linux, in a VM with an empty virtual USB disk: Mint 22.3 and Fedora 44.
 
-Falta:
+Still to do:
 
-1. El asistente de Windows instalando desde cero en un disco real (actualizar y copiar una ISO ya se probó el 2026-12-12), y el de Linux en uno físico.
-2. SSD y disco externo, y un disco de más de 2 TB (GPT).
-3. Que el instalador avise que la ISO Rocky **boot** es un instalador de red y que MIIA no corre ahí.
-4. Publicar:
-   - Licencias: revisadas el 2026-12-13 (`licencias.md`). Falta publicar el paquete de fuentes (`deploy/stage_sources.py`), que se vuelve a bajar con ese script. Los avisos de los binarios estáticos ya van en el paquete. Volatility 3: doble licencia (ADR 0028).
-   - Huella de la firma en el README y SHA-256 del zip en el release de GitHub.
-   - Una página web sencilla: descarga y cómo comprobar el SHA-256, herramientas, distros probadas, requisitos mínimos, instalación y límites.
+1. The Windows wizard installing from scratch on a real disk (updating and copying an ISO were already tested on 2026-12-12), and the Linux one on a physical disk.
+2. SSD and external disk, and a disk larger than 2 TB (GPT).
+3. The installer warning that the Rocky **boot** ISO is a network installer and MIIA does not run there.
+4. Publishing:
+   - Licenses: reviewed on 2026-12-13 (`licencias.md`). The source package (`deploy/stage_sources.py`) still has to be published; it is downloaded again with that script. The static binaries' notices are already in the package. Volatility 3: dual license (ADR 0028).
+   - The signature fingerprint in the README and the zip's SHA-256 in the GitHub release.
+   - A simple website: download and how to check the SHA-256, tools, tested distros, minimum requirements, installation and limits.
 
-**Salida:** con un pen vacío, una persona sin el repo deja MIIA andando en Kali o Arch siguiendo solo el instalador.
+**Exit:** with an empty drive, a person without the repo gets MIIA working on Kali or Arch by following only the installer.
 
-## Fase 7: Seguridad y pruebas
+## Phase 7: Security and testing
 
-Avance (2026-12-13): las herramientas se recorrieron en el equipo real y se corrigieron las fallas encontradas, entre ellas que MIIA podía reparar, montar con escritura o instalarle GRUB a su propia unidad. Detalle en `bitacora.md`.
+Progress (2026-12-13): the tools were walked through on real hardware and the failures found were fixed, among them that MIIA could repair, mount read-write or install GRUB on its own drive. Details in `bitacora.md`.
 
-Antes de empezarla, Martín pidió completar el catálogo (2026-12-10): 14 herramientas nuevas (50 en total) y programas portables en la unidad, desde paquetes oficiales verificados (ADR 0023). Probados vía Ventoy en VM en Ubuntu 26.10, Clonezilla, Mint 22.3, Arch, Kali y GParted. Copiados a `D:\MIIA` el 2026-12-11.
+Before starting it, Martín asked to complete the catalog (2026-12-10): 14 new tools (50 in total) and portable programs on the drive, from verified official packages (ADR 0023). Tested via Ventoy in VMs on Ubuntu 26.10, Clonezilla, Mint 22.3, Arch, Kali and GParted. Copied to `D:\MIIA` on 2026-12-11.
 
-Tests de inyección (argumentos, salida maliciosa que intenta un prompt-injection, nombres de archivo hostiles), permisos, timeouts, operaciones R4 bloqueadas, cortes de la unidad durante escrituras, cifrado de la base (ver ADR 0009) y una revisión de seguridad del executor, la política y la memoria.
+Injection tests (arguments, malicious output attempting prompt injection, hostile file names), permissions, timeouts, blocked R4 operations, drive disconnection during writes, database encryption (see ADR 0009) and a security review of the executor, the policy and the memory.
 
-**Salida:** informe de revisión sin hallazgos críticos abiertos.
+**Exit:** a review report with no open critical findings.
 
-## Fase 8: Evolución del aprendizaje (investigación)
+## Phase 8: Learning evolution (research)
 
-Estudiar el ajuste local con LoRA usando solo ejemplos `validated`. No hay entrenamiento automático continuo. La memoria sigue siendo independiente del modelo.
+Study local fine-tuning with LoRA using only `validated` examples. There is no continuous automatic training. Memory stays independent of the model.
 
-**Salida:** un documento con la viabilidad (hardware, tiempos, licencias) y la decisión en un ADR.
+**Exit:** a document with the feasibility (hardware, timings, licenses) and the decision in an ADR.

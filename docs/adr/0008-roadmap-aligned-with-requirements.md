@@ -1,25 +1,27 @@
-# ADR 0008: El roadmap sigue las fases del pedido original
+**English** · [Español](0008-roadmap-aligned-with-requirements.es.md)
 
-## Contexto
-El pedido original (`docs/requirements.md`) define ocho fases. La memoria persistente es la Fase 3 y la IA local la Fase 4. El roadmap de la Fase 1 se armó con otra numeración: dejó afuera la memoria persistente, adelantó la IA a la Fase 3 y sacó SQLite del MVP. Por eso, al terminar la Fase 2 no quedó claro cuál era la siguiente. Además, el pedido dice que la persistencia "debe ser un componente central de la arquitectura, no una funcionalidad agregada al final".
+# ADR 0008: The roadmap follows the phases of the original request
 
-## Decisión
-- `docs/roadmap.md` usa la numeración del pedido:
+## Context
+The original request (`docs/requirements.md`) defines eight phases. Persistent memory is Phase 3 and local AI is Phase 4. The Phase 1 roadmap used a different numbering: it left out persistent memory, moved AI up to Phase 3 and took SQLite out of the MVP. Because of that, when Phase 2 ended it was not clear which phase came next. The request also says persistence "must be a central component of the architecture, not a feature added at the end".
 
-  | Fase | Contenido | Antes (roadmap de la Fase 1) |
+## Decision
+- `docs/roadmap.md` uses the request's numbering:
+
+  | Phase | Content | Before (Phase 1 roadmap) |
   |---|---|---|
-  | 1 | Arquitectura | 1 |
-  | 2 | MVP, **incluye SQLite y el registro de sesiones y ejecuciones** | 2 (sin SQLite) |
-  | 3 | Memoria persistente | no existía |
-  | 4 | IA local, incluye RAG | 3 |
-  | 5 | Adaptadores | 4 |
-  | 6 | Ventoy y SSD | 5 |
-  | 7 | Seguridad y pruebas | 6 |
-  | 8 | Evolución del aprendizaje (LoRA, solo investigación) | no existía |
+  | 1 | Architecture | 1 |
+  | 2 | MVP, **including SQLite and the session and execution log** | 2 (without SQLite) |
+  | 3 | Persistent memory | did not exist |
+  | 4 | Local AI, including RAG | 3 |
+  | 5 | Adapters | 4 |
+  | 6 | Ventoy and SSD | 5 |
+  | 7 | Security and testing | 6 |
+  | 8 | Learning evolution (LoRA, research only) | did not exist |
 
-- La parte que le faltaba a la Fase 2 (base SQLite, registro de sesiones y ejecuciones) se hace primero, al empezar la Fase 3. Las dos fases comparten la capa de base de datos (ADR 0009).
-- Los ADR 0001-0007 no se reescriben. Donde dicen "Fase 3" (IA), "Fase 4" (adaptadores), "Fase 5" (Ventoy) o "Fase 6" (seguridad), hay que leer 4, 5, 6 y 7. El resto de los documentos y el código ya usan la numeración nueva.
+- The part Phase 2 was missing (SQLite database, session and execution log) is done first, at the start of Phase 3. Both phases share the database layer (ADR 0009).
+- ADRs 0001-0007 are not rewritten. Where they say "Phase 3" (AI), "Phase 4" (adapters), "Phase 5" (Ventoy) or "Phase 6" (security), read 4, 5, 6 and 7. The rest of the documents and the code already use the new numbering.
 
-## Consecuencias
-- La IA local llega después de la memoria. Así el RAG de la Fase 4 se apoya en una base que ya existe y está probada, y la memoria no depende del modelo.
-- El criterio de salida de la Fase 2 suma algo nuevo: que las sesiones y ejecuciones queden registradas en SQLite en las ISO reales.
+## Consequences
+- Local AI comes after memory. That way Phase 4's RAG rests on a database that already exists and is tested, and memory does not depend on the model.
+- Phase 2's exit criterion gains something new: sessions and executions must be logged in SQLite on the real ISOs.

@@ -1,216 +1,218 @@
-# Arquitectura de MIIA SysToolkit
+**English** · [Español](architecture.es.md)
 
-Estado: **Fase 1, propuesta definitiva**. Fecha: 2026-12-07.
-Decisiones justificadas: `docs/adr/`. Datos verificados de las ISO: `docs/compatibility-matrix.md`. Integración con Ventoy: `docs/ventoy-integration.md`.
+# MIIA SysToolkit architecture
 
-## 1. Requisitos condensados
+Status: **Phase 1, final proposal**. Date: 2026-12-07.
+Justified decisions: `docs/adr/`. Verified ISO data: `docs/compatibility-matrix.md`. Ventoy integration: `docs/ventoy-integration.md`.
 
-| Requisito | Consecuencia técnica |
+## 1. Condensed requirements
+
+| Requirement | Technical consequence |
 |---|---|
-| Funciona offline desde la unidad Ventoy | Núcleo solo con la stdlib de Python (≥ 3.12), sin pip y sin red. El modelo y llama.cpp viven en la unidad. |
-| Multidistribución | Un núcleo común, más adaptadores que **sondean** capacidades en lugar de suponerlas por el nombre de la distro. |
-| La IA no ejecuta comandos | El modelo solo produce JSON de intención, con decodificación restringida por gramática. El núcleo valida, planifica y ejecuta scripts registrados. |
-| Usable sin IA | Todo el flujo arranca desde una intención. La intención puede venir del LLM, de reglas por palabras clave o de la selección manual (modo experto). |
-| Seguridad primero | Lista blanca de herramientas, validación tipada de argumentos, niveles de riesgo, confirmación en MIIA (no se delega en sudo), auditoría append-only. |
-| Hardware heterogéneo | Perfiles Lite/Medium/Advanced elegidos por RAM **disponible**, instrucciones de CPU y GPU. La IA es opcional. |
+| Works offline from the Ventoy drive | Core with Python's standard library only (≥ 3.12), no pip and no network. The model and llama.cpp live on the drive. |
+| Multi-distro | A common core, plus adapters that **probe** capabilities instead of assuming them from the distro name. |
+| The AI does not run commands | The model only produces intent JSON, with grammar-constrained decoding. The core validates, plans and runs registered scripts. |
+| Usable without AI | The whole flow starts from an intent. The intent can come from the LLM, from keyword rules or from manual selection (expert mode). |
+| Security first | Tool allowlist, typed argument validation, risk levels, confirmation inside MIIA (not delegated to sudo), append-only audit log. |
+| Heterogeneous hardware | Lite/Medium/Advanced profiles chosen by **available** RAM, CPU instructions and GPU. The AI is optional. |
 
-## 2. Vista general
+## 2. Overview
 
 ```
-           Usuario (texto libre | modo experto)
+           User (free text | expert mode)
                          │
                  ┌───────▼────────┐
-                 │  interface/tui │  REPL de terminal (stdlib, sin curses)
+                 │  interface/tui │  terminal REPL (stdlib, no curses)
                  └───────┬────────┘
-                         │ texto / selección
+                         │ text / selection
              ┌───────────▼────────────┐
              │   ai/intent_parser     │  backends: llm | rules | manual
              │   → Intent (JSON)      │
              └───────────┬────────────┘
-                         │ Intent validada por schema
+                         │ Intent validated by schema
              ┌───────────▼────────────┐      ┌──────────────────────┐
-             │   core/planner         │◄─────┤ core/tool_registry   │ manifiestos tool.json
-             │   → Plan (pasos)       │      │  (filtrado por       │
-             └───────────┬────────────┘      │   capacidades)       │
+             │   core/planner         │◄─────┤ core/tool_registry   │ tool.json manifests
+             │   → Plan (steps)       │      │  (filtered by        │
+             └───────────┬────────────┘      │   capabilities)      │
                          │                   └──────────▲───────────┘
              ┌───────────▼────────────┐                 │
              │   core/policy_engine   │      ┌──────────┴───────────┐
-             │   → Decision por paso  │◄─────┤ core/context_detector│ + adapters/*
+             │   → Decision per step  │◄─────┤ core/context_detector│ + adapters/*
              └───────────┬────────────┘      │  → EnvironmentContext│
                          │ allow / confirm / confirm_strong / deny
                 ┌────────▼─────────┐
-                │ confirmación UI  │
+                │ UI confirmation  │
                 └────────┬─────────┘
              ┌───────────▼────────────┐
-             │   core/executor        │  subprocess(argv), sin shell, timeout,
-             │   → ExecutionResult    │  entorno limpio, salida acotada
+             │   core/executor        │  subprocess(argv), no shell, timeout,
+             │   → ExecutionResult    │  clean environment, bounded output
              └───────────┬────────────┘
-                         │ (datos NO confiables)
+                         │ (UNTRUSTED data)
          ┌───────────────┼──────────────────┐
          ▼               ▼                  ▼
-   core/audit       core/reporting     ai/ (opcional) resumen e
-   (JSONL)          (JSON + Markdown)   interpretación de resultados
+   core/audit       core/reporting     ai/ (optional) summary and
+   (JSONL)          (JSON + Markdown)   interpretation of results
 ```
 
-`core/session` orquesta todo el flujo y es el único camino hacia el `executor`: la interfaz solo aporta las interacciones (confirmar, pedir un parámetro, mostrar un resultado) y no puede saltear la política.
+`core/session` orchestrates the whole flow and is the only path to the `executor`: the interface only provides the interactions (confirm, ask for a parameter, show a result) and cannot bypass the policy.
 
-`ai/model_manager` es lateral: detecta el perfil de hardware, elige el GGUF, arranca y detiene `llama-server` en `127.0.0.1` y le entrega al `intent_parser` un cliente. Si falla, el sistema sigue con los backends `rules` y `manual`.
+`ai/model_manager` sits on the side: it detects the hardware profile, picks the GGUF, starts and stops `llama-server` on `127.0.0.1` and hands a client to the `intent_parser`. If it fails, the system carries on with the `rules` and `manual` backends.
 
-## 3. Componentes y responsabilidades
+## 3. Components and responsibilities
 
-| Módulo | Responsabilidad | Nunca hace |
+| Module | Responsibility | Never does |
 |---|---|---|
-| `core/context_detector` | Arma un `EnvironmentContext`: os-release, kernel, arquitectura, live o instalado, persistencia, Ventoy, privilegios, hardware, gestor de paquetes y binarios disponibles. Delega en el adaptador que corresponda. | Deducir herramientas por el nombre de la distro. |
-| `adapters/` | Una clase por familia (debian-live, casper, archiso, fedora-live, tails, puppy, clonezilla/gparted, más adelante winpe). Aporta heurísticas de detección, rutas de montaje de Ventoy, gestor de paquetes y limitaciones conocidas. | Ejecutar herramientas. |
-| `core/tool_registry` | Carga `tools/**/tool.json`, los valida contra `schemas/tool-manifest.schema.json` y marca cada herramienta como `available`, `missing_deps` o `unsupported`. | Cargar manifiestos fuera del directorio `tools/` del bundle. |
-| `ai/intent_parser` | Texto → `Intent` (`schemas/intent.schema.json`). Backends: `llm` (salida restringida), `rules` (palabras clave en español e inglés), `manual`. | Producir comandos o rutas a scripts. |
-| `core/planner` | `Intent` → `Plan`: una lista ordenada de pasos `{tool_id, args}`. Usa solo herramientas disponibles y explica lo que falta. | Inventar herramientas que no existen. |
-| `core/policy_engine` | Decide por paso según el riesgo de la herramienta, la configuración, el entorno (Tails, root, live) y el origen de la intención (`llm`, `rules`, `manual`). | Permitir riesgo R4 a una intención originada por el LLM. |
-| `core/executor` | Arma el `argv` desde el manifiesto y los argumentos ya validados, ejecuta con `subprocess.run` (lista, `shell=False`), con timeout, entorno mínimo, salida truncada y elevación solo si se aprobó. | `shell=True`, `eval`, interpolar texto del modelo. |
-| `core/audit` | JSONL append-only por sesión con intención, plan, decisión, argv, exit code, duración y hash de la salida. | Guardar secretos o la salida completa sin redactar. |
-| `core/reporting` | Informe de sesión en JSON (máquina) y Markdown (humano), con redacción opcional de MAC, números de serie y nombre de host. | Escribir fuera del directorio de datos permitido. |
-| `ai/model_manager` | Elige el perfil, valida el GGUF (tamaño y hash del catálogo), administra el ciclo de vida de `llama-server`. | Descargar modelos en tiempo de ejecución sin que el usuario lo pida. |
-| `interface/tui` | Conversación, modo experto, lista de herramientas, seguimiento, historial, informes y confirmaciones. | Ejecutar nada sin pasar por el policy engine. |
+| `core/context_detector` | Builds an `EnvironmentContext`: os-release, kernel, architecture, live or installed, persistence, Ventoy, privileges, hardware, package manager and available binaries. Delegates to the matching adapter. | Infer tools from the distro name. |
+| `adapters/` | One class per family (debian-live, casper, archiso, fedora-live, tails, puppy, clonezilla/gparted, later winpe). Provides detection heuristics, Ventoy mount paths, the package manager and known limitations. | Run tools. |
+| `core/tool_registry` | Loads `tools/**/tool.json`, validates them against `schemas/tool-manifest.schema.json` and marks each tool as `available`, `missing_deps` or `unsupported`. | Load manifests outside the bundle's `tools/` directory. |
+| `ai/intent_parser` | Text → `Intent` (`schemas/intent.schema.json`). Backends: `llm` (constrained output), `rules` (Spanish and English keywords), `manual`. | Produce commands or paths to scripts. |
+| `core/planner` | `Intent` → `Plan`: an ordered list of `{tool_id, args}` steps. Uses only available tools and explains what is missing. | Invent tools that do not exist. |
+| `core/policy_engine` | Decides per step according to the tool's risk, the configuration, the environment (Tails, root, live) and the intent's source (`llm`, `rules`, `manual`). | Allow R4 risk for an intent originating from the LLM. |
+| `core/executor` | Builds the `argv` from the manifest and the already validated arguments, runs it with `subprocess.run` (list, `shell=False`), with a timeout, minimal environment, truncated output and elevation only if approved. | `shell=True`, `eval`, interpolating model text. |
+| `core/audit` | Append-only JSONL per session with intent, plan, decision, argv, exit code, duration and output hash. | Store secrets or the full output unredacted. |
+| `core/reporting` | Session report in JSON (machine) and Markdown (human), with optional redaction of MAC addresses, serial numbers and host name. | Write outside the allowed data directory. |
+| `ai/model_manager` | Chooses the profile, validates the GGUF (size and hash from the catalog), manages `llama-server`'s life cycle. | Download models at runtime without the user asking. |
+| `interface/tui` | Conversation, expert mode, tool list, follow-up, history, reports and confirmations. | Run anything without going through the policy engine. |
 
-## 4. Contratos entre módulos
+## 4. Contracts between modules
 
-Los contratos son **JSON Schema** (`schemas/`), validados en runtime por un validador mínimo de la stdlib (`miia/core/schema.py`). Los mismos esquemas generan la gramática de llama.cpp en la Fase 4, así que el modelo, los tests y el núcleo comparten una única fuente de verdad.
+The contracts are **JSON Schema** (`schemas/`), validated at runtime by a minimal standard-library validator (`miia/core/schema.py`). The same schemas generate llama.cpp's grammar in Phase 4, so the model, the tests and the core share a single source of truth.
 
-| Contrato | Productor → consumidor | Archivo |
+| Contract | Producer → consumer | File |
 |---|---|---|
-| `ToolManifest` | autor de la herramienta → registry, planner, policy, executor | `schemas/tool-manifest.schema.json` |
+| `ToolManifest` | tool author → registry, planner, policy, executor | `schemas/tool-manifest.schema.json` |
 | `EnvironmentContext` | context_detector → planner, policy, registry, reporting | `schemas/environment.schema.json` |
 | `Intent` | intent_parser → planner | `schemas/intent.schema.json` |
 | `Plan` + `Decision` | planner → policy → tui/executor | `schemas/plan.schema.json` |
-| `ExecutionResult` | executor → audit, reporting, IA | `schemas/execution-result.schema.json` |
-| `IntentCatalog` | autor de herramientas → registry, intent_parser (reglas y, en la Fase 4, gramática del LLM) | `schemas/intent-catalog.schema.json` (`tools/intents.json`) |
-| `SessionReport` | reporting → usuario / soporte | `schemas/report.schema.json` |
+| `ExecutionResult` | executor → audit, reporting, AI | `schemas/execution-result.schema.json` |
+| `IntentCatalog` | tool authors → registry, intent_parser (rules and, in Phase 4, the LLM grammar) | `schemas/intent-catalog.schema.json` (`tools/intents.json`) |
+| `SessionReport` | reporting → user / support | `schemas/report.schema.json` |
 
-### Contrato script ↔ executor
+### Script ↔ executor contract
 
-- Los scripts se invocan **siempre por intérprete**: `bash <script> -- <args...>` o `python3 -I <script> ...`. Esto hace innecesario el bit de ejecución en la partición exFAT (donde no existe) y evita depender del shebang.
-- Argumentos posicionales y flags definidos en el manifiesto. El script los vuelve a validar (defensa en profundidad).
-- Salida: `stdout` lleva el resultado (JSON si el manifiesto declara `output.format: json`, si no texto) y `stderr` lleva el diagnóstico.
-- Códigos de salida: `0` ok, `1` error de ejecución, `2` argumentos inválidos, `3` dependencia faltante, `4` privilegios insuficientes, `5` no soportado en este entorno.
-- Cabecera obligatoria `set -euo pipefail`. Prohibidos `eval` y `source` de rutas variables; las variables se usan siempre entre comillas.
+- Scripts are **always invoked through their interpreter**: `bash <script> -- <args...>` or `python3 -I <script> ...`. This makes the execute bit unnecessary on the exFAT partition (where it does not exist) and avoids depending on the shebang.
+- Positional arguments and flags are defined in the manifest. The script validates them again (defense in depth).
+- Output: `stdout` carries the result (JSON if the manifest declares `output.format: json`, text otherwise) and `stderr` carries the diagnostics.
+- Exit codes: `0` ok, `1` execution error, `2` invalid arguments, `3` missing dependency, `4` insufficient privileges, `5` not supported in this environment.
+- Mandatory `set -euo pipefail` header. `eval` and `source` of variable paths are forbidden; variables are always quoted.
 
-## 5. Modelo de seguridad
+## 5. Security model
 
-### Niveles de riesgo (los declara cada manifiesto)
+### Risk levels (declared by each manifest)
 
-| Nivel | Significado | Ejemplos | Política por defecto |
+| Level | Meaning | Examples | Default policy |
 |---|---|---|---|
-| R0 | Lectura sin privilegios | `uname`, `lsblk`, `ip addr` | ejecutar (se informa) |
-| R1 | Lectura que requiere root o accede a datos sensibles | `smartctl -a`, `dmidecode`, journal completo | confirmar |
-| R2 | Activa e intrusiva en red o en el sistema | `nmap` a una red, `ping` masivo | confirmar y validar el objetivo (por defecto solo rangos privados) |
-| R3 | Modifica el sistema de forma reversible | reiniciar un servicio, instalar un paquete en una sesión live | confirmar con detalle del cambio |
-| R4 | Destructivo o irreversible sobre datos | particionar, formatear, `dd`, borrar, escribir en discos | **deshabilitado por defecto** (`config: allow_destructive=false`); con habilitación explícita exige confirmación fuerte: tipear el identificador del dispositivo y su número de serie. **Nunca** se ofrece al LLM. |
+| R0 | Read without privileges | `uname`, `lsblk`, `ip addr` | run (reported) |
+| R1 | Read that requires root or accesses sensitive data | `smartctl -a`, `dmidecode`, full journal | confirm |
+| R2 | Active and intrusive on the network or the system | `nmap` on a network, mass `ping` | confirm and validate the target (private ranges only by default) |
+| R3 | Changes the system reversibly | restarting a service, installing a package in a live session | confirm with details of the change |
+| R4 | Destructive or irreversible on data | partitioning, formatting, `dd`, deleting, writing to disks | **disabled by default** (`config: allow_destructive=false`); when explicitly enabled it requires a strong confirmation: typing the device identifier and its serial number. **Never** offered to the LLM. |
 
-### Reglas transversales
+### Cross-cutting rules
 
-- Las herramientas R4 se excluyen de la gramática del LLM: solo pueden llegar por modo experto.
-- La confirmación es de MIIA. En las ISO live, `sudo` no pide contraseña (live user de Ubuntu y Kali) y Puppy corre como root, así que tener privilegios **no** equivale a estar autorizado.
-- La elevación se hace por paso con `sudo -n` solo para manifiestos con `privilege: root` ya aprobados. El núcleo corre sin root.
-- La validación de argumentos es tipada: `enum`, `integer` con rango, `block_device` (debe existir en `lsblk` y ser de tipo disk o part), `path` (normalizada y dentro de raíces permitidas, sin symlinks fuera), `ipv4_cidr` (por defecto RFC1918 y prefijo ≥ /22), `ipv4_interface` (una dirección privada del equipo con su máscara, sin normalizar a la red), `hostname` (regex estricta), `string` con patrón obligatorio.
-- La salida de los comandos, los logs y los archivos leídos son datos **no confiables**. Si se pasan al LLM para resumir, van delimitados y truncados, y ninguna intención derivada de esa salida se ejecuta sin una nueva confirmación.
-- Las carpetas `.ssh` y los archivos `id_*`, `*.pem` o `*.key` quedan excluidos de lecturas, escaneos e informes (lista de exclusión en la configuración).
+- R4 tools are excluded from the LLM's grammar: they can only be reached through expert mode.
+- The confirmation is MIIA's. On live ISOs, `sudo` asks for no password (Ubuntu's and Kali's live user) and Puppy runs as root, so having privileges does **not** mean being authorized.
+- Elevation happens per step with `sudo -n`, only for already approved manifests with `privilege: root`. The core runs without root.
+- Argument validation is typed: `enum`, `integer` with a range, `block_device` (must exist in `lsblk` and be of type disk or part), `path` (normalized and inside allowed roots, with no symlinks pointing outside), `ipv4_cidr` (RFC1918 and prefix ≥ /22 by default), `ipv4_interface` (a private address of the computer with its mask, not normalized to the network), `hostname` (strict regex), `string` with a mandatory pattern.
+- Command output, logs and files read are **untrusted** data. If they are passed to the LLM to summarize, they are delimited and truncated, and no intent derived from that output runs without a new confirmation.
+- `.ssh` folders and `id_*`, `*.pem` or `*.key` files are excluded from reads, scans and reports (exclusion list in the configuration).
 
-## 5.1 Persistencia (ADR 0009)
+## 5.1 Persistence (ADR 0009)
 
-`miia/database/` guarda en `MIIA/data/db/miia.sqlite3` una sola base para todas las distros, que no depende del modelo de IA. `database_migrations` versiona el esquema con `user_version`. `database_manager.Store` abre la base de forma defensiva (prueba de escritura, `quick_check`, backup antes de migrar) y, si algo falla, sigue en memoria temporal. La sesión escribe a través de `Session._store_call`, que nunca interrumpe una operación.
+`miia/database/` stores a single database for every distro in `MIIA/data/db/miia.sqlite3`, independent of the AI model. `database_migrations` versions the schema with `user_version`. `database_manager.Store` opens the database defensively (write test, `quick_check`, backup before migrating) and, if something fails, carries on in temporary memory. The session writes through `Session._store_call`, which never interrupts an operation.
 
-| Tabla | Contenido |
+| Table | Contents |
 |---|---|
-| `environments` | distro arrancada en un equipo (`host_id` anónimo) y su contexto redactado |
-| `sessions` | `open` → `closed`, o `interrupted` si no se cerró (corte, apagado) |
-| `tools`, `environment_tools` | manifiesto vigente (hash) y qué herramientas había realmente en cada entorno |
-| `executions` | cada paso, ejecutado o no, con salida sanitizada, redactada y acotada (solo el resumen si es sensible) |
-| `diagnostics`, `diagnostic_evidence` | `observed` (herramienta o usuario) vs. `proposed` (reglas o LLM), con las ejecuciones que los sustentan |
-| `solutions`, `feedback` | `recommended` → `executed` → `verified`/`rejected`; `verified` exige feedback `worked` del usuario (trigger) |
-| `knowledge` | `validated` (solo desde soluciones verificadas), `reference` (documentos del usuario), `unvalidated` (notas) |
-| `models`, `system_events` | modelos usados (Fase 4); migraciones, backups, sesiones interrumpidas |
+| `environments` | a distro booted on a computer (anonymous `host_id`) and its redacted context |
+| `sessions` | `open` → `closed`, or `interrupted` if it was not closed (power cut, shutdown) |
+| `tools`, `environment_tools` | current manifest (hash) and which tools were actually present in each environment |
+| `executions` | each step, run or not, with sanitized, redacted and bounded output (only the summary if sensitive) |
+| `diagnostics`, `diagnostic_evidence` | `observed` (tool or user) vs. `proposed` (rules or LLM), with the executions that support them |
+| `solutions`, `feedback` | `recommended` → `executed` → `verified`/`rejected`; `verified` requires `worked` feedback from the user (trigger) |
+| `knowledge` | `validated` (only from verified solutions), `reference` (user documents), `unvalidated` (notes) |
+| `models`, `system_events` | models used (Phase 4); migrations, backups, interrupted sessions |
 
-Los módulos de memoria de la Fase 3 (`memory_manager`, `experience_collector`, `feedback_manager`, `knowledge_manager`, `retrieval_engine`) se apoyan en este almacén.
+The Phase 3 memory modules (`memory_manager`, `experience_collector`, `feedback_manager`, `knowledge_manager`, `retrieval_engine`) rest on this store.
 
-## 6. Disposición en la unidad (runtime) vs. repositorio (fuente)
+## 6. Layout on the drive (runtime) vs. repository (source)
 
-El repositorio es código fuente. En la unidad se despliega un **bundle** generado (Fase 6):
+The repository is source code. A generated **bundle** is deployed to the drive (Phase 6):
 
 ```
-D:\                                  (partición 1, exFAT, etiqueta "Ventoy")
-├── *.iso / *.img                    imágenes que ya existen (no se mueven)
-├── ventoy\ventoy.json               plugins: injection / persistence (Fase 6)
+D:\                                  (partition 1, exFAT, label "Ventoy")
+├── *.iso / *.img                    images that already exist (not moved)
+├── ventoy\ventoy.json               plugins: injection / persistence (Phase 6)
 └── MIIA\
-    ├── miia.sh                      lanzador POSIX sh: busca python3 y arranca `python3 -I -m miia`
-    ├── runtime\miia\                paquete Python (copiado desde el repo)
-    ├── runtime\tools\               manifiestos + scripts Bash
-    ├── bin\linux-x86_64\            llama-server (Fase 4)
-    ├── models\                      *.gguf + catalog.json (hashes, perfil, licencia)
-    ├── config\miia.toml             configuración del usuario (tomllib, stdlib)
-    ├── persistence\                 .dat de Ventoy (opcional, Fase 6)
+    ├── miia.sh                      POSIX sh launcher: finds python3 and starts `python3 -I -m miia`
+    ├── runtime\miia\                Python package (copied from the repo)
+    ├── runtime\tools\               manifests + Bash scripts
+    ├── bin\linux-x86_64\            llama-server (Phase 4)
+    ├── models\                      *.gguf + catalog.json (hashes, profile, license)
+    ├── config\miia.toml             user configuration (tomllib, stdlib)
+    ├── persistence\                 Ventoy .dat files (optional, Phase 6)
     └── data\                        db\miia.sqlite3 (+ db\backups\), reports\, logs\
 ```
 
-En Tails, `data\` **no** se escribe por defecto: los informes se guardan en RAM (`/tmp`) y exportarlos a la unidad requiere confirmación explícita.
+On Tails, `data\` is **not** written by default: reports are kept in RAM (`/tmp`) and exporting them to the drive requires explicit confirmation.
 
-## 7. Estructura del repositorio
+## 7. Repository structure
 
 ```
 MIIA-SysToolkit/
-├── miia/                    paquete Python (solo stdlib, ≥ 3.12)
-│   ├── __main__.py          entrada: python3 -m miia
+├── miia/                    Python package (stdlib only, ≥ 3.12)
+│   ├── __main__.py          entry point: python3 -m miia
 │   ├── core/                schema, context_detector, tool_registry, planner,
 │   │                        policy_engine, executor, audit, reporting, config
 │   ├── ai/                  intent_parser, model_manager, llm_client, grammar
 │   ├── adapters/            base.py, linux/ (debian_live, casper, archiso, fedora,
 │   │                        tails, puppy), recovery/ (clonezilla, gparted),
-│   │                        windows/ (winpe, Fase 5)
+│   │                        windows/ (winpe, Phase 5)
 │   └── interface/           tui.py
-├── tools/                   un directorio por herramienta: tool.json + run.sh
+├── tools/                   one directory per tool: tool.json + run.sh
 │   ├── hardware/ storage/ networking/ security/ administration/ recovery/
-├── schemas/                 contratos JSON Schema
-├── launcher/                miia.sh y, más adelante, live-injection/
-├── deploy/                  armado del bundle y plantilla de ventoy.json
+├── schemas/                 JSON Schema contracts
+├── launcher/                miia.sh and, later, live-injection/
+├── deploy/                  bundle building and the ventoy.json template
 ├── config/                  defaults (miia.default.toml, models.catalog.json)
-├── tests/                   unittest (stdlib) + fixtures (os-release, salidas reales)
-└── docs/                    arquitectura, ADR, compatibilidad, Ventoy, roadmap
+├── tests/                   unittest (stdlib) + fixtures (os-release, real outputs)
+└── docs/                    architecture, ADRs, compatibility, Ventoy, roadmap
 ```
 
-Cambios respecto de la propuesta original y por qué:
+Changes from the original proposal and why:
 
-- `models/`, `reports/` y `logs/` salen del repo porque son datos de runtime en la unidad (GB de modelos no van a git).
-- `security/` pasa a ser `core/policy_engine` + `core/audit`. Un directorio aparte invitaría a saltear la política.
-- Los scripts quedan junto a su manifiesto (`tools/<dominio>/<herramienta>/`) para que documentación, riesgo y código viajen juntos.
-- Se agregan `schemas/`, `launcher/` y `deploy/`.
+- `models/`, `reports/` and `logs/` leave the repo because they are runtime data on the drive (GBs of models do not go into git).
+- `security/` becomes `core/policy_engine` + `core/audit`. A separate directory would invite bypassing the policy.
+- Scripts live next to their manifest (`tools/<domain>/<tool>/`) so that documentation, risk and code travel together.
+- `schemas/`, `launcher/` and `deploy/` are added.
 
-## 8. Riesgos y limitaciones identificados
+## 8. Identified risks and limitations
 
-| # | Riesgo | Impacto | Mitigación |
+| # | Risk | Impact | Mitigation |
 |---|---|---|---|
-| 1 | **La unidad es USB 2.0** (~30-40 MB/s reales), no un SSD | Cargar un GGUF de 2-5 GB tarda 1-3 min | Perfiles por tamaño; mmap; IA opcional y diferida (se arranca el modelo solo si el usuario la pide); mostrar progreso. Recomendación: migrar a un SSD USB 3. |
-| 2 | La partición de Ventoy puede estar "busy" dentro de la ISO | MIIA no encuentra su runtime | Secuencia documentada por Ventoy: `/dev/mapper/VentoyPart`, `udevadm trigger`, `dmsetup create` (ver `ventoy-integration.md`). |
-| 3 | exFAT no tiene bits de permisos; el montaje puede ser `noexec` | Los scripts no se pueden ejecutar directamente | Invocación siempre por intérprete. `llama-server` se copia a tmpfs antes de ejecutarlo. |
-| 4 | Falta soporte de exFAT en alguna ISO | No se puede montar la unidad | Verificado en las 6 ISO legibles. Fedora, Tails y Puppy quedan pendientes de prueba real. |
-| 5 | Herramientas ausentes (smartctl en Ubuntu/Mint, nmap en Ubuntu/Mint) | Diagnóstico incompleto | `missing_deps` visible. Opcional: persistencia o binarios vendorizados con hash (se decide en la Fase 5). |
-| 6 | Modelos chicos eligen mal la intención | Plan incorrecto | Gramática restringida a las intenciones disponibles; el plan siempre se muestra y se confirma; fallback a reglas; tests con frases reales. |
-| 7 | Inyección de prompt desde la salida de comandos o logs | La IA propone acciones dañinas | La salida es dato no confiable; R4 fuera del LLM; toda acción derivada se reconfirma. |
-| 8 | Sesiones live con sudo sin contraseña o root (Puppy) | Un error se vuelve destructivo | Confirmación en MIIA, independiente de los privilegios del sistema. |
-| 9 | Tails: amnesia, Tor y usuario sin root | Escribir en la unidad rompe la expectativa de privacidad | Adaptador de Tails: sin escritura por defecto, sin red, sin elevación salvo que el usuario haya definido la contraseña de admin. |
-| 10 | Compatibilidad de glibc de llama.cpp | El binario no arranca en ISOs con glibc más vieja | Compilar en la base más antigua (Ubuntu 24.04, glibc 2.39) con selección de CPU en runtime (Fase 4, verificar en cada ISO). |
-| 11 | WinPE (HBCD) no corre Linux ni Bash | Sin MIIA nativo | Modo asistencia limitado (Fase 5). Se documenta como limitación, no se finge soporte. |
-| 12 | Clave SSH privada en la unidad | Exposición si una ISO la lee | Exclusión en la configuración y recomendación de moverla o cifrarla. |
-| 13 | Versión de Ventoy instalada desconocida | El auto-montaje de la partición requiere ≥ 1.1.18 | Verificar la versión en la Fase 6 (Ventoy2Disk o menú F-keys). |
+| 1 | **The drive is USB 2.0** (~30-40 MB/s in practice), not an SSD | Loading a 2-5 GB GGUF takes 1-3 min | Profiles by size; mmap; optional and deferred AI (the model starts only if the user asks); show progress. Recommendation: move to a USB 3 SSD. |
+| 2 | The Ventoy partition may be "busy" inside the ISO | MIIA does not find its runtime | Sequence documented by Ventoy: `/dev/mapper/VentoyPart`, `udevadm trigger`, `dmsetup create` (see `ventoy-integration.md`). |
+| 3 | exFAT has no permission bits; the mount may be `noexec` | Scripts cannot be run directly | Always invoked through the interpreter. `llama-server` is copied to tmpfs before running. |
+| 4 | Some ISO may lack exFAT support | The drive cannot be mounted | Verified on the 6 readable ISOs. Fedora, Tails and Puppy are pending a real test. |
+| 5 | Missing tools (smartctl on Ubuntu/Mint, nmap on Ubuntu/Mint) | Incomplete diagnosis | Visible `missing_deps`. Optional: persistence or vendored binaries with hashes (decided in Phase 5). |
+| 6 | Small models choose the wrong intent | Wrong plan | Grammar restricted to the available intents; the plan is always shown and confirmed; fallback to rules; tests with real phrases. |
+| 7 | Prompt injection from command output or logs | The AI proposes harmful actions | Output is untrusted data; R4 kept away from the LLM; every derived action is reconfirmed. |
+| 8 | Live sessions with password-less sudo or root (Puppy) | A mistake becomes destructive | Confirmation inside MIIA, independent of system privileges. |
+| 9 | Tails: amnesia, Tor and a non-root user | Writing to the drive breaks the privacy expectation | Tails adapter: no writing by default, no network, no elevation unless the user set the admin password. |
+| 10 | llama.cpp's glibc compatibility | The binary does not start on ISOs with an older glibc | Build on the oldest base (Ubuntu 24.04, glibc 2.39) with runtime CPU selection (Phase 4, check on each ISO). |
+| 11 | WinPE (HBCD) runs neither Linux nor Bash | No native MIIA | Limited assistance mode (Phase 5). Documented as a limitation; support is not faked. |
+| 12 | Private SSH key on the drive | Exposure if an ISO reads it | Exclusion in the configuration and a recommendation to move or encrypt it. |
+| 13 | Unknown installed Ventoy version | Automounting the partition requires ≥ 1.1.18 | Check the version in Phase 6 (Ventoy2Disk or the F-key menu). |
 
-## 9. MVP (Fase 2): qué entra y qué no
+## 9. MVP (Phase 2): what is in and what is out
 
-**Entra:**
-- `context_detector` con adaptadores `debian_live` (Kali, Clonezilla, GParted), `casper` (Ubuntu, Mint), `archiso` y un adaptador `generic` de respaldo.
-- `tool_registry`, `planner`, `policy_engine`, `executor`, `audit` y `reporting` completos según los contratos.
-- `intent_parser` con backends `rules` y `manual` (todavía sin LLM).
-- TUI con conversación por reglas, modo experto, lista de herramientas, historial e informe.
-- Unas 10 herramientas R0/R1: `system.hardware_report`, `system.cpu_memory`, `hardware.pci_usb`, `hardware.sensors`, `storage.block_devices`, `storage.disk_usage`, `storage.health_check` (SMART), `network.interface_diagnostic`, `network.dns_check`, `security.firewall_status`, `administration.failed_services`.
-- Lanzador manual `miia.sh`.
+**In:**
+- `context_detector` with the `debian_live` (Kali, Clonezilla, GParted), `casper` (Ubuntu, Mint) and `archiso` adapters and a `generic` fallback adapter.
+- `tool_registry`, `planner`, `policy_engine`, `executor`, `audit` and `reporting`, complete according to the contracts.
+- `intent_parser` with the `rules` and `manual` backends (no LLM yet).
+- TUI with rule-based conversation, expert mode, tool list, history and report.
+- About 10 R0/R1 tools: `system.hardware_report`, `system.cpu_memory`, `hardware.pci_usb`, `hardware.sensors`, `storage.block_devices`, `storage.disk_usage`, `storage.health_check` (SMART), `network.interface_diagnostic`, `network.dns_check`, `security.firewall_status`, `administration.failed_services`.
+- Manual `miia.sh` launcher.
 
-**No entra:** LLM, R2-R4, persistencia, LiveInjection, WinPE, Tails, Fedora y Puppy (solo detección genérica).
+**Out:** LLM, R2-R4, persistence, LiveInjection, WinPE, Tails, Fedora and Puppy (generic detection only).
 
-**Criterio de aceptación:** `python -m unittest` pasa en el host, y MIIA arranca a mano desde la unidad en Kali, Ubuntu y Clonezilla reales, generando un informe válido según el schema.
+**Acceptance criterion:** `python -m unittest` passes on the host, and MIIA starts by hand from the drive on real Kali, Ubuntu and Clonezilla, producing a schema-valid report.
