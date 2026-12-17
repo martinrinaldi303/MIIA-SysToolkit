@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://toolkit.miiaia.com/en/">
 <meta property="og:image" content="https://toolkit.miiaia.com/pendrive-chico.webp">
 <link rel="icon" href="/miia.png">
-<link rel="stylesheet" href="/estilo.css?v=3">
+<link rel="stylesheet" href="/estilo.css?v=4">
 </head>
 <body>
 <a class="saltar" href="#que-hace">Skip to content</a>
@@ -24,6 +24,7 @@
   <nav aria-label="Main">
     <a href="#que-hace">What it does</a>
     <a href="#uso">How to use it</a>
+    <a href="#arranque">Step by step</a>
     <a href="#pruebas">Where it was tested</a>
     <a href="#descarga">Download</a>
     <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit">GitHub</a>
@@ -92,6 +93,59 @@
     <img src="/instalador-en.webp" width="862" height="611" loading="lazy" alt="The installer on Windows asking what to do with the chosen disk">
     <figcaption>The installer on Windows.</figcaption>
   </figure>
+</section>
+
+<section class="arranque" id="arranque">
+  <div class="intro">
+    <h2>Step by step: booting from the USB stick</h2>
+    <p>With the USB stick already prepared and the computer off.</p>
+  </div>
+  <ol class="pasos">
+    <li>
+      <h3>Plug in the USB stick and open the boot menu</h3>
+      <p>Turn the computer on and press the boot menu key several times as soon as the brand logo appears. If you don't know it, try the one for your brand:</p>
+      <table class="teclas">
+        <thead><tr><th scope="col">Brand</th><th scope="col">Boot menu</th><th scope="col">BIOS or UEFI</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dell</th><td>F12</td><td>F2</td></tr>
+          <tr><th scope="row">HP</th><td>F9 (or Esc)</td><td>F10</td></tr>
+          <tr><th scope="row">Lenovo</th><td>F12 (or Fn + F12)</td><td>F2 (or Fn + F2)</td></tr>
+          <tr><th scope="row">Asus</th><td>F8 or Esc</td><td>F2 or Del</td></tr>
+          <tr><th scope="row">Acer</th><td>F12</td><td>F2</td></tr>
+          <tr><th scope="row">MSI</th><td>F11</td><td>Del</td></tr>
+          <tr><th scope="row">Gigabyte</th><td>F12</td><td>Del</td></tr>
+          <tr><th scope="row">ASRock</th><td>F11</td><td>F2 or Del</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">These are the most common ones and can vary by model: the logo screen usually shows the right one.</p>
+      <details>
+        <summary>If the computer goes straight into Windows</summary>
+        <p>In Windows, hold <b>Shift</b> and choose <b>Restart</b>. Then: <b>Use a device</b> and pick the USB stick. If it is not there, <b>Troubleshoot → Advanced options → UEFI Firmware Settings</b> takes you to the BIOS.</p>
+      </details>
+    </li>
+    <li>
+      <h3>Choose the USB stick</h3>
+      <p>In the boot menu it shows up with its brand or as <b>USB</b> (for example "UEFI: SanDisk" or "USB HDD"). Select it with the arrow keys and press <b>Enter</b>. If there are two entries for the same stick, choose the one that says <b>UEFI</b>.</p>
+      <details>
+        <summary>If it does not show up or there is a Secure Boot error</summary>
+        <p>Go into the BIOS (table above) and check that booting from USB is enabled. With Secure Boot, the first time Ventoy asks you to enroll its key: follow <a href="https://www.ventoy.net/en/doc_secure.html">Ventoy's guide</a>. You can also turn Secure Boot off while you use MIIA. MIIA has not been tested with Secure Boot on yet.</p>
+      </details>
+    </li>
+    <li>
+      <h3>Choose a Linux in the Ventoy menu</h3>
+      <p>The list of your ISOs appears. Pick one with the arrow keys (for example Ubuntu, Mint or Kali) and press <b>Enter</b>. If it asks for a mode, choose <b>Boot in normal mode</b>. Wait for the desktop to load: it can take a minute or two.</p>
+      <figure><img src="/ventoy-menu.webp" width="768" height="576" loading="lazy" alt="Ventoy menu listing ISOs: Arch, Clonezilla, Fedora, Kali, Mint and others"><figcaption>The Ventoy menu with the ISOs on the stick.</figcaption></figure>
+    </li>
+    <li>
+      <h3>Open MIIA</h3>
+      <p>Open a terminal (on most, <b>Ctrl + Alt + T</b> or from the applications menu), type <code>miia</code> and press Enter. MIIA checks its signature, recognizes the computer and, if you added the AI, offers to turn it on. On GParted and Puppy you open it by hand with <code>sh MIIA/miia.sh</code>, from the USB stick's folder.</p>
+      <figure><img src="/miia-arranca.webp" width="650" height="515" loading="lazy" alt="MIIA just opened on Kali: system detected, signature verified and the question to turn on the AI"><figcaption>MIIA starting on Kali, here in Spanish. <code>/language en</code> switches it to English.</figcaption></figure>
+    </li>
+    <li>
+      <h3>Tell it what is wrong</h3>
+      <p>Describe the problem in your own words, for example "the computer is slow, check everything" or "I deleted some photos by mistake". MIIA tells you what it will do and asks for permission. <code>/help</code> lists the commands; <code>/exit</code> quits. When you shut down, unplug the stick.</p>
+    </li>
+  </ol>
 </section>
 
 <section class="herramientas" id="herramientas">

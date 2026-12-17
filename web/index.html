@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://toolkit.miiaia.com/">
 <meta property="og:image" content="https://toolkit.miiaia.com/pendrive-chico.webp">
 <link rel="icon" href="/miia.png">
-<link rel="stylesheet" href="/estilo.css?v=3">
+<link rel="stylesheet" href="/estilo.css?v=4">
 </head>
 <body>
 <a class="saltar" href="#que-hace">Ir al contenido</a>
@@ -24,6 +24,7 @@
   <nav aria-label="Principal">
     <a href="#que-hace">Qué hace</a>
     <a href="#uso">Cómo se usa</a>
+    <a href="#arranque">Paso a paso</a>
     <a href="#pruebas">Dónde se probó</a>
     <a href="#descarga">Descarga</a>
     <a href="https://github.com/martinrinaldi303/MIIA-SysToolkit">GitHub</a>
@@ -92,6 +93,59 @@
     <img src="/instalador.webp" width="857" height="606" loading="lazy" alt="Última pantalla del instalador en Windows: «Listo. La unidad quedó preparada»">
     <figcaption>El instalador en Windows, al terminar.</figcaption>
   </figure>
+</section>
+
+<section class="arranque" id="arranque">
+  <div class="intro">
+    <h2>Paso a paso: arrancar desde el pendrive</h2>
+    <p>Con el pendrive ya preparado y la compu apagada.</p>
+  </div>
+  <ol class="pasos">
+    <li>
+      <h3>Enchufá el pendrive y abrí el menú de arranque</h3>
+      <p>Prendé la compu y apretá varias veces la tecla del menú de arranque apenas aparece el logo de la marca. Si no la sabés, probá con la de tu marca:</p>
+      <table class="teclas">
+        <thead><tr><th scope="col">Marca</th><th scope="col">Menú de arranque</th><th scope="col">BIOS o UEFI</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dell</th><td>F12</td><td>F2</td></tr>
+          <tr><th scope="row">HP</th><td>F9 (o Esc)</td><td>F10</td></tr>
+          <tr><th scope="row">Lenovo</th><td>F12 (o Fn + F12)</td><td>F2 (o Fn + F2)</td></tr>
+          <tr><th scope="row">Asus</th><td>F8 o Esc</td><td>F2 o Supr</td></tr>
+          <tr><th scope="row">Acer</th><td>F12</td><td>F2</td></tr>
+          <tr><th scope="row">MSI</th><td>F11</td><td>Supr</td></tr>
+          <tr><th scope="row">Gigabyte</th><td>F12</td><td>Supr</td></tr>
+          <tr><th scope="row">ASRock</th><td>F11</td><td>F2 o Supr</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">Son las más comunes y pueden cambiar según el modelo: la pantalla del logo suele decir cuál es.</p>
+      <details>
+        <summary>Si la compu arranca directo en Windows</summary>
+        <p>En Windows, mantené apretada la tecla <b>Shift</b> y elegí <b>Reiniciar</b>. Después: <b>Usar un dispositivo</b> y elegí el pendrive. Si no aparece, en <b>Solucionar problemas → Opciones avanzadas → Configuración de firmware UEFI</b> entrás a la BIOS.</p>
+      </details>
+    </li>
+    <li>
+      <h3>Elegí el pendrive</h3>
+      <p>En el menú de arranque aparece con su marca o como <b>USB</b> (por ejemplo «UEFI: SanDisk» o «USB HDD»). Elegilo con las flechas y apretá <b>Enter</b>. Si hay dos opciones para el mismo pendrive, elegí la que dice <b>UEFI</b>.</p>
+      <details>
+        <summary>Si no aparece o da un error de Secure Boot</summary>
+        <p>Entrá a la BIOS (tabla de arriba) y fijate que el arranque desde USB esté habilitado. Con Secure Boot, la primera vez Ventoy pide registrar su clave: seguí <a href="https://www.ventoy.net/en/doc_secure.html">la guía de Ventoy</a>. Otra opción es desactivar Secure Boot mientras usás MIIA. MIIA todavía no se probó con Secure Boot activado.</p>
+      </details>
+    </li>
+    <li>
+      <h3>Elegí un Linux en el menú de Ventoy</h3>
+      <p>Aparece la lista de tus ISO. Elegí una con las flechas (por ejemplo Ubuntu, Mint o Kali) y apretá <b>Enter</b>. Si pregunta el modo, elegí <b>Boot in normal mode</b>. Esperá a que cargue el escritorio: puede tardar uno o dos minutos.</p>
+      <figure><img src="/ventoy-menu.webp" width="768" height="576" loading="lazy" alt="Menú de Ventoy con la lista de ISO: Arch, Clonezilla, Fedora, Kali, Mint y otras"><figcaption>El menú de Ventoy con las ISO del pendrive.</figcaption></figure>
+    </li>
+    <li>
+      <h3>Abrí MIIA</h3>
+      <p>Abrí una terminal (en la mayoría, <b>Ctrl + Alt + T</b> o desde el menú de aplicaciones), escribí <code>miia</code> y apretá Enter. MIIA comprueba su firma, reconoce el equipo y, si pusiste la IA, te ofrece activarla. En GParted y Puppy se abre a mano con <code>sh MIIA/miia.sh</code>, desde la carpeta del pendrive.</p>
+      <figure><img src="/miia-arranca.webp" width="650" height="515" loading="lazy" alt="MIIA recién abierto en Kali: sistema detectado, firma verificada y la pregunta para activar la IA"><figcaption>MIIA al arrancar en Kali.</figcaption></figure>
+    </li>
+    <li>
+      <h3>Contale qué pasa</h3>
+      <p>Escribí el problema con tus palabras, por ejemplo «la compu anda lenta, revisá todo» o «borré unas fotos sin querer». MIIA te dice qué va a hacer y te pide permiso. Con <code>/ayuda</code> ves los comandos; con <code>/salir</code> terminás. Al apagar, sacá el pendrive.</p>
+    </li>
+  </ol>
 </section>
 
 <section class="herramientas" id="herramientas">

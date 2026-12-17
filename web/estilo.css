@@ -133,3 +133,17 @@ footer a + a { margin-left: 22px; }
   footer p:last-child a { display: block; padding: 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .boton { transition: none; } }
+
+.arranque .intro p { margin-top: 12px; color: var(--suave); }
+.pasos { list-style: none; counter-reset: paso; margin-top: 40px; display: grid; gap: 44px; }
+.pasos > li { counter-increment: paso; position: relative; padding-left: 64px; max-width: 900px; }
+.pasos > li::before {
+  content: counter(paso); position: absolute; left: 0; top: -2px; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--ambar); color: #1a1408; font-weight: 700;
+}
+.pasos h3 { font-size: 1.22rem; }
+.pasos p { margin-top: 10px; color: var(--suave); }
+.pasos figure { margin-top: 20px; max-width: 680px; }
+.pasos figure img { border-radius: 8px; width: 100%; }
+.teclas { margin-top: 16px; max-width: 620px; }
+@media (max-width: 760px) { .pasos > li { padding-left: 54px; } }
