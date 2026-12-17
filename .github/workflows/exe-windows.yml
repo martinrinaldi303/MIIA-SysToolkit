@@ -1,0 +1,113 @@
+# Compila Instalar-MIIA-X.Y.Z.exe en Windows, en GitHub Actions, para poder firmarlo con
+# SignPath (firma gratuita para proyectos de código abierto). Sin firma, Windows SmartScreen
+# avisa al abrir el .exe.
+#
+# No arma el paquete: el zip de MIIA va firmado con la clave de Martín, que nunca sube a GitHub.
+# Lo saca del instalador de Linux ya publicado (instalar-miia-X.Y.Z.sh = unico.sh + zip, ADR 0032),
+# después de comprobar su SHA-256, y compila el .exe con deploy/make_single.py, igual que en la PC.
+#
+# Se corre a mano: Actions → exe-windows → Run workflow → versión (por ejemplo 0.1.1).
+# El paso de SignPath corre solo si están cargados el secreto SIGNPATH_API_TOKEN y la variable
+# SIGNPATH_ORGANIZATION_ID (Settings → Secrets and variables → Actions).
+name: exe-windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión publicada (X.Y.Z), con su release vX.Y.Z"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - name: Validar versión
+        shell: bash
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "versión inválida: $VERSION"; exit 1; }'
+
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ inputs.version }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bajar el instalador de Linux publicado
+        shell: bash
+        run: gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -D publicado -p "instalar-miia-$VERSION.sh" -p "instalar-miia-$VERSION.sh.sha256"
+
+      - name: Comprobar SHA-256 y sacar el zip
+        shell: bash
+        run: |
+          cd publicado
+          sha256sum -c "instalar-miia-$VERSION.sh.sha256"
+          python -I - "$VERSION" <<'PY'
+          import sys
+          from pathlib import Path
+          v = sys.argv[1]
+          sh = Path(f"instalar-miia-{v}.sh").read_bytes()
+          head = Path("../installer/lanzador/unico.sh").read_bytes().replace(b"\r\n", b"\n")
+          if not sh.startswith(head) or sh[len(head):len(head) + 4] != b"PK\x03\x04":
+              sys.exit("error: el .sh no es unico.sh + zip")
+          Path("../paquete").mkdir()
+          Path(f"../paquete/MIIA-SysToolkit-{v}.zip").write_bytes(sh[len(head):])
+          PY
+
+      - name: Compilar el .exe
+        shell: bash
+        run: |
+          python deploy/make_single.py "paquete/MIIA-SysToolkit-$VERSION.zip" --dest salida
+          # el .sh rearmado tiene que ser idéntico al publicado
+          cmp "salida/instalar-miia-$VERSION.sh" "publicado/instalar-miia-$VERSION.sh"
+          mkdir sin-firmar
+          cp "salida/Instalar-MIIA-$VERSION.exe" sin-firmar/
+
+      - name: Subir el .exe sin firmar
+        id: sinfirmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instalar-MIIA-${{ inputs.version }}-sin-firmar
+          path: sin-firmar/
+          if-no-files-found: error
+
+      - name: Firmar con SignPath
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: miia-systoolkit
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: initial
+          github-artifact-id: ${{ steps.sinfirmar.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: firmado
+
+      - name: Comprobar la firma y calcular el SHA-256
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: pwsh
+        run: |
+          $exe = "firmado/Instalar-MIIA-$env:VERSION.exe"
+          $sig = Get-AuthenticodeSignature $exe
+          if ($sig.Status -ne 'Valid') { throw "firma no válida: $($sig.Status)" }
+          $sig.SignerCertificate.Subject
+          $h = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$h  Instalar-MIIA-$env:VERSION.exe`n" | Set-Content -NoNewline -Encoding ascii "$exe.sha256"
+          Get-Content "$exe.sha256"
+
+      - name: Subir el .exe firmado
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instalar-MIIA-${{ inputs.version }}-firmado
+          path: firmado/
+          if-no-files-found: error
