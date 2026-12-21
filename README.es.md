@@ -66,7 +66,7 @@ Huella de la firma: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. MIIA la muestra a
 - El programa va firmado y se verifica al arrancar ([ADR 0014](docs/adr/0014-firma-del-runtime.es.md)).
 - MIIA no repara, no monta con escritura ni le instala GRUB a su propia unidad.
 
-Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.es.md). No abras un issue público. Cómo se firma el instalador de Windows: [política de firma de código](CODE-SIGNING.es.md).
+Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.es.md). No abras un issue público. El instalador de Windows todavía no tiene firma: cómo comprobarlo, en la [política de firma de código](CODE-SIGNING.es.md).
 
 ## Desarrollo
 

@@ -66,7 +66,7 @@ Signature fingerprint: `8E03 3CD8 7FC9 3309 56FB E20E D04C 46A1`. MIIA shows it 
 - The program is signed and verified at startup ([ADR 0014](docs/adr/0014-firma-del-runtime.md)).
 - MIIA does not repair, mount read-write or install GRUB on its own drive.
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue. How the Windows installer is signed: [code signing policy](CODE-SIGNING.md).
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not open a public issue. The Windows installer is not signed yet: how to check it, in the [code signing policy](CODE-SIGNING.md).
 
 ## Development
 
